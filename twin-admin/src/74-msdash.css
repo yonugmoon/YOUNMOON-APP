@@ -113,3 +113,12 @@ html.tx-msl-page section.measurement-workspace > .ms-filters { margin-top: 0 !im
 html.tx-msl-page.fs-on section.measurement-workspace:not(.mini-view) { padding-top: 6px !important; }
 html.tx-msl-page header > .role-lgbtn { display: none !important; }
 .tx-msx-exp, .tx-msx-add { background: #fff; color: #1e293b; border: 1px solid #cbd5e1; }
+
+/* ===== 왼쪽 메뉴: 「설비 트윈」과 「2D·3D 도면」 분리 ===== */
+aside.sidebar nav button[data-tx-nav="twin"] > span:first-of-type { font-size: 0; }
+aside.sidebar nav button[data-tx-nav="twin"] > span:first-of-type::after { content: "설비 트윈"; font-size: 13px; }
+aside.sidebar nav button[data-tx-nav="twin"] > .nav-live,
+aside.sidebar nav button[data-tx-nav="twin"] > .tx-nav-badge { display: none !important; }
+/* 설비 트윈 화면: 2D·3D 통합 뷰어 버튼·「1. 층별 CAD·토폴로지 / 2. 입체 트윈」 탭 제거 (2D·3D 는 별도 메뉴) */
+html.tx-adm-clean .tx-entry-host > .tx-entry-btn,
+html.tx-adm-clean section.canvas-panel .dt-mode-tabs { display: none !important; }

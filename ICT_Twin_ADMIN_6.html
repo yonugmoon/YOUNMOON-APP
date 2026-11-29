@@ -7160,6 +7160,15 @@ html.tx-msl-page.fs-on section.measurement-workspace:not(.mini-view) { padding-t
 html.tx-msl-page header > .role-lgbtn { display: none !important; }
 .tx-msx-exp, .tx-msx-add { background: #fff; color: #1e293b; border: 1px solid #cbd5e1; }
 
+/* ===== 왼쪽 메뉴: 「설비 트윈」과 「2D·3D 도면」 분리 ===== */
+aside.sidebar nav button[data-tx-nav="twin"] > span:first-of-type { font-size: 0; }
+aside.sidebar nav button[data-tx-nav="twin"] > span:first-of-type::after { content: "설비 트윈"; font-size: 13px; }
+aside.sidebar nav button[data-tx-nav="twin"] > .nav-live,
+aside.sidebar nav button[data-tx-nav="twin"] > .tx-nav-badge { display: none !important; }
+/* 설비 트윈 화면: 2D·3D 통합 뷰어 버튼·「1. 층별 CAD·토폴로지 / 2. 입체 트윈」 탭 제거 (2D·3D 는 별도 메뉴) */
+html.tx-adm-clean .tx-entry-host > .tx-entry-btn,
+html.tx-adm-clean section.canvas-panel .dt-mode-tabs { display: none !important; }
+
 </style>
 <script id="twinx-three">if(!window.THREE){
 /**
@@ -17638,7 +17647,28 @@ html.tx-msl-page header > .role-lgbtn { display: none !important; }
       document.body.appendChild(pill);
     } else if (!show && pill) { pill.remove(); pill = null; }
   }
+  /* 왼쪽 메뉴: 「디지털 트윈」 → 「설비 트윈」(ADMIN 설비 트윈만) + 별도 「2D·3D 도면」(트윈 뷰어) */
+  var dwgBtn = null;
+  function navFix() {
+    var nav = document.querySelector('aside.sidebar nav'); if (!nav) return;
+    var tw = Array.prototype.find.call(nav.querySelectorAll(':scope > button'), function (b) { return b !== dwgBtn && (b.getAttribute('data-tx-nav') === 'twin' || /디지털\s*트윈/.test(b.textContent)); });
+    if (!tw) return;
+    if (tw.getAttribute('data-tx-nav') !== 'twin') { tw.setAttribute('data-tx-nav', 'twin'); tw.title = '설비 트윈 (설비·연결 관계)'; }
+    if (!dwgBtn) {
+      dwgBtn = document.createElement('button'); dwgBtn.type = 'button'; dwgBtn.className = 'tx-nav-dwg'; dwgBtn.title = '2D·3D 도면 (층별 CAD 도면 · 입체 트윈)';
+      dwgBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15"/><path d="M15 6v15"/></svg><span>2D·3D 도면</span>';
+      dwgBtn.addEventListener('click', function (e) { e.stopPropagation(); if (TX.fusion && TX.fusion.docked && TX.fusion.docked()) TX.fusion.undock(true); TX.open({ view: '2d' }); });
+    }
+    if (dwgBtn.parentNode !== nav || dwgBtn.previousElementSibling !== tw) nav.insertBefore(dwgBtn, tw.nextSibling);
+    if (TX.fusion && TX.fusion.docked && TX.fusion.docked() && !document.documentElement.classList.contains('tx-allow-dock')) TX.fusion.undock(true);
+    // 이동 경로·화면 제목도 「설비 트윈」으로 (글자 노드만 바꿈)
+    [document.querySelector('.main > header > .crumb')].concat(Array.prototype.slice.call(document.querySelectorAll('.main > main h1, .main > main h2'))).forEach(function (root) {
+      if (!root) return; var wk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+      while ((n = wk.nextNode())) { if (/^\s*(설비\s*)?디지털\s*트윈\s*$/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/(설비\s*)?디지털\s*트윈/, '설비 트윈'); }
+    }); // 설비 트윈 화면에는 2D·3D 를 끼워 넣지 않음
+  }
   function sync(force) {
+    navFix();
     var w = ws(), dash = isDash(w), fsNow = document.documentElement.classList.contains('fs-on');
     if (fsNow !== lastFs) { lastFs = fsNow; force = true; } // 풀스크린 ↔ 기본 보기 전환 시 도구 막대 위치 다시 계산
     showPill(false);
@@ -17667,7 +17697,7 @@ html.tx-msl-page header > .role-lgbtn { display: none !important; }
     document.documentElement.classList.add('tx-adm-clean'); // 모든 ADMIN 화면 상단 정리 (74-msdash.css)
     var root = document.body; // ADMIN 이 #root 를 다시 만들 수 있어 body 전체 관찰
     new MutationObserver(function (list) {
-      for (var i = 0; i < list.length; i++) { var t = list[i].target; if (host && (host === t || host.contains(t))) continue; if (bar && (bar === t || bar.contains(t))) continue; if (upBtn && (upBtn === t || upBtn.contains(t))) continue; if (expBtn && (expBtn === t || expBtn.contains(t))) continue; if (addBtn && (addBtn === t || addBtn.contains(t))) continue; if (info && (info === t || info.contains(t))) continue; if (dock && (dock === t || dock.contains(t))) continue; if (pill && pill.contains(t)) continue; schedule(); return; } // 내 화면 변경은 무시
+      for (var i = 0; i < list.length; i++) { var t = list[i].target; if (host && (host === t || host.contains(t))) continue; if (bar && (bar === t || bar.contains(t))) continue; if (upBtn && (upBtn === t || upBtn.contains(t))) continue; if (expBtn && (expBtn === t || expBtn.contains(t))) continue; if (addBtn && (addBtn === t || addBtn.contains(t))) continue; if (dwgBtn && (dwgBtn === t || dwgBtn.contains(t))) continue; if (info && (info === t || info.contains(t))) continue; if (dock && (dock === t || dock.contains(t))) continue; if (pill && pill.contains(t)) continue; schedule(); return; } // 내 화면 변경은 무시
     }).observe(root, { childList: true, subtree: true });
     new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     TX.on('model', function () { if (host && inst.active()) inst.render(); });

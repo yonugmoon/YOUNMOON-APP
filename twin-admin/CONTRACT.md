@@ -216,3 +216,10 @@ TwinX.ui = { root, toolbar, viewport, view2d, view3d, floorRail, inspector, stat
 - 대체 경로: 데이터 관리 = 왼쪽 메뉴, 이관 ZIP 복원 = 데이터 관리 화면, 설비 이력 승인 = 상단 「설비 이력」. 띠의 「더 보기 → 승인 설정·표준 양식」은 현재 화면에서 직접 경로 없음(필요 시 복구).
 - (v3.1) 측정목록 한 줄 방식 `html.tx-msl-page`: 제목 줄(.ms-heading)·건수 줄(.ms-source)·표 머리(.ms-panel-title) 숨김 →
   상단 줄에 파일명·점검일·「원본 n건 / 현재 n건」과 「＋ 측정 추가」(.tx-msx-add)·「측정 엑셀 등록」(.tx-msx-up)·「목록 내보내기」(.tx-msx-exp) 대리 버튼(원래 버튼을 대신 누름). 본문은 필터 줄부터.
+
+## v3.2 — 왼쪽 메뉴 「설비 트윈」 / 「2D·3D 도면」 분리 (74-msdash `navFix`)
+- ADMIN 「디지털 트윈 [2D][3D]」 메뉴 → 「설비 트윈」(표시명·이동 경로·화면 제목만 변경, `data-tx-nav="twin"`), 배지 숨김.
+- 바로 아래 새 메뉴 `.tx-nav-dwg` 「2D·3D 도면」 → `TwinX.open({view:'2d'})` (트윈 뷰어 전체화면).
+- 설비 트윈 화면: 「2D·3D 통합 뷰어」 버튼(.tx-entry-btn)·「1. 층별 CAD·토폴로지 / 2. 입체 트윈」 탭(.dt-mode-tabs) 숨김, 층 선택은 유지.
+  예전에 2D·3D 를 화면에 끼워 둔(dock) 상태면 자동 해제(`TX.fusion.undock`).
+- test/smoke.js 18_admin_regression: 메뉴 순회에서 `.tx-nav-dwg` 제외 + 「2D·3D 도면」이 뷰어를 여는지 별도 확인.

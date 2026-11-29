@@ -1138,7 +1138,16 @@
   TX.on('close', function () { close(true); });
   TX.on('open', function () { if (D.active && D.floors.length) setTimeout(function () { TX.setModel(toModel()); }, 50); });
 
-  TX.quick = { active: function () { return !!D.active; }, open: open, close: close, attachPlan: attachPlan, runPins: runPins, draft: function () { return D; }, parseTable: parseTable, parseLoc: parseLoc, buildXlsx: buildXlsx, model: toModel, autoDraw: autoDraw, startFloors: startFloors, loadFromAdmin: loadFromAdmin,
+  /** 2D 도면에서 실 크기·위치 변경 (76-roomedit): 초안 실이면 여기서 저장. 실 안 설비는 새 범위 안으로 */
+  function setRoomGeom(id, g) {
+    var r = D.rooms.find(function (q) { return q.id === id; }); if (!r) return false;
+    var dx = g.x - r.x, dy = g.y - r.y, moveOnly = g.w === r.w && g.h === r.h;
+    D.assets.forEach(function (a) { if (a.room !== id || a.x == null) return; if (moveOnly) { a.x += dx; a.y += dy; } else { a.x = Math.round(U.clamp(a.x, g.x + 200, g.x + g.w - 200)); a.y = Math.round(U.clamp(a.y, g.y + 200, g.y + g.h - 200)); } });
+    r.x = g.x; r.y = g.y; r.w = g.w; r.h = g.h;
+    var f = D.floors.find(function (q) { return q.code === r.floor; }); if (f) { f.w = Math.max(f.w || 0, r.x + r.w + 2000); f.h = Math.max(f.h || 0, r.y + r.h + 2000); }
+    save(); apply(); return true;
+  }
+  TX.quick = { active: function () { return !!D.active; }, open: open, close: close, attachPlan: attachPlan, runPins: runPins, setRoomGeom: setRoomGeom, hasRoom: function (id) { return !!(D.active && D.rooms.some(function (q) { return q.id === id; })); }, draft: function () { return D; }, parseTable: parseTable, parseLoc: parseLoc, buildXlsx: buildXlsx, model: toModel, autoDraw: autoDraw, startFloors: startFloors, loadFromAdmin: loadFromAdmin,
     // 66-pipeline 확장용 내부 접근점
     setMeasurements: function (list, mode) { D.measurements = mode === 'append' ? (D.measurements || []).concat(list) : list; save(); apply(); return D.measurements.length; },
     _: { save: function () { save(); }, apply: apply, refresh: renderPanel, zip: zip, pad: pad, xlsx: function (sheets) { return buildXlsx(sheets); } } };

@@ -223,3 +223,11 @@ TwinX.ui = { root, toolbar, viewport, view2d, view3d, floorRail, inspector, stat
 - 설비 트윈 화면: 「2D·3D 통합 뷰어」 버튼(.tx-entry-btn)·「1. 층별 CAD·토폴로지 / 2. 입체 트윈」 탭(.dt-mode-tabs) 숨김, 층 선택은 유지.
   예전에 2D·3D 를 화면에 끼워 둔(dock) 상태면 자동 해제(`TX.fusion.undock`).
 - test/smoke.js 18_admin_regression: 메뉴 순회에서 `.tx-nav-dwg` 제외 + 「2D·3D 도면」이 뷰어를 여는지 별도 확인.
+
+## v3.3 — 목록 화면 한 줄 방식 · 2D 실 크기 조절
+- `html.tx-pg-compact` (`.page-heading` 이 있는 ADMIN 화면: 설비 목록·설비 트윈·점검 이력·QR 자산·데이터 관리):
+  제목 줄(.page-heading)·현황 카드(section.metrics) 숨김 → 상단 줄에 현황 칩 `.tx-top-met`(등록·정상·주의·이상, 누르면 원래 필터) +
+  화면 버튼 `.tx-top-acts`(엑셀 내보내기·등록 등, 원래 버튼을 대신 누름). 화면 안 「2D·3D 통합 뷰어」 버튼(.tx-entry-btn) 모두 숨김.
+- 76-roomedit `TwinX.roomEdit = {open, close, pending, toAdmin, overrides}`: 2D 에서 실 선택 → 손잡이 8개(크기)·✥(이동).
+  초안 실 = `TX.quick.setRoomGeom(id, g)`(③ 단계에서는 패널 편집기 사용), ADMIN 실 = localStorage `twinx_room_ov_v1` 보정(모델 훅으로 2D·3D 반영)
+  → 「ADMIN에 저장」: adminSync.raw 의 01_건물층실 X·Y·W·H, 02_설비마스터 X·Y, 05_도면매핑 범위 갱신 → 백업 후 push(autoApply), 성공 시 보정 비움.

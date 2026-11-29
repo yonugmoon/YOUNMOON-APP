@@ -140,8 +140,32 @@
       while ((n = wk.nextNode())) { if (/^\s*(설비\s*)?디지털\s*트윈\s*$/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/(설비\s*)?디지털\s*트윈/, '설비 트윈'); }
     }); // 설비 트윈 화면에는 2D·3D 를 끼워 넣지 않음
   }
+  /* 목록 화면(설비 목록·설비 트윈·점검 이력·QR 자산·데이터 관리): 제목 줄·현황 카드 → 상단 한 줄 (현황 칩 + 화면 버튼) */
+  var topActs = null, topMet = null, topSig = '';
+  function pageHeading() { var m = document.querySelector('.main > main'); return m && !m.querySelector('section.measurement-workspace') ? m.querySelector(':scope > .page-heading') : null; }
+  function origActs() { return Array.prototype.slice.call(document.querySelectorAll('.main > main > .page-heading .heading-actions > button')); }
+  function origMetrics() { return Array.prototype.slice.call(document.querySelectorAll('.main > main > section.metrics > button.metric')); }
+  var MET_LAB = { green: '정상', amber: '주의', red: '이상' };
+  function topFix() {
+    var ph = pageHeading(), on = !!ph, html = document.documentElement;
+    if (html.classList.contains('tx-pg-compact') !== on) html.classList.toggle('tx-pg-compact', on);
+    if (!on) { if (topActs) { topActs.remove(); topActs = null; } if (topMet) { topMet.remove(); topMet = null; } topSig = ''; return; }
+    var acts = origActs(), mets = origMetrics();
+    var sig = acts.map(function (b) { return b.textContent.trim() + (b.className || ''); }).join('|') + '#' + mets.map(function (b) { return b.className + (b.textContent.match(/\d+/) || [''])[0]; }).join('|');
+    var tools = document.querySelector('header .fs-tools'), crumb = document.querySelector('.main > header > .crumb'); if (!tools || !crumb) return;
+    if (!topActs) { topActs = document.createElement('span'); topActs.className = 'tx-top-acts'; topActs.addEventListener('click', function (e) { var b = e.target.closest('button[data-i]'); if (!b) return; var o = origActs()[+b.getAttribute('data-i')]; if (o) o.click(); }); }
+    if (!topMet) { topMet = document.createElement('span'); topMet.className = 'tx-top-met'; topMet.addEventListener('click', function (e) { var b = e.target.closest('button[data-i]'); if (!b) return; var o = origMetrics()[+b.getAttribute('data-i')]; if (o) o.click(); }); }
+    if (sig !== topSig) {
+      topSig = sig;
+      topActs.innerHTML = acts.map(function (b, i) { return '<button type="button" data-i="' + i + '" class="tx-top-btn' + (/primary/.test(b.className) ? ' tx-top-pri' : '') + '" title="' + b.textContent.trim().replace(/"/g, '') + '">' + b.innerHTML + '</button>'; }).join('');
+      topMet.innerHTML = mets.map(function (b, i) { var k = (b.className.match(/\b(green|amber|red)\b/) || [])[1], n = (b.textContent.match(/\d+/) || ['0'])[0]; return '<button type="button" data-i="' + i + '" class="tx-top-chip ' + (k || 'all') + (/\b(active|on|selected)\b/.test(b.className) ? ' on' : '') + '" title="' + b.textContent.trim().replace(/"/g, '').slice(0, 40) + '"><i></i>' + (MET_LAB[k] || '등록') + ' <b>' + n + '</b></button>'; }).join('');
+    }
+    var fsb = tools.querySelector(':scope > button[title^="풀스크린 관제"]');
+    if (topActs.parentNode !== tools || topActs.nextElementSibling !== fsb) tools.insertBefore(topActs, fsb || null);
+    if (topMet.previousElementSibling !== crumb) crumb.parentNode.insertBefore(topMet, crumb.nextSibling);
+  }
   function sync(force) {
-    navFix();
+    navFix(); topFix();
     var w = ws(), dash = isDash(w), fsNow = document.documentElement.classList.contains('fs-on');
     if (fsNow !== lastFs) { lastFs = fsNow; force = true; } // 풀스크린 ↔ 기본 보기 전환 시 도구 막대 위치 다시 계산
     showPill(false);
@@ -170,7 +194,7 @@
     document.documentElement.classList.add('tx-adm-clean'); // 모든 ADMIN 화면 상단 정리 (74-msdash.css)
     var root = document.body; // ADMIN 이 #root 를 다시 만들 수 있어 body 전체 관찰
     new MutationObserver(function (list) {
-      for (var i = 0; i < list.length; i++) { var t = list[i].target; if (host && (host === t || host.contains(t))) continue; if (bar && (bar === t || bar.contains(t))) continue; if (upBtn && (upBtn === t || upBtn.contains(t))) continue; if (expBtn && (expBtn === t || expBtn.contains(t))) continue; if (addBtn && (addBtn === t || addBtn.contains(t))) continue; if (dwgBtn && (dwgBtn === t || dwgBtn.contains(t))) continue; if (info && (info === t || info.contains(t))) continue; if (dock && (dock === t || dock.contains(t))) continue; if (pill && pill.contains(t)) continue; schedule(); return; } // 내 화면 변경은 무시
+      for (var i = 0; i < list.length; i++) { var t = list[i].target; if (host && (host === t || host.contains(t))) continue; if (bar && (bar === t || bar.contains(t))) continue; if (upBtn && (upBtn === t || upBtn.contains(t))) continue; if (expBtn && (expBtn === t || expBtn.contains(t))) continue; if (addBtn && (addBtn === t || addBtn.contains(t))) continue; if (dwgBtn && (dwgBtn === t || dwgBtn.contains(t))) continue; if (topActs && (topActs === t || topActs.contains(t))) continue; if (topMet && (topMet === t || topMet.contains(t))) continue; if (info && (info === t || info.contains(t))) continue; if (dock && (dock === t || dock.contains(t))) continue; if (pill && pill.contains(t)) continue; schedule(); return; } // 내 화면 변경은 무시
     }).observe(root, { childList: true, subtree: true });
     new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     TX.on('model', function () { if (host && inst.active()) inst.render(); });

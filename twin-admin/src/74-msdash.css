@@ -122,3 +122,23 @@ aside.sidebar nav button[data-tx-nav="twin"] > .tx-nav-badge { display: none !im
 /* 설비 트윈 화면: 2D·3D 통합 뷰어 버튼·「1. 층별 CAD·토폴로지 / 2. 입체 트윈」 탭 제거 (2D·3D 는 별도 메뉴) */
 html.tx-adm-clean .tx-entry-host > .tx-entry-btn,
 html.tx-adm-clean section.canvas-panel .dt-mode-tabs { display: none !important; }
+
+/* ===== 목록 화면 한 줄 방식 (html.tx-pg-compact): 제목 줄·현황 카드 숨김 → 상단 줄 칩·버튼 ===== */
+html.tx-pg-compact .main > main > .page-heading,
+html.tx-pg-compact .main > main > section.metrics,
+html.tx-adm-clean .tx-entry-btn { display: none !important; }
+.tx-top-acts { display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; }
+.tx-top-acts button { display: inline-flex; align-items: center; gap: 6px; }
+.tx-top-acts button svg { width: 15px; height: 15px; }
+.tx-top-acts .tx-top-pri { background: #3e63db !important; color: #fff !important; border: 0 !important; }
+.tx-top-met { display: inline-flex; align-items: center; gap: 4px; margin-left: 14px; }
+.tx-top-chip { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; border: 1px solid #e2e8f0; background: #fff; font: 600 12px/1 Arial, "Noto Sans KR", "Malgun Gothic", sans-serif; color: #475569; cursor: pointer; white-space: nowrap; }
+.tx-top-chip i { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; }
+.tx-top-chip.green i { background: #16a34a; } .tx-top-chip.amber i { background: #d97706; } .tx-top-chip.red i { background: #dc2626; }
+.tx-top-chip b { color: #0f172a; }
+.tx-top-chip.on { border-color: #3e63db; background: #eef2ff; }
+html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { display: none; }
+.tx-top-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; font: 700 12.5px/1 Arial, "Noto Sans KR", "Malgun Gothic", sans-serif; cursor: pointer; white-space: nowrap; }
+.tx-top-btn:hover { background: #f1f5f9; }
+.tx-top-btn.tx-top-pri { background: #3e63db; border-color: #3e63db; color: #fff; }
+.tx-top-btn.tx-top-pri:hover { background: #2f52c4; }

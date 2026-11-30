@@ -431,10 +431,10 @@
         }).join('') + '</ul>' : '');
     } else if (step === 2) {
       var ul = code && TX.underlay && TX.underlay.get(code);
-      h += '<p class="tx-wb-guide">이 층의 <b>대피소 도면(또는 종이도면) 사진</b>을 올리고, 길이를 아는 두 점(벽 양 끝, 복도 길이 등)을 클릭한 뒤 <b>실측 거리(mm)</b>를 입력하면 축척이 맞춰집니다. 사진은 정면에서 찍을수록 정확합니다.</p>' +
+      h += '<ol class="tx-qk-easy"><li><b>도면 올리기</b> — 벽을 자동으로 인식해 실이 만들어집니다</li><li><b>축척 맞추기</b> — 아는 길이 하나(예: 복도 12m)의 양 끝을 클릭</li><li><b>③ 실 그리기</b>에서 실 이름만 고치면 끝</li></ol>' +
         (ul ? '<div class="tx-wb-file"><b>' + esc(ul.name || '도면 사진') + '</b><span>' + ul.w + '×' + ul.h + 'px · 1px = ' + ul.tf.s.toFixed(2) + 'mm · 도면 ' + (ul.w * ul.tf.s / 1000).toFixed(1) + '×' + (ul.h * ul.tf.s / 1000).toFixed(1) + 'm</span></div>' : '') +
         '<div class="tx-wb-acts"><button type="button" class="tx-wb-btn ' + (ul ? '' : 'tx-wb-pri') + '" data-q="photo">' + (ul ? '도면 교체' : '도면 올리기 (사진·PDF)') + '</button>' +
-        (ul ? '<button type="button" class="tx-wb-btn tx-wb-pri" data-q="scale">치수로 축척 맞춤</button><button type="button" class="tx-wb-btn" data-q="rot">90° 회전</button>' : '') + '</div>' +
+        (ul ? '<button type="button" class="tx-wb-btn tx-wb-pri" data-q="scale">치수로 축척 맞춤</button><button type="button" class="tx-wb-btn" data-q="rot">90° 회전</button>' + (TX.autoplan && TX.autoplan.autoRooms ? '<button type="button" class="tx-wb-btn" data-q="walls" title="도면의 벽으로 닫힌 영역을 모두 찾아 실로 만듭니다">🧱 벽 자동 인식</button>' : '') : '') + '</div>' +
         tiltRow() +
         '<label class="tx-qk-lbl">실측 거리 (mm)<input type="number" min="100" step="10" data-q="dist" value="' + (tool.dist || '') + '" placeholder="예: 12000 (복도 12m)"></label>' +
         (ul ? '<label class="tx-wb-rng">사진 투명도 <input type="range" min="10" max="100" step="5" data-q="op" value="' + Math.round(ul.opacity * 100) + '"><output>' + Math.round(ul.opacity * 100) + '%</output></label>' : '') +
@@ -449,7 +449,9 @@
         '<div class="tx-wb-acts"><button type="button" class="tx-wb-btn" data-q="autodraw">이 층 자동 작도</button><button type="button" class="tx-wb-btn" data-q="autodrawall">전체 층 자동 작도</button></div></div>';
     } else if (step === 3) {
       var rs = D.rooms.filter(function (r) { return r.floor === code; });
-      h += '<p class="tx-wb-guide">도면 위에서 <b>실의 한 모서리에서 대각선 모서리까지 끌어서</b> 사각형을 그립니다(100mm 단위 정렬). 그리기 전에 실 이름·유형을 정하세요. 도면 이동은 「그리기 중지」 후 드래그. <b>그린 실을 클릭</b>하면 형틀 크기·위치와 출입문을 고칠 수 있습니다.</p>' +
+      var nAuto = rs.filter(function (r) { return r.auto === 'wall'; }).length;
+      h += (TX.autoplan && TX.autoplan.autoRooms && TX.underlay && TX.underlay.get(code) ? '<div class="tx-qk-alt tx-qk-walls"><b>🧱 벽 자동 인식' + (nAuto ? ' · 실 ' + nAuto + '개 생성됨' : '') + '</b><span>도면의 벽으로 닫힌 영역을 실로 만듭니다. 문이 열린 실은 문틈을 막아 인식하고, 빠진 실은 아래 「실 그리기」로 보충하세요.</span><div class="tx-wb-acts"><button type="button" class="tx-wb-btn tx-wb-pri" data-q="walls">' + (nAuto ? '빠진 실 다시 인식' : '벽 인식해 실 만들기') + '</button>' + (nAuto ? '<button type="button" class="tx-wb-btn tx-wb-danger" data-q="wallsdel">자동 인식 실 지우기</button>' : '') + '</div></div>' : '') +
+        '<p class="tx-wb-guide">도면 위에서 <b>실의 한 모서리에서 대각선 모서리까지 끌어서</b> 사각형을 그립니다(100mm 단위 정렬). 그리기 전에 실 이름·유형을 정하세요. 도면 이동은 「그리기 중지」 후 드래그. <b>그린 실을 클릭</b>하면 형틀 크기·위치와 출입문을 고칠 수 있습니다.</p>' +
         '<div class="tx-wb-row2"><label>실 이름<input type="text" data-q="rname" value="' + esc(tool.roomName) + '" placeholder="예: 7층 EPS실"></label>' +
         '<label>유형<select data-q="rkind">' + ROOM_TYPES.map(function (t) { return '<option' + (t[0] === tool.roomKind ? ' selected' : '') + '>' + t[0] + '</option>'; }).join('') + '</select></label></div>' +
         '<div class="tx-qk-chips">' + (TX.autoplan ? TX.autoplan.PINS : []).map(function (pc) { return '<button type="button" data-q="rchip" data-k="' + pc[0] + '" class="' + (tool.roomKind === pc[0] ? 'is-on' : '') + '"><i style="background:rgb(' + pc[1].join(',') + ')"></i>' + pc[0] + '</button>'; }).join('') + '</div>' +
@@ -658,6 +660,8 @@
       else if (a === 'red') openEd(id);
       else if (a === 'rchip') { tool.roomKind = b.getAttribute('data-k'); tool.roomName = b.getAttribute('data-k'); renderPanel(); var rn = P.querySelector('[data-q="rname"]'); if (rn) rn.value = tool.roomName; }
       else if (a === 'autoroom') { if (cap && cap.mode === 'autoroom') stopTool(); else { closeEd(true); startTool('autoroom'); } renderPanel(); }
+      else if (a === 'walls') autoWalls(curFloor());
+      else if (a === 'wallsdel') clearAutoWalls(curFloor());
       else if (a === 'pins') { var nP = runPins(curFloor()); if (!nP) toast('실 위치 핀을 찾지 못했습니다 · 현장수집 앱 「실 위치」에서 공유한 이미지인지 확인하세요 (핀 색: MDF 파랑·IDF 청록·TPS 보라·EPS 주황·통신 초록·전산 짙은 청록)', 'warn'); }
       else if (a === 'straight') { closeEd(true); startTool('straight'); renderPanel(); }
       else if (a === 'tilt') { rotUnderlay(parseFloat(b.getAttribute('data-k')) * Math.PI / 180); renderPanel(); }
@@ -723,9 +727,9 @@
   function attachPlan(file0, code) {
     code = code || curFloor(); if (!code) { toast('먼저 층을 만드세요 (① 현행화표 또는 층 직접 추가)', 'warn'); return Promise.resolve(false); }
     var pr = /\.pdf$/i.test(file0.name) || file0.type === 'application/pdf' ? (TX.pipe ? TX.pipe.pdfToImage(file0) : Promise.reject(new Error('PDF 모듈 없음'))) : Promise.resolve(file0);
-    var cropped = false;
+    var cropped = false, hadRooms = D.rooms.some(function (q) { return q.floor === code; });
     return pr.then(function (file) { return file && TX.autoplan ? TX.autoplan.autoCrop(file) : { file: file, cropped: false }; })
-      .then(function (o) { cropped = o.cropped; return o.file && TX.underlay.load(code, o.file); })
+      .then(function (o) { cropped = o.cropped; return o.file && TX.underlay.load(code, o.file, { quiet: true }); })
       .catch(function (err) { toast('도면을 읽지 못했습니다: ' + err.message, 'error'); return false; }).then(function (ok) {
         if (!ok) return false;
         if (TX.state.floor !== code) TX.setState({ floor: code });
@@ -736,14 +740,15 @@
         if (f) { f.w = Math.max(f.w || 0, Math.round(r.w * s)); f.h = Math.max(f.h || 0, Math.round(r.h * s)); }
         save(); apply();
         return new Promise(function (res) { var n = 0; (function wait() { var u = TX.underlay.get(code); if ((u && u.img) || n++ > 40) res(); else setTimeout(wait, 100); })(); }).then(function () { // 도면 이미지 디코딩 완료 후 핀 인식
-          var nP = runPins(code);
-          toast('도면을 올렸습니다' + (cropped ? ' · 앱 화면 테두리를 잘라냈습니다' : '') + (nP ? ' · 실 위치 핀 ' + nP + '개 → 실 자동 생성' : '') + ' · 「치수로 축척 맞춤」을 진행하세요', 'success');
+          var nP = runPins(code, true), clean = TX.autoplan && TX.autoplan.isClean && TX.autoplan.isClean(TX.underlay.get(code)), nW = hadRooms || nP || !clean ? 0 : autoWalls(code, true);
+          if (nP || nW) { step = 3; stopTool(); renderPanel(); }
+          toast('도면을 올렸습니다' + (cropped ? ' · 앱 화면 테두리를 잘라냈습니다' : '') + (nW ? ' · 벽을 인식해 실 ' + nW + '개를 자동으로 만들었습니다' : hadRooms || nP ? '' : clean ? ' · 닫힌 벽을 찾지 못했습니다(「실 그리기」로 그려 주세요)' : ' · 사진 도면이라 자동 인식은 건너뛰었습니다(③ 「벽 인식해 실 만들기」로 시도 가능)') + (nP ? ' · 실 위치 핀 ' + nP + '개 → 실 생성' : '') + ' · 실 이름을 고치고, 치수 하나로 축척을 맞추면 끝납니다', nW || nP ? 'success' : 'info');
           return true;
         });
       });
   }
   /** 실 위치 핀 → 실 생성 (같은 이름의 실이 이미 그 자리를 덮고 있으면 건너뜀). 만든 개수 반환 */
-  function runPins(code) {
+  function runPins(code, quiet) {
     if (!TX.autoplan) return 0;
     var cands = TX.autoplan.pinRooms(code), made = [], keepN = tool.roomName, keepK = tool.roomKind;
     cands.forEach(function (c) {
@@ -753,8 +758,35 @@
       made.push(addRoom(c.box.x, c.box.y, c.box.w, c.box.h, { quiet: true, mode: step === 3 ? 'room' : null }));
     });
     tool.roomName = keepN; tool.roomKind = keepK;
-    if (made.length) { step = 3; stopTool(); openEd(made[0]); renderPanel(); toast('실 위치 핀 ' + made.length + '개를 인식해 실을 만들었습니다 (' + cands.filter(function (c) { return true; }).map(function (c) { return c.type + (c.how === 'outline' ? ' 윤곽' : ' 표준 3×3m'); }).join(', ') + ') · 흰 손잡이로 도면에 맞추세요', 'success'); }
+    if (made.length && !quiet) { step = 3; stopTool(); openEd(made[0]); renderPanel(); toast('실 위치 핀 ' + made.length + '개를 인식해 실을 만들었습니다 (' + cands.filter(function (c) { return true; }).map(function (c) { return c.type + (c.how === 'outline' ? ' 윤곽' : ' 표준 3×3m'); }).join(', ') + ') · 흰 손잡이로 도면에 맞추세요', 'success'); }
     return made.length;
+  }
+
+  /** 벽 자동 인식: 도면 전체에서 벽으로 닫힌 영역을 모두 찾아 실 생성 (이미 실이 있는 자리는 건너뜀). 만든 개수 반환 */
+  function autoWalls(code, quiet) {
+    if (!TX.autoplan || !TX.autoplan.autoRooms) return 0;
+    var cands = TX.autoplan.autoRooms(code), f = D.floors.find(function (x) { return x.code === code; }), n = 0, made = 0;
+    var ov = function (a, b) { var ix = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)), iy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y)); return ix * iy / Math.min(a.w * a.h, b.w * b.h); };
+    cands.forEach(function (b) {
+      if (D.rooms.some(function (q) { return q.floor === code && ov(q, b) > 0.3; })) return;
+      while (D.rooms.some(function (r) { return r.id === code + '-R' + pad(n + 1, 2); })) n++;
+      n++; var id = code + '-R' + pad(n, 2), corr = Math.max(b.w, b.h) / Math.min(b.w, b.h) > 4;
+      var kind = corr ? '복도' : '사무실', name = (f ? f.name + ' ' : '') + (corr ? '복도' : '실 ' + pad(n, 2));
+      if (D.rooms.some(function (r) { return r.floor === code && r.name === name; })) name += ' ' + n;
+      var r = { id: id, floor: code, name: name, kind: kind, x: b.x, y: b.y, w: b.w, h: b.h, auto: 'wall' };
+      D.rooms.push(r); autoPlaceRoom(r); made++;
+    });
+    if (made) { save(); apply(); }
+    if (!quiet) toast(made ? '벽을 인식해 실 ' + made + '개를 만들었습니다 · 목록에서 이름을 고치세요' : cands.length ? '인식된 실이 모두 이미 있습니다' : '벽으로 닫힌 실을 찾지 못했습니다 · 사진 도면은 「실 그리기」로 끌어서 그려 주세요', made ? 'success' : 'warn');
+    return made;
+  }
+  function clearAutoWalls(code) {
+    var ids = D.rooms.filter(function (r) { return r.floor === code && r.auto === 'wall'; }).map(function (r) { return r.id; });
+    if (!ids.length) return;
+    if (!confirm('벽 자동 인식으로 만든 실 ' + ids.length + '개를 지울까요? (직접 그리거나 이름을 고친 실도 자동 인식 실이면 함께 지워집니다)')) return;
+    closeEd(true); D.rooms = D.rooms.filter(function (r) { return ids.indexOf(r.id) < 0; });
+    D.assets.forEach(function (a) { if (ids.indexOf(a.room) >= 0) { a.room = null; a.x = null; a.y = null; } });
+    save(); apply(); toast('자동 인식 실 ' + ids.length + '개를 지웠습니다', 'info');
   }
 
   /* ---------------- 도면 클릭/드래그 캡처 (축척 · 실 그리기 · 배치) ---------------- */
@@ -1147,7 +1179,7 @@
     var f = D.floors.find(function (q) { return q.code === r.floor; }); if (f) { f.w = Math.max(f.w || 0, r.x + r.w + 2000); f.h = Math.max(f.h || 0, r.y + r.h + 2000); }
     save(); apply(); return true;
   }
-  TX.quick = { active: function () { return !!D.active; }, open: open, close: close, attachPlan: attachPlan, runPins: runPins, setRoomGeom: setRoomGeom, hasRoom: function (id) { return !!(D.active && D.rooms.some(function (q) { return q.id === id; })); }, draft: function () { return D; }, parseTable: parseTable, parseLoc: parseLoc, buildXlsx: buildXlsx, model: toModel, autoDraw: autoDraw, startFloors: startFloors, loadFromAdmin: loadFromAdmin,
+  TX.quick = { autoWalls: autoWalls, active: function () { return !!D.active; }, open: open, close: close, attachPlan: attachPlan, runPins: runPins, setRoomGeom: setRoomGeom, hasRoom: function (id) { return !!(D.active && D.rooms.some(function (q) { return q.id === id; })); }, draft: function () { return D; }, parseTable: parseTable, parseLoc: parseLoc, buildXlsx: buildXlsx, model: toModel, autoDraw: autoDraw, startFloors: startFloors, loadFromAdmin: loadFromAdmin,
     // 66-pipeline 확장용 내부 접근점
     setMeasurements: function (list, mode) { D.measurements = mode === 'append' ? (D.measurements || []).concat(list) : list; save(); apply(); return D.measurements.length; },
     _: { save: function () { save(); }, apply: apply, refresh: renderPanel, zip: zip, pad: pad, xlsx: function (sheets) { return buildXlsx(sheets); } } };

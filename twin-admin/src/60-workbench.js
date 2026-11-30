@@ -167,6 +167,7 @@
     setTimeout(function () { f('name').focus(); }, 30);
   }
 
+  function waitImg(code, cb) { var n = 0; (function w() { var u = TX.underlay.get(code); if ((u && u.img) || n++ > 40) cb(); else setTimeout(w, 100); })(); }
   function pickFile(accept, cb) {
     var inp = document.createElement('input'); inp.type = 'file'; inp.accept = accept; inp.style.display = 'none';
     inp.addEventListener('change', function () { var file = inp.files && inp.files[0]; inp.remove(); if (file) cb(file); });
@@ -247,12 +248,12 @@
       var b = f.bounds, s = Math.min((b.x1 - b.x0) / r.w, (b.y1 - b.y0) / r.h);
       this.update(code, { tf: { s: s, rot: 0, tx: b.x0 + ((b.x1 - b.x0) - r.w * s) / 2, ty: b.y0 + ((b.y1 - b.y0) - r.h * s) / 2 } });
     },
-    load: function (code, file) { return loadFile(code, file); }
+    load: function (code, file, opt) { return loadFile(code, file, opt); }
   };
   var saveTimers = {};
   function saveSoon(r) { clearTimeout(saveTimers[r.key]); saveTimers[r.key] = setTimeout(function () { dbPut(r); }, 400); }
 
-  function loadFile(code, file) {
+  function loadFile(code, file, opt) {
     var nm = file.name || '', type = file.type || '';
     if (/\.pdf$/i.test(nm) || type === 'application/pdf') { toast('PDF는 바로 올릴 수 없습니다. PDF 뷰어/CAD에서 해당 층을 PNG(300dpi 이상)로 내보낸 뒤 올려 주세요.', 'warn'); return Promise.resolve(false); }
     if (/\.(dwg|dxf)$/i.test(nm)) { toast('DWG/DXF는 CAD에서 「PNG/JPG로 플롯(내보내기)」한 뒤 올려 주세요.', 'warn'); return Promise.resolve(false); }
@@ -272,7 +273,7 @@
           var rec = hydrate({ key: keyOf(code), floor: code, name: nm, blob: blob, w: cw, h: ch, tf: { s: 10, rot: 0, tx: 0, ty: 0 }, opacity: 0.55, show: true, invert: true, at: new Date().toISOString() });
           TX.underlay.fitToFloor(code);
           dbPut(rec);
-          toast('도면 배경을 올렸습니다 · 「2점 맞춤」으로 실제 위치에 정렬하세요', 'success');
+          if (!(opt && opt.quiet)) toast('도면 배경을 올렸습니다 · 「2점 맞춤」으로 실제 위치에 정렬하세요', 'success');
           res(true);
         }, mime, 0.92);
       };
@@ -299,12 +300,13 @@
       '<div class="tx-wb-hd"><div><small>CAD 배경 겹쳐 보기</small><b>' + esc(floorName(code)) + ' 도면 배경</b></div><button type="button" class="tx-wb-x" data-wb="pclose" aria-label="닫기">✕</button></div>' +
       '<div class="tx-wb-body">' +
       (!r ? (
-        '<div class="tx-wb-drop" data-wb="upload" tabindex="0"><b>평면도 이미지 올리기</b><span>PNG · JPG · SVG (끌어다 놓기 가능)</span></div>' +
+        '<div class="tx-wb-drop" data-wb="upload" tabindex="0"><b>평면도 이미지 올리기</b><span>PNG · JPG · SVG · 올리면 벽을 자동 인식해 실을 만듭니다</span></div>' +
         '<p class="tx-wb-help">CAD(DWG)·PDF 도면은 해당 층을 <b>PNG로 내보낸 뒤</b> 올려 주세요(300dpi 이상, 축척 표기 포함 권장). 올린 이미지는 층 외곽에 자동으로 맞춰지며, 「2점 맞춤」으로 정확히 정렬합니다. 이 브라우저에만 저장됩니다.</p>'
       ) : (
         '<div class="tx-wb-file"><b title="' + esc(r.name) + '">' + esc(r.name || '도면 이미지') + '</b><span>' + r.w + '×' + r.h + 'px · 1px = ' + r.tf.s.toFixed(1) + 'mm</span></div>' +
         '<div class="tx-wb-tg"><label><input type="checkbox" data-u="show"' + (r.show ? ' checked' : '') + '> 배경 표시</label><label><input type="checkbox" data-u="invert"' + (r.invert ? ' checked' : '') + '> 2D 다크 반전</label></div>' +
         '<label class="tx-wb-rng">투명도 <input type="range" min="10" max="100" step="5" data-u="opacity" value="' + Math.round(r.opacity * 100) + '"><output>' + Math.round(r.opacity * 100) + '%</output></label>' +
+        (TX.autoplan && TX.autoplan.autoRooms ? '<div class="tx-wb-acts"><button type="button" class="tx-wb-btn tx-wb-pri" data-wb="walls" title="도면의 벽으로 닫힌 영역을 모두 찾아 실로 만듭니다">🧱 벽 자동 인식 → 실 만들기</button></div>' : '') +
         '<div class="tx-wb-acts"><button type="button" class="tx-wb-btn tx-wb-pri" data-wb="calib">2점 맞춤</button><button type="button" class="tx-wb-btn" data-wb="fit">층 외곽에 맞춤</button><button type="button" class="tx-wb-btn" data-wb="rot90">90° 회전</button></div>' +
         '<details class="tx-wb-fine"><summary>미세 조정 (mm)</summary><div class="tx-wb-grid">' +
           '<label>X 위치<input type="number" step="10" data-t="tx" value="' + Math.round(r.tf.tx) + '"></label>' +
@@ -322,7 +324,8 @@
       var b = e.target.closest('[data-wb]'); if (!b) return;
       var act = b.getAttribute('data-wb'), code = curFloor();
       if (act === 'pclose') togglePanel(false);
-      else if (act === 'upload') pickFile('image/*,.svg,.pdf,.dwg,.dxf', function (file) { loadFile(code, file).then(renderPanel); });
+      else if (act === 'upload') pickFile('image/*,.svg,.pdf,.dwg,.dxf', function (file) { loadFile(code, file).then(function (ok) { renderPanel(); if (ok && TX.roomEdit && TX.roomEdit.wallsToAdmin) waitImg(code, function () { TX.roomEdit.wallsToAdmin(code, true); }); }); });
+      else if (act === 'walls') { if (TX.roomEdit && TX.roomEdit.wallsToAdmin) waitImg(code, function () { TX.roomEdit.wallsToAdmin(code); }); }
       else if (act === 'fit') { TX.underlay.fitToFloor(code); renderPanel(); }
       else if (act === 'rot90') { var r = TX.underlay.get(code); if (r) rotateAboutCenter(code, Math.PI / 2); renderPanel(); }
       else if (act === 'remove') { if (confirm(floorName(code) + ' 도면 배경을 삭제할까요?')) { TX.underlay.remove(code); renderPanel(); } }
@@ -347,7 +350,7 @@
     panel.addEventListener('dragleave', function () { panel.classList.remove('is-drag'); });
     panel.addEventListener('drop', function (e) {
       e.preventDefault(); panel.classList.remove('is-drag');
-      var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (file) loadFile(curFloor(), file).then(renderPanel);
+      var file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (file) { var cc = curFloor(); loadFile(cc, file).then(function (ok) { renderPanel(); if (ok && TX.roomEdit && TX.roomEdit.wallsToAdmin) waitImg(cc, function () { TX.roomEdit.wallsToAdmin(cc, true); }); }); }
     });
   }
   function rotateAboutCenter(code, d) {
@@ -949,7 +952,7 @@
     wbMenu = U.el('div', 'tx-wb-menu');
     wbMenu.setAttribute('role', 'menu');
     wbMenu.innerHTML =
-      '<button type="button" role="menuitem" data-wbm="underlay"><b>도면 배경 (CAD 겹쳐 보기)</b><small>' + (ul ? '등록됨 · ' + esc(ul.name || '') : '층 평면도 이미지 올리기 · 2점 맞춤') + '</small></button>' +
+      '<button type="button" role="menuitem" data-wbm="underlay"><b>도면 배경 (CAD 겹쳐 보기)</b><small>' + (ul ? '등록됨 · ' + esc(ul.name || '') : '층 평면도 이미지 올리기 · 벽 자동 인식 → 실') + '</small></button>' +
       '<button type="button" role="menuitem" data-wbm="geom"><b>구조 편집 (문·트레이·라이저)</b><small>' + (nd || nt || g.risers.length ? '이 층 문 ' + nd + ' · 트레이 ' + nt + '구간 · 라이저 ' + g.risers.length : '2D 도면에서 직접 등록') + '</small></button>' +
       (function () { var st = matchStats(matchGroups()), todo = st.none + st.est + st.room; return '<button type="button" role="menuitem" data-wbm="match"><b>측정 매칭 확인' + (todo ? ' <em class="tx-wb-mbadge">' + todo + '</em>' : '') + '</b><small>' + (st.rows ? '측정 ' + st.rows + '건 · 설비 연결률 ' + Math.round((st.ok + st.est) / st.rows * 100) + '% · 미매칭 ' + st.none + '건' : '업로드된 측정 자료 없음') + '</small></button>'; })() +
       '<button type="button" role="menuitem" data-wbm="rack"><b>랙·U 입력</b><small>' + (nr ? '입력 ' + nr + '대 · ' : '') + '설비 선택 후 인스펙터 「랙 · U」 편집</small></button>';

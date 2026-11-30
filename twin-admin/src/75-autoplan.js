@@ -30,6 +30,9 @@
     var rx = run(colF, 0.7); if (rx[1] - rx[0] < W * 0.25) return null;
     var area = (rx[1] - rx[0]) * (ry[1] - ry[0]) / (W * H);
     if (area > 0.92) return null; // 이미 도면만 있음
+    // 잘라낼 바깥이 실제로 어두운 앱 화면일 때만 (깨끗한 CAD 도면의 굵은 외벽에서 잘리는 것 방지)
+    var ob = 0, on = 0; for (var y3 = 0; y3 < H; y3 += 2) for (var x3 = 0; x3 < W; x3 += 2) { if (y3 >= ry[0] && y3 < ry[1] && x3 >= rx[0] && x3 < rx[1]) continue; on++; if (bright((y3 * W + x3) * 4)) ob++; }
+    if (!on || ob / on > 0.4) return null;
     return { x: rx[0] / P.k, y: ry[0] / P.k, w: (rx[1] - rx[0]) / P.k, h: (ry[1] - ry[0]) / P.k };
   }
   function autoCrop(file) {
@@ -76,7 +79,7 @@
     var sum = 0; for (var t = 0; t < 256; t++) sum += t * hist[t];
     var wB = 0, sB = 0, best = 0, th = 128; for (t = 0; t < 256; t++) { wB += hist[t]; if (!wB) continue; var wF = N - wB; if (!wF) break; sB += t * hist[t]; var mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF); if (v > best) { best = v; th = t; } }
     th = Math.min(th, 160);
-    var wall = new Uint8Array(N); for (i = 0; i < N; i++) wall[i] = gray[i] < th && sat[i] < 60 ? 1 : 0;
+    var wall = new Uint8Array(N); for (i = 0; i < N; i++) wall[i] = gray[i] <= th && sat[i] < 60 ? 1 : 0;
     var dilate = function (m, rr) { // 가로·세로 분리 팽창
       var a = new Uint8Array(N), o = new Uint8Array(N), x, y, k;
       for (y = 0; y < H; y++) for (x = 0; x < W; x++) { if (!m[y * W + x]) continue; for (k = -rr; k <= rr; k++) { var xx = x + k; if (xx >= 0 && xx < W) a[y * W + xx] = 1; } }
@@ -121,5 +124,62 @@
     });
   }
 
-  TX.autoplan = { autoCrop: autoCrop, detectPins: detectPins, roomAt: roomAt, roomAtWorld: roomAtWorld, pinRooms: pinRooms, PINS: PINS };
+
+  /* ---------- 4) 도면 전체 자동 인식: 벽(어둡고 무채색 선)으로 닫힌 영역을 모두 찾아 실 후보로 ----------
+     · 문틈은 벽을 조금씩 두껍게(팽창) 하며 막음 → 작은 팽창에서 먼저 닫힌 실을 우선
+     · 바깥(도면 테두리와 이어진 영역)·너무 작거나 길쭉한 영역(이중벽 사이·글자)·비직사각형(주차 빗금 등)은 제외 */
+  function detectRooms(rec) {
+    if (!rec || !rec.img) return [];
+    var P = pixels(rec.img, rec.w, rec.h, 1000), W = P.W, H = P.H, d = P.d, N = W * H;
+    var hist = new Array(256).fill(0), gray = new Uint8Array(N), sat = new Uint8Array(N), i;
+    for (i = 0; i < N; i++) { var j = i * 4, r = d[j], g = d[j + 1], b = d[j + 2]; gray[i] = (r * 299 + g * 587 + b * 114) / 1000; sat[i] = Math.max(r, g, b) - Math.min(r, g, b); hist[gray[i]]++; }
+    var sum = 0, t; for (t = 0; t < 256; t++) sum += t * hist[t];
+    var wB = 0, sB = 0, best = 0, th = 128; for (t = 0; t < 256; t++) { wB += hist[t]; if (!wB) continue; var wF = N - wB; if (!wF) break; sB += t * hist[t]; var mB = sB / wB, mF = (sum - sB) / wF, v = wB * wF * (mB - mF) * (mB - mF); if (v > best) { best = v; th = t; } }
+    th = Math.min(th, 160);
+    var wall = new Uint8Array(N); for (i = 0; i < N; i++) wall[i] = gray[i] <= th && sat[i] < 60 ? 1 : 0;
+    var dilate = function (m, rr) {
+      var a = new Uint8Array(N), o = new Uint8Array(N), x, y, k;
+      for (y = 0; y < H; y++) { var row = y * W; for (x = 0; x < W; x++) { if (!m[row + x]) continue; var lo = Math.max(0, x - rr), hi = Math.min(W - 1, x + rr); for (k = lo; k <= hi; k++) a[row + k] = 1; } }
+      for (y = 0; y < H; y++) for (x = 0; x < W; x++) { if (!a[y * W + x]) continue; var lo2 = Math.max(0, y - rr), hi2 = Math.min(H - 1, y + rr); for (k = lo2; k <= hi2; k++) o[k * W + x] = 1; }
+      return o;
+    };
+    var sz = Math.max(W, H), minSide = sz * 0.03, maxD = Math.max(3, Math.round(sz / 60)), out = [], lab = new Int32Array(N);
+    var overlap = function (a, b) { var ix = Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)), iy = Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0)); return ix * iy / Math.min((a.x1 - a.x0) * (a.y1 - a.y0), (b.x1 - b.x0) * (b.y1 - b.y0)); };
+    var steps = [1, 2, 3, 4, 6, 8, 11, 15, 20].filter(function (r) { return r <= maxD; }), found = [];
+    steps.forEach(function (rr) {
+      var m = dilate(wall, rr); lab.fill(0); var id = 0;
+      for (var s0 = 0; s0 < N; s0++) {
+        if (m[s0] || lab[s0]) continue;
+        id++; var q = [s0], n = 0, x0 = W, y0 = H, x1 = 0, y1 = 0, edge = false; lab[s0] = id;
+        while (q.length) { var p = q.pop(), x = p % W, y = (p / W) | 0; n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (x === 0 || y === 0 || x === W - 1 || y === H - 1) edge = true;
+          if (x > 0 && !lab[p - 1] && !m[p - 1]) { lab[p - 1] = id; q.push(p - 1); } if (x < W - 1 && !lab[p + 1] && !m[p + 1]) { lab[p + 1] = id; q.push(p + 1); }
+          if (y > 0 && !lab[p - W] && !m[p - W]) { lab[p - W] = id; q.push(p - W); } if (y < H - 1 && !lab[p + W] && !m[p + W]) { lab[p + W] = id; q.push(p + W); } }
+        if (edge) continue;
+        var fillR = n / ((x1 - x0 + 1) * (y1 - y0 + 1)), bw = x1 - x0 + 1 + 2 * rr, bh = y1 - y0 + 1 + 2 * rr;
+        if (n / N > 0.6 || bw < minSide || bh < minSide || bw / bh > 20 || bh / bw > 20 || fillR < 0.72) continue;
+        found.push({ x0: x0 - rr, y0: y0 - rr, x1: x1 + 1 + rr, y1: y1 + 1 + rr, n: n, rr: rr });
+      }
+    });
+    // 작은 실부터 채택 (문틈으로 이어져 합쳐진 큰 영역·건물 전체는 이미 채택된 실과 겹쳐 제외) · 같은 크기면 얇은 팽창 우선
+    var A = function (o) { return (o.x1 - o.x0) * (o.y1 - o.y0); };
+    found.sort(function (a, b) { return Math.abs(A(a) - A(b)) > 0.1 * Math.min(A(a), A(b)) ? A(a) - A(b) : a.rr - b.rr; });
+    found.forEach(function (f) { if (!out.some(function (o) { return overlap(o, f) > 0.3; })) out.push(f); });
+    // 다른 실 여러 개를 감싸는 큰 영역(건물 전체 등) 제외
+    out = out.filter(function (o) { return out.filter(function (k) { return k !== o && overlap(o, k) > 0.8 && (k.x1 - k.x0) * (k.y1 - k.y0) < (o.x1 - o.x0) * (o.y1 - o.y0); }).length < 2; });
+    return out.map(function (o) { return { x: Math.max(0, o.x0) / P.k, y: Math.max(0, o.y0) / P.k, w: (Math.min(W, o.x1) - Math.max(0, o.x0)) / P.k, h: (Math.min(H, o.y1) - Math.max(0, o.y0)) / P.k }; });
+  }
+  /** 깨끗한 도면(CAD·PDF 출력·대피안내도)인지: 흰 바탕이 대부분이고 중간 밝기(사진 그림자·반사)가 적음 → 자동 생성에 사용 */
+  function isClean(rec) {
+    if (!rec || !rec.img) return false;
+    var P = pixels(rec.img, rec.w, rec.h, 500), d = P.d, n = P.W * P.H, white = 0, mid = 0;
+    for (var i = 0; i < n; i++) { var j = i * 4, g = (d[j] * 299 + d[j + 1] * 587 + d[j + 2] * 114) / 1000; if (g > 225) white++; else if (g > 90) mid++; }
+    return white / n > 0.6 && mid / n < 0.2;
+  }
+  /** 층 도면 전체 → 실 후보 [{box(mm)}] (위→아래, 왼쪽→오른쪽 순) */
+  function autoRooms(code) {
+    var rec = TX.underlay && TX.underlay.get(code); if (!rec) return [];
+    return detectRooms(rec).map(function (b) { return boxWorld(rec, b); }).sort(function (a, b) { return Math.abs(a.y - b.y) > 1500 ? a.y - b.y : a.x - b.x; });
+  }
+
+  TX.autoplan = { autoCrop: autoCrop, detectPins: detectPins, roomAt: roomAt, roomAtWorld: roomAtWorld, pinRooms: pinRooms, detectRooms: detectRooms, autoRooms: autoRooms, isClean: isClean, PINS: PINS };
 })();

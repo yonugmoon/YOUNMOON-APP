@@ -178,5 +178,33 @@
   TX.on('close', close);
   document.addEventListener('keydown', function (e) { if (!ed) return; var t = e.target; if (t && /INPUT|SELECT|TEXTAREA/.test(t.tagName)) return; if (e.key === 'Escape') { close(); } else if ((e.ctrlKey || e.metaKey) && /^z$/i.test(e.key)) { e.preventDefault(); undo(); } });
 
-  TX.roomEdit = { open: open, close: close, pending: pending, toAdmin: toAdmin, overrides: store };
+  /** 2D 도면 배경(ADMIN 층) 벽 자동 인식 → 벽으로 닫힌 실을 ADMIN 실(01_건물층실)로 추가. 이미 실이 있는 자리는 건너뜀 */
+  function wallsToAdmin(code, auto) {
+    code = code || TX.state.floor;
+    if (TX.quick && TX.quick.active && TX.quick.active() && TX.quick.autoWalls) return TX.quick.autoWalls(code);
+    if (!TX.autoplan || !TX.autoplan.autoRooms) return 0;
+    if (auto && TX.autoplan.isClean && !TX.autoplan.isClean(TX.underlay && TX.underlay.get(code))) return 0; // 사진 도면은 버튼으로만
+    var S = TX.adminSync; if (!S || !S.raw) { toast('ADMIN 연결 모듈이 없습니다', 'error'); return 0; }
+    var ov = function (a, b) { var ix = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)), iy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y)); return ix * iy / Math.min(a.w * a.h, b.w * b.h); };
+    var have = (TX.model && TX.model.rooms || []).filter(function (r) { return r.floor === code && !/UNASSIGNED$/.test(r.id) && r.w != null; });
+    var cands = TX.autoplan.autoRooms(code).filter(function (b) { return !have.some(function (q) { return ov(q, b) > 0.3; }); });
+    if (!cands.length) { if (!auto) toast('새로 인식된 실이 없습니다 · 벽이 닫히지 않은 사진 도면은 「간이 현행화 → 실 그리기」로 그려 주세요', 'warn'); return 0; }
+    var t = S.raw(); if (!t || !t.rooms) { toast('ADMIN 자료를 읽지 못했습니다', 'error'); return 0; }
+    var info = t.rooms.find(function (r) { return String(r.층코드).trim() === code; }) || {}, f = TX.floor ? TX.floor(code) : null;
+    if (!confirm('도면의 벽을 인식해 실 ' + cands.length + '개를 찾았습니다.\n' + (f ? f.name : code) + '에 실로 추가해 ADMIN에 저장할까요?\n(저장 전 현재 ADMIN 자료를 백업합니다 · 실 이름은 이후 ADMIN에서 고치세요)')) return 0;
+    var n = 0, used = {}; t.rooms.forEach(function (r) { used[String(r.실코드).trim()] = 1; });
+    var fx = [0, 0];
+    cands.forEach(function (b) {
+      do { n++; } while (used[code + '-A' + (n < 10 ? '0' : '') + n]);
+      var id = code + '-A' + (n < 10 ? '0' : '') + n, corr = Math.max(b.w, b.h) / Math.min(b.w, b.h) > 4; used[id] = 1;
+      t.rooms.push({ 실코드: id, 건물코드: info.건물코드 || '', 건물명: info.건물명 || '', 층코드: code, 층명: info.층명 || (f && f.name) || code, 실명: (corr ? '복도 ' : '실 ') + (n < 10 ? '0' : '') + n, 실유형: corr ? '복도' : '사무실', X: b.x, Y: b.y, W: b.w, H: b.h });
+      fx[0] = Math.max(fx[0], b.x + b.w + 1000); fx[1] = Math.max(fx[1], b.y + b.h + 1000);
+    });
+    (t.maps || []).forEach(function (row) { if (String(row.층코드).trim() !== code) return; if (+row.도면너비 < fx[0]) row.도면너비 = fx[0]; if (+row.도면높이 < fx[1]) row.도면높이 = fx[1]; });
+    var go = function () { S.push(t, '벽 인식 실 저장 중…', { autoApply: true, keepQuick: true, onDone: function (ok) { if (ok) toast('벽을 인식한 실 ' + cands.length + '개를 ADMIN에 추가했습니다 · 2D 도면에서 벽을 끌어 크기를 다듬을 수 있습니다', 'success'); } }); };
+    (S.backup ? S.backup('벽 인식 실 추가 전') : Promise.resolve()).then(go, go);
+    return cands.length;
+  }
+
+  TX.roomEdit = { open: open, close: close, pending: pending, toAdmin: toAdmin, overrides: store, wallsToAdmin: wallsToAdmin };
 })();

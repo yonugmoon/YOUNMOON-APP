@@ -55,3 +55,7 @@
   .tx-pp-form { grid-template-columns: 1fr 1fr; }
   .tx-rp-map { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+.tx-qk-easy { margin: 0 0 8px; padding: 8px 10px 8px 28px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; font-size: 12.5px; line-height: 1.7; color: #1e3a8a; }
+.tx-qk-easy b { color: #1d4ed8; }
+.tx-qk-walls { margin: 0 0 10px; border-style: solid; border-color: #86efac; background: #f0fdf4; }
+.tx-qk-walls b { color: #166534; }

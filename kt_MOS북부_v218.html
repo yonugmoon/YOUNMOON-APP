@@ -1940,6 +1940,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         {name:"동축케이블 꼬임등에 의한 케이블 변형 여부 확인", std:"변형 없음", hasValue:X},
         {name:"전력선과의 이격거리 확인", std:"이격거리 준수", hasValue:X},
         {name:"접지저항 측정", std:"10Ω 이하", hasValue:V, unit:"Ω"},
+        {name:"(추가) 습도 및 온도 조절을 위한 환기 상태 확인", std:"환기 정상, 온도 18~27℃, 습도 40~60%RH", hasValue:V, unit:"", fields:[{k:"온도",u:"℃"},{k:"습도",u:"%RH"}]},
+        {name:"(추가) 설비 설치 공간의 조명설비 동작 여부 확인", std:"동작 정상, 300lx 이상", hasValue:V, unit:"lx"},
       ]},
       {id:"c2", name:"배관 설비", items:[
         {name:"외관 상태 점검(오염, 부식, 손상, 파손 등)", std:"이상 없음", hasValue:X},
@@ -1947,6 +1949,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         {name:"배관 및 트레이 상태(수평, 수직 등) 확인", std:"수평·수직 유지", hasValue:X},
         {name:"내화 충전재 적정 여부 확인(트레이, 배관 등)", std:"충전재 적정", hasValue:X},
         {name:"트레이 접지 상태 확인", std:"접지 이상 없음", hasValue:X},
+        {name:"(추가) 습도 및 온도 조절을 위한 환기 상태 확인", std:"환기 정상, 온도 18~27℃, 습도 40~60%RH", hasValue:V, unit:"", fields:[{k:"온도",u:"℃"},{k:"습도",u:"%RH"}]},
+        {name:"(추가) 설비 설치 공간의 조명설비 동작 여부 확인", std:"동작 정상, 300lx 이상", hasValue:V, unit:"lx"},
       ]},
       {id:"c3", name:"국선인입 설비", items:[
         {name:"외관 상태 점검(오염, 부식, 손상, 파손 등)", std:"이상 없음", hasValue:X},
@@ -5526,7 +5530,10 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const nrm = s => String(s||"").replace(/\s+/g,"").trim();
     const cats = ENV_DEDUP_CATS.map(nm => insp.categories.find(c=>nrm(c.name)===nrm(nm))).filter(Boolean);
     if(cats.length < 2) return false;                 // 대상 설비가 2종 미만이면 중복 없음
-    const targets = ENV_DEDUP_ITEMS.map(nrm);
+    const base = s => nrm(s).replace(/^\(추가\)/,"");
+    // 같은 측정 항목으로 보는 이름 묶음 (성능: 설치 환경 확인(습도, 온도) / 유지보수: 습도 및 온도 조절을 위한 환기 상태 확인)
+    const SAME = [["설치 환경 확인(습도, 온도)","습도 및 온도 조절을 위한 환기 상태 확인"],["설비 설치 공간의 조명설비 동작 여부 확인"]].map(g=>g.map(nrm));
+    const targets = SAME;
     // 실제 '측정값'이 입력됐는지 (판정 적합/부적합만으로는 측정으로 보지 않음)
     const hasVal = it => {
       if(!it) return false;
@@ -5541,7 +5548,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         (cat.locations||[]).forEach(loc=>{
           const key = nrm(loc.name);
           if(!key) return;                            // 이름 없는 기본위치는 제외
-          const it = (loc.items||[]).find(x=>nrm(x.name)===target);
+          const it = (loc.items||[]).find(x=>target.indexOf(base(x.name))>=0);
           if(it) (groups[key] = groups[key] || []).push(it);
         });
       });

@@ -231,3 +231,7 @@ TwinX.ui = { root, toolbar, viewport, view2d, view3d, floorRail, inspector, stat
 - 76-roomedit `TwinX.roomEdit = {open, close, pending, toAdmin, overrides}`: 2D 에서 실 선택 → 손잡이 8개(크기)·✥(이동).
   초안 실 = `TX.quick.setRoomGeom(id, g)`(③ 단계에서는 패널 편집기 사용), ADMIN 실 = localStorage `twinx_room_ov_v1` 보정(모델 훅으로 2D·3D 반영)
   → 「ADMIN에 저장」: adminSync.raw 의 01_건물층실 X·Y·W·H, 02_설비마스터 X·Y, 05_도면매핑 범위 갱신 → 백업 후 push(autoApply), 성공 시 보정 비움.
+
+## v3.4 — 2D 실 크기 마우스 직접 조절
+- 76-roomedit: 2D 도면에서 실의 변/모서리에 마우스를 올리면 커서가 ↔ ↕ ⤡ 로 바뀌고, 실을 먼저 선택하지 않아도 바로 끌어서 크기 조절(캡처 단계 pointerdown). 실 내부 드래그는 기존대로 화면 이동.
+- 보정 캘리브레이션·벽 그리기·빠른등록 편집 중에는 비활성.

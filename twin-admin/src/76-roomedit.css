@@ -9,3 +9,10 @@
 .tx-re-bar button.pri { background: #3e63db; border-color: #3e63db; }
 .tx-cad-wrap:has(~ .tx-re-svg) .tx-cad-tip, .tx-view-2d:has(.tx-re-svg) .tx-cad-tip { display: none !important; }
 @media (max-width: 760px) { .tx-re-bar span { display: none; } }
+
+/* 실 벽 위 마우스: 크기 조절 화살표 */
+[data-re-edge="ew"], [data-re-edge="ew"] * { cursor: ew-resize !important; }
+[data-re-edge="ns"], [data-re-edge="ns"] * { cursor: ns-resize !important; }
+[data-re-edge="nwse"], [data-re-edge="nwse"] * { cursor: nwse-resize !important; }
+[data-re-edge="nesw"], [data-re-edge="nesw"] * { cursor: nesw-resize !important; }
+[data-re-edge] .tx-cad-tip { display: none !important; }

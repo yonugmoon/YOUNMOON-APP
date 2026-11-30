@@ -7202,6 +7202,13 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
 .tx-cad-wrap:has(~ .tx-re-svg) .tx-cad-tip, .tx-view-2d:has(.tx-re-svg) .tx-cad-tip { display: none !important; }
 @media (max-width: 760px) { .tx-re-bar span { display: none; } }
 
+/* 실 벽 위 마우스: 크기 조절 화살표 */
+[data-re-edge="ew"], [data-re-edge="ew"] * { cursor: ew-resize !important; }
+[data-re-edge="ns"], [data-re-edge="ns"] * { cursor: ns-resize !important; }
+[data-re-edge="nwse"], [data-re-edge="nwse"] * { cursor: nwse-resize !important; }
+[data-re-edge="nesw"], [data-re-edge="nesw"] * { cursor: nesw-resize !important; }
+[data-re-edge] .tx-cad-tip { display: none !important; }
+
 </style>
 <script id="twinx-three">if(!window.THREE){
 /**
@@ -17977,9 +17984,11 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
   function snap(v, e) { var k = e && e.altKey ? 10 : 100; return Math.round(v / k) * k; }
   function down(e) {
     var t = e.target.closest && e.target.closest('[data-h]'); if (!t || e.button !== 0) return;
-    e.stopPropagation(); e.preventDefault();
+    e.stopPropagation(); e.preventDefault(); startDrag(t.getAttribute('data-h'), e);
+  }
+  function startDrag(h, e) {
     var r = room(); if (!r) return;
-    ed.drag = { h: t.getAttribute('data-h'), s0: TX.cad2d.screenToMm(e.clientX, e.clientY), c0: [e.clientX, e.clientY], r0: { x: r.x, y: r.y, w: r.w, h: r.h }, g: { x: r.x, y: r.y, w: r.w, h: r.h }, moved: false };
+    ed.drag = { h: h, s0: TX.cad2d.screenToMm(e.clientX, e.clientY), c0: [e.clientX, e.clientY], r0: { x: r.x, y: r.y, w: r.w, h: r.h }, g: { x: r.x, y: r.y, w: r.w, h: r.h }, moved: false };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
   }
   function move(e) {
@@ -18036,7 +18045,46 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
     else if (a === 'admin') toAdmin();
     else if (a === 'reset') { if (confirm('이 PC에 저장한 실 크기 보정을 모두 지울까요? (ADMIN 값으로 돌아갑니다)')) { saveStore({ rooms: {}, assets: {} }); if (TX.data && TX.data.refresh) TX.data.refresh(true); else TX.setModel(TX.model); paintBar(); } }
   }
-  TX.on('state', function (p) {
+  /* 실 벽(가장자리·모서리)에 마우스를 올리면 크기 조절 화살표 → 바로 끌어서 조절 (실을 먼저 고를 필요 없음) */
+  function blocked() { var h = host(); return !h || !TX.state.open || !(TX.state.view === '2d' || TX.state.view === 'split') || h.classList.contains('tx-wb-calib') || document.querySelector('.tx-wb-gbar') || document.querySelector('.tx-qk-edsvg') || (ed && ed.drag); }
+  function hitEdge(e) {
+    if (blocked() || !TX.cad2d || !TX.cad2d.screenToMm) return null;
+    var p = TX.cad2d.screenToMm(e.clientX, e.clientY), q = TX.cad2d.screenToMm(e.clientX + 7, e.clientY); if (!p || !q) return null;
+    var tol = Math.abs(q.x - p.x), best = null;
+    (TX.model && TX.model.rooms || []).forEach(function (r) {
+      if (r.floor !== TX.state.floor || /UNASSIGNED$/.test(r.id) || r.w == null) return;
+      if (p.x < r.x - tol || p.x > r.x + r.w + tol || p.y < r.y - tol || p.y > r.y + r.h + tol) return;
+      var dN = Math.abs(p.y - r.y), dS = Math.abs(p.y - (r.y + r.h)), dW = Math.abs(p.x - r.x), dE = Math.abs(p.x - (r.x + r.w)), h = '';
+      if (dN <= tol) h += 'n'; else if (dS <= tol) h += 's';
+      if (dW <= tol) h += 'w'; else if (dE <= tol) h += 'e';
+      if (!h) return;
+      var d = Math.min(h.indexOf('n') >= 0 ? dN : 1e9, h.indexOf('s') >= 0 ? dS : 1e9, h.indexOf('w') >= 0 ? dW : 1e9, h.indexOf('e') >= 0 ? dE : 1e9);
+      if (!best || d < best.d - 1 || (Math.abs(d - best.d) <= 1 && r.w * r.h < best.r.w * best.r.h)) best = { r: r, h: h, d: d };
+    });
+    return best;
+  }
+  var CUR = { n: 'ns', s: 'ns', e: 'ew', w: 'ew', nw: 'nwse', se: 'nwse', ne: 'nesw', sw: 'nesw' }, hovered = null;
+  function bindHost() {
+    var h = host(); if (!h || h._reBound) return; h._reBound = true;
+    h.addEventListener('pointermove', function (e) {
+      if (e.buttons) return;
+      var hit = hitEdge(e), c = hit ? CUR[hit.h] : '';
+      if ((h.getAttribute('data-re-edge') || '') !== c) { if (c) h.setAttribute('data-re-edge', c); else h.removeAttribute('data-re-edge'); }
+      hovered = hit;
+    }, true);
+    h.addEventListener('pointerleave', function () { h.removeAttribute('data-re-edge'); hovered = null; });
+    h.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || (ed && ed.svg.contains(e.target))) return;
+      var hit = hitEdge(e); if (!hit) return;
+      e.stopPropagation(); e.preventDefault();
+      if (!ed || ed.id !== hit.r.id) { open(hit.r.id); if (TX.state.room !== hit.r.id) TX.setState({ room: hit.r.id }); }
+      if (ed) startDrag(hit.h, e);
+    }, true);
+  }
+  TX.on('open', function () { setTimeout(bindHost, 0); });
+  TX.on('ui-ready', function () { setTimeout(bindHost, 0); });
+  setTimeout(bindHost, 0);
+  TX.on('state', function (p) { bindHost();
     var ch = (p && p.changed) || [];
     if (ch.indexOf('room') >= 0) { if (TX.state.room && (TX.state.view === '2d' || TX.state.view === 'split')) open(TX.state.room); else close(); }
     if (ch.indexOf('view') >= 0 || ch.indexOf('floor') >= 0) { if (ed && (TX.state.view === '3d' || TX.state.view === 'topo')) close(); }

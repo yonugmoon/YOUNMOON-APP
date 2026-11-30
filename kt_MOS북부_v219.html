@@ -5475,6 +5475,26 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     if(typeof insp.lastDetailLocation === "undefined") insp.lastDetailLocation = "";
     if(!insp.inspType) insp.inspType = "성능";
     if(!insp.siteStructure) insp.siteStructure = { buildings: [] };
+    /* v219: 유지보수 점검 — 케이블·배관에 (추가) 환기(온습도)·조명(lx) 측정 항목이 없으면 넣는다 (v218 이전에 만든 점검 포함)
+       케이블은 접지저항 측정 바로 아래, 배관은 맨 끝. 이미 있으면(이름 기준) 그대로 둔다. */
+    if(insp.inspType === "유지보수" || insp.inspType === "유지보수2"){
+      const _nrm = s => String(s||"").replace(/\s+/g,"");
+      const _MK = ()=>[
+        {name:"(추가) 습도 및 온도 조절을 위한 환기 상태 확인", std:"환기 정상, 온도 18~27℃, 습도 40~60%RH", hasValue:true, unit:"", fields:[{k:"온도",u:"℃"},{k:"습도",u:"%RH"}]},
+        {name:"(추가) 설비 설치 공간의 조명설비 동작 여부 확인", std:"동작 정상, 300lx 이상", hasValue:true, unit:"lx"}];
+      insp.categories.forEach(cat=>{
+        const isCable = cat.id==="c1" || _nrm(cat.name)==="케이블설비", isPipe = cat.id==="c2" || _nrm(cat.name)==="배관설비";
+        if(!isCable && !isPipe) return;
+        (cat.locations||[]).forEach(loc=>{
+          if(!Array.isArray(loc.items)) loc.items=[];
+          const have = new Set(loc.items.map(it=>_nrm(it.name)));
+          const add = _MK().filter(t=>!have.has(_nrm(t.name))).map(t=>({ id:uid(), name:t.name, std:t.std, hasValue:true, unit:t.unit, fields:t.fields, result:"", value:"", vals:{}, note:"", photos:[] }));
+          if(!add.length) return;
+          const gi = isCable ? loc.items.findIndex(it=>/접지저항/.test(it.name||"")) : -1;
+          if(gi>=0) loc.items.splice(gi+1, 0, ...add); else loc.items.push(...add);
+        });
+      });
+    }
     // 성능점검: 케이블·배관·단자함 환경 항목 명칭 변경 (기존 점검 데이터 반영)
     // 유지보수점검은 공식 점검표 표기이므로 건드리지 않는다.
     if(insp.inspType !== "유지보수" && insp.inspType !== "유지보수2"){

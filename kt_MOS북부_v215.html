@@ -12942,14 +12942,18 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           try{
             const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
             if(!w || !h){ resolve(null); return; }
-            // 사진 틀(가로:세로)과 비율이 다르면 사진 전체가 보이게 흰 여백을 둬서 틀 비율에 맞춘다 (찌그러짐 방지, E-03)
-            let W = w, H = h, dx = 0, dy = 0;
-            if(ratio && Math.abs(w/h - ratio)/ratio > 0.03){ if(w/h > ratio){ H = Math.round(w/ratio); dy = Math.round((H-h)/2); } else { W = Math.round(h*ratio); dx = Math.round((W-w)/2); } }
+            // 사진 틀(가로:세로)에 꽉 차게 — 찌그러뜨리지 않고 남는 부분만 잘라낸다 (모든 사진이 같은 크기로 보이게)
+            //  · 세로로 긴 사진: 위쪽을 잘라 아래쪽 사진 정보표(국소명·설비명 등)는 그대로 둔다
+            //  · 가로로 넓은 사진: 오른쪽을 잘라 왼쪽 아래 정보표는 그대로 둔다
+            let sx = 0, sy = 0, sw = w, sh = h;
+            if(ratio && Math.abs(w/h - ratio)/ratio > 0.01){ if(w/h > ratio){ sw = Math.round(h*ratio); } else { sh = Math.round(w/ratio); sy = h - sh; } }
+            const k = Math.min(1, 1400/Math.max(sw, sh));
+            const W = Math.max(1, Math.round(sw*k)), H = Math.max(1, Math.round(sh*k));
             const cv = document.createElement("canvas");
             cv.width = W; cv.height = H;
             const ctx = cv.getContext("2d");
-            ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0,0,W,H);  // 투명 PNG 대비 + 여백
-            ctx.drawImage(img, dx, dy, w, h);
+            ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0,0,W,H);  // 투명 PNG 대비
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
             resolve(cv.toDataURL("image/jpeg", 0.85));
           }catch(e){ resolve(null); }
         };

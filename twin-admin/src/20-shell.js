@@ -184,7 +184,7 @@
     var L = [['tray', 'tray', '케이블 트레이', '#94a3b8'], ['links', 'links', '결선', C.LINK.data.css], ['thermal', 'thermo', '열화상', C.GRADE.ORANGE.css], ['ground', 'ground', '접지 경고', C.LINK.ground.css], ['measure', 'clip', '실측 배지', '#3e63db'], ['tagDetail', 'tag', '설비 상세 라벨', '#cbd5e1'], ['gradeAdmin', 'clip', 'ADMIN 상태 기준 색', '#10b981']];
     return '<div class="tx-chips">' + L.map(function (l) {
       return '<button type="button" class="tx-chip" data-layer="' + l[0] + '" style="--tx-chip:' + l[3] + '">' + ic(l[1], 15) + '<span>' + l[2] + '</span></button>';
-    }).join('') + '</div><p class="tx-pop-note">' + ic('info', 13) + '실측 배지는 ADMIN 정기점검 실측 자료 기준입니다 (센서 자동 수집 아님). 상태 색 기본값은 <b>측정 판정 반영</b>(주의 측정 → 관찰)이며, 「ADMIN 상태 기준 색」을 켜면 ADMIN 화면과 같은 등록 상태 색만 씁니다.</p>';
+    }).join('') + '</div><p class="tx-pop-note">' + ic('info', 13) + '실측 배지는 ' + (window.TWINX_STANDALONE ? '점검앱' : 'ADMIN') + ' 정기점검 실측 자료 기준입니다 (센서 자동 수집 아님). 상태 색 기본값은 <b>측정 판정 반영</b>(주의 측정 → 관찰)이며, 「ADMIN 상태 기준 색」을 켜면 ADMIN 화면과 같은 등록 상태 색만 씁니다.</p>';
   }
   function bodyCamera() {
     var B = [['iso', 'iso', '아이소'], ['front', 'front', '정면'], ['top', 'top', '평면'], ['reset', 'reset', '초기화'], ['focus', 'focus', '선택 설비로']];
@@ -777,7 +777,7 @@
         var std = x.std && C.STD[x.std];
         return '<li style="--tx-j:' + judgeCss(x.judge) + '"><span class="tx-meas-l">' + (std ? '<i class="tx-std">' + esc(std) + '</i>' : '') + '<b>' + esc(x.item || '-') + '</b>' + (x.date ? '<small>' + esc(x.date) + '</small>' : '') + '</span>' +
           '<span class="tx-meas-r"><b>' + esc(x.value == null ? '-' : x.value) + (x.unit ? '<u>' + esc(x.unit) + '</u>' : '') + '</b><em>' + judgeName(x.judge) + '</em></span></li>';
-      }).join('') + '</ul><p class="tx-src-note">ADMIN 정기점검 실측 자료 · 기술기준 판정 (자동 수집 아님)</p>';
+      }).join('') + '</ul><p class="tx-src-note">' + (window.TWINX_STANDALONE ? '점검앱' : 'ADMIN') + ' 정기점검 실측 자료 · 기술기준 판정 (자동 수집 아님)</p>';
     } else h += '<p class="tx-empty-line">등록된 정기점검 실측 자료가 없습니다</p>';
     h += '</div>';
 

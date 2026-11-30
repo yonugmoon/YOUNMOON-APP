@@ -13,7 +13,7 @@
   if (!TX || TX.tools) return;
   var U = TX.util, esc = U.esc, PK = 'twinx_tools_pending_v1', AK = 'twinx_tools_assign_v1';
   function toast(m, k) { TX.emit('toast', { msg: m, kind: k || 'info' }); }
-  function quick() { return !!(TX.quick && TX.quick.active && TX.quick.active()); }
+  function quick() { return !!(window.TWINX_STANDALONE || (TX.quick && TX.quick.active && TX.quick.active())); } // 단독판은 항상 이 PC 초안 (ADMIN 저장 없음)
   function code() { return TX.state.floor; }
   function host() { return TX.ui && TX.ui.view2d; }
   function vp() { return TX.ui && TX.ui.root && TX.ui.root.querySelector('.tx-viewport'); }
@@ -419,6 +419,7 @@
   /* Esc: 그리던 도구 끝내기 → 설비 패널 닫기 → 도구 리본 닫기 (뷰어가 바로 닫히지 않게) */
   (TX.escHooks = TX.escHooks || []).push(function (e) {
     if (!TX.state.open) return false;
+    if (TX.report2 && TX.report2.active && TX.report2.active()) { var md = document.querySelector('.tx-rp-modal'); if (md) md.remove(); else TX.report2.close(); return true; } // 대시보드 창 먼저 닫기
     if (tool) { stopTool(); return true; }
     var gb = document.querySelector('.tx-wb-gbar [data-gb="off"]'); if (gb) { gb.click(); return true; } // 문·트레이·라이저 지정 중지
     var cc = document.querySelector('[data-wb="calcancel"]'); if (cc) { cc.click(); return true; } // 2점 맞춤 취소

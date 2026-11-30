@@ -183,7 +183,7 @@
   /** 2D 도면 배경(ADMIN 층) 벽 자동 인식 → 벽으로 닫힌 실을 ADMIN 실(01_건물층실)로 추가. 이미 실이 있는 자리는 건너뜀 */
   function wallsToAdmin(code, auto) {
     code = code || TX.state.floor;
-    if (TX.quick && TX.quick.active && TX.quick.active() && TX.quick.autoWalls) return TX.quick.autoWalls(code);
+    if (TX.quick && TX.quick.autoWalls && (window.TWINX_STANDALONE || (TX.quick.active && TX.quick.active()))) return TX.quick.autoWalls(code);
     if (!TX.autoplan || !TX.autoplan.autoRooms) return 0;
     if (auto && TX.autoplan.isClean && !TX.autoplan.isClean(TX.underlay && TX.underlay.get(code))) return 0; // 사진 도면은 버튼으로만
     var S = TX.adminSync; if (!S || !S.raw) { toast('ADMIN 연결 모듈이 없습니다', 'error'); return 0; }

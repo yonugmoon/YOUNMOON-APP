@@ -221,7 +221,7 @@
     r3.push(card('tx-rp-r3', '점검 적합성 · 처리 퍼널', d.rows.length + '건 대상 → 유효 → 양호 → 연결 → 조치', '<span class="tx-rp-chip">5단계</span>', '<div class="tx-rp-fun">' + fn.map(function (f, i) { var w = Math.max(46, 100 * f[2] / fmx); return '<div><span>' + (i === 4 ? (d.bad.length ? f1(pct(d.done, d.bad.length)) + '%' : '—') : f1(pct(f[2], fmx)) + '%') + '</span><b style="width:' + w + '%;background:' + PAL[i % PAL.length] + '">' + esc(f[0]) + ' ' + esc(f[1]) + '</b></div>'; }).join('') + '</div>' + (withPhoto || d.badAssets.length ? '<small class="tx-rp-foot">불량 설비 증빙 사진 ' + withPhoto + '/' + d.badAssets.length + '대</small>' : '')));
     if (d.items.length) o.push(itemTableCard(d.items));
     o.push('<div class="tx-rp-row3" style="--n:' + r3.length + '">' + r3.join('') + '</div>');
-    return '<div class="tx-rp-body"><div class="tx-rp-bento">' + o.join('') + '</div><p class="tx-rp-src">출처: 트윈에 등록된 점검 측정 자료(점검 결과서·ADMIN 측정) · 실시간 센서 값 아님 · 마지막 집계 ' + ymd(new Date()) + '</p></div>';
+    return '<div class="tx-rp-body"><div class="tx-rp-bento">' + o.join('') + '</div><p class="tx-rp-src">출처: 트윈에 등록된 점검 측정 자료(점검 결과서·측정 엑셀) · 실시간 센서 값 아님 · 마지막 집계 ' + ymd(new Date()) + '</p></div>';
   }
 
   /* ================= 측정 항목별 (점검앱 대시보드 방식: 통합 표 · 항목별 카드) ================= */
@@ -522,6 +522,14 @@
     b.type = 'button'; b.title = '점검 결과 대시보드: 적합률·불량·측정목록·현장 증빙 (점검 결과서 기준)'; b.setAttribute('aria-pressed', 'false');
     b.addEventListener('click', function (e) { e.stopPropagation(); if (OV.active()) OV.close(); else OV.open(); });
     var ds = g.querySelector('.tx-dash-btn'); g.insertBefore(b, ds ? ds.nextSibling : g.firstChild);
+    if (window.TWINX_STANDALONE) { // 단독판: 「대시보드」 · 「측정목록」 바로가기
+      var lb = b.querySelector('.tx-tbtn-lbl'); if (lb) lb.textContent = '대시보드';
+      b.onclick = null; b.addEventListener('click', function (e) { e.stopImmediatePropagation(); if (OV.active() && OV.view() === 1) OV.close(); else { OV.open(1); OV.setView(1); } paintBtn(); }, true);
+      var b2 = U.el('button', 'tx-tbtn tx-rp-lbtn', '<svg class="tx-ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="tx-tbtn-lbl">측정목록</span>');
+      b2.type = 'button'; b2.title = '점검앱 측정 데이터 목록 (점검 결과서 기준)';
+      b2.addEventListener('click', function (e) { e.stopPropagation(); if (OV.active() && OV.view() === 2) OV.close(); else { OV.open(2); OV.setView(2); } });
+      g.insertBefore(b2, b.nextSibling);
+    }
   }
   TX.on('ui-ready', mountBtn); TX.on('open', function () { setTimeout(mountBtn, 0); });
   TX.on('model', function () { if (OV.active()) OV.render(); });

@@ -571,7 +571,7 @@
     var t = R.tables[R.ti], head = t ? t.rows[R.hi] || [] : [], ok = R.rows.filter(function (o) { return o.ok; }).length, iss = R.rows.filter(function (o) { return o.issues.length; }).length, mt = R.rows.filter(function (o) { return o.ok && o.asset; }).length;
     var M = TX.model, opts = function (sel) { return '<option value="">—</option>' + (M ? M.assets.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === sel ? ' selected' : '') + '>' + esc(short(a.name, 24) + ' · ' + a.id) + '</option>'; }).join('') : ''); };
     var h = '<div class="tx-wb-dlg tx-rp-dlg" role="dialog" aria-modal="true" aria-label="점검 결과서 변환">' +
-      '<div class="tx-wb-hd"><div><small>점검 결과서(워드·PDF·엑셀) → ADMIN 측정 엑셀 · 대시보드 연계</small><b>' + (R.file ? esc(R.file.name) : '점검 결과서 변환') + '</b></div><button type="button" class="tx-wb-x" data-r="close" aria-label="닫기">✕</button></div>' +
+      '<div class="tx-wb-hd"><div><small>점검 결과서(워드·PDF·엑셀) → ' + (window.TWINX_STANDALONE ? '대시보드 · 측정목록 · 도면 설비 연계' : 'ADMIN 측정 엑셀 · 대시보드 연계') + '</small><b>' + (R.file ? esc(R.file.name) : '점검 결과서 변환') + '</b></div><button type="button" class="tx-wb-x" data-r="close" aria-label="닫기">✕</button></div>' +
       '<div class="tx-wb-body">' +
       '<ol class="tx-rp-flow"><li class="' + (R.file ? 'ok' : 'on') + '">① 파일 읽기</li><li class="' + (R.file ? 'on' : '') + '">② 열 맞춤</li><li class="' + (R.rows.length ? 'on' : '') + '">③ 검증·설비 연결</li><li>④ 측정 엑셀 → ADMIN 등록</li></ol>';
     if (!R.file) {
@@ -592,7 +592,7 @@
         }).join('') + '</tbody></table>' + (R.rows.length > 200 ? '<p class="tx-wb-help">앞 200행만 표시 (내보내기는 전체)</p>' : '') + '</div>' +
         '<p class="tx-wb-help">추정값을 채우지 않습니다: 숫자가 아닌 측정값·측정 항목이 없는 행은 제외되고 「변환검증」 시트에 사유가 남습니다. 판정이 비어 있으면 「해당없음」으로 등록됩니다.</p>';
     }
-    h += '</div><div class="tx-wb-ft"><div class="tx-wb-ft-l"><small>ADMIN 측정 엑셀 등록은 기존 측정자료를 교체합니다 (등록 전 확인창에서 점검일 선택)</small></div><div>' +
+    h += '</div><div class="tx-wb-ft"><div class="tx-wb-ft-l"><small>' + (window.TWINX_STANDALONE ? '「트윈에 반영」을 누르면 대시보드·측정목록·도면에 바로 표시됩니다' : 'ADMIN 측정 엑셀 등록은 기존 측정자료를 교체합니다 (등록 전 확인창에서 점검일 선택)') + '</small></div><div>' +
       '<button type="button" class="tx-wb-btn" data-r="xlsx"' + (ok ? '' : ' disabled') + '>측정 엑셀 저장</button>' + (window.TWINX_STANDALONE ? '<button type="button" class="tx-wb-btn tx-wb-pri" data-r="twin"' + (ok ? '' : ' disabled') + '>트윈에 결과 적용</button>' : '<button type="button" class="tx-wb-btn tx-wb-pri" data-r="admin"' + (ok ? '' : ' disabled') + '>ADMIN 측정 등록으로 보내기</button>') + '</div></div></div>';
     rp.innerHTML = h;
   }
@@ -722,7 +722,7 @@
   /* ================= 메뉴 연결 ================= */
   function injectMenu() {
     var m = document.querySelector('.tx-wb-menu'); if (!m || m.querySelector('[data-pp]')) return;
-    [['diag', '라이저도 · 개통도', '현행화 자료로 층별 간선·연결 계통을 자동 작도 (SVG·PNG)'], ['report', '점검 결과서 변환', '워드·PDF·엑셀 결과서 → ADMIN 측정 엑셀 · 설비 연결']].forEach(function (it) {
+    [['diag', '라이저도 · 개통도', '현행화 자료로 층별 간선·연결 계통을 자동 작도 (SVG·PNG)'], ['report', '점검 결과서 변환', window.TWINX_STANDALONE ? '워드·PDF·엑셀 결과서 → 대시보드·측정목록·도면 설비 연결' : '워드·PDF·엑셀 결과서 → ADMIN 측정 엑셀 · 설비 연결']].forEach(function (it) {
       var b = U.el('button', '', '<b>' + it[1] + '</b><small>' + it[2] + '</small>'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.setAttribute('data-pp', it[0]);
       b.addEventListener('click', function (e) { e.stopPropagation(); m.remove(); var t = document.querySelector('[data-act="wb-menu"]'); if (t) t.setAttribute('aria-expanded', 'false'); if (it[0] === 'diag') openDiagrams(); else openReport(); });
       m.appendChild(b);

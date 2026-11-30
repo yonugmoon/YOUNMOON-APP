@@ -8558,7 +8558,7 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
     var L = [['tray', 'tray', '케이블 트레이', '#94a3b8'], ['links', 'links', '결선', C.LINK.data.css], ['thermal', 'thermo', '열화상', C.GRADE.ORANGE.css], ['ground', 'ground', '접지 경고', C.LINK.ground.css], ['measure', 'clip', '실측 배지', '#3e63db'], ['tagDetail', 'tag', '설비 상세 라벨', '#cbd5e1'], ['gradeAdmin', 'clip', 'ADMIN 상태 기준 색', '#10b981']];
     return '<div class="tx-chips">' + L.map(function (l) {
       return '<button type="button" class="tx-chip" data-layer="' + l[0] + '" style="--tx-chip:' + l[3] + '">' + ic(l[1], 15) + '<span>' + l[2] + '</span></button>';
-    }).join('') + '</div><p class="tx-pop-note">' + ic('info', 13) + '실측 배지는 ADMIN 정기점검 실측 자료 기준입니다 (센서 자동 수집 아님). 상태 색 기본값은 <b>측정 판정 반영</b>(주의 측정 → 관찰)이며, 「ADMIN 상태 기준 색」을 켜면 ADMIN 화면과 같은 등록 상태 색만 씁니다.</p>';
+    }).join('') + '</div><p class="tx-pop-note">' + ic('info', 13) + '실측 배지는 ' + (window.TWINX_STANDALONE ? '점검앱' : 'ADMIN') + ' 정기점검 실측 자료 기준입니다 (센서 자동 수집 아님). 상태 색 기본값은 <b>측정 판정 반영</b>(주의 측정 → 관찰)이며, 「ADMIN 상태 기준 색」을 켜면 ADMIN 화면과 같은 등록 상태 색만 씁니다.</p>';
   }
   function bodyCamera() {
     var B = [['iso', 'iso', '아이소'], ['front', 'front', '정면'], ['top', 'top', '평면'], ['reset', 'reset', '초기화'], ['focus', 'focus', '선택 설비로']];
@@ -9151,7 +9151,7 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
         var std = x.std && C.STD[x.std];
         return '<li style="--tx-j:' + judgeCss(x.judge) + '"><span class="tx-meas-l">' + (std ? '<i class="tx-std">' + esc(std) + '</i>' : '') + '<b>' + esc(x.item || '-') + '</b>' + (x.date ? '<small>' + esc(x.date) + '</small>' : '') + '</span>' +
           '<span class="tx-meas-r"><b>' + esc(x.value == null ? '-' : x.value) + (x.unit ? '<u>' + esc(x.unit) + '</u>' : '') + '</b><em>' + judgeName(x.judge) + '</em></span></li>';
-      }).join('') + '</ul><p class="tx-src-note">ADMIN 정기점검 실측 자료 · 기술기준 판정 (자동 수집 아님)</p>';
+      }).join('') + '</ul><p class="tx-src-note">' + (window.TWINX_STANDALONE ? '점검앱' : 'ADMIN') + ' 정기점검 실측 자료 · 기술기준 판정 (자동 수집 아님)</p>';
     } else h += '<p class="tx-empty-line">등록된 정기점검 실측 자료가 없습니다</p>';
     h += '</div>';
 
@@ -10366,7 +10366,7 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
 
     /* ---- 주기 ---- */
     var lastM = ''; (M.measurements || []).forEach(function (m) { if (m.date && String(m.date) > lastM) lastM = String(m.date); });
-    var notes = ['※ 본 도면은 ADMIN 설비 DB(설비·실·연결관계)에서 자동 생성되며 3D 뷰와 동일 좌표계(mm)를 사용함.',
+    var notes = [(window.TWINX_STANDALONE ? '※ 본 도면은 이 PC에 등록한 설비·실·연결 자료에서' : '※ 본 도면은 ADMIN 설비 DB(설비·실·연결관계)에서') + ' 자동 생성되며 3D 뷰와 동일 좌표계(mm)를 사용함.',
       '※ 치수 단위 mm · 케이블트레이/라이저/결선 경로는 실 배치 기반 추정 경로임 · 통신실 이중마루 600×600.',
       '※ 측정값은 정기점검 실측 자료(자동 수집 아님)' + (lastM ? ' · 최근 점검일 ' + lastM : '') + '.'];
     var nmax = tbx - 70 - LM;
@@ -13864,7 +13864,7 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
     });
     var rooms = D.rooms.map(function (r) { var f = D.floors.find(function (q) { return q.code === r.floor; }); return { id: r.id, floor: r.floor, building: f ? f.building : '', name: r.name, type: TYPE_OF[r.kind] || 'office', x: r.x, y: r.y, w: r.w, h: r.h, measures: [], raw: { 실유형: r.kind } }; });
     // 점검 결과(측정) → 설비·실에 연결, 판정으로 상태 색 결정
-    var MS = (D.measurements || []).map(function (m) { return { id: m.id, item: m.item, value: m.value, unit: m.unit, std: m.std || null, judge: m.judge, warn: !!m.warn, date: m.date, crit: m.crit, assetId: m.assetId || null, roomId: m.roomId || null, match: m.assetId ? 'explicit' : m.roomId ? 'room' : 'none', source: 'report', raw: m.raw || m }; });
+    var MS = (D.measurements || []).map(function (m) { return { id: m.id, item: m.item, value: m.value, unit: m.unit, std: m.std || null, judge: m.judge, warn: !!m.warn, date: m.date, crit: m.crit, assetId: m.assetId || null, roomId: m.roomId || null, match: m.assetId ? 'explicit' : m.roomId ? 'room' : 'none', source: 'report', raw: m.raw || m, equip: m.equip || (Array.isArray(m.raw) && m.raw[3]) || '', location: m.location || (Array.isArray(m.raw) && m.raw[2]) || '', building: m.building || (Array.isArray(m.raw) && m.raw[0]) || '', floorText: m.floorText || (Array.isArray(m.raw) && m.raw[1]) || '' }; });
     var msBy = {}, msRoom = {}; MS.forEach(function (m) { if (m.assetId) (msBy[m.assetId] = msBy[m.assetId] || []).push(m); else if (m.roomId) (msRoom[m.roomId] = msRoom[m.roomId] || []).push(m); });
     rooms.forEach(function (r) { r.measures = msRoom[r.id] || []; });
     var gradeOf = function (a, ms) {
@@ -13879,7 +13879,7 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
     });
     var ids = {}; assets.forEach(function (a) { ids[a.id] = 1; });
     var links = D.links.filter(function (l) { return ids[l.from] && ids[l.to]; }).map(function (l) { return { id: l.id, from: l.from, to: l.to, type: l.type, label: l.auto ? '기본 규칙' : '', cable: '' }; });
-    var m = { source: 'quick', site: { name: (D.site || '간이 현행화') + (window.TWINX_STANDALONE ? '' : ' (초안)'), building: D.buildings[0] ? D.buildings[0].name : '' }, floors: floors, rooms: rooms, assets: assets, links: links, risers: [], measurements: MS, updatedAt: new Date().toISOString() };
+    var m = { source: 'quick', site: { name: (D.site || (window.TWINX_STANDALONE ? '우리 사업장' : '간이 현행화')) + (window.TWINX_STANDALONE ? '' : ' (초안)'), building: D.buildings[0] ? D.buildings[0].name : '' }, floors: floors, rooms: rooms, assets: assets, links: links, risers: [], measurements: MS, updatedAt: new Date().toISOString() };
     applyGeom(m);
     return m;
   }
@@ -14234,8 +14234,7 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
     D.done = { at: new Date().toISOString(), dirty: false, file: '이 PC 저장소', summary: '건물 ' + D.buildings.length + ' · 층 ' + D.floors.length + ' · 실 ' + D.rooms.length + ' · 설비 ' + D.assets.length + '대 (묶음 ' + Object.keys(nb).length + ') · 연결 ' + D.links.length + ' · 측정 ' + (D.measurements || []).length };
     try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { }
     renderPanel();
-    if (TX.adminSync && TX.adminSync.backup && confirm('저장했습니다.\n복원용 백업 파일(도면 포함)도 내려받을까요?')) TX.adminSync.backup('단독 운영판 저장');
-    else toast('저장했습니다 (이 PC · 자동 저장)', 'success');
+    toast('이 PC에 저장했습니다 · 다른 PC로 옮길 때만 「더보기 → 백업 저장」을 사용하세요', 'success');
   }
   function downloadTemplate() {
     var T = (TX.eqTypes && TX.eqTypes.list) || [];
@@ -15526,7 +15525,7 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
     var t = R.tables[R.ti], head = t ? t.rows[R.hi] || [] : [], ok = R.rows.filter(function (o) { return o.ok; }).length, iss = R.rows.filter(function (o) { return o.issues.length; }).length, mt = R.rows.filter(function (o) { return o.ok && o.asset; }).length;
     var M = TX.model, opts = function (sel) { return '<option value="">—</option>' + (M ? M.assets.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === sel ? ' selected' : '') + '>' + esc(short(a.name, 24) + ' · ' + a.id) + '</option>'; }).join('') : ''); };
     var h = '<div class="tx-wb-dlg tx-rp-dlg" role="dialog" aria-modal="true" aria-label="점검 결과서 변환">' +
-      '<div class="tx-wb-hd"><div><small>점검 결과서(워드·PDF·엑셀) → ADMIN 측정 엑셀 · 대시보드 연계</small><b>' + (R.file ? esc(R.file.name) : '점검 결과서 변환') + '</b></div><button type="button" class="tx-wb-x" data-r="close" aria-label="닫기">✕</button></div>' +
+      '<div class="tx-wb-hd"><div><small>점검 결과서(워드·PDF·엑셀) → ' + (window.TWINX_STANDALONE ? '대시보드 · 측정목록 · 도면 설비 연계' : 'ADMIN 측정 엑셀 · 대시보드 연계') + '</small><b>' + (R.file ? esc(R.file.name) : '점검 결과서 변환') + '</b></div><button type="button" class="tx-wb-x" data-r="close" aria-label="닫기">✕</button></div>' +
       '<div class="tx-wb-body">' +
       '<ol class="tx-rp-flow"><li class="' + (R.file ? 'ok' : 'on') + '">① 파일 읽기</li><li class="' + (R.file ? 'on' : '') + '">② 열 맞춤</li><li class="' + (R.rows.length ? 'on' : '') + '">③ 검증·설비 연결</li><li>④ 측정 엑셀 → ADMIN 등록</li></ol>';
     if (!R.file) {
@@ -15547,7 +15546,7 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
         }).join('') + '</tbody></table>' + (R.rows.length > 200 ? '<p class="tx-wb-help">앞 200행만 표시 (내보내기는 전체)</p>' : '') + '</div>' +
         '<p class="tx-wb-help">추정값을 채우지 않습니다: 숫자가 아닌 측정값·측정 항목이 없는 행은 제외되고 「변환검증」 시트에 사유가 남습니다. 판정이 비어 있으면 「해당없음」으로 등록됩니다.</p>';
     }
-    h += '</div><div class="tx-wb-ft"><div class="tx-wb-ft-l"><small>ADMIN 측정 엑셀 등록은 기존 측정자료를 교체합니다 (등록 전 확인창에서 점검일 선택)</small></div><div>' +
+    h += '</div><div class="tx-wb-ft"><div class="tx-wb-ft-l"><small>' + (window.TWINX_STANDALONE ? '「트윈에 반영」을 누르면 대시보드·측정목록·도면에 바로 표시됩니다' : 'ADMIN 측정 엑셀 등록은 기존 측정자료를 교체합니다 (등록 전 확인창에서 점검일 선택)') + '</small></div><div>' +
       '<button type="button" class="tx-wb-btn" data-r="xlsx"' + (ok ? '' : ' disabled') + '>측정 엑셀 저장</button>' + (window.TWINX_STANDALONE ? '<button type="button" class="tx-wb-btn tx-wb-pri" data-r="twin"' + (ok ? '' : ' disabled') + '>트윈에 결과 적용</button>' : '<button type="button" class="tx-wb-btn tx-wb-pri" data-r="admin"' + (ok ? '' : ' disabled') + '>ADMIN 측정 등록으로 보내기</button>') + '</div></div></div>';
     rp.innerHTML = h;
   }
@@ -15677,7 +15676,7 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
   /* ================= 메뉴 연결 ================= */
   function injectMenu() {
     var m = document.querySelector('.tx-wb-menu'); if (!m || m.querySelector('[data-pp]')) return;
-    [['diag', '라이저도 · 개통도', '현행화 자료로 층별 간선·연결 계통을 자동 작도 (SVG·PNG)'], ['report', '점검 결과서 변환', '워드·PDF·엑셀 결과서 → ADMIN 측정 엑셀 · 설비 연결']].forEach(function (it) {
+    [['diag', '라이저도 · 개통도', '현행화 자료로 층별 간선·연결 계통을 자동 작도 (SVG·PNG)'], ['report', '점검 결과서 변환', window.TWINX_STANDALONE ? '워드·PDF·엑셀 결과서 → 대시보드·측정목록·도면 설비 연결' : '워드·PDF·엑셀 결과서 → ADMIN 측정 엑셀 · 설비 연결']].forEach(function (it) {
       var b = U.el('button', '', '<b>' + it[1] + '</b><small>' + it[2] + '</small>'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.setAttribute('data-pp', it[0]);
       b.addEventListener('click', function (e) { e.stopPropagation(); m.remove(); var t = document.querySelector('[data-act="wb-menu"]'); if (t) t.setAttribute('aria-expanded', 'false'); if (it[0] === 'diag') openDiagrams(); else openReport(); });
       m.appendChild(b);
@@ -17409,7 +17408,7 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
     r3.push(card('tx-rp-r3', '점검 적합성 · 처리 퍼널', d.rows.length + '건 대상 → 유효 → 양호 → 연결 → 조치', '<span class="tx-rp-chip">5단계</span>', '<div class="tx-rp-fun">' + fn.map(function (f, i) { var w = Math.max(46, 100 * f[2] / fmx); return '<div><span>' + (i === 4 ? (d.bad.length ? f1(pct(d.done, d.bad.length)) + '%' : '—') : f1(pct(f[2], fmx)) + '%') + '</span><b style="width:' + w + '%;background:' + PAL[i % PAL.length] + '">' + esc(f[0]) + ' ' + esc(f[1]) + '</b></div>'; }).join('') + '</div>' + (withPhoto || d.badAssets.length ? '<small class="tx-rp-foot">불량 설비 증빙 사진 ' + withPhoto + '/' + d.badAssets.length + '대</small>' : '')));
     if (d.items.length) o.push(itemTableCard(d.items));
     o.push('<div class="tx-rp-row3" style="--n:' + r3.length + '">' + r3.join('') + '</div>');
-    return '<div class="tx-rp-body"><div class="tx-rp-bento">' + o.join('') + '</div><p class="tx-rp-src">출처: 트윈에 등록된 점검 측정 자료(점검 결과서·ADMIN 측정) · 실시간 센서 값 아님 · 마지막 집계 ' + ymd(new Date()) + '</p></div>';
+    return '<div class="tx-rp-body"><div class="tx-rp-bento">' + o.join('') + '</div><p class="tx-rp-src">출처: 트윈에 등록된 점검 측정 자료(점검 결과서·측정 엑셀) · 실시간 센서 값 아님 · 마지막 집계 ' + ymd(new Date()) + '</p></div>';
   }
 
   /* ================= 측정 항목별 (점검앱 대시보드 방식: 통합 표 · 항목별 카드) ================= */
@@ -17710,6 +17709,14 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
     b.type = 'button'; b.title = '점검 결과 대시보드: 적합률·불량·측정목록·현장 증빙 (점검 결과서 기준)'; b.setAttribute('aria-pressed', 'false');
     b.addEventListener('click', function (e) { e.stopPropagation(); if (OV.active()) OV.close(); else OV.open(); });
     var ds = g.querySelector('.tx-dash-btn'); g.insertBefore(b, ds ? ds.nextSibling : g.firstChild);
+    if (window.TWINX_STANDALONE) { // 단독판: 「대시보드」 · 「측정목록」 바로가기
+      var lb = b.querySelector('.tx-tbtn-lbl'); if (lb) lb.textContent = '대시보드';
+      b.onclick = null; b.addEventListener('click', function (e) { e.stopImmediatePropagation(); if (OV.active() && OV.view() === 1) OV.close(); else { OV.open(1); OV.setView(1); } paintBtn(); }, true);
+      var b2 = U.el('button', 'tx-tbtn tx-rp-lbtn', '<svg class="tx-ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span class="tx-tbtn-lbl">측정목록</span>');
+      b2.type = 'button'; b2.title = '점검앱 측정 데이터 목록 (점검 결과서 기준)';
+      b2.addEventListener('click', function (e) { e.stopPropagation(); if (OV.active() && OV.view() === 2) OV.close(); else { OV.open(2); OV.setView(2); } });
+      g.insertBefore(b2, b.nextSibling);
+    }
   }
   TX.on('ui-ready', mountBtn); TX.on('open', function () { setTimeout(mountBtn, 0); });
   TX.on('model', function () { if (OV.active()) OV.render(); });
@@ -18306,7 +18313,7 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
   /** 2D 도면 배경(ADMIN 층) 벽 자동 인식 → 벽으로 닫힌 실을 ADMIN 실(01_건물층실)로 추가. 이미 실이 있는 자리는 건너뜀 */
   function wallsToAdmin(code, auto) {
     code = code || TX.state.floor;
-    if (TX.quick && TX.quick.active && TX.quick.active() && TX.quick.autoWalls) return TX.quick.autoWalls(code);
+    if (TX.quick && TX.quick.autoWalls && (window.TWINX_STANDALONE || (TX.quick.active && TX.quick.active()))) return TX.quick.autoWalls(code);
     if (!TX.autoplan || !TX.autoplan.autoRooms) return 0;
     if (auto && TX.autoplan.isClean && !TX.autoplan.isClean(TX.underlay && TX.underlay.get(code))) return 0; // 사진 도면은 버튼으로만
     var S = TX.adminSync; if (!S || !S.raw) { toast('ADMIN 연결 모듈이 없습니다', 'error'); return 0; }
@@ -18352,7 +18359,7 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
   if (!TX || TX.tools) return;
   var U = TX.util, esc = U.esc, PK = 'twinx_tools_pending_v1', AK = 'twinx_tools_assign_v1';
   function toast(m, k) { TX.emit('toast', { msg: m, kind: k || 'info' }); }
-  function quick() { return !!(TX.quick && TX.quick.active && TX.quick.active()); }
+  function quick() { return !!(window.TWINX_STANDALONE || (TX.quick && TX.quick.active && TX.quick.active())); } // 단독판은 항상 이 PC 초안 (ADMIN 저장 없음)
   function code() { return TX.state.floor; }
   function host() { return TX.ui && TX.ui.view2d; }
   function vp() { return TX.ui && TX.ui.root && TX.ui.root.querySelector('.tx-viewport'); }
@@ -18758,6 +18765,7 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
   /* Esc: 그리던 도구 끝내기 → 설비 패널 닫기 → 도구 리본 닫기 (뷰어가 바로 닫히지 않게) */
   (TX.escHooks = TX.escHooks || []).push(function (e) {
     if (!TX.state.open) return false;
+    if (TX.report2 && TX.report2.active && TX.report2.active()) { var md = document.querySelector('.tx-rp-modal'); if (md) md.remove(); else TX.report2.close(); return true; } // 대시보드 창 먼저 닫기
     if (tool) { stopTool(); return true; }
     var gb = document.querySelector('.tx-wb-gbar [data-gb="off"]'); if (gb) { gb.click(); return true; } // 문·트레이·라이저 지정 중지
     var cc = document.querySelector('[data-wb="calcancel"]'); if (cc) { cc.click(); return true; } // 2점 맞춤 취소

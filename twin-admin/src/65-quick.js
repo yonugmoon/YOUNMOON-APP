@@ -150,7 +150,7 @@
     });
     var rooms = D.rooms.map(function (r) { var f = D.floors.find(function (q) { return q.code === r.floor; }); return { id: r.id, floor: r.floor, building: f ? f.building : '', name: r.name, type: TYPE_OF[r.kind] || 'office', x: r.x, y: r.y, w: r.w, h: r.h, measures: [], raw: { 실유형: r.kind } }; });
     // 점검 결과(측정) → 설비·실에 연결, 판정으로 상태 색 결정
-    var MS = (D.measurements || []).map(function (m) { return { id: m.id, item: m.item, value: m.value, unit: m.unit, std: m.std || null, judge: m.judge, warn: !!m.warn, date: m.date, crit: m.crit, assetId: m.assetId || null, roomId: m.roomId || null, match: m.assetId ? 'explicit' : m.roomId ? 'room' : 'none', source: 'report', raw: m.raw || m }; });
+    var MS = (D.measurements || []).map(function (m) { return { id: m.id, item: m.item, value: m.value, unit: m.unit, std: m.std || null, judge: m.judge, warn: !!m.warn, date: m.date, crit: m.crit, assetId: m.assetId || null, roomId: m.roomId || null, match: m.assetId ? 'explicit' : m.roomId ? 'room' : 'none', source: 'report', raw: m.raw || m, equip: m.equip || (Array.isArray(m.raw) && m.raw[3]) || '', location: m.location || (Array.isArray(m.raw) && m.raw[2]) || '', building: m.building || (Array.isArray(m.raw) && m.raw[0]) || '', floorText: m.floorText || (Array.isArray(m.raw) && m.raw[1]) || '' }; });
     var msBy = {}, msRoom = {}; MS.forEach(function (m) { if (m.assetId) (msBy[m.assetId] = msBy[m.assetId] || []).push(m); else if (m.roomId) (msRoom[m.roomId] = msRoom[m.roomId] || []).push(m); });
     rooms.forEach(function (r) { r.measures = msRoom[r.id] || []; });
     var gradeOf = function (a, ms) {
@@ -165,7 +165,7 @@
     });
     var ids = {}; assets.forEach(function (a) { ids[a.id] = 1; });
     var links = D.links.filter(function (l) { return ids[l.from] && ids[l.to]; }).map(function (l) { return { id: l.id, from: l.from, to: l.to, type: l.type, label: l.auto ? '기본 규칙' : '', cable: '' }; });
-    var m = { source: 'quick', site: { name: (D.site || '간이 현행화') + (window.TWINX_STANDALONE ? '' : ' (초안)'), building: D.buildings[0] ? D.buildings[0].name : '' }, floors: floors, rooms: rooms, assets: assets, links: links, risers: [], measurements: MS, updatedAt: new Date().toISOString() };
+    var m = { source: 'quick', site: { name: (D.site || (window.TWINX_STANDALONE ? '우리 사업장' : '간이 현행화')) + (window.TWINX_STANDALONE ? '' : ' (초안)'), building: D.buildings[0] ? D.buildings[0].name : '' }, floors: floors, rooms: rooms, assets: assets, links: links, risers: [], measurements: MS, updatedAt: new Date().toISOString() };
     applyGeom(m);
     return m;
   }
@@ -520,8 +520,7 @@
     D.done = { at: new Date().toISOString(), dirty: false, file: '이 PC 저장소', summary: '건물 ' + D.buildings.length + ' · 층 ' + D.floors.length + ' · 실 ' + D.rooms.length + ' · 설비 ' + D.assets.length + '대 (묶음 ' + Object.keys(nb).length + ') · 연결 ' + D.links.length + ' · 측정 ' + (D.measurements || []).length };
     try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { }
     renderPanel();
-    if (TX.adminSync && TX.adminSync.backup && confirm('저장했습니다.\n복원용 백업 파일(도면 포함)도 내려받을까요?')) TX.adminSync.backup('단독 운영판 저장');
-    else toast('저장했습니다 (이 PC · 자동 저장)', 'success');
+    toast('이 PC에 저장했습니다 · 다른 PC로 옮길 때만 「더보기 → 백업 저장」을 사용하세요', 'success');
   }
   function downloadTemplate() {
     var T = (TX.eqTypes && TX.eqTypes.list) || [];

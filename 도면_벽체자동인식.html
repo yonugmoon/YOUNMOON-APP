@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>도면 등록 · 벽체 자동 인식</title>
+<script src="lib/wallDetect.js"></script>
+<style>
+:root{
+  --bg:#0b1220; --panel:#111a2e; --panel-2:#0e1626; --line:#1e2b45;
+  --ink:#e8edf7; --ink-dim:#9fb0cc; --ink-faint:#64748b;
+  --brand:#3bd6c6; --brand-2:#2a9df4; --warn:#f4b740; --bad:#f4685f; --good:#4ad991;
+  --chip:#16233c; --r:14px; --r-sm:10px;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;font-size:inherit}
+input,select{font-family:inherit;font-size:14px}
+.app{display:flex;flex-direction:column;height:100%}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0d1526,#0b1220)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16px;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.steps{flex:none}
+.logo .dot{width:11px;height:11px;border-radius:3px;background:conic-gradient(from 210deg,var(--brand),var(--brand-2));box-shadow:0 0 12px var(--brand)}
+.steps{display:flex;gap:6px;margin-left:auto;overflow-x:auto}
+.step{display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:20px;border:1px solid var(--line);color:var(--ink-faint);font-size:12.5px;white-space:nowrap}
+.step b{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--chip);font-size:11px}
+.step.on{color:var(--ink);border-color:var(--brand)} .step.on b{background:var(--brand);color:#062a27}
+.step.done{color:var(--ink-dim)} .step.done b{background:#1c3d33;color:var(--good)}
+.body{flex:1;display:grid;grid-template-columns:1fr 340px;min-height:0}
+.stage{position:relative;min-height:0;background:#070c16;overflow:hidden}
+canvas#view{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas#view.draw,canvas#view.scale{cursor:crosshair}
+.drop{position:absolute;inset:18px;border:2px dashed #2a3a5c;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:rgba(17,26,46,.6)}
+.drop.over{border-color:var(--brand);background:rgba(59,214,198,.07)}
+.drop h2{margin:0;font-size:20px}
+.drop .big{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:var(--chip);color:var(--brand)}
+.kinds{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.kind{font-size:12px;color:var(--ink-dim);border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel-2);min-width:120px}
+.kind i{display:block;height:34px;border-radius:6px;margin-bottom:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 14px;border-radius:var(--r-sm);background:var(--chip);border:1px solid var(--line);font-weight:600}
+.btn:hover{border-color:#2d4268}
+.btn.pri{background:var(--brand);color:#062a27;border-color:var(--brand)}
+.btn.sm{padding:6px 10px;font-size:12.5px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.tools{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:3}
+.tool{width:44px;height:44px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;position:relative}
+.tool.on{border-color:var(--brand);color:var(--brand);background:#0f2a2b}
+.tool:hover::after{content:attr(data-tip);position:absolute;left:52px;top:50%;transform:translateY(-50%);white-space:nowrap;background:#000c;padding:4px 8px;border-radius:6px;font-size:12px}
+.tool svg,.big svg{width:22px;height:22px}
+.layers{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:3;flex-wrap:wrap;justify-content:flex-end}
+.chip{padding:6px 10px;border-radius:20px;border:1px solid var(--line);background:var(--panel);font-size:12px;color:var(--ink-dim)}
+.chip.on{color:var(--ink);border-color:#2d4268;background:var(--chip)}
+.hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(11,18,32,.92);border:1px solid var(--line);border-radius:12px;padding:9px 14px;font-size:13px;max-width:min(560px,calc(100% - 24px));text-align:center;z-index:3}
+.hint b{color:var(--brand)}
+.busy{position:absolute;inset:0;display:none;place-items:center;background:rgba(7,12,22,.6);z-index:5;font-weight:600}
+.busy.on{display:grid}
+.spin{width:34px;height:34px;border:3px solid #24365a;border-top-color:var(--brand);border-radius:50%;animation:sp 1s linear infinite;margin:0 auto 10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+aside{border-left:1px solid var(--line);background:var(--panel-2);overflow-y:auto;min-height:0}
+.sec{padding:14px 16px;border-bottom:1px solid var(--line)}
+.sec h3{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:8px}
+.sec h3 .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--chip);font-size:11px;color:var(--brand)}
+.muted{color:var(--ink-dim)} .faint{color:var(--ink-faint);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.stat b{display:block;font-size:20px;line-height:1.2}
+.stat span{font-size:11.5px;color:var(--ink-dim)}
+.stat.w b{color:var(--brand)} .stat.r b{color:#8fb3ff} .stat.d b{color:var(--warn)}
+.row{display:flex;align-items:center;gap:8px;margin-top:10px}
+.row label{min-width:86px;color:var(--ink-dim);font-size:12.5px}
+.row input[type=range]{flex:1;accent-color:var(--brand)}
+.row output{width:36px;text-align:right;font-variant-numeric:tabular-nums;font-size:12.5px}
+input.txt,select.txt{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:8px 10px}
+input.txt:focus{outline:none;border-color:var(--brand)}
+details summary{cursor:pointer;color:var(--ink-dim);font-size:13px;margin-top:10px}
+.rooms{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto;margin-top:4px}
+.room{display:flex;align-items:center;gap:8px}
+.room i{width:12px;height:12px;border-radius:3px;flex:none}
+.room input{flex:1;padding:6px 8px}
+.room small{color:var(--ink-faint);width:58px;text-align:right;font-variant-numeric:tabular-nums}
+.room.sel input{border-color:var(--brand)}
+.modechip{display:inline-flex;gap:6px;align-items:center;font-size:12px;padding:4px 9px;border-radius:20px;background:var(--chip);border:1px solid var(--line)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-80px);background:#0f2a2b;border:1px solid var(--brand);color:var(--ink);padding:10px 16px;border-radius:12px;transition:transform .25s;z-index:20}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.scalebox{display:none;margin-top:10px;padding:10px;border-radius:10px;border:1px solid var(--brand);background:#0f2a2b}
+.scalebox.on{display:block}
+.hidden{display:none!important}
+@media (max-width:860px){
+  .body{grid-template-columns:1fr;grid-template-rows:62vh auto}
+  aside{border-left:none;border-top:1px solid var(--line)}
+  .steps .step span{display:none}
+  .logo{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo"><span class="dot"></span>현행화 · 도면 등록</div>
+    <div class="steps" id="steps">
+      <div class="step on" data-s="1"><b>1</b><span>도면 올리기</span></div>
+      <div class="step" data-s="2"><b>2</b><span>자동 인식 확인</span></div>
+      <div class="step" data-s="3"><b>3</b><span>축척 · 저장</span></div>
+    </div>
+  </header>
+
+  <div class="body">
+    <div class="stage" id="stage">
+      <canvas id="view"></canvas>
+
+      <div class="drop" id="drop">
+        <div class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+        <h2>2D 도면을 올리면 벽체를 자동으로 그려 드립니다</h2>
+        <div class="muted">파일을 끌어다 놓거나 아래 버튼을 누르세요 · 이미지(JPG·PNG·WEBP) 또는 PDF 첫 장</div>
+        <div class="actions" style="justify-content:center">
+          <button class="btn pri" id="pick">도면 파일 선택</button>
+          <button class="btn" id="cam">카메라로 촬영</button>
+        </div>
+        <div class="kinds">
+          <div class="kind"><i style="background:linear-gradient(135deg,#e9e9e6,#c9cac6)"></i>종이 도면 사진</div>
+          <div class="kind"><i style="background:#fff;border:1px solid #ccc"></i>흰 바탕 CAD 캡처</div>
+          <div class="kind"><i style="background:#0a1630;border:1px solid #2d4268"></i>어두운 바탕 CAD</div>
+        </div>
+        <div class="faint">종류는 자동으로 판별합니다. 사진은 정면에서 그림자 없이 찍을수록 정확합니다.</div>
+        <input type="file" id="file" accept="image/*,application/pdf" hidden>
+        <input type="file" id="camfile" accept="image/*" capture="environment" hidden>
+      </div>
+
+      <div class="tools hidden" id="tools">
+        <button class="tool on" data-tool="select" data-tip="선택 · 이동 (벽을 눌러 선택)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 8-6 2-2 6z"/></svg></button>
+        <button class="tool" data-tool="draw" data-tip="벽 그리기 (끌어서 그리기)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 20L20 4"/><circle cx="4" cy="20" r="1.5" fill="currentColor"/><circle cx="20" cy="4" r="1.5" fill="currentColor"/></svg></button>
+        <button class="tool" data-tool="door" data-tip="문·통로 표시 (끌어서 그리기)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4M16 20h4M8 20V8a8 8 0 0 1 8 8"/></svg></button>
+        <button class="tool" data-tool="scale" data-tip="축척 맞추기 (두 점 찍기)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l14-14 4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg></button>
+        <button class="tool" id="del" data-tip="선택한 벽 지우기 (Delete)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+        <button class="tool" id="undo" data-tip="되돌리기 (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+        <button class="tool" id="fit" data-tip="화면에 맞추기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+      <div class="layers hidden" id="layers">
+        <button class="chip on" data-l="img">원본 도면</button>
+        <button class="chip on" data-l="rooms">실</button>
+        <button class="chip on" data-l="walls">벽체</button>
+        <button class="chip on" data-l="doors">문</button>
+      </div>
+      <div class="hint hidden" id="hint"></div>
+      <div class="busy" id="busy"><div><div class="spin"></div><span id="busyTxt">벽체를 찾는 중…</span></div></div>
+    </div>
+
+    <aside>
+      <div class="sec" id="secInfo">
+        <h3><span class="n">?</span>이 화면은 이렇게 씁니다</h3>
+        <ol class="muted" style="margin:0;padding-left:18px">
+          <li><b style="color:var(--ink)">도면 올리기</b> — 사진이든 CAD 캡처든 그대로 올립니다.</li>
+          <li><b style="color:var(--ink)">자동 인식 확인</b> — 벽·실·문이 자동으로 그려집니다. 틀린 벽만 지우거나 빠진 벽만 그립니다.</li>
+          <li><b style="color:var(--ink)">축척 · 저장</b> — 아는 길이 하나만 알려 주면 실 면적까지 계산해 현행화에 저장합니다.</li>
+        </ol>
+      </div>
+
+      <div class="sec hidden" id="secResult">
+        <h3><span class="n">2</span>자동 인식 결과 <span class="modechip" id="modeChip" style="margin-left:auto"></span></h3>
+        <div class="stats">
+          <div class="stat w"><b id="nW">0</b><span>벽체</span></div>
+          <div class="stat r"><b id="nR">0</b><span>실</span></div>
+          <div class="stat d"><b id="nD">0</b><span>문·통로</span></div>
+        </div>
+        <div class="faint" style="margin-top:8px" id="resultTip"></div>
+        <div class="actions">
+          <button class="btn sm" id="reRooms">실 다시 찾기</button>
+          <button class="btn sm" id="newFile">다른 도면</button>
+        </div>
+        <details id="tune">
+          <summary>인식이 잘 안 되면 · 세부 조정</summary>
+          <div class="row"><label>도면 종류</label>
+            <select class="txt" id="optMode" style="flex:1">
+              <option value="auto">자동 판별</option><option value="paper">종이 도면 사진</option>
+              <option value="light">흰 바탕 CAD</option><option value="dark">어두운 바탕 CAD</option>
+            </select></div>
+          <div class="row"><label>선 감도</label><input type="range" id="optInk" min="0.55" max="0.92" step="0.01" value="0.74"><output id="oInk">0.74</output></div>
+          <div class="faint">흐린 선이 안 잡히면 올리고, 잡티가 많으면 내립니다.</div>
+          <div class="row"><label>이중선 합치기</label><input type="range" id="optMerge" min="0" max="16" step="1" value="0"><output id="oMerge">자동</output></div>
+          <div class="faint">벽이 두 줄로 그려진 도면에서 두 줄을 한 벽으로 묶는 폭입니다.</div>
+          <div class="row"><label>최소 벽 두께</label><input type="range" id="optThick" min="0" max="12" step="1" value="0"><output id="oThick">자동</output></div>
+          <div class="faint">주차선·가구선 같은 얇은 선이 벽으로 잡히면 올립니다.</div>
+          <div class="actions"><button class="btn sm pri" id="rerun">이 값으로 다시 인식</button><button class="btn sm" id="resetOpt">기본값</button></div>
+        </details>
+      </div>
+
+      <div class="sec hidden" id="secRooms">
+        <h3><span class="n">2</span>실 이름 <span class="faint" style="margin-left:auto">도면에서 실을 눌러도 됩니다</span></h3>
+        <div class="rooms" id="roomList"></div>
+      </div>
+
+      <div class="sec hidden" id="secSave">
+        <h3><span class="n">3</span>축척 · 저장</h3>
+        <div class="muted" id="scaleTxt">축척 미설정 — 도면 픽셀 단위로 저장됩니다.</div>
+        <div class="actions"><button class="btn sm" id="scaleBtn">두 점 찍어 축척 맞추기</button></div>
+        <div class="scalebox" id="scaleBox">
+          <div class="muted" style="margin-bottom:6px">찍은 두 점 사이의 실제 길이</div>
+          <div class="row" style="margin-top:0"><input class="txt" id="scaleLen" type="number" min="0" step="0.01" placeholder="예: 6.0"><span>m</span><button class="btn sm pri" id="scaleOk">적용</button></div>
+        </div>
+        <div class="row"><label>층 이름</label><input class="txt" id="floor" placeholder="예: B1, 3F"></div>
+        <div class="actions">
+          <button class="btn pri" id="save" style="flex:1">현행화에 저장</button>
+        </div>
+        <div class="actions">
+          <button class="btn sm" id="expJson">JSON 내보내기</button>
+          <button class="btn sm" id="expSvg">SVG 내보내기</button>
+          <button class="btn sm" id="expPng">PNG 내보내기</button>
+        </div>
+        <div class="faint" id="savedTxt" style="margin-top:8px"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var cv = $('view'), ctx = cv.getContext('2d');
+var STORE = 'ktmos.floorplans.v1';
+var MODE_TXT = { paper:'종이 도면 사진', light:'흰 바탕 CAD', dark:'어두운 바탕 CAD' };
+
+var S = {
+  img:null, imgName:'', imageData:null, W:0, H:0,
+  walls:[], rooms:[], openings:[], mode:'',
+  view:{ s:1, tx:0, ty:0 }, tool:'select', sel:null, selRoom:null,
+  layers:{ img:true, rooms:true, walls:true, doors:true },
+  undo:[], scale:null, scalePts:[], drag:null, preview:null
+};
+
+/* ---------------- worker (메인 스레드 대체 실행 포함) */
+var worker = null, jobs = {}, jobId = 0;
+try {
+  if (location.protocol !== 'file:') {
+    worker = new Worker('lib/wallDetect.js');
+    worker.onmessage = function(e){ var j = jobs[e.data.id]; delete jobs[e.data.id]; if (j) e.data.error ? j.reject(new Error(e.data.error)) : j.resolve(e.data.result); };
+    worker.onerror = function(){ worker = null; };
+  }
+} catch(e){ worker = null; }
+function run(msg){
+  return new Promise(function(resolve, reject){
+    if (worker){ var id = ++jobId; jobs[id] = { resolve:resolve, reject:reject }; msg.id = id; worker.postMessage(msg); return; }
+    setTimeout(function(){
+      try { resolve(msg.cmd === 'rooms' ? WallDetect.rooms(msg.walls, msg.openings, msg.width, msg.height) : WallDetect.detect(msg.imageData, msg.opts)); }
+      catch(err){ reject(err); }
+    }, 30);
+  });
+}
+
+/* ---------------- 공통 */
+function toast(t){ var el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove('on'); }, 2200); }
+function busy(on, t){ $('busy').classList.toggle('on', !!on); if (t) $('busyTxt').textContent = t; }
+function setStep(n){
+  [].forEach.call(document.querySelectorAll('.step'), function(el){
+    var s = +el.dataset.s; el.classList.toggle('on', s === n); el.classList.toggle('done', s < n);
+  });
+}
+function hint(html){ var h = $('hint'); if (!html){ h.classList.add('hidden'); return; } h.innerHTML = html; h.classList.remove('hidden'); }
+var HINT = {
+  select:'<b>틀린 벽</b>을 눌러 선택한 뒤 휴지통으로 지우세요 · 빈 곳을 끌면 화면 이동, 휠·두 손가락으로 확대',
+  draw:'<b>빠진 벽</b>을 시작점에서 끝점까지 끌어서 그리세요 · 수평·수직과 기존 벽 끝에 자동으로 붙습니다',
+  door:'<b>문·통로</b> 위치를 벽 끊긴 곳에 끌어서 표시하세요 · 실 구분에 사용됩니다',
+  scale:'길이를 아는 <b>두 점</b>을 차례로 찍으세요 (예: 기둥 간격, 벽 길이)'
+};
+function snapshot(){ S.undo.push(JSON.stringify({ w:S.walls, r:S.rooms, o:S.openings })); if (S.undo.length > 60) S.undo.shift(); }
+function undo(){ var s = S.undo.pop(); if (!s) return toast('되돌릴 작업이 없습니다'); s = JSON.parse(s); S.walls = s.w; S.rooms = s.r; S.openings = s.o; S.sel = null; refresh(); }
+function uid(p){ return p + Math.random().toString(36).slice(2, 8); }
+function colorFor(i){ return 'hsl(' + ((i * 67 + 200) % 360) + ',70%,62%)'; }
+function medianT(){ var t = S.walls.map(function(w){ return w.t; }).sort(function(a,b){ return a-b; }); return t.length ? t[t.length >> 1] : Math.max(3, Math.max(S.W, S.H) / 250); }
+
+/* ---------------- 파일 불러오기 */
+$('pick').onclick = function(){ $('file').click(); };
+$('cam').onclick = function(){ $('camfile').click(); };
+$('file').onchange = $('camfile').onchange = function(e){ if (e.target.files[0]) load(e.target.files[0]); e.target.value = ''; };
+$('newFile').onclick = function(){ $('file').click(); };
+var drop = $('drop');
+['dragenter','dragover'].forEach(function(t){ document.addEventListener(t, function(e){ e.preventDefault(); drop.classList.add('over'); }); });
+['dragleave','drop'].forEach(function(t){ document.addEventListener(t, function(e){ e.preventDefault(); if (t === 'drop' || e.target === drop) drop.classList.remove('over'); }); });
+document.addEventListener('drop', function(e){ var f = e.dataTransfer.files[0]; if (f) load(f); });
+document.addEventListener('paste', function(e){
+  var it = [].find.call(e.clipboardData.items || [], function(i){ return i.type.indexOf('image') === 0; });
+  if (it) load(it.getAsFile());
+});
+
+function loadPdf(file){
+  return new Promise(function(resolve, reject){
+    function go(){
+      var lib = window.pdfjsLib;
+      lib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      file.arrayBuffer().then(function(buf){ return lib.getDocument({ data:buf }).promise; })
+        .then(function(doc){ return doc.getPage(1); })
+        .then(function(page){
+          var vp = page.getViewport({ scale:1 }), sc = 2400 / Math.max(vp.width, vp.height);
+          vp = page.getViewport({ scale:sc });
+          var c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+          var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
+          return page.render({ canvasContext:cx, viewport:vp }).promise.then(function(){ resolve(c); });
+        }).catch(reject);
+    }
+    if (window.pdfjsLib) return go();
+    var s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload = go; s.onerror = function(){ reject(new Error('PDF 변환기를 불러오지 못했습니다(인터넷 연결 필요). 이미지로 저장해 올려 주세요.')); };
+    document.head.appendChild(s);
+  });
+}
+
+function load(file){
+  busy(true, '도면을 여는 중…');
+  S.imgName = file.name || '붙여넣은 도면';
+  var p = /pdf$/i.test(file.type) || /\.pdf$/i.test(file.name || '') ? loadPdf(file) : new Promise(function(resolve, reject){
+    var im = new Image(); im.onload = function(){ resolve(im); }; im.onerror = function(){ reject(new Error('이미지를 읽지 못했습니다.')); };
+    im.src = URL.createObjectURL(file);
+  });
+  p.then(function(src){
+    // 너무 큰 원본은 긴 변 3000px 로 줄여서 사용
+    var w = src.naturalWidth || src.width, h = src.naturalHeight || src.height, k = Math.min(1, 3000 / Math.max(w, h));
+    var c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    S.img = c; S.W = c.width; S.H = c.height;
+    S.imageData = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+    S.walls = []; S.rooms = []; S.openings = []; S.undo = []; S.sel = null; S.scale = null;
+    if (!$('floor').value){ var m = (S.imgName.match(/(B\d|\d+F|지하\s*\d+층|\d+층)/i) || [])[1]; if (m) $('floor').value = m.toUpperCase(); }
+    drop.classList.add('hidden'); $('tools').classList.remove('hidden'); $('layers').classList.remove('hidden');
+    ['secResult','secRooms','secSave'].forEach(function(id){ $(id).classList.remove('hidden'); });
+    $('secInfo').classList.add('hidden');
+    resize(); fit();
+    return detect();
+  }).catch(function(err){ busy(false); toast(err.message || String(err)); });
+}
+
+function opts(){
+  return {
+    mode:$('optMode').value, ink:+$('optInk').value,
+    merge:+$('optMerge').value ? +$('optMerge').value : 'auto',
+    minThick:+$('optThick').value ? +$('optThick').value : 'auto'
+  };
+}
+function detect(){
+  busy(true, '벽체를 찾는 중…');
+  return run({ imageData:S.imageData, opts:opts() }).then(function(r){
+    snapshot();
+    S.walls = r.walls; S.openings = r.openings; S.rooms = r.rooms; S.mode = r.mode;
+    S.rooms.forEach(function(rm){ rm.name = rm.name || ''; });
+    $('modeChip').textContent = '자동 판별: ' + MODE_TXT[r.mode];
+    if ($('optMerge').value === '0') $('oMerge').textContent = '자동(' + r.params.merge + ')';
+    if ($('optThick').value === '0') $('oThick').textContent = '자동(' + r.params.minThick + ')';
+    busy(false); setStep(2); setTool('select'); refresh();
+    toast('벽 ' + r.walls.length + '개 · 실 ' + r.rooms.length + '개를 찾았습니다');
+  }).catch(function(err){ busy(false); toast('인식 실패: ' + err.message); });
+}
+function findRooms(){
+  busy(true, '실을 나누는 중…');
+  return run({ cmd:'rooms', walls:S.walls, openings:S.openings, width:S.W, height:S.H }).then(function(rooms){
+    // 이전에 붙인 이름은 같은 위치의 실에 이어 붙임
+    var old = S.rooms.filter(function(r){ return r.name; });
+    rooms.forEach(function(rm){
+      var hit = old.find(function(o){ return inPoly(o.cx, o.cy, rm.poly); });
+      rm.name = hit ? hit.name : '';
+    });
+    snapshot(); S.rooms = rooms; busy(false); refresh();
+    toast('실 ' + rooms.length + '개');
+  }).catch(function(err){ busy(false); toast(err.message); });
+}
+
+/* ---------------- 화면 */
+function resize(){
+  var r = $('stage').getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+  draw();
+}
+window.addEventListener('resize', resize);
+function fit(){
+  if (!S.img) return;
+  var r = $('stage').getBoundingClientRect(), pad = 40;
+  var s = Math.min((r.width - pad * 2 - 50) / S.W, (r.height - pad * 2) / S.H);
+  S.view = { s:s, tx:(r.width - S.W * s) / 2 + 20, ty:(r.height - S.H * s) / 2 };
+  draw();
+}
+function toImg(px, py){ return [(px - S.view.tx) / S.view.s, (py - S.view.ty) / S.view.s]; }
+
+function draw(){
+  var d = window.devicePixelRatio || 1, v = S.view;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#070c16'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  if (!S.img) return;
+  ctx.setTransform(d * v.s, 0, 0, d * v.s, d * v.tx, d * v.ty);
+  if (S.layers.img){ ctx.globalAlpha = S.mode === 'dark' ? .55 : .42; ctx.drawImage(S.img, 0, 0); ctx.globalAlpha = 1; }
+  else { ctx.fillStyle = '#0d1424'; ctx.fillRect(0, 0, S.W, S.H); }
+  var px = 1 / v.s;
+  if (S.layers.rooms) S.rooms.forEach(function(rm, i){
+    ctx.beginPath(); rm.poly.forEach(function(p, k){ k ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.closePath();
+    ctx.fillStyle = colorFor(i); ctx.globalAlpha = rm === S.selRoom ? .38 : .2; ctx.fill(); ctx.globalAlpha = 1;
+    if (rm === S.selRoom){ ctx.strokeStyle = colorFor(i); ctx.lineWidth = 2 * px; ctx.stroke(); }
+    var fs = 13 * px; ctx.font = '700 ' + fs + 'px ' + getComputedStyle(document.body).fontFamily;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var label = rm.name || ('실 ' + (i + 1)), sub = areaTxt(rm);
+    ctx.fillStyle = 'rgba(7,12,22,.75)'; var tw = Math.max(ctx.measureText(label).width, sub ? ctx.measureText(sub).width * .85 : 0) + 12 * px;
+    ctx.fillRect(rm.cx - tw / 2, rm.cy - (sub ? 13 : 9) * px, tw, (sub ? 26 : 18) * px);
+    ctx.fillStyle = '#fff'; ctx.fillText(label, rm.cx, rm.cy - (sub ? 4 * px : 0));
+    if (sub){ ctx.font = (10 * px) + 'px ' + getComputedStyle(document.body).fontFamily; ctx.fillStyle = '#9fb0cc'; ctx.fillText(sub, rm.cx, rm.cy + 7 * px); }
+  });
+  if (S.layers.walls){
+    ctx.lineCap = 'round';
+    S.walls.forEach(function(w){
+      ctx.beginPath(); ctx.moveTo(w.x1, w.y1); ctx.lineTo(w.x2, w.y2);
+      ctx.strokeStyle = w === S.sel ? '#f4685f' : (w.manual ? '#7cf0e3' : '#3bd6c6');
+      ctx.lineWidth = Math.max(w.t, 3 * px); ctx.stroke();
+    });
+    S.walls.forEach(function(w){ [[w.x1, w.y1], [w.x2, w.y2]].forEach(function(p){ ctx.beginPath(); ctx.arc(p[0], p[1], 2.2 * px, 0, 7); ctx.fillStyle = '#0b1220'; ctx.fill(); }); });
+  }
+  if (S.layers.doors){
+    ctx.setLineDash([6 * px, 4 * px]); ctx.lineWidth = 3 * px;
+    S.openings.forEach(function(o){ ctx.beginPath(); ctx.moveTo(o.x1, o.y1); ctx.lineTo(o.x2, o.y2); ctx.strokeStyle = o === S.sel ? '#f4685f' : '#f4b740'; ctx.stroke(); });
+    ctx.setLineDash([]);
+  }
+  if (S.preview){
+    var p = S.preview; ctx.beginPath(); ctx.moveTo(p.x1, p.y1); ctx.lineTo(p.x2, p.y2);
+    ctx.lineWidth = S.tool === 'door' ? 3 * px : Math.max(medianT(), 3 * px);
+    ctx.strokeStyle = S.tool === 'door' ? '#f4b740' : 'rgba(124,240,227,.8)'; if (S.tool === 'door') ctx.setLineDash([6 * px, 4 * px]);
+    ctx.stroke(); ctx.setLineDash([]);
+    var len = Math.hypot(p.x2 - p.x1, p.y2 - p.y1);
+    ctx.font = (12 * px) + 'px sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
+    ctx.fillText(S.scale ? (len * S.scale).toFixed(2) + ' m' : Math.round(len) + ' px', p.x2 + 8 * px, p.y2 - 8 * px);
+  }
+  S.scalePts.forEach(function(q, i){
+    ctx.beginPath(); ctx.arc(q[0], q[1], 6 * px, 0, 7); ctx.fillStyle = '#f4b740'; ctx.fill();
+    if (i){ ctx.beginPath(); ctx.moveTo(S.scalePts[0][0], S.scalePts[0][1]); ctx.lineTo(q[0], q[1]); ctx.strokeStyle = '#f4b740'; ctx.lineWidth = 2 * px; ctx.stroke(); }
+  });
+}
+function areaTxt(rm){ return S.scale ? (polyArea(rm.poly) * S.scale * S.scale).toFixed(1) + '㎡' : ''; }
+function polyArea(p){ var a = 0; for (var i = 0; i < p.length; i++){ var j = (i + 1) % p.length; a += p[i][0] * p[j][1] - p[j][0] * p[i][1]; } return Math.abs(a) / 2; }
+function inPoly(x, y, p){ var c = false; for (var i = 0, j = p.length - 1; i < p.length; j = i++){ if (((p[i][1] > y) !== (p[j][1] > y)) && (x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0])) c = !c; } return c; }
+function distSeg(x, y, s){ var dx = s.x2 - s.x1, dy = s.y2 - s.y1, L = dx * dx + dy * dy || 1, t = Math.max(0, Math.min(1, ((x - s.x1) * dx + (y - s.y1) * dy) / L)); return Math.hypot(s.x1 + t * dx - x, s.y1 + t * dy - y); }
+
+function refresh(){
+  $('nW').textContent = S.walls.length; $('nR').textContent = S.rooms.length; $('nD').textContent = S.openings.length;
+  $('resultTip').textContent = S.rooms.length ? '실 이름을 붙이고, 틀린 벽만 고친 뒤 3단계로 넘어가세요.'
+    : '실이 잡히지 않았다면 바깥벽이 끊긴 곳이 있습니다. 「벽 그리기」로 이어 준 뒤 「실 다시 찾기」를 누르세요.';
+  var list = $('roomList'); list.innerHTML = '';
+  if (!S.rooms.length) list.innerHTML = '<div class="faint">아직 실이 없습니다.</div>';
+  S.rooms.forEach(function(rm, i){
+    var row = document.createElement('div'); row.className = 'room' + (rm === S.selRoom ? ' sel' : '');
+    row.innerHTML = '<i style="background:' + colorFor(i) + '"></i><input class="txt" placeholder="실 ' + (i + 1) + ' (예: MDF실)"><small>' + areaTxt(rm) + '</small>';
+    var inp = row.querySelector('input'); inp.value = rm.name || '';
+    inp.oninput = function(){ rm.name = inp.value; draw(); };
+    inp.onfocus = function(){ S.selRoom = rm; draw(); [].forEach.call(list.children, function(c){ c.classList.remove('sel'); }); row.classList.add('sel'); };
+    list.appendChild(row);
+  });
+  $('scaleTxt').innerHTML = S.scale ? '축척: 1px = <b>' + (S.scale * 1000).toFixed(1) + ' mm</b> · 도면 폭 약 ' + (S.W * S.scale).toFixed(1) + ' m' : '축척 미설정 — 도면 픽셀 단위로 저장됩니다.';
+  if (S.walls.length) setStep(S.scale ? 3 : 2);
+  draw();
+}
+
+/* ---------------- 도구 */
+function setTool(t){
+  S.tool = t; S.preview = null; if (t !== 'scale'){ S.scalePts = []; $('scaleBox').classList.remove('on'); }
+  [].forEach.call(document.querySelectorAll('.tool[data-tool]'), function(b){ b.classList.toggle('on', b.dataset.tool === t); });
+  cv.className = t === 'draw' || t === 'door' ? 'draw' : t === 'scale' ? 'scale' : '';
+  hint(HINT[t]); draw();
+}
+[].forEach.call(document.querySelectorAll('.tool[data-tool]'), function(b){ b.onclick = function(){ setTool(b.dataset.tool); }; });
+$('del').onclick = delSel; $('undo').onclick = undo; $('fit').onclick = fit;
+$('reRooms').onclick = findRooms;
+$('scaleBtn').onclick = function(){ setTool('scale'); };
+[].forEach.call(document.querySelectorAll('.layers .chip'), function(b){ b.onclick = function(){ S.layers[b.dataset.l] = !S.layers[b.dataset.l]; b.classList.toggle('on'); draw(); }; });
+function delSel(){
+  if (!S.sel) return toast('지울 벽을 먼저 눌러 선택하세요');
+  snapshot(); S.walls = S.walls.filter(function(w){ return w !== S.sel; }); S.openings = S.openings.filter(function(o){ return o !== S.sel; });
+  S.sel = null; refresh();
+}
+document.addEventListener('keydown', function(e){
+  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault(); delSel(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); undo(); }
+  if (e.key === 'Escape') setTool('select');
+  if (e.key === 'w') setTool('draw');
+  if (e.key === 'v') setTool('select');
+});
+
+// 끝점 붙이기 + 수평/수직 맞추기
+function snapPoint(x, y, exclude){
+  var tol = 12 / S.view.s, best = null;
+  S.walls.forEach(function(w){ if (w === exclude) return; [[w.x1, w.y1], [w.x2, w.y2]].forEach(function(p){ var d = Math.hypot(p[0] - x, p[1] - y); if (d < tol && (!best || d < best.d)) best = { d:d, x:p[0], y:p[1] }; }); });
+  return best ? [best.x, best.y] : [x, y];
+}
+function snapAxis(x1, y1, x2, y2){
+  var a = Math.abs(Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI);
+  if (a < 8 || a > 172) return [x2, y1];
+  if (Math.abs(a - 90) < 8) return [x1, y2];
+  return [x2, y2];
+}
+
+var pointers = {}, pinch = null;
+cv.addEventListener('pointerdown', function(e){
+  cv.setPointerCapture(e.pointerId);
+  var r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  pointers[e.pointerId] = [sx, sy];
+  var ids = Object.keys(pointers);
+  if (ids.length === 2){ var a = pointers[ids[0]], b = pointers[ids[1]]; pinch = { d:Math.hypot(a[0] - b[0], a[1] - b[1]), s:S.view.s, cx:(a[0] + b[0]) / 2, cy:(a[1] + b[1]) / 2, tx:S.view.tx, ty:S.view.ty }; S.drag = null; S.preview = null; return; }
+  var p = toImg(sx, sy);
+  if (e.button === 1 || e.button === 2){ S.drag = { pan:true, sx:sx, sy:sy, tx:S.view.tx, ty:S.view.ty }; return; }
+  if (S.tool === 'draw' || S.tool === 'door'){
+    var q = snapPoint(p[0], p[1]); S.drag = { draw:true }; S.preview = { x1:q[0], y1:q[1], x2:q[0], y2:q[1] }; draw(); return;
+  }
+  if (S.tool === 'scale'){
+    if (S.scalePts.length >= 2) S.scalePts = [];
+    S.scalePts.push(snapPoint(p[0], p[1]));
+    if (S.scalePts.length === 2){ $('scaleBox').classList.add('on'); $('scaleLen').focus(); hint('두 점 사이 <b>실제 길이(m)</b>를 오른쪽에 입력하세요'); }
+    draw(); return;
+  }
+  // 선택
+  var tol = 8 / S.view.s, hit = null, hd = Infinity;
+  S.walls.concat(S.openings).forEach(function(w){ var d = distSeg(p[0], p[1], w) - (w.t || 0) / 2; if (d < tol && d < hd){ hd = d; hit = w; } });
+  if (hit){ S.sel = hit; S.selRoom = null; draw(); hint('선택됨 · <b>휴지통</b> 또는 Delete 키로 지웁니다'); return; }
+  var room = null; for (var i = S.rooms.length - 1; i >= 0; i--) if (inPoly(p[0], p[1], S.rooms[i].poly)){ room = S.rooms[i]; break; }
+  S.sel = null; S.selRoom = room;
+  if (room){ var idx = S.rooms.indexOf(room), inp = $('roomList').children[idx] && $('roomList').children[idx].querySelector('input'); if (inp){ inp.focus(); inp.select(); } }
+  S.drag = { pan:true, sx:sx, sy:sy, tx:S.view.tx, ty:S.view.ty, moved:false };
+  draw();
+});
+cv.addEventListener('pointermove', function(e){
+  if (!pointers[e.pointerId]) return;
+  var r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  pointers[e.pointerId] = [sx, sy];
+  var ids = Object.keys(pointers);
+  if (pinch && ids.length === 2){
+    var a = pointers[ids[0]], b = pointers[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    var ns = Math.max(.05, Math.min(30, pinch.s * d / pinch.d)), cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2;
+    S.view.s = ns; S.view.tx = cx - (pinch.cx - pinch.tx) * ns / pinch.s; S.view.ty = cy - (pinch.cy - pinch.ty) * ns / pinch.s; draw(); return;
+  }
+  if (!S.drag) return;
+  if (S.drag.pan){ S.view.tx = S.drag.tx + sx - S.drag.sx; S.view.ty = S.drag.ty + sy - S.drag.sy; draw(); return; }
+  if (S.drag.draw){
+    var p = toImg(sx, sy), pr = S.preview, q = snapAxis(pr.x1, pr.y1, p[0], p[1]), s2 = snapPoint(q[0], q[1]);
+    pr.x2 = s2[0]; pr.y2 = s2[1]; draw();
+  }
+});
+function endPtr(e){
+  delete pointers[e.pointerId];
+  if (Object.keys(pointers).length < 2) pinch = null;
+  if (S.drag && S.drag.draw && S.preview){
+    var p = S.preview, len = Math.hypot(p.x2 - p.x1, p.y2 - p.y1);
+    if (len > 8 / S.view.s){
+      snapshot();
+      if (S.tool === 'door') S.openings.push({ id:uid('d'), x1:p.x1, y1:p.y1, x2:p.x2, y2:p.y2, manual:true });
+      else S.walls.push({ id:uid('w'), x1:p.x1, y1:p.y1, x2:p.x2, y2:p.y2, t:medianT(), manual:true });
+      refresh();
+    }
+    S.preview = null; draw();
+  }
+  S.drag = null;
+}
+cv.addEventListener('pointerup', endPtr); cv.addEventListener('pointercancel', endPtr);
+cv.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+cv.addEventListener('wheel', function(e){
+  e.preventDefault();
+  var r = cv.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+  var k = Math.exp(-e.deltaY * 0.0015), ns = Math.max(.05, Math.min(30, S.view.s * k));
+  S.view.tx = sx - (sx - S.view.tx) * ns / S.view.s; S.view.ty = sy - (sy - S.view.ty) * ns / S.view.s; S.view.s = ns; draw();
+}, { passive:false });
+
+/* ---------------- 세부 조정 */
+$('optInk').oninput = function(){ $('oInk').textContent = (+this.value).toFixed(2); };
+$('optMerge').oninput = function(){ $('oMerge').textContent = +this.value ? this.value : '자동'; };
+$('optThick').oninput = function(){ $('oThick').textContent = +this.value ? this.value : '자동'; };
+$('rerun').onclick = function(){ if (S.walls.some(function(w){ return w.manual; }) && !confirm('다시 인식하면 직접 고친 벽이 사라집니다. 계속할까요? (되돌리기 가능)')) return; detect(); };
+$('resetOpt').onclick = function(){ $('optMode').value = 'auto'; $('optInk').value = .74; $('optMerge').value = 0; $('optThick').value = 0; ['optInk','optMerge','optThick'].forEach(function(id){ $(id).oninput(); }); };
+
+/* ---------------- 축척 */
+$('scaleOk').onclick = function(){
+  var m = parseFloat($('scaleLen').value);
+  if (S.scalePts.length < 2) return toast('도면에서 두 점을 먼저 찍으세요');
+  if (!(m > 0)) return toast('실제 길이를 m 단위로 입력하세요');
+  var a = S.scalePts[0], b = S.scalePts[1], px = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  if (px < 5) return toast('두 점이 너무 가깝습니다');
+  S.scale = m / px; S.scalePts = []; $('scaleBox').classList.remove('on'); $('scaleLen').value = '';
+  setTool('select'); refresh(); toast('축척을 맞췄습니다 · 실 면적이 표시됩니다');
+};
+$('scaleLen').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('scaleOk').click(); });
+
+/* ---------------- 저장 · 내보내기 */
+function record(withBg){
+  var r = {
+    format:'ktmos-floorplan', version:1,
+    floor:$('floor').value.trim() || '미지정', source:S.imgName, savedAt:new Date().toISOString(),
+    image:{ width:S.W, height:S.H }, detectedAs:S.mode,
+    scale:S.scale ? { metersPerPixel:+S.scale.toFixed(6) } : null,
+    walls:S.walls.map(function(w){ var o = { id:w.id, x1:+w.x1.toFixed(1), y1:+w.y1.toFixed(1), x2:+w.x2.toFixed(1), y2:+w.y2.toFixed(1), thickness:+w.t.toFixed(1) }; if (S.scale){ o.length_m = +(Math.hypot(w.x2 - w.x1, w.y2 - w.y1) * S.scale).toFixed(2); } if (w.manual) o.manual = true; return o; }),
+    openings:S.openings.map(function(o){ return { id:o.id, x1:+o.x1.toFixed(1), y1:+o.y1.toFixed(1), x2:+o.x2.toFixed(1), y2:+o.y2.toFixed(1) }; }),
+    rooms:S.rooms.map(function(rm, i){ var o = { id:rm.id, name:rm.name || ('실 ' + (i + 1)), polygon:rm.poly, center:[rm.cx, rm.cy] }; if (S.scale) o.area_m2 = +(polyArea(rm.poly) * S.scale * S.scale).toFixed(2); return o; })
+  };
+  if (withBg){
+    var k = Math.min(1, 1600 / Math.max(S.W, S.H)), c = document.createElement('canvas');
+    c.width = Math.round(S.W * k); c.height = Math.round(S.H * k); c.getContext('2d').drawImage(S.img, 0, 0, c.width, c.height);
+    r.background = { dataUrl:c.toDataURL('image/jpeg', .72), scaleToImage:1 / k };
+  }
+  return r;
+}
+function download(name, blob){ var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+function baseName(){ return ($('floor').value.trim() || '도면') + '_구조'; }
+
+$('save').onclick = function(){
+  if (!S.walls.length) return toast('저장할 벽이 없습니다');
+  var floor = $('floor').value.trim(); if (!floor){ $('floor').focus(); return toast('층 이름을 입력하세요 (예: B1)'); }
+  var rec = record(true), all = {};
+  try { all = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch(e){}
+  all[floor] = rec;
+  var ok = false;
+  try { localStorage.setItem(STORE, JSON.stringify(all)); ok = true; }
+  catch(e){ try { delete rec.background; all[floor] = rec; localStorage.setItem(STORE, JSON.stringify(all)); ok = true; toast('저장 공간이 부족해 배경 이미지 없이 저장했습니다'); } catch(e2){} }
+  // 현행화 앱 안에 iframe 으로 열린 경우 부모 화면에 전달
+  try { if (window.parent && window.parent !== window) window.parent.postMessage({ type:'ktmos:floorplan', floor:floor, data:rec }, '*'); } catch(e){}
+  if (typeof window.KTMOS_ON_FLOORPLAN === 'function') window.KTMOS_ON_FLOORPLAN(rec);
+  if (ok){ setStep(4); $('savedTxt').textContent = floor + ' 저장됨 · 벽 ' + rec.walls.length + ' · 실 ' + rec.rooms.length + ' · ' + new Date().toLocaleString('ko-KR'); toast(floor + ' 구조를 현행화에 저장했습니다'); }
+  else toast('저장하지 못했습니다. JSON 내보내기를 이용하세요');
+};
+$('expJson').onclick = function(){ download(baseName() + '.json', new Blob([JSON.stringify(record(false), null, 2)], { type:'application/json' })); };
+$('expSvg').onclick = function(){
+  var r = record(false), s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + S.W + ' ' + S.H + '" width="' + S.W + '" height="' + S.H + '"><rect width="100%" height="100%" fill="#fff"/>';
+  r.rooms.forEach(function(rm, i){ s += '<polygon points="' + rm.polygon.map(function(p){ return p.join(','); }).join(' ') + '" fill="' + colorFor(i) + '" fill-opacity=".18"/>'; });
+  r.walls.forEach(function(w){ s += '<line x1="' + w.x1 + '" y1="' + w.y1 + '" x2="' + w.x2 + '" y2="' + w.y2 + '" stroke="#1b2333" stroke-width="' + w.thickness + '" stroke-linecap="square"/>'; });
+  r.openings.forEach(function(o){ s += '<line x1="' + o.x1 + '" y1="' + o.y1 + '" x2="' + o.x2 + '" y2="' + o.y2 + '" stroke="#e0902a" stroke-width="3" stroke-dasharray="8 5"/>'; });
+  var fs = Math.max(12, Math.max(S.W, S.H) / 70);
+  r.rooms.forEach(function(rm){ s += '<text x="' + rm.center[0] + '" y="' + rm.center[1] + '" font-size="' + fs + '" font-family="Malgun Gothic,sans-serif" text-anchor="middle" fill="#1b2333">' + esc(rm.name) + (rm.area_m2 ? ' · ' + rm.area_m2 + '㎡' : '') + '</text>'; });
+  download(baseName() + '.svg', new Blob([s + '</svg>'], { type:'image/svg+xml' }));
+};
+$('expPng').onclick = function(){
+  var c = document.createElement('canvas'); c.width = S.W; c.height = S.H; var x = c.getContext('2d');
+  var keep = { ctx:ctx, view:S.view }; ctx = x; S.view = { s:1, tx:0, ty:0 };
+  var dpr = window.devicePixelRatio; Object.defineProperty(window, 'devicePixelRatio', { value:1, configurable:true });
+  x.fillStyle = '#0b1220'; x.fillRect(0, 0, S.W, S.H); draw();
+  Object.defineProperty(window, 'devicePixelRatio', { value:dpr, configurable:true });
+  ctx = keep.ctx; S.view = keep.view; draw();
+  c.toBlob(function(b){ download(baseName() + '.png', b); });
+};
+function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+
+// 주소에 ?floor=B1 이 있으면 층 이름 미리 채우기
+var qf = new URLSearchParams(location.search).get('floor'); if (qf) $('floor').value = qf;
+resize();
+window.KTMOS_FLOORPLAN = { load:load, get:function(){ return record(false); } };
+})();
+</script>
+</body>
+</html>

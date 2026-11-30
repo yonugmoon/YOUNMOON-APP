@@ -72,7 +72,7 @@
   var GROUPS = [
     ['도면', [['upload', '📄', '도면 올리기', '사진·PDF·CAD 출력 이미지 · 올리면 벽을 자동 스캔해 실을 만듭니다'], ['walls', '🧱', '벽 인식', '도면의 벽으로 닫힌 실을 모두 찾아 만듭니다'], ['scale', '📏', '축척', '길이를 아는 두 점으로 축척·위치 맞춤'], ['straight', '📐', '바로잡기', '기울어진 도면을 벽 2점으로 수평·수직 맞춤'], ['bg', '🖼', '배경', '도면 투명도·회전·교체'], ['uldel', '🗑', '도면 삭제', '이 층에 올린 도면 이미지 삭제 (실·설비는 그대로)']]],
     ['실', [['room', '▭', '실 그리기', '실의 한 모서리에서 대각선 모서리까지 끌어서 그리기'], ['autoroom', '◎', '클릭 인식', '실 안을 한 번 클릭하면 벽을 따라 실 생성'], ['resize', '⤡', '크기 조절', '실의 벽·모서리에 마우스를 올려 끌기'], ['rdel', '🗑', '실 삭제', '도면에서 지울 실을 클릭 (실 안 설비도 함께 삭제)']]],
-    ['층', [['fdel', '🗑', '층 삭제', '지금 보고 있는 층을 실·설비·도면과 함께 삭제']]],
+    ['층', [['fadd', '➕', '층 추가', '새 층 이름을 정하고 그 층 도면을 올립니다 (벽 자동 인식)'], ['fdel', '🗑', '층 삭제', '지금 보고 있는 층을 실·설비·도면과 함께 삭제']]],
     ['구조', [['door', '🚪', '문', '실 벽을 클릭해 출입문 위치 지정'], ['tray', '〰', '트레이', '케이블 트레이 경로 그리기'], ['riser', '⬍', '라이저', 'EPS 라이저(층간 수직 경로) 위치 지정']]],
     ['설비', [['equip', '📍', '점검 설비', '점검앱 측정 위치 기준으로 설비만 배치 · 숫자 = 아직 도면에 놓지 않은 설비(배치 가능)']]],
     ['자료', [['more', '☰', '더보기', '등록 패널 · 점검 결과서 변환 · 백업 · 매칭 확인 등']]]
@@ -108,7 +108,13 @@
     if (k === 'close') return toggle(false);
     if (k === 'save') return saveAdmin();
     if (k === 'discard') { if (confirm('저장 대기 중인 변경 ' + nPend() + '건(추가·삭제)을 취소할까요?')) { savePend({ rooms: [], assets: [], delRooms: [], delFloors: [] }); if (TX.data && TX.data.refresh) TX.data.refresh(true); } return; }
-    var c = code(); if (!c) { toast('층이 없습니다 · 먼저 ADMIN 데이터 관리에서 층을 등록하거나 「설비·도면 등록」으로 층을 만드세요', 'warn'); return; }
+    if (k === 'fadd' && !quick()) { stopTool(); newFloorUpload(); return; }
+    var c = code();
+    if (!c) {
+      if (k === 'upload' || k === 'fadd') { stopTool(); if (quick()) TX.quick.tool('upload'); else newFloorUpload(); return; }
+      toast('아직 층이 없습니다 · 「📄 도면 올리기」를 누르면 층 이름을 정하고 도면을 바로 등록할 수 있습니다', 'info'); return;
+    }
+    if (k === 'fadd') { stopTool(); TX.quick.tool('upload_new'); return; }
     var was = tool && tool.k; stopTool();
     if (k === 'equip') { if (eq) closeEquip(); else openEquip(); paintRibbon(); return; }
     if (k === 'more') { if (document.querySelector('.tx-wb-menu')) return; /* 열려 있으면 바깥 클릭으로 닫힘 */ var mb = rb && rb.querySelector('[data-tl="more"]'), wb = TX.ui && TX.ui.root && TX.ui.root.querySelector('[data-act="wb-menu"]'); if (!wb) return;
@@ -145,6 +151,47 @@
             if (!clean) { toast('도면을 올렸습니다 · 사진 도면이라 자동 스캔은 건너뛰었습니다 · 「벽 인식」 또는 「실 그리기」를 사용하세요', 'info'); return; }
             var n = TX.roomEdit && TX.roomEdit.wallsToAdmin ? TX.roomEdit.wallsToAdmin(c, true) : 0;
             if (!n) toast('도면을 올렸습니다 · 「축척」으로 실제 크기를 맞추세요', 'success');
+          });
+        }).catch(function (err) { toast('도면을 읽지 못했습니다: ' + err.message, 'error'); });
+    });
+  }
+
+  /* ---------- 3-2) 새 층 + 도면 한 번에 (ADMIN): 층 이름 → 도면 선택 → 벽 인식 실 → ADMIN 저장 ---------- */
+  function parseFloor(txt) {
+    txt = String(txt || '').replace(/\s+/g, ' ').trim();
+    var m = /(지하\s*(\d+)\s*층?|B\s*(\d+)\s*(?:층|F)?|(\d+)\s*(?:층|F))/i.exec(txt);
+    if (!m) return null;
+    var under = !!(m[2] || m[3]), n = +(m[2] || m[3] || m[4]);
+    var b = (txt.slice(0, m.index) + ' ' + txt.slice(m.index + m[0].length)).trim() || '본관';
+    return { building: b, name: under ? 'B' + n : n + '층', level: under ? -n : n, tag: (under ? 'B' : 'F') + pad2(n) };
+  }
+  function newFloorUpload() {
+    var S = TX.adminSync; if (!S || !S.raw || !S.push) { toast('ADMIN 연결 모듈이 없습니다', 'error'); return; }
+    var t0 = S.raw(); if (!t0) { toast('ADMIN 자료를 읽지 못했습니다', 'error'); return; }
+    var txt = prompt('새로 만들 층의 건물과 층을 입력하세요 (예: 본관 1층, 별관 B1)', '본관 1층'); if (txt === null) return;
+    var L = parseFloor(txt); if (!L) { toast('층을 알아보지 못했습니다 · 「본관 1층」, 「별관 B1」처럼 층 숫자를 넣어 주세요', 'warn'); return; }
+    var s = function (v) { return v == null ? '' : String(v).trim(); };
+    var bRow = t0.rooms.find(function (r) { return s(r.건물명) === L.building; }), bcode = bRow ? s(bRow.건물코드) : '';
+    if (!bcode) { var used = {}; t0.rooms.forEach(function (r) { used[s(r.건물코드)] = 1; }); var n = 1; while (used['BD' + pad2(n)]) n++; bcode = 'BD' + pad2(n); }
+    var fc = bcode + '-' + L.tag, exists = t0.rooms.some(function (r) { return s(r.층코드) === fc; });
+    if (exists) { TX.setState({ floor: fc }); toast('「' + L.building + ' ' + L.name + '」 층이 이미 있습니다 · 그 층에 도면을 올립니다', 'info'); setTimeout(upload, 50); return; }
+    pick('image/*,application/pdf,.pdf', function (f0) {
+      var pr = /\.pdf$/i.test(f0.name || '') || f0.type === 'application/pdf' ? (TX.pipe && TX.pipe.pdfToImage ? TX.pipe.pdfToImage(f0) : Promise.reject(new Error('PDF 모듈 없음'))) : Promise.resolve(f0);
+      pr.then(function (f) { return f && TX.autoplan ? TX.autoplan.autoCrop(f) : { file: f }; })
+        .then(function (o) { return o && o.file && TX.underlay.load(fc, o.file, { quiet: true }); })
+        .then(function (ok) {
+          if (!ok) return;
+          waitImg(fc, function () {
+            var u = TX.underlay.get(fc); if (!u) return;
+            var sc = 40000 / Math.max(u.w, u.h); TX.underlay.update(fc, { tf: { s: sc, rot: 0, tx: 0, ty: 0 }, opacity: 0.85, invert: true }); // 장변 40m 가정 → 「축척」으로 보정
+            var clean = TX.autoplan && TX.autoplan.isClean && TX.autoplan.isClean(u), boxes = clean && TX.autoplan.autoRooms ? TX.autoplan.autoRooms(fc) : [];
+            var W = Math.round(u.w * sc), H = Math.round(u.h * sc), t = S.raw(), info = { 건물코드: bcode, 건물명: L.building, 층코드: fc, 층명: L.name };
+            boxes.forEach(function (b, i) { var corr = Math.max(b.w, b.h) / Math.min(b.w, b.h) > 4; t.rooms.push(Object.assign({}, info, { 실코드: fc + '-A' + pad2(i + 1), 실명: (corr ? '복도 ' : '실 ') + pad2(i + 1), 실유형: corr ? '복도' : '사무실', X: b.x, Y: b.y, W: b.w, H: b.h })); });
+            if (!boxes.length) t.rooms.push(Object.assign({}, info, { 실코드: fc + '-UNASSIGNED', 실명: '실 미지정', 실유형: '미지정', X: 10, Y: 10, W: 100, H: 100 }));
+            t.maps.push({ 층코드: fc, 도면파일경로: '', 축척: 100, 기준점X: 0, 기준점Y: 0, 도면너비: W, 도면높이: H });
+            if (!confirm('「' + L.building + ' ' + L.name + '」 층을 새로 만들까요?\n' + (boxes.length ? '도면의 벽을 인식해 실 ' + boxes.length + '개를 함께 만듭니다.' : (clean ? '닫힌 벽을 찾지 못해 빈 층으로 만듭니다 (「실 그리기」로 추가).' : '사진 도면이라 실 자동 인식은 건너뛰고 빈 층으로 만듭니다 (「벽 인식」·「실 그리기」로 추가).')) + '\n(ADMIN에 저장 · 저장 전 백업)')) { TX.underlay.remove(fc); return; }
+            var go = function () { S.push(t, '새 층 저장 중…', { autoApply: true, keepQuick: true, onDone: function (ok2) { if (!ok2) return; toast('「' + L.building + ' ' + L.name + '」 층과 도면을 등록했습니다' + (boxes.length ? ' · 실 ' + boxes.length + '개' : '') + ' · 「축척」으로 실제 크기를 맞추세요', 'success'); setTimeout(function () { TX.open({ view: '2d', floor: fc }); setTimeout(function () { toggle(true); }, 500); }, 700); } }); };
+            (S.backup ? S.backup('새 층 추가 전') : Promise.resolve()).then(go, go);
           });
         }).catch(function (err) { toast('도면을 읽지 못했습니다: ' + err.message, 'error'); });
     });

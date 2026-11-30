@@ -1182,7 +1182,10 @@
   /** 상단 「도면 도구」에서 호출: 등록 패널을 해당 단계로 열고 도구 시작 */
   function quickTool(name) {
     open(); if (mini) { mini = false; autoMini = false; }
-    if (name === 'upload') { step = 2; renderPanel(); pickImage(); }
+    if (name === 'upload' || name === 'upload_new') {
+      if (!curFloor() || name === 'upload_new') { var s0 = prompt('도면을 올릴 건물과 층을 입력하세요 (예: 본관 1층, 별관 B1)', '본관 1층'); if (!s0) return; var L0 = parseLoc(s0), f0 = ensureFloor(L0.building, L0.floorName, L0.level); save(); apply(); TX.setState({ floor: f0.code }); }
+      step = 2; renderPanel(); pickImage();
+    }
     else if (name === 'walls') { step = 3; renderPanel(); autoWalls(curFloor()); }
     else if (name === 'scale') { step = 2; stopTool(); renderPanel(); var i = P.querySelector('[data-q="dist"]'); if (tool.dist) startScale(); else { if (i) i.focus(); toast('실측 거리(mm)를 입력하고 「치수로 축척 맞춤」을 누른 뒤 두 점을 클릭하세요', 'info'); } }
     else if (name === 'straight') { closeEd(true); startTool('straight'); renderPanel(); }

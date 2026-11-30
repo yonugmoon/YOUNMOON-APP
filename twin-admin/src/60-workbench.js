@@ -228,7 +228,14 @@
   var ulRefit = U.debounce(function () { if (TX.model) TX.setModel(TX.model); }, 300);
   TX.on('underlay', function () { ulRefit(); });
   TX.underlay = {
-    get: function (code) { return code ? mem[keyOf(code)] || null : null; },
+    get: function (code) {
+      if (!code) return null; var k = keyOf(code), r = mem[k]; if (r) return r;
+      // 층이 새로 생기며 건물명이 바뀐 경우(빈 자료 → 새 층 등록): 같은 층코드의 주인 없는 도면을 이 층으로 다시 연결
+      var blds = {}; (TX.model && TX.model.floors || []).forEach(function (f) { if (f.code === code) blds[f.building || ''] = 1; });
+      var alt = Object.keys(mem).find(function (x) { var m = mem[x]; return m.floor === code && !blds[x.slice(0, x.length - code.length - 1)]; });
+      if (!alt || Object.keys(blds).length > 1) return null;
+      r = mem[alt]; delete mem[alt]; dbDel(alt); r.key = k; mem[k] = r; dbPut(r); return r;
+    },
     image: function (code) { var r = this.get(code); return r && r.img ? r.img : null; },
     list: function () { return Object.keys(mem).map(function (k) { return mem[k]; }); },
     clearAll: function () { Object.keys(mem).forEach(function (k) { if (mem[k].url) URL.revokeObjectURL(mem[k].url); dbDel(k); delete mem[k]; }); TX.emit('underlay', { floor: null }); },

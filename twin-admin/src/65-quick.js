@@ -1179,7 +1179,33 @@
     var f = D.floors.find(function (q) { return q.code === r.floor; }); if (f) { f.w = Math.max(f.w || 0, r.x + r.w + 2000); f.h = Math.max(f.h || 0, r.y + r.h + 2000); }
     save(); apply(); return true;
   }
-  TX.quick = { autoWalls: autoWalls, active: function () { return !!D.active; }, open: open, close: close, attachPlan: attachPlan, runPins: runPins, setRoomGeom: setRoomGeom, hasRoom: function (id) { return !!(D.active && D.rooms.some(function (q) { return q.id === id; })); }, draft: function () { return D; }, parseTable: parseTable, parseLoc: parseLoc, buildXlsx: buildXlsx, model: toModel, autoDraw: autoDraw, startFloors: startFloors, loadFromAdmin: loadFromAdmin,
+  /** 상단 「도면 도구」에서 호출: 등록 패널을 해당 단계로 열고 도구 시작 */
+  function quickTool(name) {
+    open(); if (mini) { mini = false; autoMini = false; }
+    if (name === 'upload') { step = 2; renderPanel(); pickImage(); }
+    else if (name === 'walls') { step = 3; renderPanel(); autoWalls(curFloor()); }
+    else if (name === 'scale') { step = 2; stopTool(); renderPanel(); var i = P.querySelector('[data-q="dist"]'); if (tool.dist) startScale(); else { if (i) i.focus(); toast('실측 거리(mm)를 입력하고 「치수로 축척 맞춤」을 누른 뒤 두 점을 클릭하세요', 'info'); } }
+    else if (name === 'straight') { closeEd(true); startTool('straight'); renderPanel(); }
+    else if (name === 'room') { step = 3; closeEd(true); renderPanel(); startTool('room'); renderPanel(); }
+    else if (name === 'autoroom') { step = 3; closeEd(true); renderPanel(); startTool('autoroom'); renderPanel(); }
+    else if (name === 'stop') { stopTool(); renderPanel(); }
+  }
+  /** 점검앱 측정 위치 기준 설비 추가: [{room, name, category, loc}] → 실 안에 격자 배치. 추가한 수 반환 */
+  function addEquip(list) {
+    var made = 0, touched = {};
+    (list || []).forEach(function (q) {
+      var r = D.rooms.find(function (x) { return x.id === q.room; }); if (!r) return;
+      if (D.assets.some(function (a) { return a.room === r.id && a.name === q.name; })) return;
+      var tag = tagOf({ name: q.name, model: '' }), n = D.assets.filter(function (a) { return a.floor === r.floor && a.tag === tag; }).length + 1;
+      while (D.assets.some(function (a) { return a.id === r.floor + '-' + tag + '-' + pad(n, 3); })) n++;
+      D.assets.push({ id: r.floor + '-' + tag + '-' + pad(n, 3), tag: tag, name: q.name, model: '', maker: '', year: '', note: '점검앱 측정 위치: ' + (q.loc || r.name), floor: r.floor, roomHint: r.name, room: null, x: null, y: null, status: '정상', category: q.category || q.name, srcLoc: q.loc || '', fromInspect: true });
+      touched[r.id] = r; made++;
+    });
+    Object.keys(touched).forEach(function (id) { var r = touched[id]; D.assets.forEach(function (a) { if (a.room === id && a.fromInspect) { a.room = null; a.x = null; a.y = null; a.roomHint = r.name; } }); autoPlaceRoom(r); });
+    if (made) { save(); apply(); }
+    return made;
+  }
+  TX.quick = { addEquip: addEquip, tool: quickTool, autoWalls: autoWalls, active: function () { return !!D.active; }, open: open, close: close, attachPlan: attachPlan, runPins: runPins, setRoomGeom: setRoomGeom, hasRoom: function (id) { return !!(D.active && D.rooms.some(function (q) { return q.id === id; })); }, draft: function () { return D; }, parseTable: parseTable, parseLoc: parseLoc, buildXlsx: buildXlsx, model: toModel, autoDraw: autoDraw, startFloors: startFloors, loadFromAdmin: loadFromAdmin,
     // 66-pipeline 확장용 내부 접근점
     setMeasurements: function (list, mode) { D.measurements = mode === 'append' ? (D.measurements || []).concat(list) : list; save(); apply(); return D.measurements.length; },
     _: { save: function () { save(); }, apply: apply, refresh: renderPanel, zip: zip, pad: pad, xlsx: function (sheets) { return buildXlsx(sheets); } } };

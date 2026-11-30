@@ -658,7 +658,7 @@
       var j = o['판정'], room = null;
       if (!o.asset && M) { var loc = String(o['점검 위치'] || '').replace(/\s+/g, ''); room = M.rooms.find(function (r) { var n = String(r.name).replace(/\s+/g, ''); return loc && (n.indexOf(loc) >= 0 || loc.indexOf(n) >= 0); }); }
       return { id: 'MS-' + Date.now().toString(36) + '-' + i, assetId: o.asset || null, roomId: o.asset ? (TX.asset(o.asset) || {}).room || null : room ? room.id : null, item: o['측정 항목'], value: o['측정값'], unit: o['단위'], crit: o['기준'],
-        judge: j === '불량' ? 'bad' : j === '해당없음' ? 'na' : 'good', warn: j === '주의', std: stdOf ? stdOf(o['측정 항목'], o['기준']) : null, date: date || U.today(), raw: MCOLS.map(function (k) { return o[k]; }), file: R.file && R.file.name };
+        judge: j === '불량' ? 'bad' : j === '해당없음' ? 'na' : 'good', warn: j === '주의', std: stdOf ? stdOf(o['측정 항목'], o['기준']) : null, date: date || U.today(), raw: MCOLS.map(function (k) { return o[k]; }), equip: o['설비'] || '', location: o['점검 위치'] || '', building: o['건물'] || '', floorText: o['층'] || '', file: R.file && R.file.name };
     });
     var had = (TX.quick.draft().measurements || []).length, mode = 'replace';
     if (had) mode = confirm('기존 측정 ' + had + '건이 있습니다.\n[확인] 이번 결과로 교체 · [취소] 기존에 추가') ? 'replace' : 'append';

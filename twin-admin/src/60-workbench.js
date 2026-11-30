@@ -990,5 +990,7 @@
   TX.on('close', function () { togglePanel(false); toggleGeom(false); closeModal(); closeMatch(); });
   TX.on('model', function () { if (panel) renderPanel(); if (gp) renderGeom(); });
 
-  TX.workbench = { openRackEditor: openRackEditor, toggleUnderlayPanel: togglePanel, startCalibration: startCalib, toggleGeomPanel: toggleGeom };
+  /** 상단 「도면 도구」: 문·트레이·라이저 도구 바로 시작 */
+  function geomTool(kind) { toggleGeom(true); flushTray(); tool.kind = kind; editPath(null); activate(kind); }
+  TX.workbench = { geomTool: geomTool, openRackEditor: openRackEditor, toggleUnderlayPanel: togglePanel, startCalibration: startCalib, toggleGeomPanel: toggleGeom };
 })();

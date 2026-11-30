@@ -976,6 +976,7 @@
       if (isTyping(e.target)) return; // 검색창 자체 처리
       if (closePop(true)) { }
       else if (closeSheet()) { }
+      else if ((TwinX.escHooks || []).some(function (fn) { try { return fn(e); } catch (er) { return false; } })) { } /* 도면 도구·그리기 도구가 먼저 처리 */
       else if (document.fullscreenElement === R.root) { document.exitFullscreen(); }
       else if (s.walk) TwinX.setState({ walk: false });
       else if (s.panel.inspector) TwinX.setState({ panel: { inspector: false } });
@@ -983,8 +984,8 @@
     } else if (isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
     else if (k === '1') TwinX.setState({ view: '2d' });
     else if (k === '2') TwinX.setState({ view: '3d' });
-    else if (k === '3') TwinX.setState({ view: 'split' });
-    else if (k === '4') TwinX.setState({ view: 'topo' });
+    else if (k === '3' && !TwinX.simpleViews) TwinX.setState({ view: 'split' });
+    else if (k === '4' && !TwinX.simpleViews) TwinX.setState({ view: 'topo' });
     else if (k === 'f' || k === 'F') { if (e.shiftKey) return; toggleFullscreen(); }
     else if (k === '[' || k === ']') stepFloor(k === '[' ? -1 : 1);
     else handled = false;

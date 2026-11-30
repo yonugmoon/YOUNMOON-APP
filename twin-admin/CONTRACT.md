@@ -242,3 +242,12 @@ TwinX.ui = { root, toolbar, viewport, view2d, view3d, floorRail, inspector, stat
 - 65-quick: ② 도면 올리기 → (실 없는 층·핀 없음·깨끗한 도면이면) 자동으로 실 생성 후 ③으로 이동. ②·③에 「🧱 벽 자동 인식」, ③에 「자동 인식 실 지우기」. 실 `auto:'wall'`. 장변/단변>4 는 복도. ② 안내를 3단계 요약으로 단순화.
 - 60-workbench/76-roomedit (ADMIN 2D 도면 배경): 업로드 후 깨끗한 도면이면 확인창 → 인식 실을 ADMIN 01_건물층실에 `층코드-Ann` 으로 추가(백업 후 push). 패널에 「벽 자동 인식 → 실 만들기」.
 - 사진 도면(isClean=false)은 자동 생성하지 않고 버튼으로만.
+
+## v3.6 — 화면 정리 + 「🛠 도면 도구」 리본 + 점검 설비만 배치 (77-tools)
+- 상단 툴바: 분할·계통도·장애 시뮬레이션·내보내기·「현행화▾」 숨김(CSS), 단축키 3·4 끔(`TX.simpleViews`), 상태바 시뮬레이션 표시 숨김. 저장된 분할·계통도 보기로 열리면 2D. (코드상 split/topo 는 유지 → 스모크 테스트 호환)
+- 「도면 도구」 버튼 → 2D 위 리본: 도면(올리기·자동 스캔/벽 인식/축척/바로잡기/배경) · 실(그리기/클릭 인식/크기 조절) · 구조(문/트레이/라이저) · 설비(점검 설비) · 자료(더보기 = 기존 현행화 메뉴: 등록 패널·결과서 변환·백업 등).
+  - 간이 현행화 초안이면 `TX.quick.tool(name)`(65)로, ADMIN 자료면 77 자체 도구. 문·트레이·라이저는 `TX.workbench.geomTool(kind)`(60).
+  - ADMIN: 그린 실(`층-Nnn`)·배치 설비(`실-Enn`)는 localStorage `twinx_tools_pending_v1` 저장 대기 → 2D 초록 점선 표시 → 「ADMIN에 저장」(백업 후 push).
+- 점검 설비: `TX.report2.data()` 행을 (건물·층·점검 위치·설비)로 묶고, 점검 위치 글자 ↔ 실 이름으로 실을 찾아 배치. 적힌 층이 트윈에 없으면 다른 층 실로 보내지 않음. 못 찾으면 「도면에서 실 지정」(기억: `twinx_tools_assign_v1`). 단독판은 `TX.quick.addEquip`.
+- 66: 단독판 결과서 변환 측정에 equip·location·building·floorText 저장(대시보드 설비 묶음 개선).
+- 20-shell: Esc 처리에 `TwinX.escHooks` → 그리기 도구·2점 맞춤·문/트레이 지정·리본이 먼저 Esc 처리(이전엔 뷰어가 닫힘).

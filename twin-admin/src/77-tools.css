@@ -33,3 +33,4 @@
 @media (max-width: 1100px) { .tx-tools button[data-tl] { min-width: 44px; } .tx-tools button[data-tl] span { font-size: 10px; } }
 .tx-root [data-r="fault"], .tx-st-hint kbd:nth-child(3) { display: none !important; }
 .tx-root:has(.tx-tools) .tx-re-bar, .tx-root:has(.tx-tools) .tx-wb-calbar { top: calc(var(--tx-tl-h, 64px) + 18px); }
+.tx-root:has(.tx-tools) .tx-wb-geom, .tx-root:has(.tx-tools) .tx-wb-panel:not(.tx-qk):not(.tx-eqp) { left: auto !important; right: 16px; }

@@ -39,6 +39,34 @@
     if (m.links) m.links = m.links.filter(function (l) { return !dA[l.from] && !dA[l.to]; });
   });
 
+  /* 케이블 트레이 추정: 층에 등록·추정 트레이가 하나도 없으면 실 배치로 경로를 추정 (복도 중심선 간선 + 각 실 출입 쪽 지선, 복도가 없으면 실 중심을 잇는 간선)
+     → 「케이블 트레이」 레이어를 켜면 바로 보임. 「도면 도구 → 트레이」로 그린 경로가 있으면 그 경로를 그대로 사용 */
+  (TX.modelHooks = TX.modelHooks || []).push(function (m) {
+    if (!m || !m.floors || !m.rooms) return;
+    m.floors.forEach(function (f) {
+      if (f.trays && f.trays.length) return;
+      var rs = m.rooms.filter(function (r) { return r.floor === f.code && r.w != null && !r.placeholder && !/UNASSIGNED$/.test(r.id); });
+      if (rs.length < 2) return;
+      var out = [], key = {};
+      var add = function (a, b, main, kind) { a = [Math.round(a[0]), Math.round(a[1])]; b = [Math.round(b[0]), Math.round(b[1])]; if (Math.abs(a[0] - b[0]) < 1 && Math.abs(a[1] - b[1]) < 1) return; var k = a.concat(b).join(','); if (key[k]) return; key[k] = 1; out.push({ a: a, b: b, main: !!main, kind: kind, est: true }); };
+      var ortho = function (p, q, main, kind) { if (Math.abs(p[0] - q[0]) < 1 || Math.abs(p[1] - q[1]) < 1) { add(p, q, main, kind); return; } var mid = [q[0], p[1]]; add(p, mid, main, kind); add(mid, q, main, kind); };
+      var isCorr = function (r) { return r.type === 'corr' || /복도|통로/.test(r.name || ''); };
+      var corrs = rs.filter(isCorr), others = rs.filter(function (r) { return !isCorr(r); });
+      if (corrs.length) {
+        var spines = corrs.map(function (c) { var hz = c.w >= c.h, mg = Math.min(300, (hz ? c.w : c.h) / 10), a = hz ? [c.x + mg, c.y + c.h / 2] : [c.x + c.w / 2, c.y + mg], b = hz ? [c.x + c.w - mg, c.y + c.h / 2] : [c.x + c.w / 2, c.y + c.h - mg]; add(a, b, true, 'corridor'); return { hz: hz, a: a, b: b }; });
+        others.forEach(function (r) {
+          var cen = [r.x + r.w / 2, r.y + r.h / 2], best = null, bd = Infinity;
+          spines.forEach(function (sp) { var pr = sp.hz ? [Math.max(sp.a[0], Math.min(sp.b[0], cen[0])), sp.a[1]] : [sp.a[0], Math.max(sp.a[1], Math.min(sp.b[1], cen[1]))], d = Math.hypot(pr[0] - cen[0], pr[1] - cen[1]); if (d < bd) { bd = d; best = { pr: pr, sp: sp }; } });
+          if (best) ortho(best.pr, cen, false, 'branch');
+        });
+      } else {
+        var cs = others.map(function (r) { return [r.x + r.w / 2, r.y + r.h / 2]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+        for (var i = 1; i < cs.length; i++) ortho(cs[i - 1], cs[i], true, 'corridor');
+      }
+      f.trays = out; f.traysEst = true;
+    });
+  });
+
   /* ---------- 1) 화면 단순화: 분할·계통도 보기는 2D 로 ---------- */
   TX.simpleViews = true; // 20-shell: 단축키 3(분할)·4(계통도) 끔
   function fixView() { if (TX.state.open && (TX.state.view === 'split' || TX.state.view === 'topo')) TX.setState({ view: '2d' }); } // 저장돼 있던 분할·계통도 보기로 열리면 2D

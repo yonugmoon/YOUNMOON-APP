@@ -47,7 +47,7 @@
 
   /* ---------- 2) 도구 리본 ---------- */
   var GROUPS = [
-    ['도면', [['upload', '📄', '도면 올리기', '사진·PDF·CAD 출력 이미지 · 올리면 벽을 자동 스캔해 실을 만듭니다'], ['walls', '🧱', '벽 인식', '도면의 벽으로 닫힌 실을 모두 찾아 만듭니다'], ['scale', '📏', '축척', '길이를 아는 두 점으로 축척·위치 맞춤'], ['straight', '📐', '바로잡기', '기울어진 도면을 벽 2점으로 수평·수직 맞춤'], ['bg', '🖼', '배경', '도면 투명도·회전·교체']]],
+    ['도면', [['upload', '📄', '도면 올리기', '사진·PDF·CAD 출력 이미지 · 올리면 벽을 자동 스캔해 실을 만듭니다'], ['walls', '🧱', '벽 인식', '도면의 벽으로 닫힌 실을 모두 찾아 만듭니다'], ['scale', '📏', '축척', '길이를 아는 두 점으로 축척·위치 맞춤'], ['straight', '📐', '바로잡기', '기울어진 도면을 벽 2점으로 수평·수직 맞춤'], ['bg', '🖼', '배경', '도면 투명도·회전·교체'], ['uldel', '🗑', '도면 삭제', '이 층에 올린 도면 이미지 삭제 (실·설비는 그대로)']]],
     ['실', [['room', '▭', '실 그리기', '실의 한 모서리에서 대각선 모서리까지 끌어서 그리기'], ['autoroom', '◎', '클릭 인식', '실 안을 한 번 클릭하면 벽을 따라 실 생성'], ['resize', '⤡', '크기 조절', '실의 벽·모서리에 마우스를 올려 끌기']]],
     ['구조', [['door', '🚪', '문', '실 벽을 클릭해 출입문 위치 지정'], ['tray', '〰', '트레이', '케이블 트레이 경로 그리기'], ['riser', '⬍', '라이저', 'EPS 라이저(층간 수직 경로) 위치 지정']]],
     ['설비', [['equip', '📍', '점검 설비', '점검앱 측정 위치 기준으로 설비만 배치']]],
@@ -89,6 +89,7 @@
     if (TX.state.view !== '2d') TX.setState({ view: '2d' });
     if (k !== 'resize' && eq) closeEquip();
     var Q = quick(), W = TX.workbench || {}, hasUl = TX.underlay && TX.underlay.get(c);
+    if (k === 'uldel') { if (!hasUl) { toast('이 층에 올린 도면이 없습니다', 'info'); return; } var fn = (TX.floor(c) || {}).name || c; if (confirm(fn + ' 도면 이미지를 삭제할까요?\n(실·설비 자료는 그대로이고, 도면만 지워집니다)')) { TX.underlay.remove(c); toast(fn + ' 도면을 삭제했습니다', 'success'); } paintRibbon(); return; }
     if (k === 'upload') upload();
     else if (k === 'walls') { if (!hasUl) toast('먼저 「도면 올리기」로 이 층 도면을 올려 주세요', 'warn'); else if (Q) TX.quick.tool('walls'); else if (TX.roomEdit) TX.roomEdit.wallsToAdmin(c); }
     else if (k === 'scale') { if (!hasUl) toast('먼저 「도면 올리기」로 이 층 도면을 올려 주세요', 'warn'); else if (Q) TX.quick.tool('scale'); else if (W.startCalibration) W.startCalibration(); }

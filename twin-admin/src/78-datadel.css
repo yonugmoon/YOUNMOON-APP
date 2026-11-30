@@ -1,0 +1,8 @@
+/* 78-datadel: 데이터 관리 항목 상단 삭제 버튼 */
+.panel-heading > .tx-dd { display: flex; gap: 6px; align-items: center; margin-left: 8px; }
+.panel-heading:has(> .tx-dd) { gap: 8px; }
+.panel-heading:has(> .tx-dd) > div:first-child { margin-right: auto; }
+.tx-dd-btn { height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #fecaca; background: #fff; color: #b91c1c; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.tx-dd-btn:hover { background: #fef2f2; border-color: #f87171; }
+.tx-dd-demo { border-color: #fed7aa; color: #c2410c; }
+.tx-dd-demo:hover { background: #fff7ed; border-color: #fb923c; }

@@ -1514,6 +1514,15 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
 @media (max-width: 1100px) { .tx-tools button[data-tl] { min-width: 44px; } .tx-tools button[data-tl] span { font-size: 10px; } }
 .tx-root [data-r="fault"], .tx-st-hint kbd:nth-child(3) { display: none !important; }
 
+/* 78-datadel: 데이터 관리 항목 상단 삭제 버튼 */
+.panel-heading > .tx-dd { display: flex; gap: 6px; align-items: center; margin-left: 8px; }
+.panel-heading:has(> .tx-dd) { gap: 8px; }
+.panel-heading:has(> .tx-dd) > div:first-child { margin-right: auto; }
+.tx-dd-btn { height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid #fecaca; background: #fff; color: #b91c1c; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.tx-dd-btn:hover { background: #fef2f2; border-color: #f87171; }
+.tx-dd-demo { border-color: #fed7aa; color: #c2410c; }
+.tx-dd-demo:hover { background: #fff7ed; border-color: #fb923c; }
+
 /* 단독 운영판: 앱 전체가 뷰어 */
 html, body { margin: 0; height: 100%; background: #06101f; }
 .tx-root .tx-close-btn { display: none !important; }
@@ -12339,7 +12348,7 @@ html, body { margin: 0; height: 100%; background: #06101f; }
 
   /* ---------- 2) 도구 리본 ---------- */
   var GROUPS = [
-    ['도면', [['upload', '📄', '도면 올리기', '사진·PDF·CAD 출력 이미지 · 올리면 벽을 자동 스캔해 실을 만듭니다'], ['walls', '🧱', '벽 인식', '도면의 벽으로 닫힌 실을 모두 찾아 만듭니다'], ['scale', '📏', '축척', '길이를 아는 두 점으로 축척·위치 맞춤'], ['straight', '📐', '바로잡기', '기울어진 도면을 벽 2점으로 수평·수직 맞춤'], ['bg', '🖼', '배경', '도면 투명도·회전·교체']]],
+    ['도면', [['upload', '📄', '도면 올리기', '사진·PDF·CAD 출력 이미지 · 올리면 벽을 자동 스캔해 실을 만듭니다'], ['walls', '🧱', '벽 인식', '도면의 벽으로 닫힌 실을 모두 찾아 만듭니다'], ['scale', '📏', '축척', '길이를 아는 두 점으로 축척·위치 맞춤'], ['straight', '📐', '바로잡기', '기울어진 도면을 벽 2점으로 수평·수직 맞춤'], ['bg', '🖼', '배경', '도면 투명도·회전·교체'], ['uldel', '🗑', '도면 삭제', '이 층에 올린 도면 이미지 삭제 (실·설비는 그대로)']]],
     ['실', [['room', '▭', '실 그리기', '실의 한 모서리에서 대각선 모서리까지 끌어서 그리기'], ['autoroom', '◎', '클릭 인식', '실 안을 한 번 클릭하면 벽을 따라 실 생성'], ['resize', '⤡', '크기 조절', '실의 벽·모서리에 마우스를 올려 끌기']]],
     ['구조', [['door', '🚪', '문', '실 벽을 클릭해 출입문 위치 지정'], ['tray', '〰', '트레이', '케이블 트레이 경로 그리기'], ['riser', '⬍', '라이저', 'EPS 라이저(층간 수직 경로) 위치 지정']]],
     ['설비', [['equip', '📍', '점검 설비', '점검앱 측정 위치 기준으로 설비만 배치']]],
@@ -12381,6 +12390,7 @@ html, body { margin: 0; height: 100%; background: #06101f; }
     if (TX.state.view !== '2d') TX.setState({ view: '2d' });
     if (k !== 'resize' && eq) closeEquip();
     var Q = quick(), W = TX.workbench || {}, hasUl = TX.underlay && TX.underlay.get(c);
+    if (k === 'uldel') { if (!hasUl) { toast('이 층에 올린 도면이 없습니다', 'info'); return; } var fn = (TX.floor(c) || {}).name || c; if (confirm(fn + ' 도면 이미지를 삭제할까요?\n(실·설비 자료는 그대로이고, 도면만 지워집니다)')) { TX.underlay.remove(c); toast(fn + ' 도면을 삭제했습니다', 'success'); } paintRibbon(); return; }
     if (k === 'upload') upload();
     else if (k === 'walls') { if (!hasUl) toast('먼저 「도면 올리기」로 이 층 도면을 올려 주세요', 'warn'); else if (Q) TX.quick.tool('walls'); else if (TX.roomEdit) TX.roomEdit.wallsToAdmin(c); }
     else if (k === 'scale') { if (!hasUl) toast('먼저 「도면 올리기」로 이 층 도면을 올려 주세요', 'warn'); else if (Q) TX.quick.tool('scale'); else if (W.startCalibration) W.startCalibration(); }
@@ -12609,6 +12619,108 @@ html, body { margin: 0; height: 100%; background: #06101f; }
   });
   if (TX.state.open) setTimeout(function () { fixView(); ensureBtn(); }, 50);
   TX.tools = { open: function () { toggle(true); }, close: function () { toggle(false); }, run: run, groups: groups, pending: pend, place: placeGroups };
+})();
+
+</script>
+<script id="twinx-78-datadel">
+/* ---- 78-datadel.js ---- */
+/* ============================================================
+   TwinX 78-datadel — ADMIN 「데이터 관리」 각 항목(시트) 상단에 「전체 삭제」 · 「시범 자료 삭제」
+   · 01 건물층실: 실·층 전체 + 소속 설비·연결·이력·도면매핑(층이 없어지므로) + 트윈 도면 이미지
+   · 02 설비마스터: 설비 전체 + 연결·점검이력(설비 ID 기준)          · 03 연결관계 / 04 점검이력 / 06 상태규칙: 그 시트만
+   · 05 도면매핑: 「도면 전체 삭제」= 트윈 도면 이미지 전체 삭제 + 층별 도면 파일 경로·크기 초기화(ADMIN은 층마다 매핑 행 필수라 행은 유지)
+   · 시범 자료 삭제: 건물 '시범 통신센터'(DEMO)·'시범 제조사' 설비와 그 연결·이력
+   · 실행 전 확인창(대상 개수) → 복원용 백업 → ADMIN 「엑셀 등록 → 전체 교체 적용」 자동 진행 (71-reset adminSync.push)
+   ============================================================ */
+(function () {
+  'use strict';
+  var TX = window.TwinX;
+  if (!TX || TX.dataDel || window.TWINX_STANDALONE) return;
+  function toast(m, k) { TX.emit('toast', { msg: m, kind: k || 'info' }); }
+  function s(v) { return v == null ? '' : String(v).trim(); }
+  var KEYS = { '01': 'rooms', '02': 'assets', '03': 'links', '04': 'history', '05': 'maps', '06': 'rules' };
+  var NAME = { rooms: '건물층실', assets: '설비마스터', links: '연결관계', history: '점검이력', maps: '도면매핑', rules: '상태규칙' };
+
+  function tidy(t) {
+    var ids = {}; t.assets.forEach(function (a) { ids[s(a.설비ID)] = 1; });
+    t.links = t.links.filter(function (l) { return ids[s(l.출발설비ID)] && ids[s(l.도착설비ID)]; });
+    t.history = t.history.filter(function (h) { return ids[s(h.설비ID)]; });
+    var rooms = {}; t.rooms.forEach(function (r) { rooms[s(r.실코드)] = 1; });
+    t.assets = t.assets.filter(function (a) { return rooms[s(a.소속실)]; });
+    var used = {}; t.rooms.forEach(function (r) { used[s(r.층코드)] = 1; });
+    t.maps = t.maps.filter(function (m) { return used[s(m.층코드)]; });
+    return t;
+  }
+  function counts(t) { return { rooms: t.rooms.length, assets: t.assets.length, links: t.links.length, history: t.history.length, maps: t.maps.length, rules: (t.rules || []).length }; }
+  function mapsChanged(a, b) { return JSON.stringify(a.maps) !== JSON.stringify(b.maps); }
+  function diffText(a, b) { return Object.keys(NAME).filter(function (k) { return a[k] !== b[k]; }).map(function (k) { return NAME[k] + ' ' + (a[k] - b[k]) + '건'; }).join(' · '); }
+
+  /** 시트 전체 삭제 계획 */
+  function plan(key, t) {
+    var o = JSON.parse(JSON.stringify(t));
+    if (key === 'rooms') { o.rooms = []; o.assets = []; }
+    else if (key === 'assets') o.assets = [];
+    else if (key === 'maps') { // ADMIN은 실이 있는 층마다 매핑 행이 필요 → 행은 두고 도면 파일·크기만 초기화(실 범위에 맞춤)
+      var ext = {}; o.rooms.forEach(function (r) { var c = s(r.층코드), e = ext[c] = ext[c] || [0, 0]; e[0] = Math.max(e[0], (+r.X || 0) + (+r.W || 0) + 1000); e[1] = Math.max(e[1], (+r.Y || 0) + (+r.H || 0) + 1000); });
+      o.maps.forEach(function (m) { var e = ext[s(m.층코드)] || [10000, 8000]; m.도면파일경로 = ''; m.기준점X = 0; m.기준점Y = 0; m.도면너비 = Math.max(1000, Math.round(e[0])); m.도면높이 = Math.max(1000, Math.round(e[1])); });
+    }
+    else o[key] = [];
+    if (key !== 'rules') tidy(o);
+    return o;
+  }
+  function isDemoRoom(r) { return /^DEMO$/i.test(s(r.건물코드)) || s(r.건물명) === '시범 통신센터'; }
+  function planDemo(t) {
+    var o = JSON.parse(JSON.stringify(t)), dr = {};
+    o.rooms.forEach(function (r) { if (isDemoRoom(r)) dr[s(r.실코드)] = 1; });
+    o.rooms = o.rooms.filter(function (r) { return !dr[s(r.실코드)]; });
+    o.assets = o.assets.filter(function (a) { return !dr[s(a.소속실)] && s(a.제조사) !== '시범 제조사'; });
+    return tidy(o);
+  }
+  function run(label, next, opt) {
+    var S = TX.adminSync; if (!S || !S.raw || !S.push) { toast('ADMIN 연결 모듈이 없습니다', 'error'); return; }
+    var t = S.raw(); if (!t) { toast('ADMIN 자료를 읽지 못했습니다', 'error'); return; }
+    var o = next(t), a = counts(t), b = counts(o), txt = diffText(a, b);
+    if (!txt && opt && opt.maps && mapsChanged(t, o)) txt = '도면매핑 ' + o.maps.length + '개 층의 도면 파일·크기 초기화';
+    var ul = opt && opt.drawings && TX.underlay ? TX.underlay.list().length : 0;
+    if (!txt && !ul) { toast('삭제할 자료가 없습니다', 'info'); return; }
+    if (!confirm(label + (opt && opt.note ? '\n' + opt.note : '') + '\n\n삭제 대상: ' + (txt || '없음') + (ul ? (txt ? ' · ' : '') + '트윈 도면 이미지 ' + ul + '장' : '') + '\n\n실행 전에 복원용 백업 파일을 내려받습니다. 진행할까요?')) return;
+    var dropImgs = function () { if (ul && TX.underlay && TX.underlay.clearAll) TX.underlay.clearAll(); };
+    if (!txt) { dropImgs(); toast('트윈 도면 이미지 ' + ul + '장을 삭제했습니다', 'success'); return; }
+    var go = function () { S.push(o, label + ' 중…', { autoApply: true, onDone: function (ok, err) { if (ok) { dropImgs(); toast(label + ' 완료 · ' + txt + (ul ? ' · 도면 이미지 ' + ul + '장' : ''), 'success'); } else toast(label + ' 실패: ' + (err || 'ADMIN 반영 오류'), 'error'); } }); };
+    (S.backup ? S.backup(label + ' 전') : Promise.resolve()).then(go, go);
+  }
+  function delSheet(key) {
+    var lab = key === 'maps' ? '도면 전체 삭제' : NAME[key] + ' 전체 삭제';
+    var note = { rooms: '(실이 없어지므로 소속 설비·연결·점검이력·도면매핑과 트윈 도면 이미지도 함께 삭제)', assets: '(설비에 딸린 연결관계·점검이력도 함께 삭제)', maps: '(트윈에 올린 도면 이미지 삭제 · 층별 도면 파일 경로를 지우고 도면 크기를 실 범위에 맞춰 초기화 — ADMIN은 층마다 매핑 행이 필요해 행 자체는 남깁니다)' }[key] || '';
+    run(lab, function (t) { return plan(key, t); }, { drawings: key === 'rooms' || key === 'maps', maps: key === 'maps', note: note });
+  }
+
+  /* ---------- 「데이터 관리」 항목 상단 버튼 ---------- */
+  function keyOf(head) { var st = head.querySelector('strong'); var m = st && /^(0[1-6])_/.exec(s(st.textContent)); return m ? KEYS[m[1]] : null; }
+  function place() {
+    var heads = document.querySelectorAll('main .content-panel > .panel-heading');
+    Array.prototype.forEach.call(heads, function (h) {
+      var key = keyOf(h), box = h.querySelector(':scope > .tx-dd');
+      if (!key) { if (box) box.remove(); return; }
+      if (box && box.getAttribute('data-k') === key) return;
+      if (box) box.remove();
+      box = document.createElement('div'); box.className = 'tx-dd'; box.setAttribute('data-k', key);
+      var t = TX.adminSync && TX.adminSync.raw ? TX.adminSync.raw() : null;
+      var demo = t && (t.rooms.some(isDemoRoom) || t.assets.some(function (a) { return s(a.제조사) === '시범 제조사'; }));
+      box.innerHTML = (demo ? '<button type="button" class="tx-dd-btn tx-dd-demo" data-dd="demo" title="시범 통신센터(DEMO) 실·설비와 그 연결·이력만 삭제">시범 자료 삭제</button>' : '') +
+        '<button type="button" class="tx-dd-btn" data-dd="sheet" title="' + NAME[key] + ' 시트의 모든 행 삭제">🗑 ' + NAME[key] + ' 전체 삭제</button>';
+      box.addEventListener('click', function (e) { var b = e.target.closest('[data-dd]'); if (!b) return; e.stopPropagation(); if (b.getAttribute('data-dd') === 'demo') run('시범 자료 삭제 (시범 통신센터 실·설비·연결·이력)', planDemo); else delSheet(key); });
+      h.appendChild(box);
+    });
+  }
+  var busy = false;
+  new MutationObserver(function (ms) {
+    if (busy) return; if (ms.every(function (m) { return m.target.closest && m.target.closest('.tx-dd,.tx-root'); })) return;
+    busy = true; setTimeout(function () { busy = false; try { place(); } catch (e) { } }, 250);
+  }).observe(document.body, { childList: true, subtree: true });
+  setTimeout(place, 1500);
+
+  TX.dataDel = { sheet: delSheet, demo: function () { run('시범 자료 삭제 (시범 통신센터 실·설비·연결·이력)', planDemo); }, plan: plan, planDemo: planDemo };
 })();
 
 </script>

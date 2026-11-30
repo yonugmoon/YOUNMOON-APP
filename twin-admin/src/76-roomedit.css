@@ -16,3 +16,4 @@
 [data-re-edge="nwse"], [data-re-edge="nwse"] * { cursor: nwse-resize !important; }
 [data-re-edge="nesw"], [data-re-edge="nesw"] * { cursor: nesw-resize !important; }
 [data-re-edge] .tx-cad-tip { display: none !important; }
+.tx-re-bar button.del { border-color: #f87171; color: #fecaca; } .tx-re-bar button.del:hover { background: #b91c1c; color: #fff; }

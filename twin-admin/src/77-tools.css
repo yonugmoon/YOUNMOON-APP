@@ -20,7 +20,7 @@
 .tx-tl-x:hover { background: #1e293b; color: #fff; }
 .tx-tl-hint { flex-basis: 100%; margin-top: 2px; padding: 5px 8px; border-radius: 8px; background: #0c4a6e; color: #e0f2fe; font-size: 12px; }
 .tx-tl-hint b { color: #fff; }
-.tx-root:has(.tx-tools) .tx-wb-panel { top: calc(var(--tx-tb-h, 52px) + 84px); max-height: calc(100vh - var(--tx-tb-h, 52px) - var(--tx-st-h, 28px) - 100px); }
+.tx-root:has(.tx-tools) .tx-wb-panel { top: calc(var(--tx-tb-h, 52px) + var(--tx-tl-h, 64px) + 20px); max-height: calc(100vh - var(--tx-tb-h, 52px) - var(--tx-st-h, 28px) - 100px); }
 .tx-tl-on, .tx-tl-on * { cursor: crosshair !important; }
 .tx-tl-prev, .tx-tl-pend { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; overflow: visible; }
 .tx-eqp { width: 380px; left: auto !important; right: 16px; }
@@ -32,3 +32,4 @@
 .tx-eqp-list em { color: #dc2626; font-style: normal; font-weight: 700; }
 @media (max-width: 1100px) { .tx-tools button[data-tl] { min-width: 44px; } .tx-tools button[data-tl] span { font-size: 10px; } }
 .tx-root [data-r="fault"], .tx-st-hint kbd:nth-child(3) { display: none !important; }
+.tx-root:has(.tx-tools) .tx-re-bar, .tx-root:has(.tx-tools) .tx-wb-calbar { top: calc(var(--tx-tl-h, 64px) + 18px); }

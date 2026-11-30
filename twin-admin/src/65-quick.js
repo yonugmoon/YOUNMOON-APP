@@ -1205,7 +1205,29 @@
     if (made) { save(); apply(); }
     return made;
   }
-  TX.quick = { addEquip: addEquip, tool: quickTool, autoWalls: autoWalls, active: function () { return !!D.active; }, open: open, close: close, attachPlan: attachPlan, runPins: runPins, setRoomGeom: setRoomGeom, hasRoom: function (id) { return !!(D.active && D.rooms.some(function (q) { return q.id === id; })); }, draft: function () { return D; }, parseTable: parseTable, parseLoc: parseLoc, buildXlsx: buildXlsx, model: toModel, autoDraw: autoDraw, startFloors: startFloors, loadFromAdmin: loadFromAdmin,
+  /** 상단 「도면 도구」·실 편집 막대에서: 실 / 층 삭제 (초안) */
+  function delRoomQ(id) {
+    var r = D.rooms.find(function (x) { return x.id === id; }); if (!r) return;
+    var na = D.assets.filter(function (x) { return x.room === id; }).length;
+    if (!confirm('「' + r.name + '」 실을 삭제할까요?' + (na ? '\n실 안 설비 ' + na + '대는 「미배치」로 돌아갑니다.' : ''))) return;
+    if (ed && ed.id === id) closeEd(true); doorWrite(id, null);
+    D.rooms = D.rooms.filter(function (x) { return x.id !== id; }); D.assets.forEach(function (x) { if (x.room === id) { x.room = null; x.x = x.y = null; } });
+    if (TX.state.room === id) TX.setState({ room: null });
+    save(); apply(); toast('「' + r.name + '」 실을 삭제했습니다', 'success');
+  }
+  function delFloorQ(code) {
+    var f = D.floors.find(function (x) { return x.code === code; }); if (!f) return;
+    var nr = D.rooms.filter(function (x) { return x.floor === code; }).length, na = D.assets.filter(function (x) { return x.floor === code; }).length;
+    if (!confirm('「' + (f.building ? f.building + ' ' : '') + f.name + '」 층을 삭제할까요?\n실 ' + nr + '개 · 설비 ' + na + '대 · 도면이 함께 삭제됩니다.')) return;
+    closeEd(true); stopTool();
+    var gone = {}; D.assets.forEach(function (x) { if (x.floor === code) gone[x.id] = 1; });
+    D.floors = D.floors.filter(function (x) { return x.code !== code; }); D.rooms = D.rooms.filter(function (x) { return x.floor !== code; });
+    D.assets = D.assets.filter(function (x) { return !gone[x.id]; }); D.links = D.links.filter(function (l) { return !gone[l.from] && !gone[l.to]; });
+    if (TX.underlay && TX.underlay.get(code)) TX.underlay.remove(code);
+    if (D.floors.length && TX.state.floor === code) TX.setState({ floor: D.floors[0].code });
+    save(); apply(); toast('「' + f.name + '」 층을 삭제했습니다', 'success');
+  }
+  TX.quick = { delRoom: delRoomQ, delFloor: delFloorQ, addEquip: addEquip, tool: quickTool, autoWalls: autoWalls, active: function () { return !!D.active; }, open: open, close: close, attachPlan: attachPlan, runPins: runPins, setRoomGeom: setRoomGeom, hasRoom: function (id) { return !!(D.active && D.rooms.some(function (q) { return q.id === id; })); }, draft: function () { return D; }, parseTable: parseTable, parseLoc: parseLoc, buildXlsx: buildXlsx, model: toModel, autoDraw: autoDraw, startFloors: startFloors, loadFromAdmin: loadFromAdmin,
     // 66-pipeline 확장용 내부 접근점
     setMeasurements: function (list, mode) { D.measurements = mode === 'append' ? (D.measurements || []).concat(list) : list; save(); apply(); return D.measurements.length; },
     _: { save: function () { save(); }, apply: apply, refresh: renderPanel, zip: zip, pad: pad, xlsx: function (sheets) { return buildXlsx(sheets); } } };

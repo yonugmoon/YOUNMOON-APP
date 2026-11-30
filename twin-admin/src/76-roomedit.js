@@ -48,6 +48,7 @@
     ed.bar.innerHTML = '<b>✎ ' + esc(r.name) + '</b><span>' + (r.w / 1000).toFixed(2) + ' × ' + (r.h / 1000).toFixed(2) + ' m · 모서리·변을 끌어 크기, ✥ 로 이동</span>' +
       '<button type="button" data-re="undo"' + (ed.undo.length ? '' : ' disabled') + '>↶ 되돌리기</button>' +
       (!draft && n ? '<button type="button" data-re="admin" class="pri">ADMIN에 저장 (' + n + '실)</button><button type="button" data-re="reset" title="이 PC의 실 크기 보정을 모두 지우고 ADMIN 값으로">보정 취소</button>' : '') +
+      (TX.tools && TX.tools.delRoom ? '<button type="button" data-re="del" class="del" title="이 실 삭제">🗑 삭제</button>' : '') +
       '<button type="button" data-re="close">완료</button>';
   }
   function paint() {
@@ -128,6 +129,7 @@
     if (a === 'close') { close(); TX.setState({ room: null }); }
     else if (a === 'undo') undo();
     else if (a === 'admin') toAdmin();
+    else if (a === 'del') { var id = ed && ed.id; if (id) TX.tools.delRoom(id); }
     else if (a === 'reset') { if (confirm('이 PC에 저장한 실 크기 보정을 모두 지울까요? (ADMIN 값으로 돌아갑니다)')) { saveStore({ rooms: {}, assets: {} }); if (TX.data && TX.data.refresh) TX.data.refresh(true); else TX.setModel(TX.model); paintBar(); } }
   }
   /* 실 벽(가장자리·모서리)에 마우스를 올리면 크기 조절 화살표 → 바로 끌어서 조절 (실을 먼저 고를 필요 없음) */

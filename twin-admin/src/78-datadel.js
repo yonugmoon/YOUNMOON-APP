@@ -60,13 +60,13 @@
     if (!confirm(label + (opt && opt.note ? '\n' + opt.note : '') + '\n\n삭제 대상: ' + (txt || '없음') + (ul ? (txt ? ' · ' : '') + '트윈 도면 이미지 ' + ul + '장' : '') + '\n\n실행 전에 복원용 백업 파일을 내려받습니다. 진행할까요?')) return;
     var dropImgs = function () { if (ul && TX.underlay && TX.underlay.clearAll) TX.underlay.clearAll(); };
     if (!txt) { dropImgs(); toast('트윈 도면 이미지 ' + ul + '장을 삭제했습니다', 'success'); return; }
-    var go = function () { S.push(o, label + ' 중…', { autoApply: true, onDone: function (ok, err) { if (ok) { dropImgs(); toast(label + ' 완료 · ' + txt + (ul ? ' · 도면 이미지 ' + ul + '장' : ''), 'success'); } else toast(label + ' 실패: ' + (err || 'ADMIN 반영 오류'), 'error'); } }); };
+    var go = function () { S.push(o, label + ' 중…', { autoApply: true, onDone: function (ok, err) { if (ok) { dropImgs(); if (opt && opt.clear && TX.tools && TX.tools.clearPending) TX.tools.clearPending(opt.clear); toast(label + ' 완료 · ' + txt + (ul ? ' · 도면 이미지 ' + ul + '장' : ''), 'success'); } else toast(label + ' 실패: ' + (err || 'ADMIN 반영 오류'), 'error'); } }); };
     (S.backup ? S.backup(label + ' 전') : Promise.resolve()).then(go, go);
   }
   function delSheet(key) {
     var lab = key === 'maps' ? '도면 전체 삭제' : NAME[key] + ' 전체 삭제';
     var note = { rooms: '(실이 없어지므로 소속 설비·연결·점검이력·도면매핑과 트윈 도면 이미지도 함께 삭제)', assets: '(설비에 딸린 연결관계·점검이력도 함께 삭제)', maps: '(트윈에 올린 도면 이미지 삭제 · 층별 도면 파일 경로를 지우고 도면 크기를 실 범위에 맞춰 초기화 — ADMIN은 층마다 매핑 행이 필요해 행 자체는 남깁니다)' }[key] || '';
-    run(lab, function (t) { return plan(key, t); }, { drawings: key === 'rooms' || key === 'maps', maps: key === 'maps', note: note });
+    run(lab, function (t) { return plan(key, t); }, { drawings: key === 'rooms' || key === 'maps', maps: key === 'maps', note: note, clear: key === 'rooms' ? 'all' : key === 'assets' ? 'assets' : null });
   }
 
   /* ---------- 「데이터 관리」 항목 상단 버튼 ---------- */
@@ -83,7 +83,7 @@
       var demo = t && (t.rooms.some(isDemoRoom) || t.assets.some(function (a) { return s(a.제조사) === '시범 제조사'; }));
       box.innerHTML = (demo ? '<button type="button" class="tx-dd-btn tx-dd-demo" data-dd="demo" title="시범 통신센터(DEMO) 실·설비와 그 연결·이력만 삭제">시범 자료 삭제</button>' : '') +
         '<button type="button" class="tx-dd-btn" data-dd="sheet" title="' + NAME[key] + ' 시트의 모든 행 삭제">🗑 ' + NAME[key] + ' 전체 삭제</button>';
-      box.addEventListener('click', function (e) { var b = e.target.closest('[data-dd]'); if (!b) return; e.stopPropagation(); if (b.getAttribute('data-dd') === 'demo') run('시범 자료 삭제 (시범 통신센터 실·설비·연결·이력)', planDemo); else delSheet(key); });
+      box.addEventListener('click', function (e) { var b = e.target.closest('[data-dd]'); if (!b) return; e.stopPropagation(); if (b.getAttribute('data-dd') === 'demo') run('시범 자료 삭제 (시범 통신센터 실·설비·연결·이력)', planDemo, { clear: 'assets' }); else delSheet(key); });
       h.appendChild(box);
     });
   }

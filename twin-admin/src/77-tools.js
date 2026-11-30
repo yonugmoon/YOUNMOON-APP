@@ -45,7 +45,17 @@
   TX.on('state', function (p) { var ch = (p && p.changed) || []; if (ch.indexOf('floor') >= 0 || ch.indexOf('view') >= 0 || ch.indexOf('open') >= 0) { kick(); if (eq) renderEquip(); } if (ch.indexOf('open') >= 0) setTimeout(ensureBtn, 50); });
   TX.on('open', function () { setTimeout(function () { fixView(); ensureBtn(); }, 30); });
   TX.on('close', function () { stopTool(); closeEquip(); toggle(false); });
-  TX.on('model', function () { kick(); if (eq) renderEquip(); });
+  /* 저장 대기 정리: ADMIN 자료에서 실·층이 지워졌으면 그 실에 놓아 둔 대기 설비·실도 버림 (지운 설비가 다시 살아나지 않게) */
+  function cleanPend() {
+    if (quick() || !TX.adminSync || !TX.adminSync.raw) return; var t = TX.adminSync.raw(); if (!t || !t.rooms) return;
+    var o = pend(), rid = {}, fl = {}, n0 = nPend(); t.rooms.forEach(function (r) { rid[String(r.실코드).trim()] = 1; fl[String(r.층코드).trim()] = 1; });
+    o.rooms = o.rooms.filter(function (r) { return fl[r.floor]; }); o.rooms.forEach(function (r) { rid[r.id] = 1; });
+    o.assets = o.assets.filter(function (a) { return rid[a.room]; });
+    o.delRooms = o.delRooms.filter(function (id) { return rid[id]; }); o.delFloors = o.delFloors.filter(function (c) { return fl[c]; });
+    if (nPend() !== n0 || o.rooms.length + o.assets.length + o.delRooms.length + o.delFloors.length !== n0) wr(PK, o);
+  }
+  function clearPending(what) { var o = pend(); if (what === 'all' || what === 'assets') o.assets = []; if (what === 'all') { o.rooms = []; o.delRooms = []; o.delFloors = []; wr(AK, {}); } wr(PK, o); kick(); paintRibbon(); if (eq) renderEquip(); }
+  TX.on('model', function () { cleanPend(); kick(); paintRibbon(); if (eq) renderEquip(); });
 
   var IC = '<svg class="tx-ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>';
   var btn = null;
@@ -64,7 +74,7 @@
     ['실', [['room', '▭', '실 그리기', '실의 한 모서리에서 대각선 모서리까지 끌어서 그리기'], ['autoroom', '◎', '클릭 인식', '실 안을 한 번 클릭하면 벽을 따라 실 생성'], ['resize', '⤡', '크기 조절', '실의 벽·모서리에 마우스를 올려 끌기'], ['rdel', '🗑', '실 삭제', '도면에서 지울 실을 클릭 (실 안 설비도 함께 삭제)']]],
     ['층', [['fdel', '🗑', '층 삭제', '지금 보고 있는 층을 실·설비·도면과 함께 삭제']]],
     ['구조', [['door', '🚪', '문', '실 벽을 클릭해 출입문 위치 지정'], ['tray', '〰', '트레이', '케이블 트레이 경로 그리기'], ['riser', '⬍', '라이저', 'EPS 라이저(층간 수직 경로) 위치 지정']]],
-    ['설비', [['equip', '📍', '점검 설비', '점검앱 측정 위치 기준으로 설비만 배치']]],
+    ['설비', [['equip', '📍', '점검 설비', '점검앱 측정 위치 기준으로 설비만 배치 · 숫자 = 아직 도면에 놓지 않은 설비(배치 가능)']]],
     ['자료', [['more', '☰', '더보기', '등록 패널 · 점검 결과서 변환 · 백업 · 매칭 확인 등']]]
   ];
   var rb = null;
@@ -83,7 +93,7 @@
     rb.innerHTML = GROUPS.map(function (g) {
       return '<div class="tx-tl-g"><span class="tx-tl-gl">' + g[0] + '</span><div class="tx-tl-bs">' + g[1].map(function (t) {
         var on = (tool && tool.k === t[0]) || (t[0] === 'equip' && eq);
-        return '<button type="button" data-tl="' + t[0] + '" class="' + (on ? 'is-on' : '') + '" title="' + esc(t[3]) + '"><i>' + t[1] + '</i><span>' + t[2] + (t[0] === 'equip' && ne ? ' <em>' + ne + '</em>' : '') + '</span></button>';
+        return '<button type="button" data-tl="' + t[0] + '" class="' + (on ? 'is-on' : '') + '" title="' + esc(t[3]) + '"><i>' + t[1] + '</i><span>' + t[2] + (t[0] === 'equip' && ne ? ' <em title="점검 결과서에 있지만 아직 도면에 놓지 않은 설비 ' + ne + '건 (배치 가능)">' + ne + '</em>' : '') + '</span></button>';
       }).join('') + '</div></div>';
     }).join('') +
       (!Q && n ? '<div class="tx-tl-g tx-tl-save"><span class="tx-tl-gl">저장 대기 ' + n + '</span><div class="tx-tl-bs"><button type="button" data-tl="save" class="pri"><i>💾</i><span>ADMIN에 저장</span></button><button type="button" data-tl="discard"><i>↺</i><span>취소</span></button></div></div>' : '') +
@@ -308,7 +318,7 @@
     out.sort(function (a, b) { return ((b.floor === c) - (a.floor === c)) || (ord[a.state] - ord[b.state]) || String(a.loc).localeCompare(String(b.loc)); });
     return out;
   }
-  function eqTodo() { try { return groups().filter(function (x) { return x.state === 'ready' || x.state === 'none'; }).length; } catch (e) { return 0; } }
+  function eqTodo() { try { return groups().filter(function (x) { return x.state === 'ready'; }).length; } catch (e) { return 0; } } // 실이 정해져 바로 놓을 수 있는 측정 위치 수 (설비 개수 아님)
   function placeGroups(list) {
     list = list.filter(function (x) { return x.r && !x.a && !x.p; }); if (!list.length) return 0;
     if (quick() && TX.quick.addEquip) {
@@ -371,5 +381,5 @@
     return false;
   });
   if (TX.state.open) setTimeout(function () { fixView(); ensureBtn(); }, 50);
-  TX.tools = { delRoom: delRoom, delFloor: delFloor, open: function () { toggle(true); }, close: function () { toggle(false); }, run: run, groups: groups, pending: pend, place: placeGroups };
+  TX.tools = { clearPending: clearPending, delRoom: delRoom, delFloor: delFloor, open: function () { toggle(true); }, close: function () { toggle(false); }, run: run, groups: groups, pending: pend, place: placeGroups };
 })();

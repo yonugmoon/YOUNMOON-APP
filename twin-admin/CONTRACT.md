@@ -264,3 +264,8 @@ TwinX.ui = { root, toolbar, viewport, view2d, view3d, floorRail, inspector, stat
 - ADMIN: 삭제는 저장 대기(`twinx_tools_pending_v1` delRooms/delFloors) → 모델 훅이 저장 전까지 2D·3D 에서 숨김 → 「ADMIN에 저장」 시 실·소속 설비·연결·이력 제거, 층 삭제는 매핑·도면 이미지까지. 실만 지워 빈 층은 「실 미지정」 자리표시로 층 유지. 「취소」는 대기 비우고 ADMIN 자료 다시 읽기.
 - 초안(단독판): `TX.quick.delRoom`(설비는 미배치로) · `TX.quick.delFloor`(실·설비·연결·도면 삭제) 즉시 반영.
 - 리본이 열리면 실 편집 막대·2점 맞춤 막대·패널을 리본 높이(`--tx-tl-h`)만큼 아래로.
+
+## v3.9 — 삭제 후 남는 설비 정리
+- 77: ADMIN 자료가 바뀔 때마다 저장 대기(`twinx_tools_pending_v1`)를 ADMIN 실·층과 대조해, 없어진 실의 대기 설비·실·삭제 표시를 버림(cleanPend). `TX.tools.clearPending('assets'|'all')`.
+- 78: 설비마스터·시범 자료 삭제 성공 시 대기 설비, 건물층실 삭제 시 대기 전체·실 지정 기억까지 비움 → 다음 「ADMIN에 저장」 때 지운 설비가 되살아나지 않음.
+- 「점검 설비」 배지: 실이 정해져 바로 놓을 수 있는 측정 위치 수만 표시(실 못 찾은 항목 제외), 설명 툴팁 추가 — 기존 설비 개수가 아님.

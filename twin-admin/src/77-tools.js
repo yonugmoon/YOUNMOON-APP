@@ -222,7 +222,7 @@
             var W = Math.round(u.w * sc), H = Math.round(u.h * sc), t = applyPending(wipeFloors(S.raw())), info = { 건물코드: bcode, 건물명: L.building, 층코드: fc, 층명: L.name };
             boxes.forEach(function (b, i) { var corr = Math.max(b.w, b.h) / Math.min(b.w, b.h) > 4; t.rooms.push(Object.assign({}, info, { 실코드: fc + '-A' + pad2(i + 1), 실명: (corr ? '복도 ' : '실 ') + pad2(i + 1), 실유형: corr ? '복도' : '사무실', X: b.x, Y: b.y, W: b.w, H: b.h })); });
             if (!boxes.length) t.rooms.push(Object.assign({}, info, { 실코드: fc + '-UNASSIGNED', 실명: '실 미지정', 실유형: '미지정', X: 10, Y: 10, W: 100, H: 100 }));
-            t.maps.push({ 층코드: fc, 도면파일경로: '', 축척: 100, 기준점X: 0, 기준점Y: 0, 도면너비: W, 도면높이: H });
+            t.maps.push({ 층코드: fc, 도면파일경로: '', 축척: 10, 기준점X: 0, 기준점Y: 0, 도면너비: Math.ceil(W / 10), 도면높이: Math.ceil(H / 10) }); // 도면너비 × 축척 = mm
             // 확인창 없이 바로 저장
             var pS = pend(); var go = function () { S.push(t, '새 층 저장 중…', { autoApply: true, keepQuick: true, pendDone: true, onDone: function (ok2) { if (!ok2) return; afterSaved(pS); toast('「' + L.building + ' ' + L.name + '」 층과 도면을 등록했습니다' + (boxes.length ? ' · 실 ' + boxes.length + '개' : '') + ' · 「축척」으로 실제 크기를 맞추세요', 'success'); setTimeout(function () { TX.open({ view: '2d', floor: fc }); setTimeout(function () { toggle(true); }, 500); }, 700); } }); };
             (S.backup ? S.backup('새 층 추가 전') : Promise.resolve()).then(go, go);
@@ -342,7 +342,7 @@
       if (t.assets.some(function (x) { return s(x.설비ID) === a.id; })) return;
       t.assets.push({ 설비ID: a.id, 소속실: a.room, 설비명: a.name, 설비구분: a.category || a.name, 모델명: '', 제조사: '', 규격: '', 사진URL: '', X: a.x, Y: a.y, 상태: '정상', 설치일: '', '교체주기(개월)': '' }); ext(a.floor, a.x, a.y);
     });
-    (t.maps || []).forEach(function (row) { var f = fx[s(row.층코드)]; if (!f) return; if (+row.도면너비 < f[0]) row.도면너비 = f[0]; if (+row.도면높이 < f[1]) row.도면높이 = f[1]; });
+    (t.maps || []).forEach(function (row) { var f = fx[s(row.층코드)]; if (!f) return; var sc_ = +row.축척 || 10, need = function (mm) { return Math.ceil(mm / sc_); }; if (+row.도면너비 < need(f[0])) row.도면너비 = need(f[0]); if (+row.도면높이 < need(f[1])) row.도면높이 = need(f[1]); });
     return t;
   }
   function pendParts(o) { var p = []; if (o.rooms.length) p.push('실 추가 ' + o.rooms.length); if (o.assets.length) p.push('설비 추가 ' + o.assets.length); if (o.delRooms.length) p.push('실 삭제 ' + o.delRooms.length); if (o.delFloors.length) p.push('층 삭제 ' + o.delFloors.length); return p; }

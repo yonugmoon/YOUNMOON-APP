@@ -36,7 +36,7 @@
     else if (key === 'assets') o.assets = [];
     else if (key === 'maps') { // ADMIN은 실이 있는 층마다 매핑 행이 필요 → 행은 두고 도면 파일·크기만 초기화(실 범위에 맞춤)
       var ext = {}; o.rooms.forEach(function (r) { var c = s(r.층코드), e = ext[c] = ext[c] || [0, 0]; e[0] = Math.max(e[0], (+r.X || 0) + (+r.W || 0) + 1000); e[1] = Math.max(e[1], (+r.Y || 0) + (+r.H || 0) + 1000); });
-      o.maps.forEach(function (m) { var e = ext[s(m.층코드)] || [10000, 8000]; m.도면파일경로 = ''; m.기준점X = 0; m.기준점Y = 0; m.도면너비 = Math.max(1000, Math.round(e[0])); m.도면높이 = Math.max(1000, Math.round(e[1])); });
+      o.maps.forEach(function (m) { var e = ext[s(m.층코드)] || [10000, 8000]; m.도면파일경로 = ''; m.기준점X = 0; m.기준점Y = 0; m.축척 = 10; m.도면너비 = Math.max(100, Math.ceil(e[0] / 10)); m.도면높이 = Math.max(100, Math.ceil(e[1] / 10)); });
     }
     else o[key] = [];
     if (key !== 'rules') tidy(o);

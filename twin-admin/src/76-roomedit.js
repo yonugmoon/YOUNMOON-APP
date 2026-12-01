@@ -118,7 +118,7 @@
     var n = 0, fx = {};
     t.rooms.forEach(function (row) { var g = o.rooms[row.실코드]; if (!g) return; row.X = g.x; row.Y = g.y; row.W = g.w; row.H = g.h; n++; var c = row.층코드; fx[c] = fx[c] || [0, 0]; fx[c][0] = Math.max(fx[c][0], g.x + g.w + 1000); fx[c][1] = Math.max(fx[c][1], g.y + g.h + 1000); });
     t.assets.forEach(function (row) { var p = o.assets[row.설비ID]; if (p) { row.X = p.x; row.Y = p.y; } });
-    (t.maps || []).forEach(function (row) { var f = fx[row.층코드]; if (!f) return; if (+row.도면너비 < f[0]) row.도면너비 = f[0]; if (+row.도면높이 < f[1]) row.도면높이 = f[1]; });
+    (t.maps || []).forEach(function (row) { var f = fx[row.층코드]; if (!f) return; var sc_ = +row.축척 || 10, need = function (mm) { return Math.ceil(mm / sc_); }; if (+row.도면너비 < need(f[0])) row.도면너비 = need(f[0]); if (+row.도면높이 < need(f[1])) row.도면높이 = need(f[1]); }); // 도면너비 단위 = 축척(mm)
     if (!n) { toast('등록 자료에서 해당 실을 찾지 못했습니다', 'warn'); return; }
     var go = function () { S.push(t, '실 크기 저장 중…', { autoApply: true, keepQuick: true, onDone: function (ok) { if (ok) { saveStore({ rooms: {}, assets: {} }); toast('저장했습니다 · 실 ' + n + '개 크기를 저장했습니다', 'success'); } } }); };
     (S.backup ? S.backup('실 크기 조정 전') : Promise.resolve()).then(go, go);
@@ -201,7 +201,7 @@
       t.rooms.push({ 실코드: id, 건물코드: info.건물코드 || '', 건물명: info.건물명 || '', 층코드: code, 층명: info.층명 || (f && f.name) || code, 실명: (corr ? '복도 ' : '실 ') + (n < 10 ? '0' : '') + n, 실유형: corr ? '복도' : '사무실', X: b.x, Y: b.y, W: b.w, H: b.h });
       fx[0] = Math.max(fx[0], b.x + b.w + 1000); fx[1] = Math.max(fx[1], b.y + b.h + 1000);
     });
-    (t.maps || []).forEach(function (row) { if (String(row.층코드).trim() !== code) return; if (+row.도면너비 < fx[0]) row.도면너비 = fx[0]; if (+row.도면높이 < fx[1]) row.도면높이 = fx[1]; });
+    (t.maps || []).forEach(function (row) { if (String(row.층코드).trim() !== code) return; var sc_ = +row.축척 || 10, need = function (mm) { return Math.ceil(mm / sc_); }; if (+row.도면너비 < need(fx[0])) row.도면너비 = need(fx[0]); if (+row.도면높이 < need(fx[1])) row.도면높이 = need(fx[1]); });
     var go = function () { S.push(t, '벽 인식 실 저장 중…', { autoApply: true, keepQuick: true, onDone: function (ok) { if (ok) toast('벽을 인식한 실 ' + cands.length + '개를 추가했습니다 · 2D 도면에서 벽을 끌어 크기를 다듬을 수 있습니다', 'success'); } }); };
     (S.backup ? S.backup('벽 인식 실 추가 전') : Promise.resolve()).then(go, go);
     return cands.length;

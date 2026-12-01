@@ -1539,7 +1539,7 @@ aside.sidebar > .tree-title, aside.sidebar > .tree, aside.sidebar > .sidebar-bot
 .tx-root [data-r="fault"], .tx-st-hint kbd:nth-child(3) { display: none !important; }
 .tx-root:has(.tx-tools) .tx-re-bar, .tx-root:has(.tx-tools) .tx-wb-calbar { top: calc(var(--tx-tl-h, 64px) + 18px); }
 .tx-root:has(.tx-tools) .tx-wb-geom, .tx-root:has(.tx-tools) .tx-wb-panel:not(.tx-qk):not(.tx-eqp) { left: auto !important; right: 16px; }
-#tx-busy { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; background: rgba(11, 18, 32, .72); backdrop-filter: blur(3px); }
+#tx-busy { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; background: #0b1220; }
 #tx-busy > div { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 34px; border-radius: 14px; background: #0f172a; color: #e2e8f0; box-shadow: 0 12px 40px rgba(0,0,0,.4); }
 #tx-busy i { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #334155; border-top-color: #38bdf8; animation: txspin .8s linear infinite; }
 #tx-busy b { font-size: 15px; } #tx-busy small { color: #94a3b8; }
@@ -2139,14 +2139,14 @@ html, body { margin: 0; height: 100%; background: #06101f; }
       var f = floorMap[c], rs = f.rooms;
       if (!rs.length) { // 실이 없는 층(새로 작성 대기): 도면매핑 크기 또는 기본 40×25m
         var mp = (twin.maps || []).find(function (q) { return str(q.층코드) === c; }), sc = mp ? (+mp.축척 || 10) : 10;
-        var bw = mp && +mp.도면너비 ? +mp.도면너비 * sc : 40000, bh = mp && +mp.도면높이 ? +mp.도면높이 * sc : 25000, bx = mp ? +mp.기준점X || 0 : 0, by = mp ? +mp.기준점Y || 0 : 0;
+        var bw = mp && +mp.도면너비 && +mp.도면너비 * sc <= 600000 ? +mp.도면너비 * sc : 40000, bh = mp && +mp.도면높이 && +mp.도면높이 * sc <= 600000 ? +mp.도면높이 * sc : 25000, /* 600m 넘는 매핑은 잘못 저장된 값 → 무시 */ bx = mp ? +mp.기준점X || 0 : 0, by = mp ? +mp.기준점Y || 0 : 0;
         rs = [{ x: bx, y: by, w: bw, h: bh }];
       }
       var x0 = Math.min.apply(null, rs.map(function (r) { return r.x; })), y0 = Math.min.apply(null, rs.map(function (r) { return r.y; }));
       var x1 = Math.max.apply(null, rs.map(function (r) { return r.x + r.w; })), y1 = Math.max.apply(null, rs.map(function (r) { return r.y + r.h; }));
       // 층 범위 = 실 범위 ∪ 05_도면매핑 범위 (실이 일부만 그려져도 층·도면 크기 유지 — 실 하나 크기로 줄어들지 않게)
       var fm = (twin.maps || []).find(function (q) { return str(q.층코드) === c; });
-      if (fm && +fm.도면너비 > 0 && +fm.도면높이 > 0) {
+      if (fm && +fm.도면너비 > 0 && +fm.도면높이 > 0 && +fm.도면너비 * (+fm.축척 || 10) <= 600000 && +fm.도면높이 * (+fm.축척 || 10) <= 600000) {
         var fsc = +fm.축척 || 10, fx = +fm.기준점X || 0, fy = +fm.기준점Y || 0;
         x0 = Math.min(x0, fx); y0 = Math.min(y0, fy); x1 = Math.max(x1, fx + +fm.도면너비 * fsc); y1 = Math.max(y1, fy + +fm.도면높이 * fsc);
       }
@@ -12528,7 +12528,7 @@ html, body { margin: 0; height: 100%; background: #06101f; }
     var n = 0, fx = {};
     t.rooms.forEach(function (row) { var g = o.rooms[row.실코드]; if (!g) return; row.X = g.x; row.Y = g.y; row.W = g.w; row.H = g.h; n++; var c = row.층코드; fx[c] = fx[c] || [0, 0]; fx[c][0] = Math.max(fx[c][0], g.x + g.w + 1000); fx[c][1] = Math.max(fx[c][1], g.y + g.h + 1000); });
     t.assets.forEach(function (row) { var p = o.assets[row.설비ID]; if (p) { row.X = p.x; row.Y = p.y; } });
-    (t.maps || []).forEach(function (row) { var f = fx[row.층코드]; if (!f) return; if (+row.도면너비 < f[0]) row.도면너비 = f[0]; if (+row.도면높이 < f[1]) row.도면높이 = f[1]; });
+    (t.maps || []).forEach(function (row) { var f = fx[row.층코드]; if (!f) return; var sc_ = +row.축척 || 10, need = function (mm) { return Math.ceil(mm / sc_); }; if (+row.도면너비 < need(f[0])) row.도면너비 = need(f[0]); if (+row.도면높이 < need(f[1])) row.도면높이 = need(f[1]); }); // 도면너비 단위 = 축척(mm)
     if (!n) { toast('등록 자료에서 해당 실을 찾지 못했습니다', 'warn'); return; }
     var go = function () { S.push(t, '실 크기 저장 중…', { autoApply: true, keepQuick: true, onDone: function (ok) { if (ok) { saveStore({ rooms: {}, assets: {} }); toast('저장했습니다 · 실 ' + n + '개 크기를 저장했습니다', 'success'); } } }); };
     (S.backup ? S.backup('실 크기 조정 전') : Promise.resolve()).then(go, go);
@@ -12611,7 +12611,7 @@ html, body { margin: 0; height: 100%; background: #06101f; }
       t.rooms.push({ 실코드: id, 건물코드: info.건물코드 || '', 건물명: info.건물명 || '', 층코드: code, 층명: info.층명 || (f && f.name) || code, 실명: (corr ? '복도 ' : '실 ') + (n < 10 ? '0' : '') + n, 실유형: corr ? '복도' : '사무실', X: b.x, Y: b.y, W: b.w, H: b.h });
       fx[0] = Math.max(fx[0], b.x + b.w + 1000); fx[1] = Math.max(fx[1], b.y + b.h + 1000);
     });
-    (t.maps || []).forEach(function (row) { if (String(row.층코드).trim() !== code) return; if (+row.도면너비 < fx[0]) row.도면너비 = fx[0]; if (+row.도면높이 < fx[1]) row.도면높이 = fx[1]; });
+    (t.maps || []).forEach(function (row) { if (String(row.층코드).trim() !== code) return; var sc_ = +row.축척 || 10, need = function (mm) { return Math.ceil(mm / sc_); }; if (+row.도면너비 < need(fx[0])) row.도면너비 = need(fx[0]); if (+row.도면높이 < need(fx[1])) row.도면높이 = need(fx[1]); });
     var go = function () { S.push(t, '벽 인식 실 저장 중…', { autoApply: true, keepQuick: true, onDone: function (ok) { if (ok) toast('벽을 인식한 실 ' + cands.length + '개를 추가했습니다 · 2D 도면에서 벽을 끌어 크기를 다듬을 수 있습니다', 'success'); } }); };
     (S.backup ? S.backup('벽 인식 실 추가 전') : Promise.resolve()).then(go, go);
     return cands.length;
@@ -12847,7 +12847,7 @@ html, body { margin: 0; height: 100%; background: #06101f; }
             var W = Math.round(u.w * sc), H = Math.round(u.h * sc), t = applyPending(wipeFloors(S.raw())), info = { 건물코드: bcode, 건물명: L.building, 층코드: fc, 층명: L.name };
             boxes.forEach(function (b, i) { var corr = Math.max(b.w, b.h) / Math.min(b.w, b.h) > 4; t.rooms.push(Object.assign({}, info, { 실코드: fc + '-A' + pad2(i + 1), 실명: (corr ? '복도 ' : '실 ') + pad2(i + 1), 실유형: corr ? '복도' : '사무실', X: b.x, Y: b.y, W: b.w, H: b.h })); });
             if (!boxes.length) t.rooms.push(Object.assign({}, info, { 실코드: fc + '-UNASSIGNED', 실명: '실 미지정', 실유형: '미지정', X: 10, Y: 10, W: 100, H: 100 }));
-            t.maps.push({ 층코드: fc, 도면파일경로: '', 축척: 100, 기준점X: 0, 기준점Y: 0, 도면너비: W, 도면높이: H });
+            t.maps.push({ 층코드: fc, 도면파일경로: '', 축척: 10, 기준점X: 0, 기준점Y: 0, 도면너비: Math.ceil(W / 10), 도면높이: Math.ceil(H / 10) }); // 도면너비 × 축척 = mm
             // 확인창 없이 바로 저장
             var pS = pend(); var go = function () { S.push(t, '새 층 저장 중…', { autoApply: true, keepQuick: true, pendDone: true, onDone: function (ok2) { if (!ok2) return; afterSaved(pS); toast('「' + L.building + ' ' + L.name + '」 층과 도면을 등록했습니다' + (boxes.length ? ' · 실 ' + boxes.length + '개' : '') + ' · 「축척」으로 실제 크기를 맞추세요', 'success'); setTimeout(function () { TX.open({ view: '2d', floor: fc }); setTimeout(function () { toggle(true); }, 500); }, 700); } }); };
             (S.backup ? S.backup('새 층 추가 전') : Promise.resolve()).then(go, go);
@@ -12967,7 +12967,7 @@ html, body { margin: 0; height: 100%; background: #06101f; }
       if (t.assets.some(function (x) { return s(x.설비ID) === a.id; })) return;
       t.assets.push({ 설비ID: a.id, 소속실: a.room, 설비명: a.name, 설비구분: a.category || a.name, 모델명: '', 제조사: '', 규격: '', 사진URL: '', X: a.x, Y: a.y, 상태: '정상', 설치일: '', '교체주기(개월)': '' }); ext(a.floor, a.x, a.y);
     });
-    (t.maps || []).forEach(function (row) { var f = fx[s(row.층코드)]; if (!f) return; if (+row.도면너비 < f[0]) row.도면너비 = f[0]; if (+row.도면높이 < f[1]) row.도면높이 = f[1]; });
+    (t.maps || []).forEach(function (row) { var f = fx[s(row.층코드)]; if (!f) return; var sc_ = +row.축척 || 10, need = function (mm) { return Math.ceil(mm / sc_); }; if (+row.도면너비 < need(f[0])) row.도면너비 = need(f[0]); if (+row.도면높이 < need(f[1])) row.도면높이 = need(f[1]); });
     return t;
   }
   function pendParts(o) { var p = []; if (o.rooms.length) p.push('실 추가 ' + o.rooms.length); if (o.assets.length) p.push('설비 추가 ' + o.assets.length); if (o.delRooms.length) p.push('실 삭제 ' + o.delRooms.length); if (o.delFloors.length) p.push('층 삭제 ' + o.delFloors.length); return p; }
@@ -13138,7 +13138,7 @@ html, body { margin: 0; height: 100%; background: #06101f; }
     else if (key === 'assets') o.assets = [];
     else if (key === 'maps') { // ADMIN은 실이 있는 층마다 매핑 행이 필요 → 행은 두고 도면 파일·크기만 초기화(실 범위에 맞춤)
       var ext = {}; o.rooms.forEach(function (r) { var c = s(r.층코드), e = ext[c] = ext[c] || [0, 0]; e[0] = Math.max(e[0], (+r.X || 0) + (+r.W || 0) + 1000); e[1] = Math.max(e[1], (+r.Y || 0) + (+r.H || 0) + 1000); });
-      o.maps.forEach(function (m) { var e = ext[s(m.층코드)] || [10000, 8000]; m.도면파일경로 = ''; m.기준점X = 0; m.기준점Y = 0; m.도면너비 = Math.max(1000, Math.round(e[0])); m.도면높이 = Math.max(1000, Math.round(e[1])); });
+      o.maps.forEach(function (m) { var e = ext[s(m.층코드)] || [10000, 8000]; m.도면파일경로 = ''; m.기준점X = 0; m.기준점Y = 0; m.축척 = 10; m.도면너비 = Math.max(100, Math.ceil(e[0] / 10)); m.도면높이 = Math.max(100, Math.ceil(e[1] / 10)); });
     }
     else o[key] = [];
     if (key !== 'rules') tidy(o);

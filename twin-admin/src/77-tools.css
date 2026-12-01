@@ -34,7 +34,7 @@
 .tx-root [data-r="fault"], .tx-st-hint kbd:nth-child(3) { display: none !important; }
 .tx-root:has(.tx-tools) .tx-re-bar, .tx-root:has(.tx-tools) .tx-wb-calbar { top: calc(var(--tx-tl-h, 64px) + 18px); }
 .tx-root:has(.tx-tools) .tx-wb-geom, .tx-root:has(.tx-tools) .tx-wb-panel:not(.tx-qk):not(.tx-eqp) { left: auto !important; right: 16px; }
-#tx-busy { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; background: rgba(11, 18, 32, .72); backdrop-filter: blur(3px); }
+#tx-busy { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; background: #0b1220; }
 #tx-busy > div { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 22px 34px; border-radius: 14px; background: #0f172a; color: #e2e8f0; box-shadow: 0 12px 40px rgba(0,0,0,.4); }
 #tx-busy i { width: 30px; height: 30px; border-radius: 50%; border: 3px solid #334155; border-top-color: #38bdf8; animation: txspin .8s linear infinite; }
 #tx-busy b { font-size: 15px; } #tx-busy small { color: #94a3b8; }

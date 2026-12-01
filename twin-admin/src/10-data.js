@@ -247,14 +247,14 @@
       var f = floorMap[c], rs = f.rooms;
       if (!rs.length) { // 실이 없는 층(새로 작성 대기): 도면매핑 크기 또는 기본 40×25m
         var mp = (twin.maps || []).find(function (q) { return str(q.층코드) === c; }), sc = mp ? (+mp.축척 || 10) : 10;
-        var bw = mp && +mp.도면너비 ? +mp.도면너비 * sc : 40000, bh = mp && +mp.도면높이 ? +mp.도면높이 * sc : 25000, bx = mp ? +mp.기준점X || 0 : 0, by = mp ? +mp.기준점Y || 0 : 0;
+        var bw = mp && +mp.도면너비 && +mp.도면너비 * sc <= 600000 ? +mp.도면너비 * sc : 40000, bh = mp && +mp.도면높이 && +mp.도면높이 * sc <= 600000 ? +mp.도면높이 * sc : 25000, /* 600m 넘는 매핑은 잘못 저장된 값 → 무시 */ bx = mp ? +mp.기준점X || 0 : 0, by = mp ? +mp.기준점Y || 0 : 0;
         rs = [{ x: bx, y: by, w: bw, h: bh }];
       }
       var x0 = Math.min.apply(null, rs.map(function (r) { return r.x; })), y0 = Math.min.apply(null, rs.map(function (r) { return r.y; }));
       var x1 = Math.max.apply(null, rs.map(function (r) { return r.x + r.w; })), y1 = Math.max.apply(null, rs.map(function (r) { return r.y + r.h; }));
       // 층 범위 = 실 범위 ∪ 05_도면매핑 범위 (실이 일부만 그려져도 층·도면 크기 유지 — 실 하나 크기로 줄어들지 않게)
       var fm = (twin.maps || []).find(function (q) { return str(q.층코드) === c; });
-      if (fm && +fm.도면너비 > 0 && +fm.도면높이 > 0) {
+      if (fm && +fm.도면너비 > 0 && +fm.도면높이 > 0 && +fm.도면너비 * (+fm.축척 || 10) <= 600000 && +fm.도면높이 * (+fm.축척 || 10) <= 600000) {
         var fsc = +fm.축척 || 10, fx = +fm.기준점X || 0, fy = +fm.기준점Y || 0;
         x0 = Math.min(x0, fx); y0 = Math.min(y0, fy); x1 = Math.max(x1, fx + +fm.도면너비 * fsc); y1 = Math.max(y1, fy + +fm.도면높이 * fsc);
       }

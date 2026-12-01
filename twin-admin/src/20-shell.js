@@ -186,7 +186,7 @@
     return '<div class="tx-sw-list tx-lay-list">' + L.map(function (l) {
       return '<button type="button" class="tx-sw" data-layer="' + l[0] + '" role="switch"><span class="tx-sw-ic">' + ic(l[1], 16) + '</span><span class="tx-sw-txt"><b>' + l[2] + '</b><small>' + l[3] + '</small></span><em class="tx-sw-st"></em><span class="tx-sw-track"><span></span></span></button>';
     }).join('') + '</div><div class="tx-lay-all"><button type="button" class="tx-lay-b" data-lay-all="on">모두 켜기</button><button type="button" class="tx-lay-b" data-lay-all="off">모두 끄기</button></div>' +
-      '<p class="tx-pop-note">' + ic('info', 13) + '<span>실측 배지는 ' + (SA ? '점검앱' : 'ADMIN') + ' 정기점검 실측 자료 기준입니다(센서 자동 수집 아님). 상태 색 기본값은 <b>측정 판정 반영</b>입니다.</span></p>';
+      '<p class="tx-pop-note">' + ic('info', 13) + '<span>실측 배지는 ' + (SA ? '점검앱' : 'ADMIN') + ' 정기점검 실측 자료 기준입니다(센서 자동 수집 아님). 상태 색 기본값은 <b>측정 판정 반영</b>입니다. 3D 케이블 트레이는 시안 A·B·D 에 표시됩니다(C 계통도 제외).</span></p>';
   }
   function bodyCamera() {
     var B = [['iso', 'iso', '아이소'], ['front', 'front', '정면'], ['top', 'top', '평면'], ['reset', 'reset', '초기화'], ['focus', 'focus', '선택 설비로']];

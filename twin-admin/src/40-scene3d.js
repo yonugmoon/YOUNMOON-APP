@@ -765,6 +765,13 @@
       if (d.a !== self) assetChip(d.a, grp.localToWorld(new THREE.Vector3(0.34, y + 0.02, Dc / 2)), 55, frag).el.classList.add('tx-s3-side');
     });
     if (self) assetChip(self, topW.clone().add(new THREE.Vector3(0, 0.12, 0)), 50, frag);
+    // 케이블 트레이 레이어: 이 실 범위 안의 구간만 천장 아래에 표시
+    var rmB = S.roomB, flB = rmB && TX.floor(rmB.floor);
+    if (rmB && flB && st().layers && st().layers.tray !== false) (flB.trays || []).forEach(function (t) {
+      if (!t || !t.a || !t.b) return; var x0 = rmB.x, x1 = rmB.x + rmB.w, y0 = rmB.y, y1 = rmB.y + rmB.h, a = t.a, b = t.b, u0 = 0, u1 = 1, dx = b[0] - a[0], dy = b[1] - a[1];
+      var ok = [[-dx, a[0] - x0], [dx, x1 - a[0]], [-dy, a[1] - y0], [dy, y1 - a[1]]].every(function (pq) { var pp = pq[0], q = pq[1]; if (pp === 0) return q >= 0; var r = q / pp; if (pp < 0) { if (r > u1) return false; if (r > u0) u0 = r; } else { if (r < u0) return false; if (r < u1) u1 = r; } return true; });
+      if (ok && u1 - u0 > 0.01) addLadderTray(S.bagS, S.gStatic, [a[0] + dx * u0, a[1] + dy * u0], [a[0] + dx * u1, a[1] + dy * u1], 2.55, 0xfacc15, 1, t.main);
+    });
   }
 
   /* ---------------- 시안 C: 홀로그램 계통 ---------------- */
@@ -905,6 +912,7 @@
       });
       aliasBundles(fl.code);
       if (pts.length || s.dash) heatPlane(bag, g, fl, y, pts, s.dash ? roomsOf(fl.code) : null);
+      if (s.layers && s.layers.tray !== false) (fl.trays || []).forEach(function (t) { if (t && t.a && t.b) addLadderTray(bag, g, t.a, t.b, y + 0.45, 0xfacc15, op, t.main); }); // 시안 D 에서도 케이블 트레이 레이어
     });
     S.heatCount = nHeat;
     var b = bounds(focus), fw = (b.x1 - b.x0) / 1000 + 2, fd = (b.y1 - b.y0) / 1000 + 2;

@@ -385,7 +385,7 @@
   function assetOpts() { return D.assets.map(function (a) { var f = D.floors.find(function (x) { return x.code === a.floor; }) || {}; return '<option value="' + esc(a.id) + '">' + esc((f.building || '') + ' ' + (f.name || '') + ' · ' + a.name) + '</option>'; }).join(''); }
 
   /* ---------------- 패널 ---------------- */
-  var P = null, step = (function () { try { return Math.min(5, Math.max(1, +localStorage.getItem('twinx_quick_step') || 1)); } catch (e) { return 1; } })(), sel = null, cap = null, mini = false, autoMini = false;
+  var P = null, step = (function () { try { return Math.min(window.TWINX_STANDALONE ? 4 : 5, Math.max(1, +localStorage.getItem('twinx_quick_step') || 1)); } catch (e) { return 1; } })(), sel = null, cap = null, mini = false, autoMini = false;
   var tool = { roomName: '', roomKind: '통신실', placeId: null };
   function curFloor() { var f = TX.state.floor; return D.floors.find(function (x) { return x.code === f; }) ? f : (D.floors[0] && D.floors[0].code); }
   function fl() { return D.floors.find(function (x) { return x.code === curFloor(); }); }
@@ -405,7 +405,7 @@
     renderPanel(); startTool();
   }
   function close(keep) { closeEd(true); if (P) { P.remove(); P = null; } stopTool(); if (!keep && D.active && !window.TWINX_STANDALONE) setActive(false); }
-  var STEPS = ['현행화·사진', '도면 확보', '실 그리기', '설비 배치', '검증·내보내기'];
+  var STEPS = window.TWINX_STANDALONE ? ['사업장·층', '도면 등록', '실 이름', '설비 연동'] : ['현행화·사진', '도면 확보', '실 그리기', '설비 배치', '검증·내보내기'], NSTEP = STEPS.length;
   function renderPanel() {
     if (!P) return;
     try { localStorage.setItem('twinx_quick_step', String(step)); } catch (e) { }
@@ -413,12 +413,13 @@
     if (ed && step !== 3) closeEd(true);
     var f = fl(), code = f && f.code;
     var placed = D.assets.filter(function (a) { return a.room; }).length;
-    var h = '<div class="tx-wb-hd"><div><small>' + (window.TWINX_STANDALONE ? '설비·도면 등록 · 단독 운영판' : '간이 현행화 모드 · 초안 (ADMIN 등록 전)') + '</small><b>' + esc(D.site || '사업장 미정') + '</b><span class="tx-qk-saved" data-r="saved">' + savedText() + '</span></div><button type="button" class="tx-wb-x tx-qk-minbtn" data-q="min" aria-label="' + (mini ? '패널 펼치기' : '패널 접기') + '" title="' + (mini ? '패널 펼치기' : '패널 접기 (도면·3D 넓게 보기)') + '">' + (mini ? '▸' : '–') + '</button><button type="button" class="tx-wb-x" data-q="close" aria-label="닫기">✕</button></div>' +
+    var h = '<div class="tx-wb-hd"><div><small>' + (window.TWINX_STANDALONE ? '간편 등록 · 이 PC 자동 저장' : '간이 현행화 모드 · 초안 (ADMIN 등록 전)') + '</small><b>' + esc(D.site || (window.TWINX_STANDALONE ? '사업장 이름을 입력하세요' : '사업장 미정')) + '</b><span class="tx-qk-saved" data-r="saved">' + savedText() + '</span></div><button type="button" class="tx-wb-x tx-qk-minbtn" data-q="min" aria-label="' + (mini ? '패널 펼치기' : '패널 접기') + '" title="' + (mini ? '패널 펼치기' : '패널 접기 (도면·3D 넓게 보기)') + '">' + (mini ? '▸' : '–') + '</button><button type="button" class="tx-wb-x" data-q="close" aria-label="닫기">✕</button></div>' +
       '<div class="tx-qk-steps">' + STEPS.map(function (s, i) { var dn = stepDone(i + 1); return '<button type="button" data-q="step" data-k="' + (i + 1) + '" class="' + (step === i + 1 ? 'is-on' : '') + (dn ? ' is-done' : '') + '"><i>' + (dn ? '✔' : i + 1) + '</i>' + s + '</button>'; }).join('') + '</div>' +
       '<div class="tx-qk-sum">건물 ' + D.buildings.length + ' · 층 ' + D.floors.length + ' · 실 ' + D.rooms.length + ' · 설비 ' + placed + '/' + D.assets.length + ' 배치 · 연결 ' + D.links.length + '</div>' +
       (D.floors.length && step > 1 ? '<label class="tx-qk-floor">작업 층<select data-q="floor">' + D.floors.map(function (x) { return '<option value="' + esc(x.code) + '"' + (x.code === code ? ' selected' : '') + '>' + esc(x.building + ' ' + x.name) + ' (' + esc(x.code) + ')</option>'; }).join('') + '</select></label>' : '') +
       '<div class="tx-wb-body">';
-    if (step === 1) {
+    if (window.TWINX_STANDALONE) h += ezBody(code);
+    else if (step === 1) {
       h += '<p class="tx-wb-guide">설비 현행화표(설비명·규격·수량·제조사·설치 위치·설치연도·비고)를 <b>엑셀·한글 표에서 복사해 붙여넣으세요</b>. 수량만큼 설비가 만들어지고, 설치 위치(예: 「본관 7층」)로 건물·층이 자동 생성됩니다. 「확인불가」는 빈 값으로 처리합니다. 설비마다 <b>📷 사진</b>(전경·명판·모듈)을 붙이고 명판의 모델명·S/N을 옮겨 적으면 「확인불가」가 채워집니다.</p>' +
         '<label class="tx-qk-lbl">사업장 이름<input type="text" data-q="site" value="' + esc(D.site) + '" placeholder="예: ○○청사"></label>' +
         '<textarea data-q="paste" class="tx-qk-paste" placeholder="장비명(설비명)\t모델명\t제조사\t수량\t(설치 위치)\nDivider\tSKC-DV508\tMplus\t1\n8VSB Remodulator\tSKRM-510\tMplus\t5"></textarea>' +
@@ -480,12 +481,13 @@
         (window.TWINX_STANDALONE ? '<p class="tx-wb-help">「검증 후 저장」은 이 PC에 완료 표시와 복원용 백업 파일을 만듭니다. 점검 결과서는 「점검 결과서 변환」으로 올리면 2D·3D·점검결과 대시보드에 바로 반영됩니다.</p>' : '<p class="tx-wb-help">내보낸 파일 → ADMIN <b>데이터 관리 → 엑셀 등록 → 「전체 교체 적용」</b>. 이후 점검 결과서는 <b>측정 대시보드 → 측정 엑셀 등록</b>으로 올리고 「측정 매칭 확인」에서 연결하세요. 「현행화표_원본」 시트에 설치연도·비고 원문이 보존됩니다.</p>') +
         '<div class="tx-wb-acts tx-wb-acts-2"><button type="button" class="tx-wb-link" data-q="jexport">초안 백업(JSON)</button><button type="button" class="tx-wb-link" data-q="jimport">초안 불러오기</button><button type="button" class="tx-wb-link tx-wb-danger" data-q="reset">초안 전체 삭제</button></div>';
     }
-    h += '</div><div class="tx-qk-ft"><button type="button" class="tx-wb-btn" data-q="prev"' + (step === 1 ? ' disabled' : '') + '>← 이전</button><button type="button" class="tx-wb-btn tx-wb-pri" data-q="next"' + (step === 5 ? ' disabled' : '') + '>다음 →</button></div>';
+    h += '</div><div class="tx-qk-ft"><button type="button" class="tx-wb-btn" data-q="prev"' + (step === 1 ? ' disabled' : '') + '>← 이전</button><button type="button" class="tx-wb-btn tx-wb-pri" data-q="next"' + (step === NSTEP ? ' disabled' : '') + '>다음 →</button></div>';
     P.innerHTML = h;
     var st = cap && cap.bar; if (st) updateBar();
   }
   /* ---------------- 단계 완료 표시 · 최종 완료(저장·적용) ---------------- */
   function stepDone(n) {
+    if (window.TWINX_STANDALONE) return ezDone(n);
     var used = D.floors.filter(function (f) { return D.assets.some(function (a) { return a.floor === f.code; }); });
     if (n === 1) return D.assets.length > 0;
     if (n === 2) return used.length > 0 && used.every(function (f) { return f.auto || (TX.underlay && TX.underlay.get(f.code)) || D.rooms.some(function (r) { return r.floor === f.code; }); });
@@ -615,7 +617,8 @@
       else if (a === 'min') { mini = !mini; autoMini = false; renderPanel(); }
       else if (a === 'step') { step = +b.getAttribute('data-k'); startTool(); renderPanel(); }
       else if (a === 'prev') { step = Math.max(1, step - 1); startTool(); renderPanel(); }
-      else if (a === 'next') { step = Math.min(5, step + 1); startTool(); renderPanel(); }
+      else if (a === 'next') { step = Math.min(NSTEP, step + 1); startTool(); renderPanel(); }
+      else if (a.indexOf('ez') === 0) { ezAct(a, b); }
       else if (a === 'import') {
         var rows = parseTable(P.querySelector('[data-q="paste"]').value);
         if (!rows.length) { toast('붙여넣은 표에서 설비를 찾지 못했습니다 (설비명·장비명 열 필요)', 'warn'); return; }
@@ -1178,6 +1181,104 @@
     var f = D.floors.find(function (q) { return q.code === r.floor; }); if (f) { f.w = Math.max(f.w || 0, r.x + r.w + 2000); f.h = Math.max(f.h || 0, r.y + r.h + 2000); }
     save(); apply(); return true;
   }
+
+  /* ================= 단독판 간편 등록 4단계 =================
+     ① 사업장·층  ② 도면 등록(벽 자동 인식)  ③ 실 이름(점검앱 위치와 통일)  ④ 설비 연동(점검앱 측정 위치 → 설비 자동 배치) */
+  var ezName = null;
+  function rpRows() {
+    var rows = []; try { var d = TX.report2 && TX.report2.data ? TX.report2.data() : null; rows = d && d.rows || []; } catch (e) { rows = []; }
+    if (rows.length || !(D.measurements || []).length) return rows;
+    return D.measurements.map(function (m) { var r = Array.isArray(m.raw) ? m.raw : []; return { loc: m.location || r[2] || '', floor: m.floorText || r[1] || '', bldg: m.building || r[0] || '', equip: m.equip || r[3] || '' }; }); // 층이 아직 없어도 결과서 위치·층 제안
+  }
+  function lvOf(sx) { sx = String(sx || ''); var m = /(?:B|지하)\s*(\d+)/i.exec(sx); if (m) return 'B' + m[1]; m = /(\d+)\s*(?:F|층)/i.exec(sx); return m ? String(+m[1]) : null; }
+  function locsFor(code) { // 이 층의 점검 위치 이름 (결과서 기준)
+    var f = D.floors.find(function (x) { return x.code === code; }), L = f ? lvOf(f.name) : null, seen = {}, out = [];
+    rpRows().forEach(function (r) { var l = String(r.loc || '').trim(); if (!l) return; var rl = lvOf(r.floor) || lvOf(l); if (L && rl && rl !== L) return; var k = l.replace(/\s+/g, ''); if (seen[k]) return; seen[k] = 1; out.push(l); });
+    return out;
+  }
+  function shortLoc(l) { return String(l || '').replace(/^.*?(?:지하\s*\d+\s*층|B\d+\s*층?|\d+\s*층)\s*/, '').trim() || l; }
+  function nmz(x) { return String(x || '').toLowerCase().replace(/\s+/g, '').replace(/실/g, ''); }
+  function locHasRoom(l, code) { var L = nmz(shortLoc(l)); return D.rooms.some(function (r) { if (r.floor !== code) return false; var R = nmz(r.name); return R.length >= 2 && (L.indexOf(R) >= 0 || R.indexOf(L) >= 0); }); }
+  function ezDone(n) {
+    if (n === 1) return D.floors.length > 0;
+    if (n === 2) return D.floors.length > 0 && D.floors.every(function (f) { return (TX.underlay && TX.underlay.get(f.code)) || D.rooms.some(function (r) { return r.floor === f.code; }); });
+    if (n === 3) return D.rooms.length > 0 && !D.rooms.some(function (r) { return /^(.*\s)?실\s\d+$/.test(r.name); });
+    var g = TX.tools && TX.tools.groups ? TX.tools.groups() : []; return g.length > 0 && !g.some(function (x) { return x.state === 'ready'; });
+  }
+  function ezBody(code) {
+    var h = '', rows = rpRows(), f = D.floors.find(function (x) { return x.code === code; });
+    var rpBtn = '<button type="button" class="tx-wb-btn' + (rows.length ? '' : ' tx-wb-pri') + '" data-q="ezreport">' + (rows.length ? '점검 결과서 다시 올리기 (' + rows.length + '건)' : '📋 점검앱 결과서 올리기') + '</button>';
+    if (step === 1) {
+      h += '<ol class="tx-qk-easy"><li><b>사업장 이름</b>을 적고</li><li><b>건물·층</b>을 추가합니다 (예: 본관 1층, 별관 B1)</li><li>점검앱 결과서가 있으면 먼저 올리면 층·실 이름을 자동으로 제안합니다</li></ol>' +
+        '<label class="tx-qk-lbl">사업장 이름<input type="text" data-q="site" value="' + esc(D.site) + '" placeholder="예: 한국교직원공제회 전북회관"></label>' +
+        '<div class="tx-ez-add"><input type="text" data-q="ezftxt" placeholder="건물·층 (예: 본관 1층)"><button type="button" class="tx-wb-btn tx-wb-pri" data-q="ezfadd">층 추가</button></div>';
+      var fl = {}; rows.forEach(function (r) { if (!r.floor && !lvOf(r.loc)) return; var t = ((r.bldg && r.bldg !== '미지정' ? r.bldg + ' ' : '') + (r.floor || '')).trim(); if (t && lvOf(t)) fl[t] = 1; });
+      var miss = Object.keys(fl).filter(function (t) { var L = parseLoc(t); return !D.floors.some(function (x) { return x.building === L.building && x.name === L.floorName; }); });
+      if (miss.length) h += '<div class="tx-qk-alt tx-qk-walls"><b>점검 결과서의 층 ' + miss.length + '개</b><span>' + esc(miss.join(' · ')) + '</span><div class="tx-wb-acts"><button type="button" class="tx-wb-btn tx-wb-pri" data-q="ezfimport">결과서 층 한 번에 추가</button></div></div>';
+      h += '<h5>건물·층 <span class="tx-count">' + D.floors.length + '</span></h5>' + (D.floors.length ? '<ul class="tx-wb-list">' + D.floors.map(function (x) {
+        var nr = D.rooms.filter(function (r) { return r.floor === x.code; }).length, ul = TX.underlay && TX.underlay.get(x.code);
+        return '<li><span><b>' + esc(x.building + ' ' + x.name) + '</b><small>' + (ul ? '도면 ✔' : '도면 없음') + ' · 실 ' + nr + '개</small></span><button type="button" class="tx-wb-link tx-wb-danger" data-q="ezfdel" data-k="' + esc(x.code) + '">삭제</button></li>';
+      }).join('') + '</ul>' : '<p class="tx-wb-empty">아직 층이 없습니다 · 위에 「본관 1층」처럼 입력하고 「층 추가」</p>') +
+        '<div class="tx-wb-acts">' + rpBtn + '</div>';
+    } else if (step === 2) {
+      h += '<ol class="tx-qk-easy"><li>층마다 <b>「도면 올리기」</b> → 벽을 자동 인식해 실이 만들어집니다</li><li>실제 길이 하나(예: 복도 12m)로 <b>축척</b>을 맞추면 끝</li></ol>' +
+        (D.floors.length ? '<ul class="tx-wb-list">' + D.floors.map(function (x) {
+          var nr = D.rooms.filter(function (r) { return r.floor === x.code; }).length, ul = TX.underlay && TX.underlay.get(x.code), cur = x.code === code;
+          return '<li class="' + (cur ? 'is-sel' : '') + '"><span><b>' + esc(x.building + ' ' + x.name) + '</b><small>' + (ul ? '도면 ✔ · ' : '<em class="tx-qk-un">도면 없음</em> · ') + '실 ' + nr + '개</small></span>' +
+            '<button type="button" class="tx-wb-btn' + (ul ? '' : ' tx-wb-pri') + '" data-q="ezplan" data-k="' + esc(x.code) + '">' + (ul ? '도면 교체' : '도면 올리기') + '</button>' + (ul ? '<button type="button" class="tx-wb-link" data-q="ezwalls" data-k="' + esc(x.code) + '">벽 다시 인식</button>' : '') + '</li>';
+        }).join('') + '</ul>' : '<p class="tx-wb-empty">① 단계에서 층을 먼저 추가하세요</p>') +
+        (f && TX.underlay && TX.underlay.get(code) ? '<div class="tx-qk-alt"><b>' + esc(f.building + ' ' + f.name) + ' 축척 맞추기</b><span>길이를 아는 구간의 실측 거리를 적고 「축척 맞춤」 → 도면에서 두 점 클릭. 기울어진 도면은 「바로잡기」.</span>' +
+          '<label class="tx-qk-lbl">실측 거리 (mm)<input type="number" min="100" step="10" data-q="dist" value="' + (tool.dist || '') + '" placeholder="예: 12000"></label>' +
+          '<div class="tx-wb-acts"><button type="button" class="tx-wb-btn tx-wb-pri" data-q="scale">축척 맞춤</button><button type="button" class="tx-wb-btn" data-q="straight">바로잡기</button><button type="button" class="tx-wb-btn" data-q="rot">90° 회전</button></div></div>' : '');
+    } else if (step === 3) {
+      var rs = D.rooms.filter(function (r) { return r.floor === code; }), locs = locsFor(code), freeLocs = locs.filter(function (l) { return !locHasRoom(l, code); });
+      h += '<ol class="tx-qk-easy"><li>실 이름을 <b>점검앱 위치 이름</b>과 같게 맞춥니다 (목록에서 고르기)</li><li>빠진 실은 「실 그리기」, 지울 실은 「삭제」</li></ol>' +
+        '<datalist id="tx-ez-locs">' + locs.map(function (l) { return '<option value="' + esc(shortLoc(l)) + '">' + esc(l) + '</option>'; }).join('') + ROOM_TYPES.map(function (t) { return '<option value="' + esc(t[0]) + '">'; }).join('') + '</datalist>' +
+        (freeLocs.length ? '<div class="tx-qk-alt tx-qk-walls"><b>아직 실이 없는 점검 위치 ' + freeLocs.length + '곳</b><span>이름을 누른 뒤 <b>도면에서 그 실을 클릭</b>하면 실 이름이 바뀝니다.</span><div class="tx-ez-chips">' + freeLocs.map(function (l) { var on = ezName === shortLoc(l); return '<button type="button" data-q="ezname" data-k="' + esc(shortLoc(l)) + '" class="' + (on ? 'is-on' : '') + '" title="' + esc(l) + '">' + esc(shortLoc(l)) + '</button>'; }).join('') + '</div>' + (ezName ? '<p class="tx-ez-hint">「' + esc(ezName) + '」 → 도면에서 실을 클릭하세요 <button type="button" class="tx-wb-link" data-q="ezname" data-k="">취소</button></p>' : '') + '</div>' : (rows.length ? '' : '<p class="tx-wb-help">점검앱 결과서를 올리면 이 층의 점검 위치 이름이 목록에 나옵니다. ' + rpBtn + '</p>')) +
+        '<div class="tx-wb-acts"><button type="button" class="tx-wb-btn ' + (cap && cap.mode === 'room' ? 'tx-wb-pri' : '') + '" data-q="rtool">' + (cap && cap.mode === 'room' ? '■ 그리기 중지' : '✎ 실 그리기') + '</button>' + (TX.underlay && TX.underlay.get(code) ? '<button type="button" class="tx-wb-btn ' + (cap && cap.mode === 'autoroom' ? 'tx-wb-pri' : '') + '" data-q="autoroom">' + (cap && cap.mode === 'autoroom' ? '■ 인식 중지' : '◎ 클릭으로 실 인식') + '</button>' : '') + '</div>' +
+        edPanel() +
+        '<h5>' + esc(f ? f.building + ' ' + f.name : '') + ' 실 <span class="tx-count">' + rs.length + '</span></h5>' +
+        (rs.length ? '<ul class="tx-wb-list">' + rs.map(function (r) { var ok = locs.some(function (l) { var L = nmz(shortLoc(l)), R = nmz(r.name); return R.length >= 2 && (L.indexOf(R) >= 0 || R.indexOf(L) >= 0); }); return '<li class="' + (ed && ed.id === r.id ? 'is-sel' : '') + '"><span><input type="text" class="tx-qk-rin" list="tx-ez-locs" data-q="rren" data-id="' + esc(r.id) + '" value="' + esc(r.name) + '"><small>' + (ok ? '<b class="tx-ez-ok">✔ 점검 위치와 일치</b> · ' : '') + (r.w / 1000).toFixed(1) + '×' + (r.h / 1000).toFixed(1) + 'm</small></span><button type="button" class="tx-wb-link" data-q="red" data-id="' + esc(r.id) + '">' + (ed && ed.id === r.id ? '편집 중' : '위치') + '</button><button type="button" class="tx-wb-link tx-wb-danger" data-q="rdel" data-id="' + esc(r.id) + '">삭제</button></li>'; }).join('') + '</ul>' : '<p class="tx-wb-empty">② 단계에서 도면을 올리면 실이 자동으로 생깁니다</p>');
+    } else {
+      var g = TX.tools && TX.tools.groups ? TX.tools.groups() : [], cnt = function (st) { return g.filter(function (x) { return x.state === st; }).length; };
+      h += '<ol class="tx-qk-easy"><li>점검앱 결과서의 <b>점검 위치 · 설비</b>로 설비를 실에 자동 배치합니다</li><li>배치된 설비는 측정값·판정과 연결되어 대시보드·2D·3D에 함께 표시됩니다</li></ol>';
+      if (!rows.length) h += '<div class="tx-wb-acts">' + rpBtn + '</div><p class="tx-wb-help">결과서(워드·PDF·엑셀)를 올리고 「트윈에 반영」을 누르면 여기서 설비를 연동할 수 있습니다.</p>';
+      else {
+        h += '<div class="tx-eqp-sum"><span>연동됨 ' + cnt('done') + '</span><span>연동 가능 ' + cnt('ready') + '</span><span>실 못 찾음 ' + cnt('none') + '</span></div>' +
+          '<div class="tx-wb-acts"><button type="button" class="tx-wb-btn tx-wb-pri" data-q="ezplace"' + (cnt('ready') ? '' : ' disabled') + '>설비 ' + cnt('ready') + '개 모두 연동</button>' + rpBtn + '</div>';
+        var none = g.filter(function (x) { return x.state === 'none'; });
+        if (none.length) h += '<h5>실을 못 찾은 설비 <span class="tx-count">' + none.length + '</span></h5><p class="tx-wb-help">「실 지정」 후 도면에서 실을 클릭하세요 (다음부터 같은 위치는 자동). 층이 다르면 위쪽 「작업 층」을 바꾼 뒤 지정합니다.</p><ul class="tx-wb-list">' + none.slice(0, 40).map(function (x) { return '<li><span><b>' + esc(x.equip) + '</b><small>' + esc(x.loc || '위치 없음') + ' · 측정 ' + x.n + '건</small></span><button type="button" class="tx-wb-btn" data-q="ezassign" data-k="' + esc(x.k) + '">실 지정</button></li>'; }).join('') + '</ul>';
+        var done = g.filter(function (x) { return x.state === 'done'; });
+        if (done.length) h += '<h5>연동된 설비 <span class="tx-count">' + done.length + '</span></h5><ul class="tx-wb-list">' + done.slice(0, 60).map(function (x) { return '<li><span><b>' + esc(x.equip) + '</b><small>' + esc(x.r ? x.r.name : x.loc) + ' · 측정 ' + x.n + '건' + (x.bad ? ' · <em class="tx-qk-un">불량 ' + x.bad + '</em>' : '') + '</small></span></li>'; }).join('') + '</ul>';
+      }
+      h += '<div class="tx-wb-acts"><button type="button" class="tx-wb-btn" data-q="ezdash">📊 대시보드</button><button type="button" class="tx-wb-btn" data-q="ezlist">측정목록</button><button type="button" class="tx-wb-btn" data-q="ez3d">3D 보기</button></div>' +
+        '<p class="tx-wb-help">모든 작업은 이 PC에 자동 저장됩니다. 다른 PC로 옮길 때만 「도면 도구 → 더보기 → 백업 저장」.</p>';
+    }
+    return h;
+  }
+  function ezAct(a, b) {
+    var k = b.getAttribute('data-k');
+    if (a === 'ezfadd') { var inp = P.querySelector('[data-q="ezftxt"]'), t = inp && inp.value.trim(); if (!t) { toast('건물·층을 입력하세요 (예: 본관 1층)', 'warn'); if (inp) inp.focus(); return; } var L = parseLoc(t), f = ensureFloor(L.building, L.floorName, L.level); save(); apply(); TX.setState({ floor: f.code }); toast('「' + f.building + ' ' + f.name + '」 층을 추가했습니다', 'success'); var i2 = P.querySelector('[data-q="ezftxt"]'); if (i2) i2.focus(); }
+    else if (a === 'ezfimport') { var n = 0, last = null; rpRows().forEach(function (r) { var t = ((r.bldg && r.bldg !== '미지정' ? r.bldg + ' ' : '') + (r.floor || '')).trim(); if (!lvOf(t)) return; var L = parseLoc(t); if (D.floors.some(function (x) { return x.building === L.building && x.name === L.floorName; })) return; last = ensureFloor(L.building, L.floorName, L.level); n++; }); save(); apply(); if (last) TX.setState({ floor: last.code }); toast('결과서의 층 ' + n + '개를 추가했습니다', 'success'); }
+    else if (a === 'ezfdel') delFloorQ(k);
+    else if (a === 'ezreport') { if (TX.pipe && TX.pipe.report) TX.pipe.report.open(); }
+    else if (a === 'ezplan') { TX.setState({ floor: k }); pickFile('image/*,application/pdf,.pdf', function (f0) { attachPlan(f0, k); }); }
+    else if (a === 'ezwalls') { TX.setState({ floor: k }); var nw = autoWalls(k, true); toast(nw ? '벽을 다시 인식해 실 ' + nw + '개를 더 만들었습니다' : '새로 인식된 실이 없습니다', nw ? 'success' : 'info'); renderPanel(); }
+    else if (a === 'ezname') { ezName = k || null; if (ezName) { stopTool(); closeEd(true); toast('「' + ezName + '」 → 도면에서 이 이름을 붙일 실을 클릭하세요', 'info'); } renderPanel(); }
+    else if (a === 'ezplace') { var gs = TX.tools.groups().filter(function (x) { return x.state === 'ready'; }); TX.tools.place(gs); renderPanel(); }
+    else if (a === 'ezassign') { var x = TX.tools.groups().find(function (q) { return q.k === k; }); if (x && TX.tools.assign) TX.tools.assign(x); }
+    else if (a === 'ezdash') { if (TX.report2) TX.report2.open(1); }
+    else if (a === 'ezlist') { if (TX.report2) TX.report2.open(2); }
+    else if (a === 'ez3d') TX.setState({ view: '3d' });
+  }
+  /* ③ 점검 위치 이름 → 다음에 클릭한 실에 붙이기 */
+  TX.on('state', function (p) {
+    var ch = (p && p.changed) || []; if (!ezName || ch.indexOf('room') < 0 || !TX.state.room) return;
+    var r = D.rooms.find(function (q) { return q.id === TX.state.room; }); if (!r) return;
+    var old = r.name; r.name = ezName; ezName = null; var pn = autoPlaceRoom(r); save(); apply();
+    toast('「' + old + '」 → 「' + r.name + '」' + (pn ? ' · 설비 ' + pn + '대 자동 배치' : ''), 'success');
+  });
+
   /** 상단 「도면 도구」에서 호출: 등록 패널을 해당 단계로 열고 도구 시작 */
   function quickTool(name) {
     open(); if (mini) { mini = false; autoMini = false; }

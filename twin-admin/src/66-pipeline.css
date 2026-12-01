@@ -59,3 +59,11 @@
 .tx-qk-easy b { color: #1d4ed8; }
 .tx-qk-walls { margin: 0 0 10px; border-style: solid; border-color: #86efac; background: #f0fdf4; }
 .tx-qk-walls b { color: #166534; }
+/* 단독판 간편 등록 */
+.tx-ez-add { display: flex; gap: 6px; margin: 8px 0 4px; }
+.tx-ez-add input { flex: 1; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; font-size: 13px; }
+.tx-ez-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.tx-ez-chips button { padding: 4px 10px; border: 1px solid #86efac; border-radius: 999px; background: #fff; color: #166534; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.tx-ez-chips button.is-on, .tx-ez-chips button:hover { background: #16a34a; color: #fff; border-color: #16a34a; }
+.tx-ez-hint { margin: 6px 0 0; font-size: 12px; color: #166534; font-weight: 600; }
+.tx-ez-ok { color: #15803d; font-weight: 700; }

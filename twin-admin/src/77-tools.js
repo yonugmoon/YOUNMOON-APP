@@ -457,5 +457,5 @@
     return false;
   });
   if (TX.state.open) setTimeout(function () { fixView(); ensureBtn(); }, 50);
-  TX.tools = { clearPending: clearPending, delRoom: delRoom, delFloor: delFloor, open: function () { toggle(true); }, close: function () { toggle(false); }, run: run, groups: groups, pending: pend, place: placeGroups };
+  TX.tools = { assign: function (g) { if (TX.state.view !== '2d') TX.setState({ view: '2d' }); stopTool(); startTool('assign', { group: g, label: g.equip }); toast('「' + g.equip + '」(' + (g.loc || '') + ') 이 있는 실을 도면에서 클릭하세요', 'info'); }, clearPending: clearPending, delRoom: delRoom, delFloor: delFloor, open: function () { toggle(true); }, close: function () { toggle(false); }, run: run, groups: groups, pending: pend, place: placeGroups };
 })();

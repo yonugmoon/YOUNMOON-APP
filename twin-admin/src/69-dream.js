@@ -135,7 +135,7 @@
       }
     });
     var mst = TX.matching && TX.matching.stats ? TX.matching.stats() : null;
-    if (mst && mst.rows && mst.none) fixes.push({ id: null, lv: mst.none / mst.rows > 0.3 ? 'high' : 'mid', t: '측정 미매칭', d: '측정 ' + mst.rows + '건 중 설비·실 연결 없음 ' + mst.none + '건 (추정 ' + mst.est + '건)', act: '현행화 ▾ → 측정 매칭 확인' });
+    if (mst && mst.rows && mst.none) fixes.push({ id: null, lv: mst.none / mst.rows > 0.3 ? 'high' : 'mid', t: '측정 미매칭', d: '측정 ' + mst.rows + '건 중 설비·실 연결 없음 ' + mst.none + '건 (추정 ' + mst.est + '건)', act: '도면 도구 → 더보기 → 측정 매칭 확인' });
     var LV = { high: 0, mid: 1, low: 2 };
     fixes.sort(function (x, y) { return LV[x.lv] - LV[y.lv] || String(x.t).localeCompare(y.t); });
     // ---- 저장 ----
@@ -309,7 +309,7 @@
     if (!r) return;
     var day = new Date().toISOString().slice(0, 10), seen = null; try { seen = localStorage.getItem('twinx_dream_seen'); } catch (e) { }
     var hi = r.fixes.filter(function (x) { return x.lv === 'high'; }).length, nA = Object.keys(r.alerts).length;
-    if (seen !== day && (hi || nA) && TX.state.open) { try { localStorage.setItem('twinx_dream_seen', day); } catch (e) { } toast('꿈꾸기 점검 · 핵심 경고 ' + nA + ' · 교정 필요(높음) ' + hi + ' → 현행화 ▾ 「꿈꾸기 현행화 점검」', hi ? 'warn' : 'info'); }
+    if (seen !== day && (hi || nA) && TX.state.open) { try { localStorage.setItem('twinx_dream_seen', day); } catch (e) { } toast('꿈꾸기 점검 · 핵심 경고 ' + nA + ' · 교정 필요(높음) ' + hi + ' → 도면 도구 → 더보기 「꿈꾸기 현행화 점검」', hi ? 'warn' : 'info'); }
   }, 2500);
   TX.on('model', function () { auto(); });
   TX.on('open', function () { auto(); });

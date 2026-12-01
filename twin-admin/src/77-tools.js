@@ -193,6 +193,11 @@
     var b = (txt.slice(0, m.index) + ' ' + txt.slice(m.index + m[0].length)).trim() || '본관';
     return { building: b, name: under ? 'B' + n : n + '층', level: under ? -n : n, tag: (under ? 'B' : 'F') + pad2(n) };
   }
+  function wipeFloors(t) { var o = pend(), w = o.wipe || []; if (!w.length) return t; var s = function (v) { return v == null ? '' : String(v).trim(); }, gone = {}, ga = {};
+    t.rooms = t.rooms.filter(function (r) { if (w.indexOf(s(r.층코드)) >= 0) { gone[s(r.실코드)] = 1; return false; } return true; });
+    t.assets = t.assets.filter(function (a) { if (gone[s(a.소속실)]) { ga[s(a.설비ID)] = 1; return false; } return true; });
+    t.links = t.links.filter(function (l) { return !ga[s(l.출발설비ID)] && !ga[s(l.도착설비ID)]; }); t.history = t.history.filter(function (h) { return !ga[s(h.설비ID)]; });
+    t.maps = t.maps.filter(function (m) { return w.indexOf(s(m.층코드)) < 0; }); return t; }
   function newFloorUpload() {
     var S = TX.adminSync; if (!S || !S.raw || !S.push) { toast('저장 모듈이 없습니다', 'error'); return; }
     var t0 = S.raw(); if (!t0) { toast('등록 자료를 읽지 못했습니다', 'error'); return; }
@@ -201,7 +206,8 @@
     var s = function (v) { return v == null ? '' : String(v).trim(); };
     var bRow = t0.rooms.find(function (r) { return s(r.건물명) === L.building; }), bcode = bRow ? s(bRow.건물코드) : '';
     if (!bcode) { var used = {}; t0.rooms.forEach(function (r) { used[s(r.건물코드)] = 1; }); var n = 1; while (used['BD' + pad2(n)]) n++; bcode = 'BD' + pad2(n); }
-    var fc = bcode + '-' + L.tag, exists = t0.rooms.some(function (r) { return s(r.층코드) === fc; });
+    var fc = bcode + '-' + L.tag, po = pend(), wasDel = po.delFloors.indexOf(fc) >= 0, exists = !wasDel && t0.rooms.some(function (r) { return s(r.층코드) === fc; });
+    if (wasDel) { po.delFloors = po.delFloors.filter(function (c) { return c !== fc; }); po.rooms = po.rooms.filter(function (r) { return r.floor !== fc; }); po.assets = po.assets.filter(function (a) { return a.floor !== fc; }); po.wipe = (po.wipe || []).concat([fc]); wr(PK, po); } // 삭제 대기 중인 같은 층 → 새 층으로 다시 만듦
     if (exists) { TX.setState({ floor: fc }); toast('「' + L.building + ' ' + L.name + '」 층이 이미 있습니다 · 그 층에 도면을 올립니다', 'info'); setTimeout(upload, 50); return; }
     pick('image/*,application/pdf,.pdf', function (f0) {
       var pr = /\.pdf$/i.test(f0.name || '') || f0.type === 'application/pdf' ? (TX.pipe && TX.pipe.pdfToImage ? TX.pipe.pdfToImage(f0) : Promise.reject(new Error('PDF 모듈 없음'))) : Promise.resolve(f0);
@@ -213,12 +219,12 @@
             var u = TX.underlay.get(fc); if (!u) return;
             var sc = 40000 / Math.max(u.w, u.h); TX.underlay.update(fc, { tf: { s: sc, rot: 0, tx: 0, ty: 0 }, opacity: 0.85, invert: true }); // 장변 40m 가정 → 「축척」으로 보정
             var clean = TX.autoplan && TX.autoplan.isClean && TX.autoplan.isClean(u), boxes = clean && TX.autoplan.autoRooms ? TX.autoplan.autoRooms(fc) : [];
-            var W = Math.round(u.w * sc), H = Math.round(u.h * sc), t = S.raw(), info = { 건물코드: bcode, 건물명: L.building, 층코드: fc, 층명: L.name };
+            var W = Math.round(u.w * sc), H = Math.round(u.h * sc), t = applyPending(wipeFloors(S.raw())), info = { 건물코드: bcode, 건물명: L.building, 층코드: fc, 층명: L.name };
             boxes.forEach(function (b, i) { var corr = Math.max(b.w, b.h) / Math.min(b.w, b.h) > 4; t.rooms.push(Object.assign({}, info, { 실코드: fc + '-A' + pad2(i + 1), 실명: (corr ? '복도 ' : '실 ') + pad2(i + 1), 실유형: corr ? '복도' : '사무실', X: b.x, Y: b.y, W: b.w, H: b.h })); });
             if (!boxes.length) t.rooms.push(Object.assign({}, info, { 실코드: fc + '-UNASSIGNED', 실명: '실 미지정', 실유형: '미지정', X: 10, Y: 10, W: 100, H: 100 }));
             t.maps.push({ 층코드: fc, 도면파일경로: '', 축척: 100, 기준점X: 0, 기준점Y: 0, 도면너비: W, 도면높이: H });
             // 확인창 없이 바로 저장
-            var go = function () { S.push(t, '새 층 저장 중…', { autoApply: true, keepQuick: true, onDone: function (ok2) { if (!ok2) return; toast('「' + L.building + ' ' + L.name + '」 층과 도면을 등록했습니다' + (boxes.length ? ' · 실 ' + boxes.length + '개' : '') + ' · 「축척」으로 실제 크기를 맞추세요', 'success'); setTimeout(function () { TX.open({ view: '2d', floor: fc }); setTimeout(function () { toggle(true); }, 500); }, 700); } }); };
+            var pS = pend(); var go = function () { S.push(t, '새 층 저장 중…', { autoApply: true, keepQuick: true, pendDone: true, onDone: function (ok2) { if (!ok2) return; afterSaved(pS); toast('「' + L.building + ' ' + L.name + '」 층과 도면을 등록했습니다' + (boxes.length ? ' · 실 ' + boxes.length + '개' : '') + ' · 「축척」으로 실제 크기를 맞추세요', 'success'); setTimeout(function () { TX.open({ view: '2d', floor: fc }); setTimeout(function () { toggle(true); }, 500); }, 700); } }); };
             (S.backup ? S.backup('새 층 추가 전') : Promise.resolve()).then(go, go);
           });
         }).catch(function (err) { toast('도면을 읽지 못했습니다: ' + err.message, 'error'); });
@@ -311,10 +317,9 @@
     savePend(o); TX.setModel(TX.model);
     toast('「' + f.name + '」 층 삭제 (저장 대기) · 「저장」으로 반영', 'success');
   }
-  function saveAdmin() {
-    var S = TX.adminSync, o = pend(); if (!S || !S.raw) { toast('저장 모듈이 없습니다', 'error'); return; }
-    var t = S.raw(); if (!t || !t.rooms) { toast('등록 자료를 읽지 못했습니다', 'error'); return; }
-    var parts0 = []; if (o.rooms.length) parts0.push('실 추가 ' + o.rooms.length); if (o.assets.length) parts0.push('설비 추가 ' + o.assets.length); if (o.delRooms.length) parts0.push('실 삭제 ' + o.delRooms.length); if (o.delFloors.length) parts0.push('층 삭제 ' + o.delFloors.length);
+  /** 저장 대기(추가·삭제)를 표 t 에 반영 (모든 저장에 함께 실림) */
+  function applyPending(t, o) {
+    o = o || pend(); var S = TX.adminSync;
     var s = function (v) { return v == null ? '' : String(v).trim(); }, fx = {};
     if (o.delRooms.length || o.delFloors.length) {
       var dF = {}, dR = {}, dA = {}, before = {}; o.delFloors.forEach(function (c) { dF[c] = 1; }); o.delRooms.forEach(function (id) { dR[id] = 1; });
@@ -338,10 +343,18 @@
       t.assets.push({ 설비ID: a.id, 소속실: a.room, 설비명: a.name, 설비구분: a.category || a.name, 모델명: '', 제조사: '', 규격: '', 사진URL: '', X: a.x, Y: a.y, 상태: '정상', 설치일: '', '교체주기(개월)': '' }); ext(a.floor, a.x, a.y);
     });
     (t.maps || []).forEach(function (row) { var f = fx[s(row.층코드)]; if (!f) return; if (+row.도면너비 < f[0]) row.도면너비 = f[0]; if (+row.도면높이 < f[1]) row.도면높이 = f[1]; });
-    var n = [o.rooms.length, o.assets.length], delF = o.delFloors.slice(), msg0 = parts0.join(' · ');
-    var go = function () { S.push(t, '도면 도구 저장 중…', { autoApply: true, keepQuick: true, onDone: function (ok) { if (ok) { wr(PK, { rooms: [], assets: [], delRooms: [], delFloors: [] }); delF.forEach(function (c) { if (TX.underlay && TX.underlay.get(c)) TX.underlay.remove(c); }); kick(); toast('저장했습니다 · ' + msg0, 'success'); } } }); };
+    return t;
+  }
+  function pendParts(o) { var p = []; if (o.rooms.length) p.push('실 추가 ' + o.rooms.length); if (o.assets.length) p.push('설비 추가 ' + o.assets.length); if (o.delRooms.length) p.push('실 삭제 ' + o.delRooms.length); if (o.delFloors.length) p.push('층 삭제 ' + o.delFloors.length); return p; }
+  function afterSaved(o) { wr(PK, { rooms: [], assets: [], delRooms: [], delFloors: [] }); (o.delFloors || []).forEach(function (c) { if (TX.underlay && TX.underlay.get(c)) TX.underlay.remove(c); }); kick(); paintRibbon(); }
+  function saveAdmin() {
+    var S = TX.adminSync, o = pend(); if (!S || !S.raw) { toast('저장 모듈이 없습니다', 'error'); return; }
+    var t = S.raw(); if (!t || !t.rooms) { toast('등록 자료를 읽지 못했습니다', 'error'); return; }
+    var msg0 = pendParts(o).join(' · '); t = applyPending(t, o);
+    var go = function () { S.push(t, '도면 도구 저장 중…', { autoApply: true, keepQuick: true, pendDone: true, onDone: function (ok) { if (ok) { afterSaved(o); toast('저장했습니다 · ' + msg0, 'success'); } } }); };
     (S.backup ? S.backup('도면 도구 저장 전') : Promise.resolve()).then(go, go);
   }
+
 
   /* ---------- 5) 점검 설비 배치: 점검앱 측정 자료(점검 위치 · 설비)로만 ---------- */
   function nm(s) { return String(s || '').toLowerCase().replace(/\s+/g, '').replace(/실/g, ''); }
@@ -456,5 +469,5 @@
     return false;
   });
   if (TX.state.open) setTimeout(function () { fixView(); ensureBtn(); }, 50);
-  TX.tools = { assign: function (g) { if (TX.state.view !== '2d') TX.setState({ view: '2d' }); stopTool(); startTool('assign', { group: g, label: g.equip }); toast('「' + g.equip + '」(' + (g.loc || '') + ') 이 있는 실을 도면에서 클릭하세요', 'info'); }, clearPending: clearPending, delRoom: delRoom, delFloor: delFloor, open: function () { toggle(true); }, close: function () { toggle(false); }, run: run, groups: groups, pending: pend, place: placeGroups };
+  TX.tools = { applyPending: function (t) { return applyPending(wipeFloors(t)); }, afterSaved: function () { afterSaved(pend()); }, hasPending: function () { return nPend() > 0 || !!(pend().wipe || []).length; }, assign: function (g) { if (TX.state.view !== '2d') TX.setState({ view: '2d' }); stopTool(); startTool('assign', { group: g, label: g.equip }); toast('「' + g.equip + '」(' + (g.loc || '') + ') 이 있는 실을 도면에서 클릭하세요', 'info'); }, clearPending: clearPending, delRoom: delRoom, delFloor: delFloor, open: function () { toggle(true); }, close: function () { toggle(false); }, run: run, groups: groups, pending: pend, place: placeGroups };
 })();

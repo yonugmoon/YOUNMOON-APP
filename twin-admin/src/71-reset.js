@@ -40,6 +40,9 @@
   /** ADMIN 데이터 관리 → 엑셀 등록 으로 전달 (ADMIN 검증 창에서 「전체 교체 적용」을 눌러야 반영) */
   function push(t, msg, o) {
     var q = TX.quick && TX.quick._; if (!q || !TX.pipe || !TX.pipe.adminUpload) { toast('전달 모듈이 없습니다', 'error'); return; }
+    if (o && o.autoApply && !o.pendDone && !o.noPend && TX.tools && TX.tools.hasPending && TX.tools.hasPending()) { // 도면 도구의 저장 대기(추가·삭제)도 함께 저장
+      t = TX.tools.applyPending(t); var od0 = o.onDone; o = Object.assign({}, o, { onDone: function (ok, err) { if (ok) TX.tools.afterSaved(); if (od0) od0(ok, err); } });
+    }
     var blob = q.xlsx(sheets(t)), file = new File([blob], 'ICT_Twin_Admin_' + stamp() + '.xlsx', { type: blob.type });
     if (TX.data_expect) TX.data_expect((t.rooms || []).length);
     if (o && o.autoApply) o = quiet(o, msg);

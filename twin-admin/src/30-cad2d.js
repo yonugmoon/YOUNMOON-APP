@@ -882,11 +882,11 @@
       cell(tbx + 390, tby, 110, 49, 'DATE 작성일', U.today()) +
       cell(tbx + 390, tby + 49, 110, 49, 'REV. 개정', rev) +
       cell(tbx + 500, tby, 110, 98, 'ORG. 작성', 'kt MOS 북부') +
-      '<text x="' + (tbx + 506) + '" y="' + (tby + 50) + '" class="tx-c-sm">TwinX 자동생성</text><text x="' + (tbx + 506) + '" y="' + (tby + 64) + '" class="tx-c-sm" style="font-size:9px">' + (M.source === 'admin' ? 'ADMIN 등록자료' : '데모 자료') + '</text></g>');
+      '<text x="' + (tbx + 506) + '" y="' + (tby + 50) + '" class="tx-c-sm">TwinX 자동생성</text><text x="' + (tbx + 506) + '" y="' + (tby + 64) + '" class="tx-c-sm" style="font-size:9px">' + (M.source === 'admin' ? '등록 자료' : '데모 자료') + '</text></g>');
 
     /* ---- 주기 ---- */
     var lastM = ''; (M.measurements || []).forEach(function (m) { if (m.date && String(m.date) > lastM) lastM = String(m.date); });
-    var notes = [(window.TWINX_STANDALONE ? '※ 본 도면은 이 PC에 등록한 설비·실·연결 자료에서' : '※ 본 도면은 ADMIN 설비 DB(설비·실·연결관계)에서') + ' 자동 생성되며 3D 뷰와 동일 좌표계(mm)를 사용함.',
+    var notes = [(window.TWINX_STANDALONE ? '※ 본 도면은 이 PC에 등록한 설비·실·연결 자료에서' : '※ 본 도면은 등록된 설비 자료(설비·실·연결관계)에서') + ' 자동 생성되며 3D 뷰와 동일 좌표계(mm)를 사용함.',
       '※ 치수 단위 mm · 케이블트레이/라이저/결선 경로는 실 배치 기반 추정 경로임 · 통신실 이중마루 600×600.',
       '※ 측정값은 정기점검 실측 자료(자동 수집 아님)' + (lastM ? ' · 최근 점검일 ' + lastM : '') + '.'];
     var nmax = tbx - 70 - LM;

@@ -96,13 +96,13 @@
       }
       // 교정 필요 (DB ↔ 현장 원본 불일치) — 자동 수정하지 않고 제안
       var st = String(a.status || '');
-      if (mi.latestBad.length && !/이상|불량|고장|장애|주의/.test(st)) fixes.push({ id: a.id, lv: 'high', t: '상태-실측 불일치', d: 'ADMIN 상태 「' + (st || '—') + '」인데 최근 측정 불량: ' + mi.latestBad.join(', '), act: 'ADMIN 설비 상태를 「이상」 또는 「주의」로 갱신 검토' });
-      if (/이상|불량|고장|장애/.test(st) && mi.n && !mi.latestBad.length) fixes.push({ id: a.id, lv: 'mid', t: '상태-실측 불일치', d: 'ADMIN 상태 「' + st + '」인데 최근 측정은 모두 양호', act: '조치 완료 여부 확인 후 상태 해제 검토' });
+      if (mi.latestBad.length && !/이상|불량|고장|장애|주의/.test(st)) fixes.push({ id: a.id, lv: 'high', t: '상태-실측 불일치', d: '등록 상태 「' + (st || '—') + '」인데 최근 측정 불량: ' + mi.latestBad.join(', '), act: '설비 상태를 「이상」 또는 「주의」로 갱신 검토' });
+      if (/이상|불량|고장|장애/.test(st) && mi.n && !mi.latestBad.length) fixes.push({ id: a.id, lv: 'mid', t: '상태-실측 불일치', d: '등록 상태 「' + st + '」인데 최근 측정은 모두 양호', act: '조치 완료 여부 확인 후 상태 해제 검토' });
       if (eol && eol.over) fixes.push({ id: a.id, lv: eol.months >= 12 ? 'high' : 'mid', t: '교체주기 초과', d: '교체 예정일 ' + ymd(eol.due) + ' (' + eol.months + '개월 경과)', act: '교체 계획·예산 반영 또는 교체주기 재확인' });
       if (!mi.n) fixes.push({ id: a.id, lv: 'low', t: '미점검', d: '연결된 정기점검 측정 없음', act: '다음 점검 대상에 포함 · 측정 매칭 확인' });
       else if (mi.last && (now - mi.last) / (30.44 * 864e5) > 12) fixes.push({ id: a.id, lv: 'mid', t: '점검 경과', d: '최근 측정 ' + ymd(mi.last) + ' (12개월 초과)', act: '재점검 일정 수립' });
       if (!a.model) fixes.push({ id: a.id, lv: 'low', t: '모델명 없음', d: '명판 미확인', act: '명판 사진 촬영 후 모델명 입력' });
-      if (a.posAdjusted) fixes.push({ id: a.id, lv: 'low', t: '좌표 추정', d: '도면 좌표가 없거나 실 밖이어서 자동 배치됨', act: '간이 현행화 ④ 또는 ADMIN 좌표 입력' });
+      if (a.posAdjusted) fixes.push({ id: a.id, lv: 'low', t: '좌표 추정', d: '도면 좌표가 없거나 실 밖이어서 자동 배치됨', act: '간이 현행화 ④ 또는 좌표 입력' });
       // 4층 승격 판단: 안전·장애 파급·비용 영향 기준 Salience
       var sal = rk.total + (mi.gnd ? 15 : 0) + (mi.heat ? 10 : 0) + (mi.repeat.length ? 10 : 0) + (eol && eol.over ? 8 : 0) + (rk.dependents ? Math.min(10, rk.dependents * 2) : 0);
       if (rk.grade === 'RED' || mi.latestBad.length || sal >= 55) {
@@ -121,7 +121,7 @@
     }
     // ---- 3층 지식 지도: 토폴로지 점검 ----
     var ids = {}; M.assets.forEach(function (a) { ids[a.id] = a; });
-    var linked = {}; (M.links || []).forEach(function (l) { linked[l.from] = linked[l.to] = 1; if (!ids[l.from] || !ids[l.to]) fixes.push({ id: ids[l.from] ? l.from : l.to, lv: 'mid', t: '끊긴 연결', d: '연결 ' + (l.id || '') + ' 의 ' + (!ids[l.from] ? '출발 ' + l.from : '도착 ' + l.to) + ' 설비가 없음', act: 'ADMIN 03_연결관계 수정' }); });
+    var linked = {}; (M.links || []).forEach(function (l) { linked[l.from] = linked[l.to] = 1; if (!ids[l.from] || !ids[l.to]) fixes.push({ id: ids[l.from] ? l.from : l.to, lv: 'mid', t: '끊긴 연결', d: '연결 ' + (l.id || '') + ' 의 ' + (!ids[l.from] ? '출발 ' + l.from : '도착 ' + l.to) + ' 설비가 없음', act: '03_연결관계 수정' }); });
     M.assets.forEach(function (a) {
       if (!linked[a.id] && /네트워크|스위치|중계기|RU|OFD|광|전원|UPS|정류/.test((a.category || '') + ' ' + (a.name || '')) && !(a.bundle && a.bundle.lead !== a.id)) fixes.push({ id: a.id, lv: 'low', t: '고립 설비', d: '상위·하위 연결이 하나도 없음', act: '상위 전원·간선 연결(asset_relation) 등록' });
     });
@@ -154,7 +154,7 @@
   /* ---------- 4층: MEMORY.md (뷰어 첫 화면용 요약) ---------- */
   function memoryMd(res) {
     var M = TX.model, L = [], site = (M.site && M.site.name) || '사업장';
-    L.push('# 디지털트윈 핵심 컨텍스트 (MEMORY.md)', '', '- 사업장: ' + site + ' · 생성: ' + res.at.slice(0, 16).replace('T', ' ') + ' · 자료: ' + (M.source === 'admin' ? 'ADMIN 등록 자료' : M.source === 'quick' ? '간이 현행화 초안' : '시범 자료'), '');
+    L.push('# 디지털트윈 핵심 컨텍스트 (MEMORY.md)', '', '- 사업장: ' + site + ' · 생성: ' + res.at.slice(0, 16).replace('T', ' ') + ' · 자료: ' + (M.source === 'admin' ? '등록 자료' : M.source === 'quick' ? '간이 현행화 초안' : '시범 자료'), '');
     var top = Object.keys(res.alerts).map(function (id) { return [id, res.alerts[id]]; }).sort(function (x, y) { return y[1].sal - x[1].sal; }).slice(0, 10);
     L.push('## 즉시 확인 (고위험 Top ' + top.length + ')');
     if (!top.length) L.push('- 없음');
@@ -180,7 +180,7 @@
     var nb = 0; Object.keys(res.D.notes || {}).forEach(function (k) { nb += res.D.notes[k].length; });
     var mem = bytes(res.memory);
     return [
-      { k: '1층 원본 기록', d: 'ADMIN 측정 행 · 설비 원본 · 현장 사진 (수정 없이 보관)', n: '측정 ' + rows + '행 · 설비 원본 ' + M.assets.length + '건', size: full },
+      { k: '1층 원본 기록', d: '측정 행 · 설비 원본 · 현장 사진 (수정 없이 보관)', n: '측정 ' + rows + '행 · 설비 원본 ' + M.assets.length + '건', size: full },
       { k: '2층 기억 메모', d: '설비별로 변한 것만 (상태·위치·모델·불량·승격/해소)', n: '노트 ' + nb + '건 · 설비 ' + Object.keys(res.D.notes || {}).length + '대', size: bytes(JSON.stringify(res.D.notes || {})) },
       { k: '3층 지식 지도', d: '실·설비·연결·라이저 토폴로지', n: '실 ' + M.rooms.length + ' · 설비 ' + M.assets.length + ' · 연결 ' + (M.links || []).length + ' · 라이저 ' + (M.risers || []).length, size: bytes(JSON.stringify({ r: M.rooms.map(function (r) { return [r.id, r.floor, r.name]; }), l: (M.links || []).map(function (l) { return [l.from, l.to, l.type]; }) })) },
       { k: '4층 핵심 컨텍스트', d: '뷰어 첫 화면 · 모바일 호출 시 먼저 읽는 MEMORY.md', n: res.memory.split('\n').length + '줄 (한도 ' + MAX_LINES + '줄 · ' + kb(MAX_BYTES) + ')', size: mem, ratio: full ? Math.round(mem / full * 1000) / 10 : 0 }
@@ -238,7 +238,7 @@
     if (tab === 'mem') {
       h += '<p class="tx-wb-guide">뷰어를 열 때 전체 DB 대신 먼저 보는 <b>4층 핵심 컨텍스트</b>입니다. 고위험·반복 불량·교체주기 초과만 승격하고, 해소된 경고는 내립니다. (' + r.memory.split('\n').length + '줄 · ' + kb(bytes(r.memory)) + ')</p><pre class="tx-dr-pre">' + esc(r.memory) + '</pre>';
     } else if (tab === 'fix') {
-      h += '<p class="tx-wb-guide">ADMIN 등록 자료와 1층 원본(측정·이력·연결)을 대조해 어긋난 항목입니다. <b>자동으로 고치지 않고</b> 교정 제안만 합니다. 설비를 누르면 도면에서 위치를 보여 줍니다.</p>' +
+      h += '<p class="tx-wb-guide">등록 자료와 1층 원본(측정·이력·연결)을 대조해 어긋난 항목입니다. <b>자동으로 고치지 않고</b> 교정 제안만 합니다. 설비를 누르면 도면에서 위치를 보여 줍니다.</p>' +
         (r.fixes.length ? '<div class="tx-rp-tbl"><table><thead><tr><th>중요도</th><th>유형</th><th>설비</th><th>내용</th><th>교정 제안</th></tr></thead><tbody>' + r.fixes.slice(0, 400).map(function (x) {
           var a = x.id && TX.asset(x.id);
           return '<tr class="tx-dr-' + x.lv + '"><td>' + LVN[x.lv] + '</td><td>' + esc(x.t) + '</td><td>' + (a ? '<button type="button" class="tx-wb-link" data-d="go" data-id="' + esc(x.id) + '">' + esc(x.id) + '</button><small>' + esc(a.name) + '</small>' : '—') + '</td><td>' + esc(x.d) + '</td><td>' + esc(x.act) + '</td></tr>';

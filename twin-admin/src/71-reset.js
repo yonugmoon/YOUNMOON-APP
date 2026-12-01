@@ -46,7 +46,7 @@
     if (!(o && o.keepQuick) && TX.quick.active && TX.quick.active()) TX.quick.close(false);
     if (TX.state.open) TX.close();
     TX.pipe.adminUpload(/데이터\s*관리/, function () { return Array.prototype.slice.call(document.querySelectorAll('.data-action button, button')).find(function (b) { return /엑셀\s*등록/.test(b.textContent) && !/측정/.test(b.textContent); }); }, file,
-      msg || 'ADMIN에 전달했습니다 · 「검증 완료」 확인 후 「전체 교체 적용」을 누르면 반영됩니다', o);
+      msg || '전달했습니다 · 「검증 완료」 확인 후 「전체 교체 적용」을 누르면 반영됩니다', o);
   }
   /* 조용한 저장: 저장하는 동안 화면을 「저장 중」으로 덮고, 끝나면 원래 보던 메뉴 · 도면(2D/3D·층·도면 도구)으로 되돌림 */
   function busy(on, msg) {
@@ -250,27 +250,27 @@
   function counts(n) { return '실 ' + n.rooms + ' · 설비 ' + n.assets + ' · 연결 ' + n.links; }
   function render() {
     var t = raw(), q = TX.quick && TX.quick.active && TX.quick.active(), D = q ? TX.quick.draft() : null;
-    if (!t) { md.innerHTML = '<div class="tx-wb-dlg"><div class="tx-wb-hd"><div><b>ADMIN 자료를 읽지 못했습니다</b></div><button type="button" class="tx-wb-x" data-r="close">✕</button></div></div>'; return; }
+    if (!t) { md.innerHTML = '<div class="tx-wb-dlg"><div class="tx-wb-hd"><div><b>등록 자료를 읽지 못했습니다</b></div><button type="button" class="tx-wb-x" data-r="close">✕</button></div></div>'; return; }
     var an = analyze(t), codes = Object.keys(sel).filter(function (k) { return sel[k]; });
     var pDemo = planDemo(t), pReb = codes.length ? planRebuild(t, codes) : null, pUn = codes.length ? planUnplace(t, codes, opt.dropRooms) : null, pAll = planAll(t);
     var ul = function (c) { return TX.underlay && TX.underlay.get && TX.underlay.get(c); };
     var h = '<div class="tx-wb-dlg tx-rs-dlg" role="dialog" aria-modal="true" aria-label="데이터 관리 센터">' +
-      '<div class="tx-wb-hd"><div><small>데이터 관리 센터 · 출처 확인 · 백업 · 초기화</small><b>현재 표시: ' + esc(TX.model && TX.model.source === 'quick' ? '간이 현행화 초안' : TX.model && TX.model.empty ? 'ADMIN 등록 자료 (비어 있음)' : 'ADMIN 등록 자료') + (an.demo.rooms ? ' · 시범 자료 포함 (실 ' + an.demo.rooms + ' · 설비 ' + an.demo.assets + ')' : '') + '</b></div><button type="button" class="tx-wb-x" data-r="close" aria-label="닫기">✕</button></div>' +
+      '<div class="tx-wb-hd"><div><small>데이터 관리 센터 · 출처 확인 · 백업 · 초기화</small><b>현재 표시: ' + esc(TX.model && TX.model.source === 'quick' ? '간이 현행화 초안' : TX.model && TX.model.empty ? '등록 자료 (비어 있음)' : '등록 자료') + (an.demo.rooms ? ' · 시범 자료 포함 (실 ' + an.demo.rooms + ' · 설비 ' + an.demo.assets + ')' : '') + '</b></div><button type="button" class="tx-wb-x" data-r="close" aria-label="닫기">✕</button></div>' +
       '<div class="tx-wb-body">' +
-      '<p class="tx-wb-guide">직접 작성하지 않은 실·설비는 대부분 <b>ADMIN 기본 시범 자료</b>(건물코드 DEMO · 「시범 통신센터」 · 제조사 「시범 제조사」)입니다. 아래 표의 <b>출처</b>로 먼저 확인하고, 목적에 맞는 초기화를 고르세요. 모든 초기화는 실행 직전 <b>복원용 백업(JSON)</b>을 자동 저장하고, ADMIN 확인창에서 「전체 교체 적용」을 눌러야 반영됩니다.</p>' +
+      '<p class="tx-wb-guide">직접 작성하지 않은 실·설비는 대부분 <b>기본 시범 자료</b>(건물코드 DEMO · 「시범 통신센터」 · 제조사 「시범 제조사」)입니다. 아래 표의 <b>출처</b>로 먼저 확인하고, 목적에 맞는 초기화를 고르세요. 모든 초기화는 실행 직전 <b>복원용 백업(JSON)</b>을 자동 저장하고, 확인창에서 「전체 교체 적용」을 눌러야 반영됩니다.</p>' +
       '<div class="tx-rp-tbl"><table><thead><tr><th>선택</th><th>건물 · 층</th><th>실</th><th>설비 (미배치)</th><th>연결</th><th>도면 배경</th><th>출처</th></tr></thead><tbody>' +
       an.floors.map(function (f) {
         return '<tr><td><input type="checkbox" data-r="pick" data-c="' + esc(f.code) + '"' + (sel[f.code] ? ' checked' : '') + '></td><td><b>' + esc(f.b + ' ' + f.name) + '</b><small>' + esc(f.code) + '</small></td><td>' + f.rooms + (f.ph ? ' <small>(실 미지정 자리)</small>' : '') + '</td><td>' + f.assets + (f.unplaced ? ' (' + f.unplaced + ')' : '') + '</td><td>' + f.links + '</td><td>' + (ul(f.code) ? '✔ ' + esc(ul(f.code).name || '') : '—') + '</td>' +
           '<td>' + (f.demo && !f.user ? '<em class="tx-rs-demo">시범</em>' : f.demo ? '<em class="tx-rs-demo">시범 일부</em> + 등록' : '사용자 등록') + '</td></tr>';
-      }).join('') + (an.floors.length ? '' : '<tr><td colspan="7">ADMIN 등록 자료가 비어 있습니다</td></tr>') + '</tbody></table></div>' +
-      (q ? '<p class="tx-wb-help">지금은 <b>간이 현행화 초안</b>(층 ' + D.floors.length + ' · 실 ' + D.rooms.length + ' · 설비 ' + D.assets.length + ')을 보고 있습니다. 초안은 ADMIN에 등록하기 전까지 ADMIN 자료와 별개입니다.</p>' : '') +
+      }).join('') + (an.floors.length ? '' : '<tr><td colspan="7">등록 자료가 비어 있습니다</td></tr>') + '</tbody></table></div>' +
+      (q ? '<p class="tx-wb-help">지금은 <b>간이 현행화 초안</b>(층 ' + D.floors.length + ' · 실 ' + D.rooms.length + ' · 설비 ' + D.assets.length + ')을 보고 있습니다. 초안은 저장하기 전까지 등록 자료와 별개입니다.</p>' : '') +
       '<div class="tx-rs-grid">' +
       card('demo', '① 시범 데이터 제거', '출처가 「시범」으로 확인된 실·설비·연결·이력만 제거합니다. 사용자 등록 자료와 도면은 유지됩니다.', pDemo.n.rooms + pDemo.n.assets ? '제거: ' + counts(pDemo.n) : '제거할 시범 자료가 없습니다', !(pDemo.n.rooms + pDemo.n.assets)) +
       card('rebuild', '② 선택 층 공간·설비 새로 작성 (도면 유지)', '선택한 층의 실·설비·연결을 비우고, 등록한 도면 배경과 도면매핑은 그대로 둡니다. 빈 층으로 간이 현행화가 시작되어 그 위에 다시 작성합니다.' +
         '<label class="tx-wb-chk"><input type="checkbox" data-r="opt" data-k="geom"' + (opt.geom ? ' checked' : '') + '> 이 층의 트레이·라이저·문 등록값도 비우기</label>', pReb ? '제거: ' + counts(pReb.n) + ' · 도면 유지' : '위 표에서 층을 선택하세요', !pReb) +
       card('unplace', '③ 선택 층 배치만 초기화', '설비 대장·연결은 유지하고 도면상의 위치만 해제합니다. 해제된 설비는 「미배치 설비」(실 미지정)로 관리되어 임의 위치에 표시되지 않고, 원래 실은 기록해 두었다가 다시 배치할 때 안내합니다.' +
         '<label class="tx-wb-chk"><input type="checkbox" data-r="opt" data-k="dropRooms"' + (opt.dropRooms ? ' checked' : '') + '> 실도 함께 삭제 (공간 경계부터 다시 그리기)</label>', pUn ? '위치 해제: 설비 ' + pUn.n.assets + (opt.dropRooms ? ' · 실 삭제 ' + pUn.n.rooms : '') : '위 표에서 층을 선택하세요', !pUn) +
-      card('all', '④ 프로젝트 전체 초기화', '도면·공간·설비·연결·점검이력과 이 브라우저의 구조 입력·랙·매칭·초안·꿈꾸기 기록을 모두 비웁니다 (상태 규칙은 유지). 측정 자료(측정 대시보드)는 ADMIN에 남습니다.' +
+      card('all', '④ 프로젝트 전체 초기화', '도면·공간·설비·연결·점검이력과 이 브라우저의 구조 입력·랙·매칭·초안·꿈꾸기 기록을 모두 비웁니다 (상태 규칙은 유지). 측정 자료(측정 대시보드)는 그대로 남습니다.' +
         '<label class="tx-wb-chk"><input type="checkbox" data-r="opt" data-k="photos"' + (opt.photos ? ' checked' : '') + '> 현장 사진도 삭제</label>', '제거: ' + counts(pAll.n) + ' · 도면 배경 ' + (TX.underlay && TX.underlay.list ? TX.underlay.list().length : 0) + '개', false, true) +
       '</div></div>' +
       '<div class="tx-wb-ft"><div class="tx-wb-ft-l"><button type="button" class="tx-wb-link" data-r="backup">복원용 백업 저장</button><button type="button" class="tx-wb-link" data-r="restore">백업 복원</button></div><div><button type="button" class="tx-wb-btn" data-r="close">닫기</button></div></div></div>';
@@ -289,7 +289,7 @@
       else if (a === 'pick') { sel[b.getAttribute('data-c')] = b.checked; render(); }
       else if (a === 'opt') { opt[b.getAttribute('data-k')] = b.checked; render(); }
       else if (a === 'backup') backup('수동 백업').then(function () { toast('복원용 백업을 저장했습니다', 'success'); });
-      else if (a === 'restore') pick('.json,application/json', function (f) { restore(f).then(function (d) { if (d.admin && confirm('백업의 ADMIN 자료(실 ' + d.admin.rooms.length + ' · 설비 ' + d.admin.assets.length + ')도 ADMIN에 다시 등록할까요?\n[취소]를 누르면 이 브라우저의 구조·랙·도면 배경만 복원합니다.')) { close(); push(d.admin, '백업 자료를 ADMIN에 전달했습니다 · 「전체 교체 적용」을 누르면 복원됩니다'); } else { toast('이 브라우저 자료를 복원했습니다', 'success'); if (TX.data) TX.data.refresh(true); } }).catch(function (err) { toast('복원 실패: ' + err.message, 'error'); }); });
+      else if (a === 'restore') pick('.json,application/json', function (f) { restore(f).then(function (d) { if (d.admin && confirm('백업의 등록 자료(실 ' + d.admin.rooms.length + ' · 설비 ' + d.admin.assets.length + ')도 다시 등록할까요?\n[취소]를 누르면 이 브라우저의 구조·랙·도면 배경만 복원합니다.')) { close(); push(d.admin, '백업 자료를 전달했습니다 · 「전체 교체 적용」을 누르면 복원됩니다'); } else { toast('이 브라우저 자료를 복원했습니다', 'success'); if (TX.data) TX.data.refresh(true); } }).catch(function (err) { toast('복원 실패: ' + err.message, 'error'); }); });
       else if (a === 'run') runReset(b.getAttribute('data-k'));
     });
     md.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
@@ -311,7 +311,7 @@
     else if (k === 'rebuild') { plan = planRebuild(t, codes); label = codes.join(', ') + ' 공간·설비 새로 작성 (도면 유지)'; }
     else if (k === 'unplace') { plan = planUnplace(t, codes, opt.dropRooms); label = codes.join(', ') + ' 배치 초기화'; }
     else { plan = planAll(t); label = '프로젝트 전체 초기화'; }
-    var msg = '「' + label + '」\n\n대상: ' + counts(plan.n) + '\n실행 전에 복원용 백업(JSON)을 저장합니다.\nADMIN 확인창에서 「전체 교체 적용」을 눌러야 실제로 반영됩니다.\n\n계속할까요?';
+    var msg = '「' + label + '」\n\n대상: ' + counts(plan.n) + '\n실행 전에 복원용 백업(JSON)을 저장합니다.\n확인창에서 「전체 교체 적용」을 눌러야 실제로 반영됩니다.\n\n계속할까요?';
     if (!confirm(msg)) return;
     if (k === 'all' && !confirm('정말 전체를 비울까요? (백업 파일로만 되돌릴 수 있습니다)')) return;
     backup(label).then(function () {
@@ -327,7 +327,7 @@
         if (opt.photos) idbClear('twinx_photo_v1', 'photos');
       }
       close();
-      push(plan.t, '「' + label + '」 자료를 ADMIN에 전달했습니다 · 「검증 완료」 확인 후 「전체 교체 적용」을 누르세요', { keepQuick: k === 'rebuild' });
+      push(plan.t, '「' + label + '」 자료를 전달했습니다 · 「검증 완료」 확인 후 「전체 교체 적용」을 누르세요', { keepQuick: k === 'rebuild' });
     });
   }
 
@@ -343,7 +343,7 @@
 
   // 상태 색 기준 전환 → 저장 + 모델 다시 칠하기
   var lastBasis = !!(TX.state.layers && TX.state.layers.gradeAdmin);
-  TX.on('state', function () { var b = !!(TX.state.layers && TX.state.layers.gradeAdmin); if (b === lastBasis) return; lastBasis = b; try { localStorage.setItem('twinx_grade_basis', b ? 'admin' : 'merged'); } catch (e) { } if (TX.model) TX.setModel(TX.model); toast(b ? '상태 색: ADMIN 등록 상태 기준 (ADMIN 화면과 동일)' : '상태 색: 측정 판정 반영 (주의 측정 → 관찰)', 'info'); });
+  TX.on('state', function () { var b = !!(TX.state.layers && TX.state.layers.gradeAdmin); if (b === lastBasis) return; lastBasis = b; try { localStorage.setItem('twinx_grade_basis', b ? 'admin' : 'merged'); } catch (e) { } if (TX.model) TX.setModel(TX.model); toast(b ? '상태 색: 등록 상태 기준 (현재 화면과 동일)' : '상태 색: 측정 판정 반영 (주의 측정 → 관찰)', 'info'); });
   TX.adminSync = { raw: raw, sheets: sheets, push: push, merge: merge, placeholder: placeholder, analyze: analyze, plan: { demo: planDemo, rebuild: planRebuild, unplace: planUnplace, all: planAll }, backup: backup, restore: restore };
   TX.dataCenter = { open: open, close: close };
 })();

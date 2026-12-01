@@ -1577,7 +1577,7 @@
       var mr = S.miniEl.getBoundingClientRect(), hr = S.canvas.getBoundingClientRect();
       g.globalAlpha = 0.95; g.drawImage(S.miniEl, (mr.left - hr.left) * k, (mr.top - hr.top) * k, mr.width * k, mr.height * k); g.globalAlpha = 1;
     }
-    var m = M(), title = ((m && m.site && m.site.name) || 'TwinX') + ' · 3D 시안 ' + S.concept + ' ' + CONCEPT_NAME[S.concept] + ' · ' + (S.focus ? (S.focus.name || S.focus.code) : '') + ' · ' + U.today() + ' · 자료: ' + (m && m.source === 'admin' ? 'ADMIN 등록·정기점검 실측' : '시범 데이터');
+    var m = M(), title = ((m && m.site && m.site.name) || 'TwinX') + ' · 3D 시안 ' + S.concept + ' ' + CONCEPT_NAME[S.concept] + ' · ' + (S.focus ? (S.focus.name || S.focus.code) : '') + ' · ' + U.today() + ' · 자료: ' + (m && m.source === 'admin' ? '등록·정기점검 실측' : '시범 데이터');
     g.font = 'bold ' + (12 * k) + 'px ' + font; var tw = g.measureText(title).width;
     g.fillStyle = 'rgba(7,12,24,0.82)'; g.fillRect(8 * k, cv.height - 30 * k, tw + 20 * k, 22 * k);
     g.fillStyle = '#e2e8f0'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(title, 18 * k, cv.height - 19 * k);

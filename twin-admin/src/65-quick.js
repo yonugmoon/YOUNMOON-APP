@@ -283,7 +283,7 @@
     if (!D.rooms.length) { toast('실이 없습니다. ③ 실 그리기를 먼저 진행하세요', 'warn'); return null; }
     var d = new Date(), stamp = d.getFullYear() + pad(d.getMonth() + 1, 2) + pad(d.getDate(), 2), name = 'ICT_Twin_Quick_' + stamp + '.xlsx';
     U.download(buildXlsx(), name);
-    if (!silent) toast('ADMIN 등록용 엑셀을 내보냈습니다' + (unplaced ? ' · 미배치 설비 ' + unplaced + '대는 「미배치」로 등록 (도면에는 표시 안 함)' : ''), 'success');
+    if (!silent) toast('등록용 엑셀을 내보냈습니다' + (unplaced ? ' · 미배치 설비 ' + unplaced + '대는 「미배치」로 등록 (도면에는 표시 안 함)' : ''), 'success');
     return name;
   }
 
@@ -306,7 +306,7 @@
   /** 현재 ADMIN 자료의 층을 초안으로 불러와 편집 (실·설비·연결 ID 유지 → 등록 시 그 층만 교체) */
   function loadFromAdmin(codes) {
     var M = (TX.model && TX.model.source === 'admin') ? TX.model : (TX.data && TX.data.read && TX.data.read());
-    if (!M) { toast('ADMIN 자료를 읽지 못했습니다', 'error'); return 0; }
+    if (!M) { toast('등록 자료를 읽지 못했습니다', 'error'); return 0; }
     var set = {}; codes.forEach(function (c) { set[c] = 1; });
     startFloors(M.floors.filter(function (f) { return set[f.code]; }).map(function (f) { var b = f.bounds || {}; return { code: f.code, building: f.building, name: f.name, level: f.level, w: Math.max(40000, (b.x1 || 0)), h: Math.max(25000, (b.y1 || 0)) }; }), D.active && D.floors.length);
     var KIND = {}; ROOM_TYPES.forEach(function (t) { KIND[t[1]] = KIND[t[1]] || t[0]; });
@@ -413,7 +413,7 @@
     if (ed && step !== 3) closeEd(true);
     var f = fl(), code = f && f.code;
     var placed = D.assets.filter(function (a) { return a.room; }).length;
-    var h = '<div class="tx-wb-hd"><div><small>' + (window.TWINX_STANDALONE ? '간편 등록 · 이 PC 자동 저장' : '간이 현행화 모드 · 초안 (ADMIN 등록 전)') + '</small><b>' + esc(D.site || (window.TWINX_STANDALONE ? '사업장 이름을 입력하세요' : '사업장 미정')) + '</b><span class="tx-qk-saved" data-r="saved">' + savedText() + '</span></div><button type="button" class="tx-wb-x tx-qk-minbtn" data-q="min" aria-label="' + (mini ? '패널 펼치기' : '패널 접기') + '" title="' + (mini ? '패널 펼치기' : '패널 접기 (도면·3D 넓게 보기)') + '">' + (mini ? '▸' : '–') + '</button><button type="button" class="tx-wb-x" data-q="close" aria-label="닫기">✕</button></div>' +
+    var h = '<div class="tx-wb-hd"><div><small>' + (window.TWINX_STANDALONE ? '간편 등록 · 이 PC 자동 저장' : '간이 현행화 모드 · 초안 (저장 전)') + '</small><b>' + esc(D.site || (window.TWINX_STANDALONE ? '사업장 이름을 입력하세요' : '사업장 미정')) + '</b><span class="tx-qk-saved" data-r="saved">' + savedText() + '</span></div><button type="button" class="tx-wb-x tx-qk-minbtn" data-q="min" aria-label="' + (mini ? '패널 펼치기' : '패널 접기') + '" title="' + (mini ? '패널 펼치기' : '패널 접기 (도면·3D 넓게 보기)') + '">' + (mini ? '▸' : '–') + '</button><button type="button" class="tx-wb-x" data-q="close" aria-label="닫기">✕</button></div>' +
       '<div class="tx-qk-steps">' + STEPS.map(function (s, i) { var dn = stepDone(i + 1); return '<button type="button" data-q="step" data-k="' + (i + 1) + '" class="' + (step === i + 1 ? 'is-on' : '') + (dn ? ' is-done' : '') + '"><i>' + (dn ? '✔' : i + 1) + '</i>' + s + '</button>'; }).join('') + '</div>' +
       '<div class="tx-qk-sum">건물 ' + D.buildings.length + ' · 층 ' + D.floors.length + ' · 실 ' + D.rooms.length + ' · 설비 ' + placed + '/' + D.assets.length + ' 배치 · 연결 ' + D.links.length + '</div>' +
       (D.floors.length && step > 1 ? '<label class="tx-qk-floor">작업 층<select data-q="floor">' + D.floors.map(function (x) { return '<option value="' + esc(x.code) + '"' + (x.code === code ? ' selected' : '') + '>' + esc(x.building + ' ' + x.name) + ' (' + esc(x.code) + ')</option>'; }).join('') + '</select></label>' : '') +
@@ -425,7 +425,7 @@
         '<textarea data-q="paste" class="tx-qk-paste" placeholder="장비명(설비명)\t모델명\t제조사\t수량\t(설치 위치)\nDivider\tSKC-DV508\tMplus\t1\n8VSB Remodulator\tSKRM-510\tMplus\t5"></textarea>' +
         pvHTML() +
         '<label class="tx-wb-chk"><input type="checkbox" data-q="bundleQty"' + (D.bundleQty !== false ? ' checked' : '') + '> 수량 2대 이상(같은 위치·같은 장비)은 <b>묶음 1개</b>로 배치 · 모듈은 슬롯에 표시</label>' +
-        '<div class="tx-wb-acts"><button type="button" class="tx-wb-btn tx-wb-pri" data-q="import">표 불러오기</button><button type="button" class="tx-wb-btn" data-q="addfloor">층 직접 추가</button>' + (window.TWINX_STANDALONE ? '' : '<button type="button" class="tx-wb-btn" data-q="fromadmin">ADMIN 층 불러와 편집</button>') + '</div>' +
+        '<div class="tx-wb-acts"><button type="button" class="tx-wb-btn tx-wb-pri" data-q="import">표 불러오기</button><button type="button" class="tx-wb-btn" data-q="addfloor">층 직접 추가</button>' + (window.TWINX_STANDALONE ? '' : '<button type="button" class="tx-wb-btn" data-q="fromadmin">저장된 층 불러와 편집</button>') + '</div>' +
         '<div class="tx-wb-acts"><button type="button" class="tx-wb-btn tx-wb-pri" data-q="xlsfile">엑셀 파일 올리기</button><button type="button" class="tx-wb-link" data-q="tpl">등록 양식 받기 (설비 34종 포함)</button></div>' +
         (D.assets.length ? '<h5>생성된 설비 <span class="tx-count">' + D.assets.length + '</span></h5><ul class="tx-wb-list tx-qk-alist">' + D.assets.map(function (a) {
           return '<li><span><b>' + esc(a.name) + (a.bundle ? ' <em class="tx-qk-bn" title="묶음: 도면에는 1개로 배치">▣ ' + esc(a.bundle) + '</em>' : '') + '</b><small>' + esc(a.id) + ' · ' + esc((D.floors.find(function (x) { return x.code === a.floor; }) || {}).building || '') + ' ' + esc((D.floors.find(function (x) { return x.code === a.floor; }) || {}).name || '') + (a.model ? ' · ' + esc(a.model) : '') + '</small></span>' + photoBtn(a) + '<button type="button" class="tx-wb-link tx-wb-danger" data-q="adel" data-id="' + esc(a.id) + '">삭제</button></li>';
@@ -478,7 +478,7 @@
         '<div class="tx-wb-acts"><button type="button" class="tx-wb-btn" data-q="diag">라이저도·개통도 자동 작도</button>' + (TX.pipe ? '<button type="button" class="tx-wb-btn" data-q="phzip">현장 사진 ZIP</button>' : '') + '</div>' +
         finishCard() +
         '<div class="tx-wb-acts"><button type="button" class="tx-wb-btn" data-q="export">엑셀만 내보내기</button>' + (TX.pipe ? '<button type="button" class="tx-wb-btn" data-q="report">점검 결과서 변환</button>' : '') + '</div>' +
-        (window.TWINX_STANDALONE ? '<p class="tx-wb-help">「검증 후 저장」은 이 PC에 완료 표시와 복원용 백업 파일을 만듭니다. 점검 결과서는 「점검 결과서 변환」으로 올리면 2D·3D·점검결과 대시보드에 바로 반영됩니다.</p>' : '<p class="tx-wb-help">내보낸 파일 → ADMIN <b>데이터 관리 → 엑셀 등록 → 「전체 교체 적용」</b>. 이후 점검 결과서는 <b>측정 대시보드 → 측정 엑셀 등록</b>으로 올리고 「측정 매칭 확인」에서 연결하세요. 「현행화표_원본」 시트에 설치연도·비고 원문이 보존됩니다.</p>') +
+        (window.TWINX_STANDALONE ? '<p class="tx-wb-help">「검증 후 저장」은 이 PC에 완료 표시와 복원용 백업 파일을 만듭니다. 점검 결과서는 「점검 결과서 변환」으로 올리면 2D·3D·점검결과 대시보드에 바로 반영됩니다.</p>' : '<p class="tx-wb-help">내보낸 파일 → <b>데이터 관리 → 엑셀 등록 → 「전체 교체 적용」</b>. 이후 점검 결과서는 <b>측정 대시보드 → 측정 엑셀 등록</b>으로 올리고 「측정 매칭 확인」에서 연결하세요. 「현행화표_원본」 시트에 설치연도·비고 원문이 보존됩니다.</p>') +
         '<div class="tx-wb-acts tx-wb-acts-2"><button type="button" class="tx-wb-link" data-q="jexport">초안 백업(JSON)</button><button type="button" class="tx-wb-link" data-q="jimport">초안 불러오기</button><button type="button" class="tx-wb-link tx-wb-danger" data-q="reset">초안 전체 삭제</button></div>';
     }
     h += '</div><div class="tx-qk-ft"><button type="button" class="tx-wb-btn" data-q="prev"' + (step === 1 ? ' disabled' : '') + '>← 이전</button><button type="button" class="tx-wb-btn tx-wb-pri" data-q="next"' + (step === NSTEP ? ' disabled' : '') + '>다음 →</button></div>';
@@ -543,17 +543,17 @@
     var sync = TX.adminSync; if (!sync) { toast('저장 모듈이 없습니다', 'error'); return; }
     var rawT = sync.raw(), codes = D.floors.map(function (f) { return f.building + ' ' + f.name; }).join(', ');
     var unpl = D.assets.filter(function (a) { return !a.room || a.x == null; }).length;
-    if (!confirm('ADMIN에 저장합니다.\n\n· 대상 층: ' + codes + ' (이 층만 교체, 다른 층은 유지)\n· 설비 ' + D.assets.length + '대' + (unpl ? ' (미배치 ' + unpl + '대는 「미배치」로 저장)' : '') + ' · 실 ' + D.rooms.length + ' · 연결 ' + D.links.length + '\n· 실행 전 복원용 백업을 저장합니다\n\n계속할까요?')) return;
+    if (!confirm('저장합니다.\n\n· 대상 층: ' + codes + ' (이 층만 교체, 다른 층은 유지)\n· 설비 ' + D.assets.length + '대' + (unpl ? ' (미배치 ' + unpl + '대는 「미배치」로 저장)' : '') + ' · 실 ' + D.rooms.length + ' · 연결 ' + D.links.length + '\n· 실행 전 복원용 백업을 저장합니다\n\n계속할까요?')) return;
     var t = rawT && rawT.rooms.length ? sync.merge(rawT, sheetsData()) : null;
     if (!t) { t = { rooms: [], assets: [], links: [], history: [], maps: [], rules: (rawT && rawT.rules) || [] }; t = sync.merge(t, sheetsData()); if (!t.rules.length) t.rules = [{ 규칙ID: 'R01', 상태코드: '이상', 색상코드: '#f43f5e', 측정항목: '접지저항', 연산자: '>', 임계값: 10, 단위: 'Ω' }]; }
     var nb = {}; D.assets.forEach(function (a) { if (a.bundle) nb[a.floor + '|' + a.bundle] = 1; });
-    D.done = { at: new Date().toISOString(), dirty: false, file: '(ADMIN 직접 저장)', summary: '건물 ' + D.buildings.length + ' · 층 ' + D.floors.length + ' · 실 ' + D.rooms.length + ' · 설비 ' + D.assets.length + '대 (묶음 ' + Object.keys(nb).length + ') · 연결 ' + D.links.length, sent: new Date().toISOString() };
+    D.done = { at: new Date().toISOString(), dirty: false, file: '(직접 저장)', summary: '건물 ' + D.buildings.length + ' · 층 ' + D.floors.length + ' · 실 ' + D.rooms.length + ' · 설비 ' + D.assets.length + '대 (묶음 ' + Object.keys(nb).length + ') · 연결 ' + D.links.length, sent: new Date().toISOString() };
     try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { }
     var firstFloor = D.floors[0] && D.floors[0].code;
-    sync.backup('ADMIN 저장 전').then(function () {
+    sync.backup('저장 전').then(function () {
       sync.push(t, '검증 중…', { autoApply: true, onDone: function (ok, msg) {
-        if (!ok) { alert('ADMIN 검증에서 오류가 있어 저장하지 못했습니다.\n\n' + (msg || '') + '\n\nADMIN 확인창의 오류 내용을 확인하세요.'); return; }
-        setTimeout(function () { if (TX.data) TX.data.refresh(true); TX.open({ view: '2d', floor: firstFloor }); setTimeout(function () { toast('ADMIN에 저장되었습니다 · 설비 목록·2D·3D에 반영됨', 'success'); }, 600); }, 900);
+        if (!ok) { alert('자료 검증에서 오류가 있어 저장하지 못했습니다.\n\n' + (msg || '') + '\n\n확인창의 오류 내용을 확인하세요.'); return; }
+        setTimeout(function () { if (TX.data) TX.data.refresh(true); TX.open({ view: '2d', floor: firstFloor }); setTimeout(function () { toast('저장되었습니다 · 설비 목록·2D·3D에 반영됨', 'success'); }, 600); }, 900);
       } });
     });
   }
@@ -561,11 +561,11 @@
     var dd = D.done;
     if (dd && !dd.dirty) {
       return '<div class="tx-qk-done"><b>✔ 현행화 완료 · ' + esc(fmtTime(dd.at)) + '</b><span>' + esc(dd.summary) + '</span><span>엑셀 저장: <code>' + esc(dd.file) + '</code></span>' +
-        '<div class="tx-wb-acts"><button type="button" class="tx-wb-btn tx-wb-pri" data-q="saveadmin">' + (window.TWINX_STANDALONE ? '다시 저장' : 'ADMIN에 다시 저장') + '</button></div></div>';
+        '<div class="tx-wb-acts"><button type="button" class="tx-wb-btn tx-wb-pri" data-q="saveadmin">' + (window.TWINX_STANDALONE ? '다시 저장' : '다시 저장') + '</button></div></div>';
     }
     if (window.TWINX_STANDALONE) return '<div class="tx-qk-fin"><button type="button" class="tx-wb-btn tx-wb-pri tx-qk-finbtn" data-q="saveadmin">✔ 검증 후 저장</button><small>입력은 이 PC에 자동 저장됩니다 · 완료 표시와 복원용 백업 파일을 만듭니다</small></div>';
-    return '<div class="tx-qk-fin"><button type="button" class="tx-wb-btn tx-wb-pri tx-qk-finbtn" data-q="saveadmin">✔ 검증 후 ADMIN에 저장</button>' +
-      '<small>' + (dd && dd.dirty ? '저장 후 수정된 내용이 있습니다 · 다시 저장하세요' : 'ADMIN 검증을 통과하면 바로 저장되어 설비 목록·2D·3D에 나타납니다 (이 층만 교체 · 실행 전 백업 저장)') + '</small></div>';
+    return '<div class="tx-qk-fin"><button type="button" class="tx-wb-btn tx-wb-pri tx-qk-finbtn" data-q="saveadmin">✔ 검증 후 저장</button>' +
+      '<small>' + (dd && dd.dirty ? '저장 후 수정된 내용이 있습니다 · 다시 저장하세요' : '자료 검증을 통과하면 바로 저장되어 설비 목록·2D·3D에 나타납니다 (이 층만 교체 · 실행 전 백업 저장)') + '</small></div>';
   }
   function fmtTime(iso) { var d = new Date(iso), p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
   function finish() {
@@ -580,27 +580,27 @@
       summary: '건물 ' + D.buildings.length + ' · 층 ' + D.floors.length + ' · 실 ' + D.rooms.length + ' · 설비 ' + D.assets.length + '대 (묶음 ' + Object.keys(nb).length + ') · 연결 ' + D.links.length };
     try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { }
     renderPanel();
-    toast('현행화 완료 · 엑셀 저장됨 → 「ADMIN에 등록(적용)하기」를 누르세요', 'success');
+    toast('현행화 완료 · 엑셀 저장됨 → 「저장(적용)하기」를 누르세요', 'success');
   }
   /** ADMIN 데이터 관리 → 엑셀 등록 에 완료 엑셀을 그대로 전달 (ADMIN 검증·적용 창 사용) */
   function toAdmin() {
     var sync = TX.adminSync, rawT = sync && sync.raw();
     var codes = D.floors.map(function (f) { return f.code; }).join(', ');
     if (sync && rawT && rawT.rooms.length) {
-      if (!confirm('초안의 층(' + codes + ')만 ADMIN 자료에서 교체하고, 다른 층 자료는 그대로 유지합니다.\n실행 전 복원용 백업을 저장합니다.\n\n계속할까요?')) return;
+      if (!confirm('초안의 층(' + codes + ')만 등록 자료에서 교체하고, 다른 층 자료는 그대로 유지합니다.\n실행 전 복원용 백업을 저장합니다.\n\n계속할까요?')) return;
       var merged = sync.merge(rawT, sheetsData());
       D.done = D.done || {}; D.done.sent = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { }
-      sync.backup('간이 현행화 등록 전').then(function () { sync.push(merged, '초안 층(' + codes + ')을 ADMIN에 전달했습니다 · 다른 층은 유지 · 「전체 교체 적용」을 누르면 반영됩니다'); });
+      sync.backup('간이 현행화 등록 전').then(function () { sync.push(merged, '초안 층(' + codes + ')을 전달했습니다 · 다른 층은 유지 · 「전체 교체 적용」을 누르면 반영됩니다'); });
       return;
     }
-    if (!confirm('ADMIN 「전체 교체 적용」은 기존 ADMIN 자료 6개 시트를 이 현행화 자료로 바꿉니다.\n기존 자료가 필요하면 먼저 ADMIN에서 내보내기 하세요.\n\n계속할까요?')) return;
+    if (!confirm('「전체 교체 적용」은 기존 등록 자료 6개 시트를 이 현행화 자료로 바꿉니다.\n기존 자료가 필요하면 먼저 데이터 관리에서 내보내기 하세요.\n\n계속할까요?')) return;
     var blob = buildXlsx(), file = new File([blob], D.done && D.done.file || 'ICT_Twin_Quick.xlsx', { type: blob.type });
     var up = TX.pipe && TX.pipe.adminUpload;
     if (!up) { U.download(blob, file.name); toast('데이터 관리 → 엑셀 등록으로 올려 주세요', 'info'); return; }
     D.done.sent = new Date().toISOString(); try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { }
     close(false); if (TX.state.open) TX.close();
     up(/데이터\s*관리/, function () { return Array.prototype.slice.call(document.querySelectorAll('.data-action button, button')).find(function (b) { return /엑셀\s*등록/.test(b.textContent) && !/측정/.test(b.textContent); }); }, file,
-      'ADMIN에 전달했습니다 · 「검증 완료」 확인 후 「전체 교체 적용」을 누르면 반영됩니다');
+      '전달했습니다 · 「검증 완료」 확인 후 「전체 교체 적용」을 누르면 반영됩니다');
   }
   function checks() {
     var placed = D.assets.filter(function (a) { return a.room; });
@@ -679,12 +679,12 @@
       else if (a === 'alignundo') undoAlign();
       else if (a === 'fromadmin') {
         var AM = TX.data && TX.data.read && TX.data.read();
-        if (!AM || !AM.floors.length) { toast('불러올 ADMIN 층이 없습니다', 'warn'); return; }
+        if (!AM || !AM.floors.length) { toast('불러올 층이 없습니다', 'warn'); return; }
         var list = AM.floors.map(function (f, i) { return (i + 1) + ') ' + (f.building ? f.building + ' ' : '') + f.name + ' [' + f.code + '] 실 ' + AM.rooms.filter(function (r) { return r.floor === f.code; }).length + ' · 설비 ' + AM.assets.filter(function (x) { return x.floor === f.code; }).length; }).join('\n');
-        var ans = prompt('편집할 ADMIN 층 번호를 입력하세요 (여러 층은 쉼표로)\n\n' + list, '1'); if (!ans) return;
+        var ans = prompt('편집할 층 번호를 입력하세요 (여러 층은 쉼표로)\n\n' + list, '1'); if (!ans) return;
         var pickC = ans.split(/[,\s]+/).map(function (x) { var f = AM.floors[parseInt(x, 10) - 1]; return f && f.code; }).filter(Boolean);
         if (!pickC.length) return;
-        var n = loadFromAdmin(pickC); TX.setState({ floor: pickC[0] }); toast('ADMIN ' + pickC.join(', ') + ' 층을 불러왔습니다 · 설비 ' + n + '대 (등록 시 이 층만 교체)', 'success');
+        var n = loadFromAdmin(pickC); TX.setState({ floor: pickC[0] }); toast(pickC.join(', ') + ' 층을 불러왔습니다 · 설비 ' + n + '대 (등록 시 이 층만 교체)', 'success');
       }
 
       else if (a === 'toadmin') toAdmin();
@@ -696,7 +696,7 @@
       else if (a === 'report') { if (TX.pipe) TX.pipe.report.open(); }
       else if (a === 'jexport') U.download(new Blob([JSON.stringify({ _twinxQuick: 1, draft: D }, null, 1)], { type: 'application/json' }), 'TwinX_간이현행화_초안_' + U.today() + '.json');
       else if (a === 'jimport') pickFile('application/json', function (file) { file.text().then(function (t) { try { var d = JSON.parse(t); if (!d._twinxQuick) throw new Error('초안 파일이 아닙니다'); D = Object.assign(blank(), d.draft, { active: true }); save(); apply(); toast('초안을 불러왔습니다', 'success'); } catch (err) { toast('불러오기 실패: ' + err.message, 'error'); } }); });
-      else if (a === 'reset') { if (confirm('간이 현행화 초안을 모두 삭제할까요? (ADMIN 등록 자료에는 영향 없음)')) { D = blank(); D.active = true; save(); TX.setModel(TX.demoModel()); renderPanel(); } }
+      else if (a === 'reset') { if (confirm('간이 현행화 초안을 모두 삭제할까요? (등록 자료에는 영향 없음)')) { D = blank(); D.active = true; save(); TX.setModel(TX.demoModel()); renderPanel(); } }
     });
     P.addEventListener('change', function (e) {
       var t = e.target, a = t.getAttribute('data-q');
@@ -1160,7 +1160,7 @@
   function injectMenu() {
     var m = document.querySelector('.tx-wb-menu');
     if (!m || m.querySelector('[data-qk]')) return;
-    var b = U.el('button', '', '<b>간이 현행화 모드 ' + (D.active ? '<em class="tx-wb-mbadge" style="background:#3e63db">작업 중</em>' : '') + '</b><small>도면 사진 + 설비 현행화표만으로 트윈 초안 작성 → ADMIN 엑셀</small>');
+    var b = U.el('button', '', '<b>간이 현행화 모드 ' + (D.active ? '<em class="tx-wb-mbadge" style="background:#3e63db">작업 중</em>' : '') + '</b><small>도면 사진 + 설비 현행화표만으로 트윈 초안 작성 → 등록 엑셀</small>');
     b.type = 'button'; b.setAttribute('role', 'menuitem'); b.setAttribute('data-qk', '1');
     b.addEventListener('click', function (e) { e.stopPropagation(); m.remove(); var t = document.querySelector('[data-act="wb-menu"]'); if (t) t.setAttribute('aria-expanded', 'false'); open(); });
     m.insertBefore(b, m.firstChild);

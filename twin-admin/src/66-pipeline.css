@@ -67,3 +67,5 @@
 .tx-ez-chips button.is-on, .tx-ez-chips button:hover { background: #16a34a; color: #fff; border-color: #16a34a; }
 .tx-ez-hint { margin: 6px 0 0; font-size: 12px; color: #166534; font-weight: 600; }
 .tx-ez-ok { color: #15803d; font-weight: 700; }
+.tx-rp-app { display: flex; flex-direction: column; gap: 2px; margin: 0 0 8px; padding: 10px 12px; border-radius: 10px; background: #f0fdf4; border: 1px solid #86efac; }
+.tx-rp-app b { color: #166534; } .tx-rp-app span { color: #475569; font-size: 12px; }

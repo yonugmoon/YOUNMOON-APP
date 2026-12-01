@@ -260,7 +260,7 @@
     return d;
   };
   TwinX.applyBundles = applyBundles;
-  /* 상태 색 기준: 기본 = 측정 판정 반영(주의 측정 → 관찰/주의), 'ADMIN 상태 기준' 켬 = ADMIN 등록 상태만 (ADMIN 토폴로지 화면과 동일) */
+  /* 상태 색 기준: 기본 = 측정 판정 반영(주의 측정 → 관찰/주의), '등록 상태 기준' 켬 = ADMIN 등록 상태만 (ADMIN 토폴로지 화면과 동일) */
   function gradeOfStatus(st) { st = String(st || ''); return /이상|불량|고장|장애/.test(st) ? 'RED' : /주의|경고/.test(st) ? 'ORANGE' : /관찰/.test(st) ? 'YELLOW' : /정상|양호/.test(st) ? 'GREEN' : 'NONE'; }
   function applyGradeBasis(m, s) {
     if (!m || !m.assets) return;

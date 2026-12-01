@@ -182,11 +182,11 @@
   }
   function bodyLayers() {
     var SA = window.TWINX_STANDALONE;
-    var L = [['tray', 'tray', '케이블 트레이', '도면에 그린 경로 · 없으면 실 배치로 추정'], ['links', 'links', '결선', '설비 사이 연결선'], ['thermal', 'thermo', '열화상', '온도 측정 실·설비 색 강조'], ['ground', 'ground', '접지 경고', '접지 측정 불량·주의 표시'], ['measure', 'clip', '실측 배지', '실·설비 위 측정값 표시'], ['tagDetail', 'tag', '설비 상세 라벨', '설비 이름표에 모델·상태 추가'], ['gradeAdmin', 'clip', SA ? '등록 상태 기준 색' : 'ADMIN 상태 기준 색', '측정 판정 대신 등록 상태 색만 사용']];
+    var L = [['tray', 'tray', '케이블 트레이', '도면에 그린 경로 · 없으면 실 배치로 추정'], ['links', 'links', '결선', '설비 사이 연결선'], ['thermal', 'thermo', '열화상', '온도 측정 실·설비 색 강조'], ['ground', 'ground', '접지 경고', '접지 측정 불량·주의 표시'], ['measure', 'clip', '실측 배지', '실·설비 위 측정값 표시'], ['tagDetail', 'tag', '설비 상세 라벨', '설비 이름표에 모델·상태 추가'], ['gradeAdmin', 'clip', SA ? '등록 상태 기준 색' : '등록 상태 기준 색', '측정 판정 대신 등록 상태 색만 사용']];
     return '<div class="tx-sw-list tx-lay-list">' + L.map(function (l) {
       return '<button type="button" class="tx-sw" data-layer="' + l[0] + '" role="switch"><span class="tx-sw-ic">' + ic(l[1], 16) + '</span><span class="tx-sw-txt"><b>' + l[2] + '</b><small>' + l[3] + '</small></span><em class="tx-sw-st"></em><span class="tx-sw-track"><span></span></span></button>';
     }).join('') + '</div><div class="tx-lay-all"><button type="button" class="tx-lay-b" data-lay-all="on">모두 켜기</button><button type="button" class="tx-lay-b" data-lay-all="off">모두 끄기</button></div>' +
-      '<p class="tx-pop-note">' + ic('info', 13) + '<span>실측 배지는 ' + (SA ? '점검앱' : 'ADMIN') + ' 정기점검 실측 자료 기준입니다(센서 자동 수집 아님). 상태 색 기본값은 <b>측정 판정 반영</b>입니다. 3D 케이블 트레이는 시안 A·B·D 에 표시됩니다(C 계통도 제외).</span></p>';
+      '<p class="tx-pop-note">' + ic('info', 13) + '<span>실측 배지는 ' + '점검앱' + ' 정기점검 실측 자료 기준입니다(센서 자동 수집 아님). 상태 색 기본값은 <b>측정 판정 반영</b>입니다. 3D 케이블 트레이는 시안 A·B·D 에 표시됩니다(C 계통도 제외).</span></p>';
   }
   function bodyCamera() {
     var B = [['iso', 'iso', '아이소'], ['front', 'front', '정면'], ['top', 'top', '평면'], ['reset', 'reset', '초기화'], ['focus', 'focus', '선택 설비로']];
@@ -656,7 +656,7 @@
     var m = M(), s = S(), r = R.root;
     var src = r.querySelector('[data-r="src"]');
     if (!m) src.innerHTML = '<i class="tx-dot" style="background:#94a3b8"></i>데이터 대기';
-    else if (m.source === 'admin') src.innerHTML = '<i class="tx-dot" style="background:#10b981"></i>ADMIN 실데이터';
+    else if (m.source === 'admin') src.innerHTML = '<i class="tx-dot" style="background:#10b981"></i>등록 자료';
     else if (window.TWINX_STANDALONE) src.innerHTML = '<i class="tx-dot" style="background:#10b981"></i>단독 운영 자료 (이 PC)';
     else src.innerHTML = '<i class="tx-dot" style="background:#eab308"></i>시범 데이터';
     src.title = m && m.updatedAt ? '갱신 ' + String(m.updatedAt).replace('T', ' ').slice(0, 16) : '';
@@ -782,7 +782,7 @@
         var std = x.std && C.STD[x.std];
         return '<li style="--tx-j:' + judgeCss(x.judge) + '"><span class="tx-meas-l">' + (std ? '<i class="tx-std">' + esc(std) + '</i>' : '') + '<b>' + esc(x.item || '-') + '</b>' + (x.date ? '<small>' + esc(x.date) + '</small>' : '') + '</span>' +
           '<span class="tx-meas-r"><b>' + esc(x.value == null ? '-' : x.value) + (x.unit ? '<u>' + esc(x.unit) + '</u>' : '') + '</b><em>' + judgeName(x.judge) + '</em></span></li>';
-      }).join('') + '</ul><p class="tx-src-note">' + (window.TWINX_STANDALONE ? '점검앱' : 'ADMIN') + ' 정기점검 실측 자료 · 기술기준 판정 (자동 수집 아님)</p>';
+      }).join('') + '</ul><p class="tx-src-note">' + '점검앱' + ' 정기점검 실측 자료 · 기술기준 판정 (자동 수집 아님)</p>';
     } else h += '<p class="tx-empty-line">등록된 정기점검 실측 자료가 없습니다</p>';
     h += '</div>';
 

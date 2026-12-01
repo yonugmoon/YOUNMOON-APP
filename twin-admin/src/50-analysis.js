@@ -221,7 +221,7 @@
     // ① 상태
     var st = String(asset.status || '').trim();
     var p1 = BAD_STATUS.test(st) ? W.status : WARN_STATUS.test(st) ? Math.round(W.status * 0.5) : 0;
-    parts.push({ k: '① 상태', v: p1, max: W.status, note: st ? ('ADMIN 등록 상태 「' + st + '」') : '자료 없음' });
+    parts.push({ k: '① 상태', v: p1, max: W.status, note: st ? ('등록 상태 「' + st + '」') : '자료 없음' });
 
     // ② 실측 불량 건수·심각도
     var ev = evaluate(measuresOfAsset(asset));
@@ -278,7 +278,7 @@
     var total = Math.min(100, p1 + p2 + p3 + p4 + p5);
     var grade = gradeOf(total);
     var result = { id: asset.id, total: total, grade: grade, triage: triage(grade), dependents: out, degradedDeps: deg,
-                   spof: p5 > 0, bad: bads.length, parts: parts, basis: '정기점검 실측·ADMIN 등록 자료 기준 (센서 아님)' };
+                   spof: p5 > 0, bad: bads.length, parts: parts, basis: '정기점검 실측·등록 자료 기준 (센서 아님)' };
     riskCache.set(cacheKey, { asset: asset, nMeas: measuresOfAsset(asset).length, status: asset.status, result: result });
     return result;
   }
@@ -334,8 +334,8 @@
     (m.assets || []).forEach(function (a) {
       if (floorCode && a.floor !== floorCode) return;
       var st = String(a.status || '');
-      if (BAD_STATUS.test(st)) push({ id: a.id + '|status', assetId: a.id, roomId: a.room, floor: a.floor, level: 'CRIT', std: null, msg: a.name + ' — ADMIN 상태 「' + st + '」', date: null, source: 'ADMIN 등록 상태' });
-      else if (WARN_STATUS.test(st)) push({ id: a.id + '|status', assetId: a.id, roomId: a.room, floor: a.floor, level: 'WARN', std: null, msg: a.name + ' — ADMIN 상태 「' + st + '」', date: null, source: 'ADMIN 등록 상태' });
+      if (BAD_STATUS.test(st)) push({ id: a.id + '|status', assetId: a.id, roomId: a.room, floor: a.floor, level: 'CRIT', std: null, msg: a.name + ' — 등록 상태 「' + st + '」', date: null, source: '등록 상태' });
+      else if (WARN_STATUS.test(st)) push({ id: a.id + '|status', assetId: a.id, roomId: a.room, floor: a.floor, level: 'WARN', std: null, msg: a.name + ' — 등록 상태 「' + st + '」', date: null, source: '등록 상태' });
       evaluate(a.measures).forEach(function (e, i) { addMeasureAlarm(push, e, a.id, a.room, a.floor, a.name, i); });
     });
     (m.rooms || []).forEach(function (r) {

@@ -105,7 +105,7 @@
         : '<button type="button" data-t="add">＋ 연결 추가</button>') +
       '<button type="button" data-t="del"' + (selLink ? '' : ' disabled') + '>선택 연결 삭제</button>' +
       '<button type="button" data-t="auto">자동 정렬</button><button type="button" data-t="fit">화면 맞춤</button><button type="button" data-t="svg">SVG</button>' +
-      (!q ? '<button type="button" data-t="push" class="is-pri"' + (n ? '' : ' disabled') + '>변경 ADMIN 반영' + (n ? ' (' + n + ')' : '') + '</button>' : '<em>초안 · 즉시 반영</em>');
+      (!q ? '<button type="button" data-t="push" class="is-pri"' + (n ? '' : ' disabled') + '>변경 반영' + (n ? ' (' + n + ')' : '') + '</button>' : '<em>초안 · 즉시 반영</em>');
   }
   function fit() {
     if (!pane) return;
@@ -160,23 +160,23 @@
       var D = TX.quick.draft(), k = 1; while (D.links.some(function (l) { return l.id === 'L' + String(k).padStart(3, '0'); })) k++;
       D.links.push({ id: 'L' + String(k).padStart(3, '0'), from: a, to: b, type: t, auto: false }); TX.quick._.save(); TX.quick._.apply();
       toast('연결 추가 (초안 저장됨): ' + (A ? A.name : a) + ' → ' + (B ? B.name : b), 'success');
-    } else { pend.add.push({ from: a, to: b, type: t }); toast('연결 추가 대기 · 「변경 ADMIN 반영」을 누르면 ADMIN 검증 후 적용됩니다', 'info'); }
+    } else { pend.add.push({ from: a, to: b, type: t }); toast('연결 추가 대기 · 「변경 반영」을 누르면 자료 검증 후 적용됩니다', 'info'); }
     render();
   }
   function delLink(id) {
     if (/^NEW\d+$/.test(id)) { pend.add.splice(+id.slice(3), 1); selLink = null; render(); return; }
     if (quickOn()) { var D = TX.quick.draft(); D.links = D.links.filter(function (l) { return l.id !== id; }); TX.quick._.save(); TX.quick._.apply(); toast('연결 삭제 (초안 저장됨)', 'success'); }
-    else { if (pend.del[id]) delete pend.del[id]; else pend.del[id] = 1; toast(pend.del[id] ? '연결 삭제 대기 · 「변경 ADMIN 반영」으로 적용' : '삭제 대기 취소', 'info'); }
+    else { if (pend.del[id]) delete pend.del[id]; else pend.del[id] = 1; toast(pend.del[id] ? '연결 삭제 대기 · 「변경 반영」으로 적용' : '삭제 대기 취소', 'info'); }
     selLink = null; render();
   }
   function pushAdmin() {
-    var sync = TX.adminSync, t = sync && sync.raw(); if (!t) { toast('ADMIN 자료를 읽지 못했습니다', 'error'); return; }
+    var sync = TX.adminSync, t = sync && sync.raw(); if (!t) { toast('등록 자료를 읽지 못했습니다', 'error'); return; }
     var nameOf = { optical: '광', data: 'UTP', power: '전원', ground: '접지' }, ids = {}; t.links.forEach(function (l) { ids[String(l.연결ID)] = 1; });
     var nDel = Object.keys(pend.del).length, nAdd = pend.add.length;
     t.links = t.links.filter(function (l) { return !pend.del[String(l.연결ID)]; });
     pend.add.forEach(function (l, i) { var id = 'L' + Date.now().toString(36).toUpperCase() + i; t.links.push({ 연결ID: id, 출발설비ID: l.from, 도착설비ID: l.to, 연결유형: nameOf[l.type] || '광', 케이블번호: '', 출발단자: '', 도착단자: '', 연결상태: '정상' }); });
-    if (!confirm('계통도 변경을 ADMIN에 반영합니다.\n연결 추가 ' + nAdd + ' · 삭제 ' + nDel + '\n실행 전 복원용 백업을 저장합니다. 계속할까요?')) return;
-    sync.backup('계통도 변경 반영 전').then(function () { pend = { add: [], del: {} }; sync.push(t, '계통도 변경(추가 ' + nAdd + ' · 삭제 ' + nDel + ')을 ADMIN에 전달했습니다 · 「전체 교체 적용」을 누르면 반영됩니다'); });
+    if (!confirm('계통도 변경을 저장합니다.\n연결 추가 ' + nAdd + ' · 삭제 ' + nDel + '\n실행 전 복원용 백업을 저장합니다. 계속할까요?')) return;
+    sync.backup('계통도 변경 반영 전').then(function () { pend = { add: [], del: {} }; sync.push(t, '계통도 변경(추가 ' + nAdd + ' · 삭제 ' + nDel + ')을 전달했습니다 · 「전체 교체 적용」을 누르면 반영됩니다'); });
   }
 
   /* ---------- 보기 전환 연동 ---------- */

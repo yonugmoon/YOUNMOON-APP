@@ -153,7 +153,7 @@
     var old = rt.querySelector('.tx-fuse-ctl'); if (old) old.remove();
     var close = rt.querySelector('.tx-close-btn'); if (!close) return;
     var c = U.el('div', 'tx-fuse-ctl',
-      '<button type="button" data-fz="side" class="' + (mode === 'side' ? 'is-on' : '') + '" title="왼쪽 ADMIN 토폴로지 + 오른쪽 2D·3D">토폴로지 <span class="tx-fz-l">나란히</span></button>' +
+      '<button type="button" data-fz="side" class="' + (mode === 'side' ? 'is-on' : '') + '" title="왼쪽 토폴로지 + 오른쪽 2D·3D">토폴로지 <span class="tx-fz-l">나란히</span></button>' +
       '<button type="button" data-fz="big" title="전체화면 뷰어로 크게 보기">⛶<span class="tx-fz-l"> 크게</span></button>');
     c.addEventListener('click', function (e) {
       var b = e.target.closest('[data-fz]'); if (!b) return;

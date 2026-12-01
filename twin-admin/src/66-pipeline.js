@@ -448,7 +448,7 @@
   function renderDiagrams() {
     var d = curDiagram(), M = TX.model;
     dg.innerHTML = '<div class="tx-wb-dlg tx-dg-dlg" role="dialog" aria-modal="true" aria-label="라이저도·개통도">' +
-      '<div class="tx-wb-hd"><div><small>현행화 자료 기반 자동 작도 · ' + esc((M && M.source) === 'quick' ? '간이 현행화 초안' : 'ADMIN 등록 자료') + '</small><b>' + (dgTab === 'riser' ? '라이저도 (층별 간선 계통)' : '개통도 (설비 연결 계통)') + '</b></div><button type="button" class="tx-wb-x" data-d="close" aria-label="닫기">✕</button></div>' +
+      '<div class="tx-wb-hd"><div><small>현행화 자료 기반 자동 작도 · ' + esc((M && M.source) === 'quick' ? '간이 현행화 초안' : '등록 자료') + '</small><b>' + (dgTab === 'riser' ? '라이저도 (층별 간선 계통)' : '개통도 (설비 연결 계통)') + '</b></div><button type="button" class="tx-wb-x" data-d="close" aria-label="닫기">✕</button></div>' +
       '<div class="tx-dg-tabs"><button type="button" data-d="tab" data-k="riser" class="' + (dgTab === 'riser' ? 'is-on' : '') + '">라이저도</button><button type="button" data-d="tab" data-k="topo" class="' + (dgTab === 'topo' ? 'is-on' : '') + '">개통도</button></div>' +
       '<div class="tx-wb-body tx-dg-body">' + (d ? d.svg : '<p class="tx-wb-empty">설비가 없습니다</p>') + '</div>' +
       '<div class="tx-wb-ft"><div class="tx-wb-ft-l"><small>모델명 미확인 설비는 붉게, 연결이 없는 설비는 「미연결」로 따로 표시됩니다 (추정 연결은 그리지 않음)</small></div><div><button type="button" class="tx-wb-btn" data-d="svg">SVG 저장</button><button type="button" class="tx-wb-btn tx-wb-pri" data-d="png">PNG 저장</button></div></div></div>';
@@ -465,6 +465,64 @@
   /* ================= 점검 결과서 (Word · PDF · 엑셀) → ADMIN 측정 엑셀 ================= */
   var MCOLS = ['건물', '층', '점검 위치', '설비', '측정 항목', '측정값', '단위', '기준', '판정'];
   var SYN = { '건물': /건물|동\b|관\b/, '층': /^층$|층수|층\s*명|floor/i, '점검 위치': /위치|장소|실\s*명|구역|점검\s*개소/, '설비': /설비|장비|시스템|기기/, '측정 항목': /항목|측정\s*내용|점검\s*내용|시험\s*항목/, '측정값': /측정\s*값|측정치|결과\s*값|측정\s*결과|^값$|수치/, '단위': /단위/, '기준': /기준|허용|규격\s*값|판정\s*기준/, '판정': /판정|적부|합부|결과$|양호|적합\s*여부/ };
+  /* ===== 점검앱(kt MOS) 결과서 자동 인식: 「(n-m) OO설비 점검표」 + 표(설치위치 / 점검항목 · 점검내용 / 점검결과 / 비고) =====
+     · 점검결과 ○/X/ㅡ → 양호/불량/해당없음 · 비고의 숫자(+단위) → 측정값 · 설치위치 → 건물·층·점검 위치 */
+  function parseAppReport(file) {
+    return file.arrayBuffer().then(function (buf) { return unzip(buf, function (n) { return n === 'word/document.xml'; }); }).then(function (f) {
+      if (!f['word/document.xml']) return null;
+      var doc = xml(f['word/document.xml']), body = byTag(doc, 'body')[0]; if (!body) return null;
+      var kids = function (n, l) { return Array.prototype.slice.call(n.childNodes).filter(function (c) { return c.nodeType === 1 && c.localName === l; }); };
+      var cellText = function (tc) { return byTag(tc, 'p').map(function (p) { return byTag(p, 't').map(function (t) { return t.textContent; }).join(''); }).join('\n').replace(/ /g, ' ').trim(); };
+      var clean = function (v) { return String(v || '').replace(/\s+/g, ' ').trim(); };
+      var tables = [], last = '';
+      Array.prototype.slice.call(body.childNodes).forEach(function (n) {
+        if (n.nodeType !== 1) return;
+        if (n.localName === 'p') { var t = byTag(n, 't').map(function (x) { return x.textContent; }).join('').trim(); if (t) last = t; }
+        else if (n.localName === 'tbl') tables.push({ h: last, tbl: n, txt: byTag(n, 't').map(function (x) { return x.textContent; }).join('') });
+      });
+      var findVal = function (re) { for (var i = 0; i < tables.length; i++) { var rs = kids(tables[i].tbl, 'tr'); for (var r = 0; r < rs.length; r++) { var cs = kids(rs[r], 'tc'); for (var c = 0; c < cs.length; c++) if (re.test(cellText(cs[c]))) for (var d = c + 1; d < cs.length; d++) { var v = clean(cellText(cs[d])); if (v) return v; } } } return ''; };
+      var site = findVal(/현장\s*명칭/) || findVal(/상호|명칭/), period = findVal(/점검\s*기간/) || findVal(/점검\s*일|완료\s*일/);
+      var dm = /(20\d\d)\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})/.exec(period || ''), date = dm ? dm[1] + '-' + ('0' + dm[2]).slice(-2) + '-' + ('0' + dm[3]).slice(-2) : '';
+      var rows = [], eqs = {}, locs = {}, nItems = 0;
+      tables.forEach(function (D) {
+        if (D.txt.indexOf('설치위치') < 0 || D.txt.indexOf('점검결과') < 0 || D.txt.indexOf('점검항목') < 0) return;
+        var eq = D.h.replace(/^[\(（\[]?\s*\d+(?:\s*[-–—.]\s*\d+)*\s*[\)）\].]?\s*/, '').replace(/^(?:[-–—]\s*\d+\s*[\)）]\s*)+/, '')
+          .replace(/성능\s*점검표[\s\S]*$/, '').replace(/유지보수[\s\S]*$/, '').replace(/점검표[\s\S]*$/, '').trim();
+        eq = clean(eq); var headLoc = ''; var sp = eq.split(/\s+[-–—]\s+/); if (sp.length > 1) { eq = sp[0].trim(); headLoc = sp.slice(1).join(' - '); }
+        if (!eq) return;
+        var trs = kids(D.tbl, 'tr'); if (!trs.length) return;
+        var loc = ''; (function () { var cs = kids(trs[0], 'tc'); for (var i = 0; i < cs.length; i++) if (/설치\s*위치/.test(cellText(cs[i]))) for (var j = i + 1; j < cs.length; j++) { var v = clean(cellText(cs[j])); if (v) { loc = v; return; } } })();
+        loc = loc || headLoc;
+        var hi = -1, cI = 1, rI = 2, nI = 3;
+        for (var r = 0; r < trs.length; r++) { var cs = kids(trs[r], 'tc'); if (cs.some(function (c) { return /점검\s*결과/.test(cellText(c)); })) { hi = r; cs.forEach(function (c, i) { var t = cellText(c); if (/점검\s*내용/.test(t)) cI = i; if (/점검\s*결과/.test(t)) rI = i; if (/비\s*고/.test(t)) nI = i; }); break; } }
+        if (hi < 0) return;
+        var curG = '';
+        for (var r2 = hi + 1; r2 < trs.length; r2++) {
+          var c2 = kids(trs[r2], 'tc'); if (!c2.length) continue;
+          var g0 = clean(cellText(c2[0])); if (g0) curG = g0;
+          var full = c2.map(cellText).join(' ');
+          if (/작\s*성\s*방\s*법/.test(full)) break;
+          if (/현황\s*사진|부적합/.test(curG)) continue;
+          var content = clean(c2[cI] ? cellText(c2[cI]) : ''); if (!content || /점검\s*내용/.test(content) || /^<\s*(부적합|조치)/.test(content)) continue;
+          var resRaw = clean(c2[rI] ? cellText(c2[rI]) : ''), note = clean(c2[nI] ? cellText(c2[nI]) : '');
+          var judge = /^(○|O|o|0|양호|적합)$/.test(resRaw) ? '양호' : /^(X|x|×|✕|불량|부적합)$/.test(resRaw) ? '불량' : /^(ㅡ|-|—|–|N\/?A|해당\s*없음)$/i.test(resRaw) ? '해당없음' : normJudge(resRaw);
+          var mm = /(-?\d+(?:\.\d+)?)\s*([A-Za-zΩ℃°%㏁µμ㎂㎃㎐㏈㏊/]+[A-Za-z]*)?/.exec(note.replace(/,/g, ''));
+          var num = mm ? +mm[1] : null, unit = mm && mm[2] ? mm[2] : '';
+          nItems++; eqs[eq] = 1; locs[loc] = 1;
+          var L = TX.quick && TX.quick.parseLoc && /(\d+\s*층|지하\s*\d|B\d+|옥상)/i.test(loc) ? TX.quick.parseLoc(loc) : null;
+          var o = { src: rows.length + 1, issues: [], '건물': (L && L.building) || '', '층': (L && L.floorName) || '', '점검 위치': loc || '(위치 미상)', '설비': eq, '측정 항목': content, '측정값': num, '단위': unit, '기준': '', '판정': judge || '해당없음', raw: note };
+          if (!o['건물']) o['건물'] = site ? site.replace(/\s+/g, ' ').split(' ').slice(-1)[0] : '본관';
+          if (!o['층']) { o['층'] = '층 미상'; o.issues.push('설치위치에 층 표기 없음'); }
+          if (num == null) o.issues.push('측정값 없음(점검 항목) → 대시보드 측정 제외');
+          o.ok = num != null && ['양호', '불량', '주의', '해당없음'].indexOf(o['판정']) >= 0;
+          o.asset = TX.model ? matchAsset(o, TX.model) : null;
+          rows.push(o);
+        }
+      });
+      if (!nItems) return null;
+      return { site: site, date: date, rows: rows, eq: Object.keys(eqs).length, loc: Object.keys(locs).length, items: nItems };
+    }).catch(function () { return null; });
+  }
   function headerRow(rows) {
     var best = -1, bs = 0;
     for (var i = 0; i < Math.min(rows.length, 20); i++) {
@@ -571,12 +629,20 @@
     var t = R.tables[R.ti], head = t ? t.rows[R.hi] || [] : [], ok = R.rows.filter(function (o) { return o.ok; }).length, iss = R.rows.filter(function (o) { return o.issues.length; }).length, mt = R.rows.filter(function (o) { return o.ok && o.asset; }).length;
     var M = TX.model, opts = function (sel) { return '<option value="">—</option>' + (M ? M.assets.map(function (a) { return '<option value="' + esc(a.id) + '"' + (a.id === sel ? ' selected' : '') + '>' + esc(short(a.name, 24) + ' · ' + a.id) + '</option>'; }).join('') : ''); };
     var h = '<div class="tx-wb-dlg tx-rp-dlg" role="dialog" aria-modal="true" aria-label="점검 결과서 변환">' +
-      '<div class="tx-wb-hd"><div><small>점검 결과서(워드·PDF·엑셀) → ' + (window.TWINX_STANDALONE ? '대시보드 · 측정목록 · 도면 설비 연계' : 'ADMIN 측정 엑셀 · 대시보드 연계') + '</small><b>' + (R.file ? esc(R.file.name) : '점검 결과서 변환') + '</b></div><button type="button" class="tx-wb-x" data-r="close" aria-label="닫기">✕</button></div>' +
+      '<div class="tx-wb-hd"><div><small>점검 결과서(워드·PDF·엑셀) → ' + '대시보드 · 측정목록 · 도면 설비 연계' + '</small><b>' + (R.file ? esc(R.file.name) : '점검 결과서 변환') + '</b></div><button type="button" class="tx-wb-x" data-r="close" aria-label="닫기">✕</button></div>' +
       '<div class="tx-wb-body">' +
-      '<ol class="tx-rp-flow"><li class="' + (R.file ? 'ok' : 'on') + '">① 파일 읽기</li><li class="' + (R.file ? 'on' : '') + '">② 열 맞춤</li><li class="' + (R.rows.length ? 'on' : '') + '">③ 검증·설비 연결</li><li>④ 측정 엑셀 → ADMIN 등록</li></ol>';
+      '<ol class="tx-rp-flow"><li class="' + (R.file ? 'ok' : 'on') + '">① 파일 읽기</li><li class="' + (R.file ? 'on' : '') + '">② 열 맞춤</li><li class="' + (R.rows.length ? 'on' : '') + '">③ 검증·설비 연결</li><li class="' + (R.app ? 'on' : '') + '">④ 대시보드 등록</li></ol>';
     if (!R.file) {
       h += '<p class="tx-wb-guide">점검 결과서 파일을 올리세요. <b>엑셀(xlsx·csv)</b>은 그대로, <b>워드(docx)</b>는 문서 안의 표를, <b>PDF</b>는 글자 위치로 표를 복원합니다. 한글(HWP)은 PDF로 저장 후 올리세요. 스캔(사진) PDF는 글자가 없어 읽을 수 없습니다.</p>' +
         '<div class="tx-wb-acts"><button type="button" class="tx-wb-btn tx-wb-pri" data-r="file">결과서 파일 선택</button></div>';
+    } else if (R.app) {
+      var A = R.app, okN = R.rows.filter(function (o) { return o.ok; }), bad = okN.filter(function (o) { return o['판정'] === '불량'; }).length, chk = R.rows.length - okN.length;
+      h += '<div class="tx-rp-app"><b>✔ 점검앱 결과서를 자동 인식했습니다</b><span>' + esc(A.site || '') + (A.date ? ' · 점검일 ' + esc(A.date) : '') + '</span></div>' +
+        '<div class="tx-rp-sum"><span>설비 ' + A.eq + '종</span><span>설치위치 ' + A.loc + '곳</span><span>점검 항목 ' + A.items + '개</span><span class="ok">측정값 ' + okN.length + '건 등록</span><span class="ng">불량 ' + bad + '</span><span class="warn">값 없는 점검 항목 ' + chk + '</span></div>' +
+        '<p class="tx-wb-help">열 맞춤 없이 바로 등록됩니다. 비고에 숫자가 적힌 항목(접지저항·온도·조도 등)만 측정값으로 올라가고, ○/X 만 있는 점검 항목은 제외됩니다. 설치위치에 「본관 7층 TPS」처럼 층이 적혀 있으면 건물·층이 자동으로 나뉩니다.</p>' +
+        '<div class="tx-rp-tbl"><table><thead><tr>' + ['설비', '점검 위치', '층', '측정 항목', '측정값', '단위', '판정'].map(function (k) { return '<th>' + k + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        okN.slice(0, 150).map(function (o) { return '<tr class="' + (o['판정'] === '불량' ? 'is-bad' : '') + '"><td>' + esc(o['설비']) + '</td><td>' + esc(o['점검 위치']) + '</td><td>' + esc(o['층']) + '</td><td>' + esc(o['측정 항목']) + '</td><td>' + esc(o['측정값']) + '</td><td>' + esc(o['단위']) + '</td><td>' + esc(o['판정']) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+        '<div class="tx-wb-acts"><button type="button" class="tx-wb-link" data-r="file">다른 파일</button></div>';
     } else {
       h += '<div class="tx-rp-row"><label>표 선택<select data-r="table">' + R.tables.map(function (x, i) { return '<option value="' + i + '"' + (i === R.ti ? ' selected' : '') + '>' + esc(x.name) + ' · ' + x.rows.length + '행</option>'; }).join('') + '</select></label>' +
         '<label>머리글 행<input type="number" min="1" data-r="hi" value="' + (R.hi + 1) + '"></label><button type="button" class="tx-wb-link" data-r="file">다른 파일</button></div>' +
@@ -592,8 +658,8 @@
         }).join('') + '</tbody></table>' + (R.rows.length > 200 ? '<p class="tx-wb-help">앞 200행만 표시 (내보내기는 전체)</p>' : '') + '</div>' +
         '<p class="tx-wb-help">추정값을 채우지 않습니다: 숫자가 아닌 측정값·측정 항목이 없는 행은 제외되고 「변환검증」 시트에 사유가 남습니다. 판정이 비어 있으면 「해당없음」으로 등록됩니다.</p>';
     }
-    h += '</div><div class="tx-wb-ft"><div class="tx-wb-ft-l"><small>' + (window.TWINX_STANDALONE ? '「트윈에 반영」을 누르면 대시보드·측정목록·도면에 바로 표시됩니다' : 'ADMIN 측정 엑셀 등록은 기존 측정자료를 교체합니다 (등록 전 확인창에서 점검일 선택)') + '</small></div><div>' +
-      '<button type="button" class="tx-wb-btn" data-r="xlsx"' + (ok ? '' : ' disabled') + '>측정 엑셀 저장</button>' + (window.TWINX_STANDALONE ? '<button type="button" class="tx-wb-btn tx-wb-pri" data-r="twin"' + (ok ? '' : ' disabled') + '>트윈에 결과 적용</button>' : '<button type="button" class="tx-wb-btn tx-wb-pri" data-r="admin"' + (ok ? '' : ' disabled') + '>ADMIN 측정 등록으로 보내기</button>') + '</div></div></div>';
+    h += '</div><div class="tx-wb-ft"><div class="tx-wb-ft-l"><small>' + (window.TWINX_STANDALONE ? '「트윈에 반영」을 누르면 대시보드·측정목록·도면에 바로 표시됩니다' : '등록하면 대시보드의 기존 측정자료가 이번 결과로 바뀝니다') + '</small></div><div>' +
+      '<button type="button" class="tx-wb-btn" data-r="xlsx"' + (ok ? '' : ' disabled') + '>측정 엑셀 저장</button>' + (window.TWINX_STANDALONE ? '<button type="button" class="tx-wb-btn tx-wb-pri" data-r="twin"' + (ok ? '' : ' disabled') + '>트윈에 결과 적용</button>' : '<button type="button" class="tx-wb-btn tx-wb-pri" data-r="admin"' + (ok ? '' : ' disabled') + '>대시보드에 등록</button>') + '</div></div></div>';
     rp.innerHTML = h;
   }
   function colLetter(i) { var s = ''; i++; while (i) { var m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
@@ -617,7 +683,24 @@
   }
   function loadReport(file) {
     toast('결과서를 읽는 중…'); docxPlans(file);
-    readAny(file).then(function (tables) {
+    var isDocx = /\.docx$/i.test(file.name || '');
+    (isDocx ? parseAppReport(file) : Promise.resolve(null)).then(function (app) {
+      if (app) { // 점검앱 결과서 → 열 맞춤 없이 바로 등록
+        R.file = file; R.tables = []; R.app = app; R.rows = app.rows; R.match = {}; renderReport();
+        var ok = app.rows.filter(function (o) { return o.ok; }).length;
+        toast('점검앱 결과서 인식 · 설비 ' + app.eq + '종 · 위치 ' + app.loc + '곳 · 점검 항목 ' + app.items + '개 (측정값 ' + ok + '건)', 'success');
+        if (ok) setTimeout(function () { autoRegister(); }, 400); else toast('측정값(숫자)이 있는 항목이 없어 대시보드 측정으로 등록할 것이 없습니다 · 비고에 측정값이 적힌 결과서인지 확인하세요', 'warn');
+        return;
+      }
+      R.app = null; return readAny(file).then(function (tables) { return loadTables(file, tables); });
+    }).catch(function (err) { toast('읽기 실패: ' + err.message, 'error'); });
+  }
+  function autoRegister() {
+    var d = (R.app && R.app.date) || U.today();
+    if (window.TWINX_STANDALONE) applyToTwin(d); else sendToAdmin({ auto: true, date: d });
+  }
+  function loadTables(file, tables) {
+    {
       tables = tables.filter(function (t) { return t.rows.length > 1; });
       if (!tables.length) throw new Error('표 형태의 내용을 찾지 못했습니다');
       // 머리글이 가장 잘 맞는 표를 기본 선택
@@ -625,7 +708,7 @@
       tables.forEach(function (t, i) { var hi = headerRow(t.rows); var sc = hi >= 0 ? Object.keys(guessMap(t.rows[hi])).length * 1000 + t.rows.length : t.rows.length; if (sc > bs) { bs = sc; best = i; } });
       R.file = file; R.tables = tables; R.match = {}; setTable(best);
       toast('표 ' + tables.length + '개를 읽었습니다', 'success');
-    }).catch(function (err) { toast('읽기 실패: ' + err.message, 'error'); });
+    }
   }
   function setTable(i) { R.ti = i; var t = R.tables[i]; R.hi = Math.max(0, headerRow(t.rows)); R.map = guessMap(t.rows[R.hi] || []); convert(); renderReport(); }
   function bindReport() {
@@ -650,10 +733,10 @@
     rp.addEventListener('keydown', function (e) { if (e.key === 'Escape' && e.target.tagName !== 'SELECT') { e.stopPropagation(); closeReport(); } });
   }
   /** 단독 운영판: 변환한 결과서를 바로 트윈 설비·실에 연결해 저장 (상태 색 · 설비 상세 · 꿈꾸기 점검에 반영) */
-  function applyToTwin() {
+  function applyToTwin(dAuto) {
     var M = TX.model, ok = R.rows.filter(function (o) { return o.ok; }); if (!ok.length || !TX.quick || !TX.quick.setMeasurements) return;
     var stdOf = TX.data && TX.data._util && TX.data._util.stdOf;
-    var date = prompt('점검일을 입력하세요 (YYYY-MM-DD)', U.today()); if (date === null) return;
+    var date = dAuto || prompt('점검일을 입력하세요 (YYYY-MM-DD)', U.today()); if (date === null) return;
     var list = ok.map(function (o, i) {
       var j = o['판정'], room = null;
       if (!o.asset && M) { var loc = String(o['점검 위치'] || '').replace(/\s+/g, ''); room = M.rooms.find(function (r) { var n = String(r.name).replace(/\s+/g, ''); return loc && (n.indexOf(loc) >= 0 || loc.indexOf(n) >= 0); }); }
@@ -661,25 +744,43 @@
         judge: j === '불량' ? 'bad' : j === '해당없음' ? 'na' : 'good', warn: j === '주의', std: stdOf ? stdOf(o['측정 항목'], o['기준']) : null, date: date || U.today(), raw: MCOLS.map(function (k) { return o[k]; }), equip: o['설비'] || '', location: o['점검 위치'] || '', building: o['건물'] || '', floorText: o['층'] || '', file: R.file && R.file.name };
     });
     var had = (TX.quick.draft().measurements || []).length, mode = 'replace';
-    if (had) mode = confirm('기존 측정 ' + had + '건이 있습니다.\n[확인] 이번 결과로 교체 · [취소] 기존에 추가') ? 'replace' : 'append';
+    if (had && !dAuto) mode = confirm('기존 측정 ' + had + '건이 있습니다.\n[확인] 이번 결과로 교체 · [취소] 기존에 추가') ? 'replace' : 'append';
     var n = TX.quick.setMeasurements(list, mode);
     var linked = list.filter(function (m) { return m.assetId; }).length, rooms = list.filter(function (m) { return !m.assetId && m.roomId; }).length;
     closeReport();
     toast('측정 ' + list.length + '건 적용 · 설비 연결 ' + linked + ' · 실 연결 ' + rooms + ' · 미연결 ' + (list.length - linked - rooms) + ' (총 ' + n + '건)', 'success');
   }
   /** ADMIN 「측정 대시보드 → 측정 엑셀 등록」에 변환 파일을 그대로 넘김 (ADMIN 검증·교체 확인창은 그대로 사용) */
-  function sendToAdmin() {
-    if (TX.quick && TX.quick.active()) { if (!confirm('간이 현행화 초안 작업 중입니다. 측정 설비 연결은 ADMIN에 등록된 설비 기준으로 이뤄집니다.\n초안을 먼저 ADMIN에 등록(엑셀 등록 → 전체 교체 적용)했나요?\n\n[확인] 계속 · [취소] 돌아가기')) return; }
+  function sendToAdmin(opt) {
+    opt = opt || {};
+    if (!opt.auto && TX.quick && TX.quick.active()) { if (!confirm('설비·도면 등록 패널 작업 중입니다. 측정과 설비 연결은 저장된 설비 기준으로 이뤄집니다.\n계속할까요?')) return; }
     var blob = Q().xlsx(measureSheets()), file = new File([blob], 'ICT_Twin_Measure_' + stamp() + '.xlsx', { type: blob.type });
+    var nOk = R.rows.filter(function (o) { return o.ok; }).length, date = opt.date || U.today();
     closeReport(); if (TX.quick && TX.quick.active()) TX.quick.close(false); if (TX.state.open) TX.close();
     adminUpload(/측정\s*대시보드/, function () { return Array.prototype.slice.call(document.querySelectorAll('button')).find(function (b) { return b.textContent.trim() === '측정 엑셀 등록'; }); }, file,
-      '측정 엑셀을 ADMIN에 전달했습니다 · 확인창에서 점검일을 고르고 「검증된 측정자료로 교체」를 누르세요');
+      '측정 자료를 대시보드에 등록하는 중…');
+    // 확인창 자동 진행: 점검일 입력 → 「검증된 측정자료로 교체」
+    var n = 0;
+    (function poll() {
+      var btn = Array.prototype.slice.call(document.querySelectorAll('button')).find(function (b) { return /검증된\s*측정자료로\s*교체/.test(b.textContent) && b.offsetParent; });
+      if (!btn) { if (++n < 40) setTimeout(poll, 200); else toast('대시보드 확인창이 열리지 않았습니다 · 「측정 엑셀 등록」으로 직접 올려 주세요', 'warn'); return; }
+      var box = btn.closest('[role=dialog], .modal, .dialog, section, div');
+      Array.prototype.slice.call((box || document).querySelectorAll('input')).filter(function (x) { return x.offsetParent && (x.type === 'date' || /점검일|날짜|date/i.test((x.placeholder || '') + (x.name || '') + (x.getAttribute('aria-label') || ''))); }).forEach(function (x) {
+        var set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(x, date); x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      setTimeout(function () {
+        if (btn.disabled) { toast('점검일을 확인한 뒤 「검증된 측정자료로 교체」를 눌러 주세요', 'info'); return; }
+        btn.click(); toast('대시보드에 측정 ' + nOk + '건을 등록했습니다 (점검일 ' + date + ')', 'success');
+        [1200, 3000, 6000].forEach(function (ms) { setTimeout(function () { if (TX.data && TX.data.refresh) TX.data.refresh(true); }, ms); }); // 대시보드·측정목록·도면 즉시 갱신
+      }, 250);
+    })();
   }
+
   /** ADMIN 메뉴로 이동 → 등록 버튼의 파일 선택창 대신 준비된 파일을 전달 (실패 시 다운로드) */
   /** o.autoApply: ADMIN 검증이 「검증 완료」면 「전체 교체 적용」까지 자동 진행, o.onDone(ok, 메시지) */
   function adminUpload(navRe, findBtn, file, okMsg, o) {
     var nav = Array.prototype.slice.call(document.querySelectorAll('.sidebar nav button, nav button')).find(function (b) { return navRe.test(b.textContent); });
-    if (!nav) { U.download(file, file.name); toast('ADMIN 화면을 찾지 못해 파일로 저장했습니다 · 직접 등록하세요', 'warn'); return; }
+    if (!nav) { U.download(file, file.name); toast('등록 화면을 찾지 못해 파일로 저장했습니다 · 직접 등록하세요', 'warn'); return; }
     nav.click();
     var tries = 0;
     (function go() {
@@ -715,14 +816,14 @@
         }
       }
       if (m && /반영 불가|오류\s*\d+건/.test(txt)) { if (o.onDone) o.onDone(false, txt.replace(/^.*?(오류)/, '$1').slice(0, 300)); return; }
-      if (++n < 60) setTimeout(poll, 200); else if (o.onDone) o.onDone(false, 'ADMIN 확인창이 열리지 않았습니다');
+      if (++n < 60) setTimeout(poll, 200); else if (o.onDone) o.onDone(false, '확인창이 열리지 않았습니다');
     })();
   }
 
   /* ================= 메뉴 연결 ================= */
   function injectMenu() {
     var m = document.querySelector('.tx-wb-menu'); if (!m || m.querySelector('[data-pp]')) return;
-    [['diag', '라이저도 · 개통도', '현행화 자료로 층별 간선·연결 계통을 자동 작도 (SVG·PNG)'], ['report', '점검 결과서 변환', window.TWINX_STANDALONE ? '워드·PDF·엑셀 결과서 → 대시보드·측정목록·도면 설비 연결' : '워드·PDF·엑셀 결과서 → ADMIN 측정 엑셀 · 설비 연결']].forEach(function (it) {
+    [['diag', '라이저도 · 개통도', '현행화 자료로 층별 간선·연결 계통을 자동 작도 (SVG·PNG)'], ['report', '점검 결과서 변환', '워드·PDF·엑셀 결과서 → 대시보드·측정목록·도면 설비 연결']].forEach(function (it) {
       var b = U.el('button', '', '<b>' + it[1] + '</b><small>' + it[2] + '</small>'); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.setAttribute('data-pp', it[0]);
       b.addEventListener('click', function (e) { e.stopPropagation(); m.remove(); var t = document.querySelector('[data-act="wb-menu"]'); if (t) t.setAttribute('aria-expanded', 'false'); if (it[0] === 'diag') openDiagrams(); else openReport(); });
       m.appendChild(b);

@@ -51,8 +51,8 @@
     return tidy(o);
   }
   function run(label, next, opt) {
-    var S = TX.adminSync; if (!S || !S.raw || !S.push) { toast('ADMIN 연결 모듈이 없습니다', 'error'); return; }
-    var t = S.raw(); if (!t) { toast('ADMIN 자료를 읽지 못했습니다', 'error'); return; }
+    var S = TX.adminSync; if (!S || !S.raw || !S.push) { toast('저장 모듈이 없습니다', 'error'); return; }
+    var t = S.raw(); if (!t) { toast('등록 자료를 읽지 못했습니다', 'error'); return; }
     var o = next(t), a = counts(t), b = counts(o), txt = diffText(a, b);
     if (!txt && opt && opt.maps && mapsChanged(t, o)) txt = '도면매핑 ' + o.maps.length + '개 층의 도면 파일·크기 초기화';
     var ul = opt && opt.drawings && TX.underlay ? TX.underlay.list().length : 0;
@@ -60,12 +60,12 @@
     if (!confirm(label + (opt && opt.note ? '\n' + opt.note : '') + '\n\n삭제 대상: ' + (txt || '없음') + (ul ? (txt ? ' · ' : '') + '트윈 도면 이미지 ' + ul + '장' : '') + '\n\n실행 전에 복원용 백업 파일을 내려받습니다. 진행할까요?')) return;
     var dropImgs = function () { if (ul && TX.underlay && TX.underlay.clearAll) TX.underlay.clearAll(); };
     if (!txt) { dropImgs(); toast('트윈 도면 이미지 ' + ul + '장을 삭제했습니다', 'success'); return; }
-    var go = function () { S.push(o, label + ' 중…', { autoApply: true, onDone: function (ok, err) { if (ok) { dropImgs(); if (opt && opt.clear && TX.tools && TX.tools.clearPending) TX.tools.clearPending(opt.clear); toast(label + ' 완료 · ' + txt + (ul ? ' · 도면 이미지 ' + ul + '장' : ''), 'success'); } else toast(label + ' 실패: ' + (err || 'ADMIN 반영 오류'), 'error'); } }); };
+    var go = function () { S.push(o, label + ' 중…', { autoApply: true, onDone: function (ok, err) { if (ok) { dropImgs(); if (opt && opt.clear && TX.tools && TX.tools.clearPending) TX.tools.clearPending(opt.clear); toast(label + ' 완료 · ' + txt + (ul ? ' · 도면 이미지 ' + ul + '장' : ''), 'success'); } else toast(label + ' 실패: ' + (err || '반영 오류'), 'error'); } }); };
     (S.backup ? S.backup(label + ' 전') : Promise.resolve()).then(go, go);
   }
   function delSheet(key) {
     var lab = key === 'maps' ? '도면 전체 삭제' : NAME[key] + ' 전체 삭제';
-    var note = { rooms: '(실이 없어지므로 소속 설비·연결·점검이력·도면매핑과 트윈 도면 이미지도 함께 삭제)', assets: '(설비에 딸린 연결관계·점검이력도 함께 삭제)', maps: '(트윈에 올린 도면 이미지 삭제 · 층별 도면 파일 경로를 지우고 도면 크기를 실 범위에 맞춰 초기화 — ADMIN은 층마다 매핑 행이 필요해 행 자체는 남깁니다)' }[key] || '';
+    var note = { rooms: '(실이 없어지므로 소속 설비·연결·점검이력·도면매핑과 트윈 도면 이미지도 함께 삭제)', assets: '(설비에 딸린 연결관계·점검이력도 함께 삭제)', maps: '(트윈에 올린 도면 이미지 삭제 · 층별 도면 파일 경로를 지우고 도면 크기를 실 범위에 맞춰 초기화 — 층마다 매핑 행이 필요해 행 자체는 남깁니다)' }[key] || '';
     run(lab, function (t) { return plan(key, t); }, { drawings: key === 'rooms' || key === 'maps', maps: key === 'maps', note: note, clear: key === 'rooms' ? 'all' : key === 'assets' ? 'assets' : null });
   }
 

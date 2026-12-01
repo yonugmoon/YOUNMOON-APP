@@ -3,7 +3,7 @@
    · 2D 도면에서 실을 클릭(선택)하면 모서리·변 손잡이 8개 표시 → 끌어서 크기, 「이동」 손잡이로 위치
    · 간이 현행화 초안의 실: TX.quick.setRoomGeom 으로 초안에 바로 저장
    · ADMIN 자료의 실: 이 PC에 보정값 저장(localStorage twinx_room_ov_v1) → 2D·3D 즉시 반영,
-     상단 막대 「ADMIN에 저장」으로 ADMIN 01_건물층실(X·Y·W·H)·02_설비마스터(X·Y) 에 반영 (자동 「전체 교체 적용」, 실행 전 백업)
+     상단 막대 「저장」으로 ADMIN 01_건물층실(X·Y·W·H)·02_설비마스터(X·Y) 에 반영 (자동 「전체 교체 적용」, 실행 전 백업)
    · 실 안 설비는 실 범위 안으로 유지(크기 변경 시 안쪽으로, 이동 시 함께 이동)
    ============================================================ */
 (function () {
@@ -17,7 +17,7 @@
   function pending() { var o = store(); return Object.keys(o.rooms).length; }
   function isDraft(id) { return !!(TX.quick && TX.quick.hasRoom && TX.quick.hasRoom(id)); }
 
-  /* 보정값을 모델에 적용 (ADMIN 자료를 다시 읽어도 유지) */
+  /* 보정값을 모델에 적용 (등록 자료를 다시 읽어도 유지) */
   (TX.modelHooks = TX.modelHooks || []).push(function (m) {
     var o = store(); if (!m || !m.rooms || (!Object.keys(o.rooms).length && !Object.keys(o.assets).length)) return;
     m.rooms.forEach(function (r) { var g = o.rooms[r.id]; if (g) { r.x = g.x; r.y = g.y; r.w = g.w; r.h = g.h; r.edited = true; } });
@@ -47,7 +47,7 @@
     var n = pending(), draft = isDraft(r.id);
     ed.bar.innerHTML = '<b>✎ ' + esc(r.name) + '</b><span>' + (r.w / 1000).toFixed(2) + ' × ' + (r.h / 1000).toFixed(2) + ' m · 모서리·변을 끌어 크기, ✥ 로 이동</span>' +
       '<button type="button" data-re="undo"' + (ed.undo.length ? '' : ' disabled') + '>↶ 되돌리기</button>' +
-      (!draft && n ? '<button type="button" data-re="admin" class="pri">ADMIN에 저장 (' + n + '실)</button><button type="button" data-re="reset" title="이 PC의 실 크기 보정을 모두 지우고 ADMIN 값으로">보정 취소</button>' : '') +
+      (!draft && n ? '<button type="button" data-re="admin" class="pri">저장 (' + n + '실)</button><button type="button" data-re="reset" title="이 PC의 실 크기 보정을 모두 지우고 저장된 값으로">보정 취소</button>' : '') +
       (TX.tools && TX.tools.delRoom ? '<button type="button" data-re="del" class="del" title="이 실 삭제">🗑 삭제</button>' : '') +
       '<button type="button" data-re="close">완료</button>';
   }
@@ -113,15 +113,14 @@
   function undo() { var r = room(), u = ed && ed.undo.pop(); if (!r || !u) return; apply(r.id, u); paintBar(); toast('직전 크기로 되돌렸습니다', 'info'); }
   /* ADMIN 에 반영: 01_건물층실 X·Y·W·H, 02_설비마스터 X·Y, 05_도면매핑 범위 */
   function toAdmin() {
-    var S = TX.adminSync; if (!S || !S.raw) { toast('ADMIN 연결 모듈이 없습니다', 'error'); return; }
-    var o = store(), t = S.raw(); if (!t || !t.rooms) { toast('ADMIN 자료를 읽지 못했습니다', 'error'); return; }
+    var S = TX.adminSync; if (!S || !S.raw) { toast('저장 모듈이 없습니다', 'error'); return; }
+    var o = store(), t = S.raw(); if (!t || !t.rooms) { toast('등록 자료를 읽지 못했습니다', 'error'); return; }
     var n = 0, fx = {};
     t.rooms.forEach(function (row) { var g = o.rooms[row.실코드]; if (!g) return; row.X = g.x; row.Y = g.y; row.W = g.w; row.H = g.h; n++; var c = row.층코드; fx[c] = fx[c] || [0, 0]; fx[c][0] = Math.max(fx[c][0], g.x + g.w + 1000); fx[c][1] = Math.max(fx[c][1], g.y + g.h + 1000); });
     t.assets.forEach(function (row) { var p = o.assets[row.설비ID]; if (p) { row.X = p.x; row.Y = p.y; } });
     (t.maps || []).forEach(function (row) { var f = fx[row.층코드]; if (!f) return; if (+row.도면너비 < f[0]) row.도면너비 = f[0]; if (+row.도면높이 < f[1]) row.도면높이 = f[1]; });
-    if (!n) { toast('ADMIN 자료에서 해당 실을 찾지 못했습니다', 'warn'); return; }
-    if (!confirm('실 ' + n + '개의 크기·위치를 ADMIN에 저장할까요?\n(저장 전 현재 ADMIN 자료를 백업합니다)')) return;
-    var go = function () { S.push(t, '실 크기 저장 중…', { autoApply: true, keepQuick: true, onDone: function (ok) { if (ok) { saveStore({ rooms: {}, assets: {} }); toast('ADMIN에 실 ' + n + '개 크기를 저장했습니다', 'success'); } } }); };
+    if (!n) { toast('등록 자료에서 해당 실을 찾지 못했습니다', 'warn'); return; }
+    var go = function () { S.push(t, '실 크기 저장 중…', { autoApply: true, keepQuick: true, onDone: function (ok) { if (ok) { saveStore({ rooms: {}, assets: {} }); toast('저장했습니다 · 실 ' + n + '개 크기를 저장했습니다', 'success'); } } }); };
     (S.backup ? S.backup('실 크기 조정 전') : Promise.resolve()).then(go, go);
   }
   function onBar(e) {
@@ -130,7 +129,7 @@
     else if (a === 'undo') undo();
     else if (a === 'admin') toAdmin();
     else if (a === 'del') { var id = ed && ed.id; if (id) TX.tools.delRoom(id); }
-    else if (a === 'reset') { if (confirm('이 PC에 저장한 실 크기 보정을 모두 지울까요? (ADMIN 값으로 돌아갑니다)')) { saveStore({ rooms: {}, assets: {} }); if (TX.data && TX.data.refresh) TX.data.refresh(true); else TX.setModel(TX.model); paintBar(); } }
+    else if (a === 'reset') { if (confirm('이 PC에 저장한 실 크기 보정을 모두 지울까요? (저장된 값으로 돌아갑니다)')) { saveStore({ rooms: {}, assets: {} }); if (TX.data && TX.data.refresh) TX.data.refresh(true); else TX.setModel(TX.model); paintBar(); } }
   }
   /* 실 벽(가장자리·모서리)에 마우스를 올리면 크기 조절 화살표 → 바로 끌어서 조절 (실을 먼저 고를 필요 없음) */
   function blocked() { var h = host(); return !h || !TX.state.open || !(TX.state.view === '2d' || TX.state.view === 'split') || h.classList.contains('tx-wb-calib') || document.querySelector('.tx-wb-gbar') || document.querySelector('.tx-qk-edsvg') || (ed && ed.drag); }
@@ -186,14 +185,14 @@
     if (TX.quick && TX.quick.autoWalls && (window.TWINX_STANDALONE || (TX.quick.active && TX.quick.active()))) return TX.quick.autoWalls(code);
     if (!TX.autoplan || !TX.autoplan.autoRooms) return 0;
     if (auto && TX.autoplan.isClean && !TX.autoplan.isClean(TX.underlay && TX.underlay.get(code))) return 0; // 사진 도면은 버튼으로만
-    var S = TX.adminSync; if (!S || !S.raw) { toast('ADMIN 연결 모듈이 없습니다', 'error'); return 0; }
+    var S = TX.adminSync; if (!S || !S.raw) { toast('저장 모듈이 없습니다', 'error'); return 0; }
     var ov = function (a, b) { var ix = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)), iy = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y)); return ix * iy / Math.min(a.w * a.h, b.w * b.h); };
     var have = (TX.model && TX.model.rooms || []).filter(function (r) { return r.floor === code && !/UNASSIGNED$/.test(r.id) && r.w != null; });
     var cands = TX.autoplan.autoRooms(code).filter(function (b) { return !have.some(function (q) { return ov(q, b) > 0.3; }); });
     if (!cands.length) { if (!auto) toast('새로 인식된 실이 없습니다 · 벽이 닫히지 않은 사진 도면은 「간이 현행화 → 실 그리기」로 그려 주세요', 'warn'); return 0; }
-    var t = S.raw(); if (!t || !t.rooms) { toast('ADMIN 자료를 읽지 못했습니다', 'error'); return 0; }
+    var t = S.raw(); if (!t || !t.rooms) { toast('등록 자료를 읽지 못했습니다', 'error'); return 0; }
     var info = t.rooms.find(function (r) { return String(r.층코드).trim() === code; }) || {}, f = TX.floor ? TX.floor(code) : null;
-    if (!confirm('도면의 벽을 인식해 실 ' + cands.length + '개를 찾았습니다.\n' + (f ? f.name : code) + '에 실로 추가해 ADMIN에 저장할까요?\n(저장 전 현재 ADMIN 자료를 백업합니다 · 실 이름은 이후 ADMIN에서 고치세요)')) return 0;
+    // 확인창 없이 바로 저장 (화면은 저장 후 원래 페이지·도면으로 복귀)
     var n = 0, used = {}; t.rooms.forEach(function (r) { used[String(r.실코드).trim()] = 1; });
     var fx = [0, 0];
     cands.forEach(function (b) {
@@ -203,7 +202,7 @@
       fx[0] = Math.max(fx[0], b.x + b.w + 1000); fx[1] = Math.max(fx[1], b.y + b.h + 1000);
     });
     (t.maps || []).forEach(function (row) { if (String(row.층코드).trim() !== code) return; if (+row.도면너비 < fx[0]) row.도면너비 = fx[0]; if (+row.도면높이 < fx[1]) row.도면높이 = fx[1]; });
-    var go = function () { S.push(t, '벽 인식 실 저장 중…', { autoApply: true, keepQuick: true, onDone: function (ok) { if (ok) toast('벽을 인식한 실 ' + cands.length + '개를 ADMIN에 추가했습니다 · 2D 도면에서 벽을 끌어 크기를 다듬을 수 있습니다', 'success'); } }); };
+    var go = function () { S.push(t, '벽 인식 실 저장 중…', { autoApply: true, keepQuick: true, onDone: function (ok) { if (ok) toast('벽을 인식한 실 ' + cands.length + '개를 추가했습니다 · 2D 도면에서 벽을 끌어 크기를 다듬을 수 있습니다', 'success'); } }); };
     (S.backup ? S.backup('벽 인식 실 추가 전') : Promise.resolve()).then(go, go);
     return cands.length;
   }

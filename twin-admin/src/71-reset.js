@@ -42,10 +42,34 @@
     var q = TX.quick && TX.quick._; if (!q || !TX.pipe || !TX.pipe.adminUpload) { toast('전달 모듈이 없습니다', 'error'); return; }
     var blob = q.xlsx(sheets(t)), file = new File([blob], 'ICT_Twin_Admin_' + stamp() + '.xlsx', { type: blob.type });
     if (TX.data_expect) TX.data_expect((t.rooms || []).length);
+    if (o && o.autoApply) o = quiet(o, msg);
     if (!(o && o.keepQuick) && TX.quick.active && TX.quick.active()) TX.quick.close(false);
     if (TX.state.open) TX.close();
     TX.pipe.adminUpload(/데이터\s*관리/, function () { return Array.prototype.slice.call(document.querySelectorAll('.data-action button, button')).find(function (b) { return /엑셀\s*등록/.test(b.textContent) && !/측정/.test(b.textContent); }); }, file,
       msg || 'ADMIN에 전달했습니다 · 「검증 완료」 확인 후 「전체 교체 적용」을 누르면 반영됩니다', o);
+  }
+  /* 조용한 저장: 저장하는 동안 화면을 「저장 중」으로 덮고, 끝나면 원래 보던 메뉴 · 도면(2D/3D·층·도면 도구)으로 되돌림 */
+  function busy(on, msg) {
+    var el = document.getElementById('tx-busy');
+    if (!on) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'tx-busy'; document.body.appendChild(el); }
+    el.innerHTML = '<div><i></i><b>' + esc(String(msg || '저장 중…').replace(/ADMIN(에)?\s*/g, '')) + '</b><small>잠시만 기다려 주세요</small></div>';
+  }
+  function quiet(o, msg) {
+    var nav = document.querySelector('aside.sidebar nav button.active');
+    var ctx = { nav: nav ? nav.textContent.trim() : null, open: TX.state.open, view: TX.state.view, floor: TX.state.floor, ribbon: !!document.querySelector('.tx-tools') };
+    busy(true, msg);
+    var od = o.onDone, timer = setTimeout(function () { busy(false); }, 30000);
+    return Object.assign({}, o, { onDone: function (ok, err) {
+      clearTimeout(timer);
+      if (ok) setTimeout(function () {
+        var b = ctx.nav && Array.prototype.slice.call(document.querySelectorAll('aside.sidebar nav button')).find(function (x) { return x.textContent.trim() === ctx.nav; });
+        if (b && !b.classList.contains('active')) b.click();
+        if (ctx.open) setTimeout(function () { TX.open({ view: ctx.view === 'split' || ctx.view === 'topo' ? '2d' : ctx.view, floor: ctx.floor }); if (ctx.ribbon && TX.tools) setTimeout(function () { TX.tools.open(); }, 300); }, 250);
+        setTimeout(function () { busy(false); }, 700);
+      }, 300); else busy(false);
+      if (od) od(ok, err);
+    } });
   }
   /** 층 자리표시 실 */
   function placeholder(t, code, info) {
@@ -179,6 +203,16 @@
     });
   }
   function blobToData(b) { return new Promise(function (res) { if (!(b instanceof Blob)) { res(b); return; } var r = new FileReader(); r.onload = function () { res(r.result); }; r.readAsDataURL(b); }); }
+  function keepAuto(data) {
+    try {
+      var q = indexedDB.open('twinx_autobak_v1', 1);
+      q.onupgradeneeded = function () { q.result.createObjectStore('b', { keyPath: 'at' }); };
+      q.onsuccess = function () {
+        var db = q.result, st = db.transaction('b', 'readwrite').objectStore('b'); st.put(data);
+        var k = st.getAllKeys(); k.onsuccess = function () { var keys = (k.result || []).sort(); keys.slice(0, Math.max(0, keys.length - 5)).forEach(function (x) { st.delete(x); }); };
+      };
+    } catch (e) { }
+  }
   function backup(reason) {
     var t = raw(), loc = {};
     LOCAL.forEach(function (k) { try { var v = localStorage.getItem(k); if (v != null) loc[k] = v; } catch (e) { } });
@@ -186,6 +220,7 @@
       return Promise.all(ul.map(function (r) { var o = Object.assign({}, r); delete o.img; return blobToData(r.blob || r.data || null).then(function (d) { if (d) o._data = d; delete o.blob; return o; }); }));
     }).then(function (ul) {
       var data = { _twinxBackup: 1, at: new Date().toISOString(), reason: reason || '', admin: t, local: loc, underlay: ul };
+      if (/ 전$/.test(reason || '') && !/삭제|초기화/.test(reason || '')) { keepAuto(data); return data; } // 저장 직전 자동 백업: 파일 창 없이 브라우저에 최근 5개 보관
       U.download(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'TwinX_백업_' + stamp() + '.json');
       return data;
     });

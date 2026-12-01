@@ -619,7 +619,7 @@
 
     /* --- 사이트 --- */
     var bnames = []; rooms.forEach(function (r) { if (r.building && bnames.indexOf(r.building) < 0) bnames.push(r.building); });
-    var site = { name: bnames.length > 1 ? bnames[0] + ' 외 ' + (bnames.length - 1) + '개 동' : (bnames[0] || 'ADMIN 트윈'), building: bnames[0] || '', buildings: bnames };
+    var site = { name: bnames.length > 1 ? bnames[0] + ' 외 ' + (bnames.length - 1) + '개 동' : (bnames[0] || '우리 사업장'), building: bnames[0] || '', buildings: bnames };
 
     return {
       source: 'admin', site: site, floors: floors, rooms: rooms, assets: assets, links: links, risers: risers,
@@ -670,7 +670,7 @@
   var lastSig = null, demoShown = false, pendingToast = false, startedAt = Date.now();
   function toastDemo() {
     if (demoShown) return;
-    if (TwinX.state.open || TwinX.ui) { demoShown = true; pendingToast = false; TwinX.emit('toast', { msg: 'ADMIN 트윈 데이터를 찾지 못해 시범 데이터로 표시합니다.', kind: 'warn' }); }
+    if (TwinX.state.open || TwinX.ui) { demoShown = true; pendingToast = false; TwinX.emit('toast', { msg: '등록 자료를 찾지 못해 시범 데이터로 표시합니다.', kind: 'warn' }); }
     else pendingToast = true;
   }
   /* ADMIN 은 첫 화면에 기본 시범 자료(FS)를 먼저 그린 뒤 저장소(IndexedDB '/api/state')를 비동기로 읽어 바꾼다.
@@ -695,7 +695,7 @@
   function staleNotice() {
     var n = document.createElement('div');
     n.className = 'tx-wb-notice tx-stale-notice';
-    n.innerHTML = '<div><b>저장된 ADMIN 자료를 아직 불러오지 못했습니다</b><small>브라우저 저장소 응답이 늦어 기본 시범 자료가 보이고 있습니다. 저장된 자료는 그대로 있습니다.</small></div><button type="button" class="tx-wb-btn tx-wb-pri">다시 불러오기</button>';
+    n.innerHTML = '<div><b>저장된 자료를 불러오는 중입니다</b><small>브라우저 저장소 응답이 늦어 기본 시범 자료가 보이고 있습니다. 저장된 자료는 그대로 있습니다.</small></div><button type="button" class="tx-wb-btn tx-wb-pri">다시 불러오기</button>';
     n.querySelector('button').onclick = function () { location.reload(); };
     document.body.appendChild(n);
   }

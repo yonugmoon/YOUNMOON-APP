@@ -14937,8 +14937,76 @@ ${m.notes || "-"}`;
   };
 
   /* ============ Init ============ */
+  /* ============================================================
+     ⏳ 사용 기간 (배포본 만료)
+     배포 기준일부터 APP_USE_DAYS일 동안만 사용 — 지나면 점검 화면을 막고 최신 앱을 받도록 안내한다.
+     · 저장된 점검 데이터는 지우지 않는다 (만료 화면에서 점검별 백업 가능 → 새 앱에서 불러오기)
+     · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜를 기준으로 판단
+  ============================================================ */
+  const APP_VERSION = "v223";
+  const APP_BUILD_DATE = "2026-12-01";      // 배포 기준일 (새 버전마다 갱신)
+  const APP_USE_DAYS = 30;                  // 사용 기간(일)
+  const APP_WARN_DAYS = 7;                  // 만료 며칠 전부터 안내
+  function appExpiryInfo(){
+    const b = new Date(APP_BUILD_DATE+"T00:00:00");
+    const exp = new Date(b.getTime() + (APP_USE_DAYS+1)*86400000);      // 배포일 + 30일째 되는 날까지 사용, 다음 날 0시부터 사용 불가
+    let now = Date.now(), seen = 0;
+    try{ seen = +localStorage.getItem("kt-app-maxseen") || 0; }catch(e){}
+    const eff = Math.max(now, seen);
+    try{ if(now > seen) localStorage.setItem("kt-app-maxseen", String(now)); }catch(e){}
+    const left = Math.ceil((exp.getTime() - eff)/86400000);
+    const fmt = d=> `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,"0")}.${String(d.getDate()).padStart(2,"0")}`;
+    const last = new Date(exp.getTime()-86400000);
+    return { expired: eff >= exp.getTime(), left, build: fmt(b), until: fmt(last) };
+  }
+  async function appInspectionBackup(id){
+    const raw = await sGet("inspection:"+id); if(!raw) throw new Error("점검 데이터를 찾지 못했습니다.");
+    const data = JSON.parse(raw);
+    for(const cat of (data.categories||[])) for(const loc of (cat.locations||[])){
+      const rp=[]; for(const key of (loc.photos||[])){ const d=await sGet(key); if(d) rp.push({key, data:d}); } loc._photoData = rp; }
+    data._exportedAt = new Date().toISOString(); data._version = "2.0";
+    const fname = `점검데이터_${data.siteName||"점검"}_${data.date||todayStr()}.json`;
+    await downloadFile(new Blob([JSON.stringify(data)],{type:"application/json"}), fname);
+  }
+  async function renderExpired(info){
+    const app = document.getElementById("app") || document.body;
+    let list = [];
+    try{ const keys = await sList("inspection:"); for(const k of keys){ try{ const o=JSON.parse(await sGet(k)); list.push({id:o.id||k.slice(11), name:o.siteName||"(이름 없음)", date:o.date||"", type:o.inspType||""}); }catch(e){} } }catch(e){}
+    list.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    const ov = document.createElement("div");
+    ov.id = "app-expired";
+    ov.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:#0F172A;color:#fff;overflow:auto;font-family:inherit;";
+    ov.innerHTML = `<div style="max-width:460px;margin:0 auto;padding:40px 22px 30px;">
+      <div style="font-size:46px;text-align:center;">⏳</div>
+      <h2 style="text-align:center;margin:8px 0 6px;font-size:21px;">사용 기간이 끝난 점검앱입니다</h2>
+      <p style="text-align:center;color:#CBD5E1;font-size:13.5px;line-height:1.7;margin:0 0 18px;">이 앱(${APP_VERSION} · 배포 ${info.build})은 <b style="color:#fff">${info.until}</b>까지 사용할 수 있었습니다.<br>관리자에게 <b style="color:#5EEAD4">최신 점검앱</b>을 요청해 받아 사용해 주세요.</p>
+      <div style="background:#1E293B;border:1px solid #334155;border-radius:14px;padding:14px 14px 6px;">
+        <div style="font-weight:800;font-size:14px;margin-bottom:4px;">📦 이 기기의 점검 데이터 백업</div>
+        <div style="color:#94A3B8;font-size:12px;line-height:1.6;margin-bottom:10px;">데이터는 지워지지 않았습니다. 같은 브라우저에서 새 앱을 열면 대부분 그대로 보이며, 다른 기기·브라우저로 옮길 때는 아래에서 점검별로 백업한 뒤 새 앱의 [점검 데이터 불러오기]로 가져오세요.</div>
+        ${list.length? list.map(x=>`<div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #334155;">
+            <div style="flex:1;min-width:0;"><div style="font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(x.name)}</div><div style="color:#94A3B8;font-size:11.5px;">${escapeHtml(x.type)} · ${escapeHtml(x.date)}</div></div>
+            <button data-bk="${escapeHtml(x.id)}" style="flex-shrink:0;background:#0D9488;color:#fff;border:none;border-radius:9px;padding:8px 11px;font-weight:800;font-size:12.5px;cursor:pointer;">백업</button></div>`).join("")
+          : `<div style="color:#94A3B8;font-size:12.5px;padding:8px 0 10px;border-top:1px solid #334155;">저장된 점검이 없습니다.</div>`}
+      </div>
+      <p style="text-align:center;color:#64748B;font-size:11px;margin-top:16px;">기기 날짜를 바꿔도 사용 기간은 늘어나지 않습니다.</p></div>`;
+    document.body.appendChild(ov);
+    if(app && app!==document.body) app.style.display = "none";
+    ov.querySelectorAll("[data-bk]").forEach(b=> b.onclick = async ()=>{ const t=b.textContent; b.disabled=true; b.textContent="만드는 중…";
+      try{ await appInspectionBackup(b.dataset.bk); b.textContent="✓ 백업됨"; }catch(e){ alert("백업 오류: "+e.message); b.textContent=t; b.disabled=false; } });
+  }
+  function appExpiryBanner(info){
+    if(info.expired || info.left > APP_WARN_DAYS) return;
+    if(document.getElementById("app-expiry-banner")) return;
+    const d = document.createElement("div"); d.id = "app-expiry-banner";
+    d.style.cssText = "position:fixed;left:10px;right:10px;bottom:12px;z-index:9000;background:#FFF7ED;border:1.5px solid #FDBA74;color:#9A3412;border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:700;display:flex;gap:8px;align-items:center;box-shadow:0 6px 18px rgba(0,0,0,.18);max-width:520px;margin:0 auto;";
+    d.innerHTML = `<span style="flex:1">⏳ 이 점검앱은 <b>${info.until}</b>까지 사용할 수 있습니다 (D-${Math.max(0,info.left-1)}). 관리자에게 최신 앱을 요청하세요.</span><button style="border:none;background:none;color:#9A3412;font-size:16px;font-weight:800;cursor:pointer;">✕</button>`;
+    d.querySelector("button").onclick = ()=> d.remove();
+    document.body.appendChild(d);
+  }
+
   async function init(){
     await detectBackend();
+    { const _ex = appExpiryInfo(); if(_ex.expired){ await renderExpired(_ex); return; } setTimeout(()=>appExpiryBanner(_ex), 1200); }
     renderHome();
     // 외부 라이브러리는 defer로 뒤에서 받는다(신호 약한 곳에서도 화면 먼저) — Firebase 재연결은 받은 뒤에
     if(typeof firebase!=='undefined') tryAutoConnectFirebase();

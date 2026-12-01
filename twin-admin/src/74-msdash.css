@@ -142,3 +142,5 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
 .tx-top-btn:hover { background: #f1f5f9; }
 .tx-top-btn.tx-top-pri { background: #3e63db; border-color: #3e63db; color: #fff; }
 .tx-top-btn.tx-top-pri:hover { background: #2f52c4; }
+/* 좌측 메뉴: 「건물 탐색」 트리 · 「PC 저장형 HTML」 안내 숨김 */
+aside.sidebar > .tree-title, aside.sidebar > .tree, aside.sidebar > .sidebar-bottom { display: none !important; }

@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>kt MOS 북부 정보통신설비 유지관리·성능점검 3단 리플렛 v4</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+@page { size: 297mm 210mm; margin: 0; }
+:root{
+  --or:#E8632B; --or2:#F28A4B; --orbg:#FDF0E8; --orln:#F5C9AE;
+  --nv:#1C2636; --nv2:#2E3B50; --tx:#2A2F38; --sub:#5B6472; --mut:#8A919C;
+  --ln:#E6DED4; --card:#FFFFFF; --bg:#FBF8F4; --cream:#F5EEE6;
+  --bl:#2F6FD6; --blbg:#E9F0FC; --gr:#1E9E6A; --grbg:#E6F6EE; --rd:#D9412B; --rdbg:#FCEAE6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#d9d4cd}
+body{font-family:"Pretendard","Noto Sans KR",sans-serif;color:var(--tx);font-size:9.34pt;line-height:1.42;letter-spacing:-0.015em;-webkit-print-color-adjust:exact;print-color-adjust:exact;word-break:keep-all}
+.page{width:297mm;height:210mm;background:var(--bg);display:grid;grid-template-columns:99mm 99mm 99mm;position:relative;overflow:hidden;page-break-after:always;margin:0 auto}
+@media screen{.page{margin:10mm auto;box-shadow:0 4px 24px rgba(0,0,0,.18)}}
+.panel{padding:6.2mm 6.4mm 5.6mm;position:relative;display:flex;flex-direction:column;gap:2.3mm;overflow:hidden}
+.panel+.panel::before{content:"";position:absolute;left:0;top:5mm;bottom:5mm;border-left:0.25mm dashed #CFC6BA}
+b,strong{font-weight:700}
+.or{color:var(--or)} .nv{color:var(--nv)}
+.kick{display:flex;align-items:center;gap:1.6mm;font-size:8.45pt;font-weight:700;color:var(--or);letter-spacing:0}
+.kick::before{content:"";width:6mm;height:0.9mm;border-radius:1mm;background:var(--or)}
+h2{font-size:14.85pt;line-height:1.3;font-weight:800;color:var(--nv);letter-spacing:-0.035em}
+h2 em{font-style:normal;color:var(--or)}
+h3{font-size:9.73pt;font-weight:800;color:var(--nv);letter-spacing:-0.02em}
+.card{background:var(--card);border:0.25mm solid var(--ln);border-radius:1.8mm}
+.sec-t{display:flex;align-items:baseline;justify-content:space-between;gap:2mm;margin-bottom:1.2mm}
+.sec-t h3{display:flex;align-items:center;gap:1.3mm}
+.sec-t h3::before{content:"";width:0.8mm;height:2.8mm;background:var(--or);border-radius:.4mm}
+.sec-t span{font-size:7.55pt;color:var(--mut)}
+.tag{display:inline-block;font-size:7.42pt;font-weight:700;padding:.35mm 1.5mm;border-radius:5mm;white-space:nowrap}
+.t-rd{background:var(--rd);color:#fff}.t-gr{background:var(--grbg);color:var(--gr)}.t-bl{background:var(--blbg);color:var(--bl)}.t-or{background:var(--orbg);color:var(--or)}.t-nv{background:var(--nv);color:#fff}
+.note{font-size:7.17pt;color:var(--mut);line-height:1.4}
+.brand{display:flex;align-items:center;justify-content:space-between;border-bottom:0.25mm solid var(--ln);padding-bottom:1.6mm}
+.brand img{height:4.6mm}
+.brand span{font-size:8.7pt;font-weight:700;color:var(--sub)}
+
+/* ---------- PAGE 1 LEFT ---------- */
+.law{display:flex;flex-direction:column;gap:1.2mm}
+.law .row{display:grid;grid-template-columns:1fr auto;align-items:center;padding:1.4mm 2.2mm;gap:2mm}
+.law .row b{font-size:10.24pt;color:var(--nv)}
+.law .row small{display:block;font-size:7.94pt;color:var(--sub)}
+.law .row.now{border-color:var(--orln);background:#FFF8F3}
+.duty{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2mm}
+.duty .card{text-align:center;padding:1.6mm .6mm 1.4mm}
+.duty .n{font-size:11.52pt;font-weight:800;color:var(--or);line-height:1.15}
+.duty .l{font-size:8.06pt;font-weight:700;color:var(--nv);line-height:1.25;margin-top:.4mm}
+.duty .s{font-size:7.17pt;color:var(--sub);line-height:1.3;margin-top:.4mm}
+.fine{border:0.3mm solid var(--orln);background:#FFF7F2;border-radius:1.8mm;padding:1.8mm 2mm}
+.fine .g{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2mm;margin-top:1.2mm}
+.fine .g div{background:#fff;border:0.25mm solid #F7D6C2;border-radius:1.4mm;text-align:center;padding:1.2mm .6mm}
+.fine .g b{display:block;font-size:10.24pt;color:var(--rd)}
+.fine .g span{font-size:7.55pt;color:var(--sub);line-height:1.3;display:block}
+.qa{padding:2mm 2.2mm;display:flex;flex-direction:column;gap:1mm}
+.qa .q{display:grid;grid-template-columns:30mm 3mm 1fr;align-items:center;gap:.6mm;padding:.9mm 0;border-top:0.2mm dashed var(--ln)}
+.qa .q:first-of-type{border-top:0}
+.qa .q i{font-style:normal;font-size:7.81pt;color:var(--sub);line-height:1.3}
+.qa .q .ar{color:var(--or);font-size:7.68pt;text-align:center}
+.qa .q p{font-size:7.81pt;line-height:1.3}
+.qa .q p b{color:var(--or)}
+
+/* ---------- PAGE 1 MID ---------- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2mm}
+.stats .card{padding:1.6mm 1.4mm 1.4mm;border-top:0.7mm solid var(--or)}
+.stats .card:nth-child(even){border-top-color:var(--nv)}
+.stats b{font-size:14.08pt;font-weight:800;color:var(--nv);line-height:1.1}
+.stats b small{font-size:8.19pt;color:var(--or);margin-left:.3mm}
+.stats span{display:block;font-size:7.3pt;color:var(--sub);line-height:1.3;margin-top:.4mm}
+.cert{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1mm}
+.cert div{background:#fff;border:0.25mm solid var(--ln);border-radius:1.4mm;padding:1.3mm 1.5mm;border-left:0.7mm solid var(--nv)}
+.cert div:nth-child(3n+2){border-left-color:var(--or)}
+.cert b{display:block;font-size:8.19pt;color:var(--nv);line-height:1.25}
+.cert span{display:block;font-size:7.17pt;color:var(--sub);line-height:1.3}
+.sites{padding:1.8mm 2mm}
+.bar{display:flex;height:3.6mm;border-radius:1mm;overflow:hidden;margin:1.1mm 0 1.3mm}
+.bar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:7.17pt;font-weight:700;color:#fff}
+.sites ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:.5mm 2mm}
+.sites li{font-size:7.42pt;color:var(--sub);line-height:1.3;display:flex;gap:1mm}
+.sites li b{color:var(--nv);white-space:nowrap}
+.dot{display:inline-block;width:1.6mm;height:1.6mm;border-radius:50%;flex:none;margin-top:.5mm}
+.trust{background:var(--cream);border-radius:1.6mm;padding:1.6mm 2mm;font-size:7.94pt;font-weight:600;color:var(--nv);line-height:1.45}
+.trust b{color:var(--or)}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:.8mm}
+.flow div{background:#fff;border:0.25mm solid var(--ln);border-radius:1.4mm;text-align:center;padding:1.1mm .3mm;font-size:7.68pt;font-weight:700;color:var(--nv);line-height:1.25;position:relative}
+.flow div b{display:block;color:var(--or);font-size:9.22pt}
+.contact{margin-top:auto;background:var(--nv);color:#fff;border-radius:2mm;padding:2.6mm 3mm;display:grid;grid-template-columns:1fr auto;gap:2mm;align-items:end}
+.contact .tag{background:var(--or);color:#fff}
+.contact .tel{font-size:16pt;font-weight:800;color:#FFB48A;letter-spacing:0;margin:.8mm 0 .3mm}
+.contact p{font-size:8.06pt;color:#D7DCE4;line-height:1.45}
+.qrs{display:flex;gap:1.6mm}
+.qrs figure{text-align:center;font-size:7.55pt;font-weight:700}
+.qrs img{width:12.5mm;height:12.5mm;background:#fff;padding:.7mm;border-radius:1mm;display:block;margin-bottom:.6mm}
+
+/* ---------- PAGE 1 RIGHT (COVER) ---------- */
+.cover{background:linear-gradient(180deg,#FBF6F0 0%,#F7EEE4 100%)}
+.cover .badge{align-self:flex-start;background:var(--or);color:#fff;font-weight:700;font-size:8.96pt;padding:1mm 2.6mm;border-radius:1.2mm;margin-top:1mm}
+.cover h1{font-size:25.6pt;line-height:1.22;font-weight:800;color:var(--nv);letter-spacing:-0.045em;margin-top:.6mm}
+.cover h1 em{font-style:normal;color:var(--or)}
+.cover .lead{font-size:9.47pt;font-weight:700;color:var(--nv2);line-height:1.5}
+.cover .hero{border-radius:2.4mm;overflow:hidden;border:0.25mm solid var(--ln);height:84mm;background:#F6EEE4}
+.cover .hero img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.zero{background:var(--nv);border-radius:2mm;padding:2.2mm 2.4mm;color:#fff}
+.zero .t{font-size:8.06pt;color:#AEB7C4;font-weight:600;margin-bottom:1.2mm}
+.zero .g{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2mm}
+.zero .g div{border:0.25mm solid #3E4B61;border-radius:1.4mm;padding:1.2mm 1.3mm}
+.zero .g b{display:block;font-size:9.47pt;color:#fff;line-height:1.25}
+.zero .g b i{font-style:normal;color:#FF9C66}
+.zero .g span{font-size:7.17pt;color:#C3CAD5;line-height:1.3;display:block;margin-top:.3mm}
+.vals{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1mm}
+.vals div{background:#fff;border:0.25mm solid var(--ln);border-left:0.7mm solid var(--or);border-radius:1.2mm;padding:1.1mm 1.3mm}
+.vals b{font-size:8.45pt;color:var(--nv);display:block}
+.vals span{font-size:7.04pt;color:var(--sub);line-height:1.3;display:block}
+
+/* ---------- PAGE 2 ---------- */
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:1.1mm}
+.nums .card{text-align:center;padding:1.4mm .4mm 1.2mm}
+.nums b{display:block;font-size:13.44pt;font-weight:800;color:var(--or);line-height:1.1}
+.nums span{display:block;font-size:7.94pt;font-weight:700;color:var(--nv)}
+.nums small{display:block;font-size:6.78pt;color:var(--mut);line-height:1.25}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:1.2mm}
+.pics figure{border-radius:1.6mm;overflow:hidden;border:0.25mm solid var(--ln);background:#F6EEE4;position:relative;height:28mm}
+.pics img{width:100%;height:100%;object-fit:cover}
+.pics figcaption{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.9);font-size:7.68pt;font-weight:700;color:var(--nv);text-align:center;padding:.6mm}
+.steps{display:flex;flex-direction:column;gap:.9mm}
+.step{display:grid;grid-template-columns:11.5mm 1fr;gap:1.6mm;align-items:center;padding:1.15mm 1.6mm 1.15mm 1.2mm}
+.step .no{background:var(--or);color:#fff;border-radius:1mm;text-align:center;font-weight:800;font-size:7.42pt;padding:.9mm 0;line-height:1.15}
+.step .no b{display:block;font-size:10.88pt}
+.step p{font-size:7.81pt;color:var(--sub);line-height:1.32}
+.step p strong{color:var(--nv);font-size:8.7pt}
+.step p em{font-style:normal;color:var(--bl);font-weight:700}
+.loop{font-size:7.42pt;color:var(--sub);text-align:center;background:var(--cream);border-radius:1.2mm;padding:.8mm}
+.loop b{color:var(--or)}
+.kick14{padding:1.8mm 2mm}
+.road{display:grid;grid-template-columns:repeat(4,1fr);gap:.9mm;margin-top:1mm}
+.road div{border-radius:1.2mm;padding:1.1mm 1mm;background:var(--cream);font-size:7.3pt;line-height:1.3;color:var(--sub)}
+.road div b{display:block;font-size:7.81pt;color:var(--nv)}
+.road div i{display:block;font-style:normal;font-weight:800;font-size:7.42pt;color:var(--or)}
+.road div.hot{background:var(--or);color:#FFE7DA}.road div.hot b,.road div.hot i{color:#fff}
+.prev{background:#FFF7F2;border:0.3mm solid var(--orln);border-radius:1.6mm;padding:1.5mm 2mm;font-size:7.68pt;color:var(--sub);line-height:1.38}
+.prev b{color:var(--rd);font-size:8.45pt}
+
+.chain{display:grid;grid-template-columns:repeat(6,1fr);gap:.7mm}
+.chain div{background:#fff;border:0.25mm solid var(--ln);border-radius:1.2mm;text-align:center;padding:1mm .3mm;position:relative}
+.chain div.k{border:0.35mm solid var(--or);background:#FFF7F2}
+.chain i{display:block;font-style:normal;font-size:6.91pt;font-weight:800;color:var(--or)}
+.chain b{display:block;font-size:8.06pt;color:var(--nv);line-height:1.2}
+.chain span{display:block;font-size:6.66pt;color:var(--sub);line-height:1.25;margin-top:.3mm}
+.std{display:grid;grid-template-columns:1fr 1fr;gap:.8mm}
+.std div{display:flex;justify-content:space-between;align-items:center;background:#fff;border:0.25mm solid var(--ln);border-radius:1.1mm;padding:.85mm 1.4mm;font-size:7.68pt;color:var(--nv);font-weight:600}
+.std div b{color:var(--bl);font-size:8.06pt;white-space:nowrap}
+.std div.x b{color:var(--rd)}
+.std div.x{background:#FFF8F5}
+.dash{border:0.25mm solid var(--ln);border-radius:1.6mm;overflow:hidden;background:#fff;padding:1mm}
+.dash img{width:100%;display:block}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:1.2mm}
+.vs div{border-radius:1.6mm;padding:1.5mm 1.8mm;font-size:7.81pt;line-height:1.4}
+.vs .a{background:#EFEBE6;color:var(--sub)}
+.vs .b{background:#fff;border:0.35mm solid var(--or);color:var(--tx)}
+.vs h4{font-size:8.7pt;margin-bottom:.6mm;color:var(--nv)}
+.vs .b h4{color:var(--or)}
+.vs ul{padding-left:2.6mm}
+.axis{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1mm}
+.axis div{background:#fff;border:0.25mm solid var(--ln);border-top:0.8mm solid var(--rd);border-radius:1.3mm;padding:1.2mm 1.4mm;font-size:7.42pt;color:var(--sub);line-height:1.32}
+.axis div:nth-child(2){border-top-color:var(--or)}
+.axis div:nth-child(3){border-top-color:var(--bl)}
+.axis b{display:block;font-size:8.58pt;color:var(--nv)}
+.review{padding:1.6mm 2mm;font-size:7.68pt;color:var(--sub);line-height:1.4}
+.review b.h{color:var(--nv);font-size:8.58pt}
+.review .ex{margin-top:.8mm;background:var(--cream);border-radius:1mm;padding:.8mm 1.3mm;font-size:7.55pt;color:var(--nv)}
+.review .ex b{color:var(--rd)}
+
+.tier{display:flex;flex-direction:column;gap:1mm}
+.tier .card{padding:1.3mm 2mm;border-left:0.9mm solid var(--nv2)}
+.tier .card:nth-child(2){border-left-color:var(--bl)}
+.tier .card:nth-child(3){border-left-color:var(--or)}
+.tier .hd{display:flex;justify-content:space-between;align-items:baseline}
+.tier .hd b{font-size:9.47pt;color:var(--nv)}
+.tier .hd span{font-size:7.55pt;color:var(--sub);font-weight:700}
+.tier .card:nth-child(3) .hd span{color:var(--or)}
+.tier p{font-size:7.81pt;color:var(--sub);line-height:1.35}
+.tier p b{color:var(--nv)}
+.ext{padding:1.6mm 1.8mm}
+.ext .im{display:grid;grid-template-columns:1fr 1fr;gap:1.1mm;margin:1mm 0}
+.ext .im img{width:100%;height:17mm;object-fit:cover;border-radius:1.2mm;border:0.25mm solid var(--ln)}
+.ext p{font-size:7.68pt;color:var(--sub);line-height:1.38}
+.hist{padding:1.6mm 1.8mm}
+.ba{display:grid;grid-template-columns:1fr 4mm 1fr;align-items:center;gap:.5mm;margin:1mm 0}
+.ba div{border-radius:1.2mm;padding:1mm 1.3mm;font-size:7.42pt;line-height:1.3}
+.ba .bf{background:var(--rdbg);color:var(--rd)}
+.ba .af{background:var(--grbg);color:var(--gr)}
+.ba div b{display:block;font-size:11.01pt}
+.ba .ar{text-align:center;color:var(--mut);font-size:10.24pt}
+.grade{display:grid;grid-template-columns:repeat(4,1fr);gap:.7mm;margin-top:1mm}
+.grade div{border-radius:1.1mm;padding:.9mm .5mm;text-align:center;font-size:6.91pt;line-height:1.25;color:#fff}
+.grade b{display:block;font-size:9.47pt}
+.g-s{background:#1E9E6A}.g-a{background:#2F6FD6}.g-b{background:#E3A020}.g-c{background:#D9412B}
+.kpi{display:grid;grid-template-columns:repeat(5,1fr);gap:.7mm}
+.kpi div{background:#fff;border:0.25mm solid var(--ln);border-radius:1.2mm;text-align:center;padding:1.1mm .2mm}
+.kpi b{display:block;font-size:11.52pt;font-weight:800;color:var(--bl);line-height:1.15}
+.kpi div:nth-child(3) b,.kpi div:nth-child(4) b{color:var(--gr)}
+.kpi span{display:block;font-size:6.66pt;color:var(--sub);line-height:1.25}
+.hidden{background:var(--cream);border-radius:1.6mm;padding:1.6mm 2mm;font-size:7.68pt;line-height:1.45;color:var(--tx)}
+.hidden b.h{color:var(--nv);font-size:8.58pt;display:block;margin-bottom:.3mm}
+.bimg{border-radius:1.8mm;overflow:hidden;border:0.25mm solid var(--ln);height:27mm;background:#F6EEE4}.bimg img{width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+</style>
+</head>
+<body>
+
+<!-- ======================= PAGE 1 · OUTSIDE ======================= -->
+<section class="page">
+
+  <!-- LEFT : 안쪽 날개 -->
+  <div class="panel" style="gap:3.4mm">
+    <div class="kick">왜 지금인가 · 법령 의무화 일정</div>
+    <h2>법 고시 기준에 맞춰 <em>점검 일정부터 기록까지</em> 챙깁니다</h2>
+
+    <div class="law">
+      <div class="card row now"><div><b>3만㎡ 이상</b><small>2025.7.19 적용 · 2026.7.19부터 과태료 부과</small></div><span class="tag t-rd">과태료 부과 중</span></div>
+      <div class="card row"><div><b>1만~3만㎡</b><small>2026.7.19 적용 · 2027.1.18 계도기간 종료</small></div><span class="tag t-gr">계도기간</span></div>
+      <div class="card row"><div><b>5천~1만㎡</b><small>2027.7.19 적용 · 적용 전 미리 준비</small></div><span class="tag t-bl">사전 준비 구간</span></div>
+    </div>
+
+    <div>
+      <div class="sec-t"><h3>관리주체 4대 법정 의무</h3><span>위탁 시 kt MOS 북부가 수행·지원</span></div>
+      <div class="duty">
+        <div class="card"><div class="n">반기 1회</div><div class="l">유지보수·<br>관리점검</div><div class="s">연 2회 이상</div></div>
+        <div class="card"><div class="n">연 1회</div><div class="l">성능점검</div><div class="s">정밀 측정<br>(별지 제3호)</div></div>
+        <div class="card"><div class="n">5년</div><div class="l">점검기록<br>작성·보존</div><div class="s">지자체 요청 시 제출</div></div>
+        <div class="card"><div class="n">30일</div><div class="l">관리자<br>선임·해임 신고</div><div class="s">계약 개시 당일 선임</div></div>
+      </div>
+    </div>
+
+    <div class="fine">
+      <h3>미이행 시 과태료 <span style="font-weight:600;color:var(--sub);font-size:7.68pt">(관리주체 부과 · 정보통신공사업법 제78조)</span></h3>
+      <div class="g">
+        <div><b>300만원 이하</b><span>관리자 미선임<br>관리기준 미준수<br>점검기록 미작성</span></div>
+        <div><b>150만원</b><span>점검기록<br>5년 미보존</span></div>
+        <div><b>100만원</b><span>요청 시 기록 미제출<br>선임·해임 미신고</span></div>
+      </div>
+    </div>
+
+    <div class="card qa">
+      <div class="sec-t" style="margin-bottom:.2mm"><h3>고객의 요청 → kt MOS 북부의 해답</h3></div>
+      <div class="q"><i>“법정 점검만 해 주시나요?”</i><span class="ar">▶</span><p><b>예방점검까지</b> · 설비 상태별 58개 항목 추가</p></div>
+      <div class="q"><i>“결과를 쉽게 이해하고 싶어요.”</i><span class="ar">▶</span><p><b>사진·그래프 시각화</b> · 측정값을 차트로</p></div>
+      <div class="q"><i>“관리 자료를 찾기 어려워요.”</i><span class="ar">▶</span><p><b>부적합 별도 정리</b> · 위치+사진+조치</p></div>
+      <div class="q"><i>“지난번과 달라진 점은요?”</i><span class="ar">▶</span><p><b>이력 데이터 비교</b> · 같은 자리 재측정</p></div>
+      <div class="q"><i>“결과를 함께 확인하고 싶어요.”</i><span class="ar">▶</span><p><b>현장 결과 리뷰</b> · 담당자가 직접 설명</p></div>
+    </div>
+
+    <p class="note" style="margin-top:auto">근거: 정보통신공사업법 제37조의2~제37조의4·제78조, 시행령 별표 10, 과기정통부 고시 제2025-48호, 지자체 안내(계도기간)</p>
+  </div>
+
+  <!-- MIDDLE : 뒷면 -->
+  <div class="panel" style="gap:2.7mm">
+    <div class="brand"><img src="a/logo.png" alt="kt MOS 북부"><span>믿고 맡길 수 있는 파트너</span></div>
+    <h2>건물의 안전과 가치를 책임지는 <em>파트너</em>가 되겠습니다</h2>
+
+    <div class="stats">
+      <div class="card"><b>796<small>명</small></b><span>기술인력<br>(전 직원의 80%)</span></div>
+      <div class="card"><b>195<small>명</small></b><span>특급 기술자<br>인정교육 이수</span></div>
+      <div class="card"><b>50<small>개</small></b><span>유지관리<br>수행 사업장</span></div>
+      <div class="card"><b>23<small>년</small></b><span>2003년 설립<br>KT그룹 계열</span></div>
+    </div>
+
+    <div>
+      <div class="sec-t"><h3>검증된 6대 인증·자격</h3><span>100% 직접 수행 · 하도급 없음</span></div>
+      <div class="cert">
+        <div><b>정보통신공사업 등록</b><span>공사업법 제14조</span></div>
+        <div><b>특급 기술자·인정교육</b><span>195명 · 20시간 이수</span></div>
+        <div><b>ISO 45001</b><span>안전보건경영 · 산재보험</span></div>
+        <div><b>5G 기간통신사업자</b><span>24시간 무중단 유지보수</span></div>
+        <div><b>네트워크 관제 특허</b><span>5G_EYE 제2224758호</span></div>
+        <div><b>일자리 으뜸기업</b><span>노사문화 우수기업 선정</span></div>
+      </div>
+    </div>
+
+    <div class="card sites">
+      <div class="sec-t" style="margin-bottom:0"><h3>50개 사업장 · 동종 시설 경험</h3><span>2025.07 첫 계약 이후</span></div>
+      <div class="bar">
+        <i style="flex:14;background:#2E3B50">업무 14</i><i style="flex:11;background:#E8632B">KT그룹 11</i><i style="flex:8;background:#2F6FD6">의료 8</i><i style="flex:8;background:#6C7A90">물류·호텔 8</i><i style="flex:6;background:#1E9E6A">공공 6</i><i style="flex:3;background:#E3A020">3</i>
+      </div>
+      <ul>
+        <li><span class="dot" style="background:#1E9E6A"></span><span><b>공공</b> 경찰청 본청·안양시청 외</span></li>
+        <li><span class="dot" style="background:#E3A020"></span><span><b>대학</b> 연세대·인천/대전가톨릭대</span></li>
+        <li><span class="dot" style="background:#2F6FD6"></span><span><b>의료</b> 분당서울대병원·충남대병원 외</span></li>
+        <li><span class="dot" style="background:#6C7A90"></span><span><b>기업</b> 셀트리온·킨텍스·소피텔 외</span></li>
+      </ul>
+    </div>
+
+    <div class="bimg"><img src="a/buildings.jpg" alt=""></div>
+    <div class="trust">신뢰 지표 · 기업 신용등급 <b>BBB+ (NICE 디앤비)</b> · ISO 45001 · 수급업체 안전수준 평가 80점+ 충족</div>
+
+    <div>
+      <div class="sec-t"><h3>서비스 도입 절차</h3><span>연면적·사업장 목록만 알려 주세요</span></div>
+      <div class="flow">
+        <div><b>01</b>상담·<br>요구 파악</div>
+        <div><b>02</b>현장<br>조사</div>
+        <div><b>03</b>제안·<br>견적</div>
+        <div><b>04</b>계약·<br>선임신고</div>
+        <div><b>05</b>서비스<br>수행</div>
+      </div>
+    </div>
+
+    <div class="contact">
+      <div>
+        <span class="tag">상담 · 실사 신청</span>
+        <div class="tel">02-459-5755</div>
+        <p>icfm@ktmos.com<br>서울시 강남구 광평로 47길 28 KT 수서빌딩</p>
+      </div>
+      <div class="qrs">
+        <figure><img src="a/qr_home.png" alt="">홈페이지</figure>
+        <figure><img src="a/qr_blog.png" alt="">블로그</figure>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT : 표지 -->
+  <div class="panel cover">
+    <div class="brand"><img src="a/logo.png" alt="kt MOS 북부"><span>기술 제안 리플렛</span></div>
+    <div class="badge">건축물 정보통신설비 유지관리 · 성능점검</div>
+    <h1>점검을 넘어,<br>건물의 가치를<br><em>관리하다.</em></h1>
+    <p class="lead">34종 설비 · 875개 표준 항목을 숫자로 판정하고<br>자체 시스템 데이터 분석 · 2D·3D 디지털 트윈까지</p>
+    <div class="hero"><img src="a/hero.jpg" alt=""></div>
+    <div class="zero">
+      <div class="t">kt MOS 북부가 지키는 세 가지 약속</div>
+      <div class="g">
+        <div><b>법정 과태료<br><i>ZERO</i></b><span>4대 의무 기한<br>사전 알람 관리</span></div>
+        <div><b>선임 공백<br><i>ZERO</i></b><span>계약 개시 당일<br>선임·신고</span></div>
+        <div><b>이력 단절<br><i>ZERO</i></b><span>기존 기록 인수<br>5년 보관 지원</span></div>
+      </div>
+    </div>
+    <div class="vals">
+      <div><b>안전</b><span>재난 대응·보안의 기반</span></div>
+      <div><b>연결</b><span>사람과 공간을 잇는 망</span></div>
+      <div><b>운영</b><span>CCTV·방송·망 무중단</span></div>
+      <div><b>가치</b><span>기록이 쌓이는 자산</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= PAGE 2 · INSIDE ======================= -->
+<section class="page">
+
+  <!-- 01 -->
+  <div class="panel" style="gap:2.6mm">
+    <div class="kick">01 한눈에 보는 서비스 · 점검 범위와 역량</div>
+    <h2>현장조사부터 이력 관리까지 <em>5단계 순환</em>으로 관리합니다</h2>
+    <div class="nums">
+      <div class="card"><b>34종</b><span>점검 대상 설비</span><small>통신·방송·정보·접지</small></div>
+      <div class="card"><b>875</b><span>표준 점검 항목</span><small>유지 508+성능 367</small></div>
+      <div class="card"><b>+58</b><span>자체 예방 항목</span><small>발열·소음 등 4분야</small></div>
+      <div class="card"><b>12종</b><span>직접 보유 장비</span><small>6세트 · 연 1회 교정</small></div>
+    </div>
+    <div class="pics">
+      <figure><img src="a/worker.jpg" alt="" style="object-position:50% 35%"><figcaption>보유 12종 계측장비로 실측</figcaption></figure>
+      <figure><img src="a/thermal.jpg" alt="" style="object-position:50% 45%"><figcaption>열화상 비접촉 발열 진단</figcaption></figure>
+    </div>
+    <div class="steps">
+      <div class="card step"><div class="no">STEP<b>01</b></div><p><strong>현장조사·설비 파악</strong> — 실별 실사로 설비 종류·수량·위치·연결 관계 확정 · <em>산출물</em> 설비 현황표·점검 대상 목록</p></div>
+      <div class="card step"><div class="no">STEP<b>02</b></div><p><strong>점검 및 측정</strong> — 표준 875항목 + 12종 계측, 모바일 앱에 측정값·판정·위치 사진 즉시 기록 · <em>산출물</em> 측정값·판정·사진</p></div>
+      <div class="card step"><div class="no">STEP<b>03</b></div><p><strong>데이터 분석</strong> — 기준값 대조로 법정 부적합 · 예방 초과 · 환경 편차 3축 분류 · <em>산출물</em> 우선 조치 대상 목록</p></div>
+      <div class="card step"><div class="no">STEP<b>04</b></div><p><strong>고객 리뷰</strong> — 대시보드로 부적합→원인→위치→조치 순 함께 검토 · <em>산출물</em> 확정된 조치 우선순위</p></div>
+      <div class="card step"><div class="no">STEP<b>05</b></div><p><strong>결과물·지속 관리</strong> — 결과서·종합평가보고서, 5년 보존(전자파일+제본) · <em>산출물</em> 다음 확인 사항 계획</p></div>
+    </div>
+    <div class="loop">⟲ <b>지속 순환</b> — ⑤의 ‘다음 확인 사항’을 다음 반기 ② 점검표에 올려 같은 자리 재측정</div>
+    <div class="card kick14">
+      <div class="sec-t" style="margin-bottom:0"><h3>착수 14일 로드맵 · 선임 공백 없이</h3><span>위탁업체 교체 시에도 동일</span></div>
+      <div class="road">
+        <div><i>D-7 ~ D-1</i><b>서류 준비</b>선임신고서·기존 계획서 인수</div>
+        <div class="hot"><i>개시 당일</i><b>선임·신고</b>지자체 신고 접수 지원</div>
+        <div><i>7일 이내</i><b>기존 기록 대조</b>지난 조치사항·증설분 확인</div>
+        <div><i>14일 이내</i><b>계획서 제출</b>고시 6대 항목 포함</div>
+      </div>
+    </div>
+    <div class="prev"><b>고장 전 예방 + 현장 안전 선제 조치</b><br>단차 낙상·노출 케이블 절연·미세 누전·통신랙 가연물 등 법정 항목 밖 위험도 현장에서 즉시 조치하거나 담당자에게 사진과 함께 공유합니다.</div>
+  </div>
+
+  <!-- 02 -->
+  <div class="panel" style="gap:2.6mm">
+    <div class="kick">02 자체 개발 점검 시스템 · 숫자로 판정</div>
+    <h2>‘적합’ 한 줄 뒤에 <em>여섯 가지 근거</em>를 함께 남깁니다</h2>
+    <div class="chain">
+      <div><i>01</i><b>설비</b><span>네트워크 랙<br>스위치</span></div>
+      <div><i>02</i><b>측정 부위</b><span>스위치<br>전원부</span></div>
+      <div><i>03</i><b>계측장비</b><span>열화상<br>카메라</span></div>
+      <div class="k"><i>04 ★</i><b>기준값</b><span>주위 대비<br>ΔT 20℃ 이내</span></div>
+      <div><i>05</i><b>판정</b><span>적합·부적합<br>해당없음</span></div>
+      <div><i>06</i><b>기록</b><span>측정값·사진<br>→ 보고서</span></div>
+    </div>
+
+    <div>
+      <div class="sec-t"><h3>적합·부적합을 가르는 8대 수치 기준</h3><span>앱에 기준값 내장</span></div>
+      <div class="std">
+        <div>접지저항<b>10Ω 이하</b></div>
+        <div>입력전원<b>AC 220V±10%</b></div>
+        <div class="x">이상 발열*<b>ΔT 20℃ 이내</b></div>
+        <div class="x">이상 소음*<b>65dB(A) 이하</b></div>
+        <div>무선 수신(RSRP)<b>−95dBm 이상</b></div>
+        <div>광 수신 레벨<b>−10~−3dBm</b></div>
+        <div>방송 신호<b>57~80dBμV</b></div>
+        <div>무선 전계강도<b>65dBμV/m 이상</b></div>
+      </div>
+      <p class="note" style="margin-top:.6mm">* kt MOS 북부 자체 예방 기준(법정 기준 아님) · 실제 적용 항목은 건물 설비와 계약 범위에 따라 확정</p>
+    </div>
+
+    <div class="dash"><img src="a/dashboard.png" alt="점검 결과 대시보드 화면"></div>
+
+    <div class="vs">
+      <div class="a"><h4>일반 수기·엑셀 점검</h4><ul><li>종이 작성 후 사무실 재입력</li><li>사진·측정값 매칭 오류·누락</li><li>보고서 편집 지연, 공유 늦음</li></ul></div>
+      <div class="b"><h4>kt MOS 북부 자체 시스템</h4><ul><li>모바일 앱으로 현장 즉시 등록</li><li>875개 기준값 자동 판정·누락 경고</li><li>결과서·대시보드 원스톱 생성</li></ul></div>
+    </div>
+
+    <div class="axis">
+      <div><b>법정 부적합</b>접지 10Ω 초과 등 법정 기준 미달 → 최우선 개선</div>
+      <div><b>예방 초과</b>열화상·이상 소음 등 고장 징후 → 선제 대응</div>
+      <div><b>환경 편차</b>온습도·조도를 분리해 과잉 보수 방지</div>
+    </div>
+
+    <div class="card review">
+      <b class="h">결과 리뷰 · 부적합 항목 → 원인 → 위치(사진) → 다음 조치</b><br>
+      점검 완료 후 측정 종류·참고범위 이내 비율·부적합 판정·점검 설비를 한 화면에 담아 담당자와 함께 확인합니다.
+      <div class="ex">사례 · B1 MDF 접지 <b>11.4Ω</b> (기준 10Ω 이하) → 원인: 접지단자 접촉저항 상승 → 보수 후 차기 점검 재측정</div>
+    </div>
+    <p class="note" style="margin-top:auto">화면·사례 수치는 구성 소개용 예시이며 특정 사업장의 성과로 인용하지 않습니다.</p>
+  </div>
+
+  <!-- 03 -->
+  <div class="panel">
+    <div class="kick">03 맞춤 서비스 구성 · 이력 · 2D·3D 확장</div>
+    <h2>필요에 맞춰 선택하는 <em>3단계 맞춤 구성</em>과 확장 옵션</h2>
+    <div class="tier">
+      <div class="card"><div class="hd"><b>기본 Essential</b><span>법정 의무 이행 우선 건물</span></div><p>법정 4항목 — 반기·연 1회 점검, 기록·결과서 작성, 선임·신고 지원</p></div>
+      <div class="card"><div class="hd"><b>표준 Standard</b><span>내부 보고·예산 근거 필요</span></div><p>기본 포함 + <b>결과 대시보드 리뷰 · 종합평가보고서 · 노후도 평가</b></p></div>
+      <div class="card"><div class="hd"><b>프리미엄 Premium</b><span>도면 미보유·현황 불일치</span></div><p>표준 포함 + <b>2D 도면 · 설비대장(엑셀 호환) · 이력 관리</b></p></div>
+    </div>
+
+    <div class="card ext">
+      <div class="sec-t" style="margin-bottom:0"><h3>2D 도면 → 3D 디지털 트윈</h3><span class="tag t-or">확장 옵션 · 별도 협의</span></div>
+      <div class="im"><img src="a/plan2d.jpg" alt=""><img src="a/twin3d.jpg" alt=""></div>
+      <p>도면 없는 건물도 설비를 제자리에 배치해 <b>현황표와 실제 설비의 일치 여부(미등록·철거·이설)</b>를 대조하고, 3D 층별 히트맵 위에 측정값·조치 위치를 표시합니다.</p>
+    </div>
+
+    <div class="card hist">
+      <div class="sec-t" style="margin-bottom:0"><h3>담당자가 바뀌어도 이어지는 이력</h3><span>조치 전·후 같은 자리 재측정</span></div>
+      <div class="ba">
+        <div class="bf">조치 전 · 통신랙 본딩<b>14.8Ω 부적합</b></div>
+        <div class="ar">➜</div>
+        <div class="af">단자 재체결 후<b>3.2Ω 적합</b></div>
+      </div>
+      <p style="font-size:7.68pt;color:var(--sub);line-height:1.38">미조치·주의 항목은 차기 점검 앱에 자동 연동되고, 누적 데이터로 <b style="color:var(--nv)">내구연수 기반 노후도 등급</b>을 매겨 차년도 보수·예산 근거를 드립니다.</p>
+      <div class="grade">
+        <div class="g-s"><b>S</b>현행 유지</div>
+        <div class="g-a"><b>A</b>장기 교체 검토</div>
+        <div class="g-b"><b>B</b>중기 예산 반영</div>
+        <div class="g-c"><b>C</b>단기 우선 개선</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="sec-t"><h3>숫자로 약속하는 서비스 품질</h3><span>앱 자동검증 → 교차검토 → 최종 검사</span></div>
+      <div class="kpi">
+        <div><b>100%</b><span>선임·신고<br>기한 준수</span></div>
+        <div><b>100%</b><span>계약 범위<br>점검 이행</span></div>
+        <div><b>0건</b><span>법정 산출물<br>누락</span></div>
+        <div><b>0%</b><span>측정값·사진<br>누락</span></div>
+        <div><b>5년</b><span>점검 이력<br>보관 지원</span></div>
+      </div>
+    </div>
+
+    <div class="hidden">
+      <b class="h">법정 점검 아래, 놓치기 쉬운 숨은 가치까지</b>
+      선임·신고 서류 준비 · 점검·측정 직접 수행 · 결과 함께 검토 · 5년 기록 보관 · 특급기술자 현장 지원 · ISO 45001 무재해 원칙 · 이상 상황 10분 내 보고 · 산재·영업배상보험 가입
+    </div>
+    <p class="note" style="margin-top:auto">※ 포함 범위는 현장 설비 조사 뒤 계약 범위로 확정하며, 가격은 현장 조사 후 견적으로 안내드립니다. 사례 수치는 예시입니다.</p>
+  </div>
+</section>
+
+</body>
+</html>

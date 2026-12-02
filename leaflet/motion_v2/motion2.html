@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>kt MOS 북부 리플렛 모션 v2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+body{font-family:"Pretendard",sans-serif;letter-spacing:-0.02em;word-break:keep-all}
+#gl{position:absolute;left:0;top:0;width:1920px;height:1080px}
+#stage{position:absolute;inset:0;overflow:hidden}
+.layer{position:absolute;inset:0;opacity:0}
+svg{position:absolute;left:0;top:0}
+.ach{font-size:24px;font-weight:700;padding:9px 20px;border-radius:30px;background:rgba(255,255,255,.7);color:#8A919C}
+/* paper card explain */
+.card{position:absolute;left:90px;top:118px;width:1740px;height:872px;background:#FBF7F0;border-radius:8px;box-shadow:0 40px 90px rgba(70,45,20,.28),0 2px 0 rgba(255,255,255,.6) inset;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;background:url(a/grain.png);opacity:.35;pointer-events:none;mix-blend-mode:multiply}
+.win{position:absolute;left:44px;top:44px;width:800px;height:784px;border-radius:6px;overflow:hidden;background:#EDE5D9}
+.win img{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 10px 40px rgba(60,40,20,.25)}
+.hl{position:absolute;border:5px solid #E8632B;border-radius:12px}
+.cap{position:absolute;left:910px;top:120px;width:780px}
+.cap .k{font-size:28px;font-weight:700;color:#E8632B;display:flex;align-items:center;gap:14px;letter-spacing:.02em}
+.cap .k::before{content:"";width:52px;height:6px;border-radius:3px;background:#E8632B}
+.cap h2{font-size:68px;line-height:1.2;font-weight:800;color:#1C2636;margin:26px 0 40px;letter-spacing:-0.045em}
+.cap h2 em{font-style:normal;color:#E8632B}
+.cap li{list-style:none;font-size:34px;font-weight:600;color:#3A4252;line-height:1.35;margin-bottom:22px;padding-left:34px;position:relative}
+.cap li::before{content:"";position:absolute;left:0;top:16px;width:13px;height:13px;border-radius:50%;background:#E8632B}
+.cap li b{color:#1C2636;font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:34px}
+.stats div{background:#fff;border-radius:16px;padding:20px 8px;text-align:center;box-shadow:0 8px 24px rgba(60,40,20,.08);border-top:7px solid #E8632B}
+.stats b{display:block;font-size:56px;font-weight:800;color:#1C2636;line-height:1.05}
+.stats span{font-size:23px;color:#5B6472;font-weight:600}
+.cnum{position:absolute;right:56px;top:46px;font-size:24px;font-weight:700;color:#8A919C;letter-spacing:.08em}
+.hdr{position:absolute;left:0;right:0;top:0;height:86px;display:flex;align-items:center;justify-content:space-between;padding:0 70px;z-index:40}
+.hdr img{height:40px}
+.hdr nav{display:flex;gap:40px;font-size:20px;font-weight:700;color:#3A4252;letter-spacing:.06em}
+.hdr .btn{background:#1C2636;color:#fff;font-size:19px;font-weight:700;padding:12px 22px;border-radius:6px}
+.big{position:absolute;font-weight:800}
+.pcard{position:absolute;background:#FBF7F0;border-radius:6px;box-shadow:0 24px 60px rgba(70,45,20,.22);padding:26px 30px}
+#bar{position:absolute;left:0;bottom:0;height:6px;background:#E8632B;z-index:50}
+</style></head>
+<body><canvas id="gl" width="1920" height="1080"></canvas><div id="stage"></div>
+<script>
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eo=x=>1-Math.pow(1-x,3);
+const eob=x=>{const c1=1.5,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const lerp=(a,b,x)=>a+(b-a)*x;
+const win=(t,a,b,fi=.5,fo=.5)=>Math.min(seg(t,a,a+fi),1-seg(t,b-fo,b));
+const $=(h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
+const NS='http://www.w3.org/2000/svg';
+const stage=document.getElementById('stage');
+function layer(id,bg){const l=document.createElement('div');l.className='layer';l.id=id;if(bg)l.style.background=bg;stage.appendChild(l);return l}
+function vis(el,o){el.style.opacity=o;el.style.visibility=o<=0.001?'hidden':'visible'}
+const R={"p0":{".law":[24.2,116.6,325.8,150],".duty":[24.2,302.7,325.8,73.3],".fine":[24.2,388.8,325.8,108.2]},"p3":{".nums":[24.2,110.5,325.8,57.8],".pics":[24.2,178.2,325.8,105.8],".steps":[24.2,293.8,325.8,241.1],".kick14":[24.2,574.5,325.8,98.1]},"p4":{".chain":[24.2,110.5,325.8,69.9],".std":[24.2,213.5,325.8,103.7],".dash":[24.2,356,325.8,118.5],".axis":[24.2,584.2,325.8,54.3]},"p5":{".tier":[24.2,108.3,325.8,138.9],".ext":[24.2,255.8,325.8,148.3],".hist":[24.2,412.8,325.8,145.9],".kpi":[24.2,590.7,325.8,50.2]}};
+const PW=374.17,PH=793.69;
+const uni=(a,b)=>{const x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]);return [x,y,Math.max(a[0]+a[2],b[0]+b[2])-x,Math.max(a[1]+a[3],b[1]+b[3])-y]};
+</script>
+<script src="sceneA.js"></script>
+<script>
+/* ===== header (website-like, as in reference) ===== */
+const HDR=$(`<div class="hdr"><img src="a/logo.png"><nav><span>법령</span><span>점검</span><span>시스템</span><span>회사소개</span></nav><span class="btn">상담 · 실사 신청 →</span></div>`);stage.appendChild(HDR);
+
+/* ===== intro texts ===== */
+const IN=layer('IN');
+IN.innerHTML=`<div id="in1" style="position:absolute;left:50%;top:860px;transform:translateX(-50%);text-align:center;background:rgba(251,247,240,.94);padding:22px 48px;border-radius:8px;box-shadow:0 20px 50px rgba(70,45,20,.2);margin-left:-420px;width:840px"><div style="font-size:26px;font-weight:700;color:#E8632B;letter-spacing:.1em">kt MOS 북부 · 기술 제안 리플렛</div><div style="font-size:44px;font-weight:800;color:#1C2636;margin-top:8px">한 장의 리플렛에 담은 점검의 모든 것</div></div>
+<div id="in2" style="position:absolute;left:120px;top:150px"><div style="font-size:84px;font-weight:300;color:#1C2636;line-height:1.12;letter-spacing:-0.04em">모든 점검은</div><div style="font-size:84px;font-weight:800;color:#1C2636;line-height:1.12;letter-spacing:-0.04em">한 장에서 <span style="color:#E8632B">시작합니다.</span></div></div>`;
+const in1=IN.querySelector('#in1'),in2=IN.querySelector('#in2');
+/* ===== hero ===== */
+const HE=layer('HE');
+HE.innerHTML=`<div id="h1" style="position:absolute;left:110px;top:150px"><div class="hl1" style="font-size:92px;font-weight:300;color:#1C2636;line-height:1.1;letter-spacing:-0.045em">점검을 넘어,</div><div class="hl1" style="font-size:92px;font-weight:800;color:#1C2636;line-height:1.1;letter-spacing:-0.045em">건물의 가치를 <span style="color:#E8632B">관리하다.</span></div></div>
+<div id="h2" class="pcard" style="left:110px;top:760px;width:640px"><div style="font-size:18px;font-weight:700;color:#E8632B;letter-spacing:.12em">● 정보통신설비 유지관리 · 성능점검</div><div style="font-size:23px;color:#3A4252;line-height:1.55;margin-top:10px;font-weight:500">kt MOS 북부는 법정 점검부터 데이터 분석, 2D·3D 디지털 트윈까지 한 번에 책임지는 정보통신 전문기업입니다.</div>
+<div style="display:flex;gap:12px;margin-top:16px"><span style="background:#1C2636;color:#fff;font-size:18px;font-weight:700;padding:10px 18px;border-radius:6px">과태료 ZERO</span><span style="background:#1C2636;color:#fff;font-size:18px;font-weight:700;padding:10px 18px;border-radius:6px">선임 공백 ZERO</span><span style="background:#1C2636;color:#fff;font-size:18px;font-weight:700;padding:10px 18px;border-radius:6px">이력 단절 ZERO</span></div></div>
+<div id="h3" class="pcard" style="right:90px;top:800px;width:400px;font-size:20px;color:#3A4252;line-height:1.9;font-weight:600">
+<div style="display:flex;justify-content:space-between"><span>점검 설비</span><b style="color:#1C2636">34종</b></div><div style="display:flex;justify-content:space-between"><span>표준 항목</span><b style="color:#1C2636">875 + 예방 58</b></div><div style="display:flex;justify-content:space-between"><span>계측장비</span><b style="color:#1C2636">12종 직접 보유</b></div><div style="display:flex;justify-content:space-between"><span>기록 보존</span><b style="color:#E8632B">5년</b></div></div>`;
+const hl1=[...HE.querySelectorAll('.hl1')],h2=HE.querySelector('#h2'),h3=HE.querySelector('#h3');
+
+/* ===== explain cards ===== */
+function makeCard(id,num,keys){
+ const L=layer(id);
+ L.innerHTML=`<div class="card"><div class="cnum">${num}</div><div class="win"><img style="width:${PW}px;height:${PH}px"><div class="hl"></div></div></div>`;
+ const card=L.querySelector('.card');
+ keys.forEach(k=>{const c=$(`<div class="cap"><div class="k">${k.k}</div><h2>${k.h}</h2>${k.stats?'<div class="stats">'+k.stats.map(s=>`<div><b data-n="${s[0]}" data-p="${s[1]||''}" data-s="${s[2]}">0</b><span>${s[3]}</span></div>`).join('')+'</div>':''}<ul>${k.b.map(b=>`<li>${b}</li>`).join('')}</ul></div>`);card.appendChild(c);k.el=c;k.lis=[...c.querySelectorAll('li')];k.nums=[...c.querySelectorAll('b[data-n]')]});
+ return {L,card,img:L.querySelector('.win img'),hl:L.querySelector('.hl'),keys};
+}
+function renderCard(E,t,t0,t1){
+ const inn=eo(seg(t,t0,t0+0.7)),out=eio(seg(t,t1-0.55,t1));
+ vis(E.L,t>=t0&&t<=t1?1:0);if(t<t0||t>t1)return;
+ E.card.style.transform=`translateY(${(1-inn)*900}px) rotate(${(1-inn)*-4}deg) scale(${1-out*.72})`;
+ E.card.style.opacity=1-seg(t,t1-0.25,t1);
+ const K=E.keys;let i=0;for(let j=0;j<K.length;j++)if(t>=K[j].t)i=j;
+ const k=K[i],pk=K[Math.max(0,i-1)];
+ const swap=i>0&&pk.img!==k.img;
+ const m=eio(seg(t,k.t,k.t+0.9));
+ const from=swap?k.r:pk.r;const r=(i==0?k.r:from).map((v,q)=>lerp(v,k.r[q],i==0?1:m));
+ E.img.src='a/'+k.img+'.png';
+ E.img.style.opacity=swap?seg(t,k.t,k.t+.35):1;
+ const W=800,H=784,pad=44;let s=Math.min((W-2*pad)/r[2],(H-2*pad)/r[3]);s=Math.min(s,2.9)*(1+0.015*Math.sin(t*.6));
+ const tx=W/2-(r[0]+r[2]/2)*s,ty=H/2-(r[1]+r[3]/2)*s;
+ E.img.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
+ Object.assign(E.hl.style,{left:(tx+(k.r[0]-4)*s)+'px',top:(ty+(k.r[1]-4)*s)+'px',width:((k.r[2]+8)*s)+'px',height:((k.r[3]+8)*s)+'px'});
+ E.hl.style.opacity=seg(t,k.t+0.8,k.t+1.1)*(0.75+0.25*Math.sin(t*4));
+ K.forEach((kk,j)=>{const end=j<K.length-1?K[j+1].t:t1;const a=eo(seg(t,kk.t+(j?0.25:0.5),kk.t+(j?0.9:1.1)));const o=Math.min(a,1-seg(t,end-0.3,end));
+  kk.el.style.opacity=o;kk.el.style.transform=`translateY(${(1-a)*40}px)`;
+  kk.lis.forEach((li,q)=>{const x=eo(seg(t,kk.t+0.6+q*0.2,kk.t+1.1+q*0.2));li.style.opacity=x;li.style.transform=`translateX(${(1-x)*30}px)`});
+  kk.nums.forEach((nb,q)=>{const x=eo(seg(t,kk.t+0.5+q*.1,kk.t+1.9+q*.1));nb.textContent=nb.dataset.p+Math.round(+nb.dataset.n*x)+nb.dataset.s});});
+}
+const EX1=makeCard('EX1','01 / 왜 지금인가',[
+ {t:11.6,img:'p0',r:R.p0['.law'],k:'의무화 일정',h:'연면적별로<br><em>단계 적용</em> 중입니다',b:['<b>3만㎡ 이상</b> — 2026.7.19부터 과태료 부과 중','<b>1만~3만㎡</b> — 2027.1.18 계도기간 종료','<b>5천~1만㎡</b> — 2027.7.19 적용']},
+ {t:14.0,img:'p0',r:R.p0['.duty'],k:'관리주체 4대 법정 의무',h:'반기·연간 점검과<br><em>5년 기록</em>까지',b:['<b>반기 1회</b> 유지보수·관리점검','<b>연 1회</b> 정밀 성능점검','<b>5년</b> 기록 보존 · <b>30일</b> 내 선임 신고']},
+ {t:16.1,img:'p0',r:R.p0['.fine'],k:'미이행 시',h:'최대 <em>300만원</em><br>과태료가 부과됩니다',b:['관리자 미선임·기록 미작성 — 300만원 이하','점검기록 미보존 — 150만원','요청 시 미제출·미신고 — 100만원']}]);
+const EX2=makeCard('EX2','02 / 한눈에 보는 서비스',[
+ {t:26.2,img:'p3',r:R.p3['.nums'],k:'점검 범위와 역량',h:'34종 설비를<br><em>875개 항목</em>으로',stats:[[34,'','종','설비'],[875,'','','표준 항목'],[58,'+','','예방 항목'],[12,'','종','계측장비']],b:['유지보수 508 + 성능점검 367 항목','발열·소음 등 자체 예방점검 58항목']},
+ {t:29.3,img:'p3',r:uni(R.p3['.steps'],R.p3['.pics']),k:'5단계 순환 관리',h:'현장조사부터 이력까지<br><em>5단계 순환</em>',b:['① 현장조사 → ② 점검·측정 → ③ 데이터 분석','④ 고객 리뷰 → ⑤ 결과물·지속 관리','다음 반기에 <b>같은 자리를 다시 측정</b>']}]);
+const EX3=makeCard('EX3','04 / 판정 기준 · 맞춤 구성',[
+ {t:48.1,img:'p4',r:uni(R.p4['.chain'],R.p4['.std']),k:'숫자로 판정',h:'‘적합’ 한 줄 뒤에<br><em>여섯 가지 근거</em>',b:['설비 → 부위 → 장비 → <b>기준값</b> → 판정 → 기록','접지 <b>10Ω 이하</b> · 발열 <b>ΔT 20℃ 이내</b>','광 수신 <b>−10~−3dBm</b> · 방송 <b>57~80dBμV</b>']},
+ {t:50.3,img:'p5',r:R.p5['.tier'],k:'맞춤 서비스 구성',h:'필요에 맞춘<br><em>3단계 구성</em>',b:['<b>기본</b> — 법정 의무 이행','<b>표준</b> — 대시보드 리뷰·종합평가보고서','<b>프리미엄</b> — 2D 도면·설비대장·이력']},
+ {t:52.4,img:'p5',r:uni(R.p5['.hist'],R.p5['.kpi']),k:'이력 · 품질',h:'이력은 이어지고,<br>품질은 <em>숫자</em>로',b:['조치 전 <b>14.8Ω</b> → 조치 후 <b>3.2Ω</b> (예시)','노후도 S·A·B·C 등급으로 예산 근거','선임·신고 기한 준수 <b>100%</b>']}]);
+
+/* ===== boat overlay ===== */
+const BO=layer('BO');
+BO.innerHTML=`<div id="bT" style="position:absolute;left:0;right:0;top:96px;text-align:center;color:#fff"><div style="font-size:26px;font-weight:700;color:#FFB48A;letter-spacing:.1em">착수 14일 로드맵</div><div style="font-size:64px;font-weight:800;margin-top:6px;text-shadow:0 4px 30px rgba(0,0,0,.3)">선임 공백 없이, 첫날부터 출항합니다</div></div>`;
+const BL=[['D-7 ~ D-1','서류 준비'],['개시 당일','선임 · 신고'],['7일 이내','기존 기록 대조'],['14일 이내','계획서 제출']].map(b=>{const e=$(`<div style="position:absolute;width:250px;margin-left:-125px;text-align:center;background:rgba(251,247,240,.96);border-radius:8px;padding:14px 10px;box-shadow:0 14px 30px rgba(0,0,0,.25)"><div style="font-size:25px;font-weight:800;color:#E8632B">${b[0]}</div><div style="font-size:27px;font-weight:800;color:#1C2636">${b[1]}</div></div>`);BO.appendChild(e);return e});
+/* ===== plane overlay ===== */
+const PO=layer('PO');
+PO.innerHTML=`<div id="pT" style="position:absolute;left:110px;top:150px"><div style="font-size:26px;font-weight:700;color:#E8632B;letter-spacing:.1em">자체 개발 점검 시스템</div><div style="font-size:72px;font-weight:800;color:#1C2636;line-height:1.18;margin-top:10px">현장의 기록이<br><span style="color:#E8632B">데이터</span>가 되어 날아갑니다</div><div style="font-size:28px;color:#3A4252;margin-top:22px;font-weight:600">모바일 앱 즉시 등록 · 875개 기준값 자동 판정 · 결과서 원스톱 생성</div></div>`;
+
+/* ===== company intro (kinetic, navy) ===== */
+const CO=layer('CO','radial-gradient(ellipse at 70% 50%,#1D2B45 0%,#111A2B 65%,#0B1220 100%)');
+CO.innerHTML=`<svg width="1920" height="1080"><defs><pattern id="cg" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#24344F" stroke-width="1"/></pattern></defs><rect width="1920" height="1080" fill="url(#cg)" opacity=".6"/><g id="net"></g><g id="grid4" stroke="#3B4D6B" stroke-width="2"></g></svg>
+<div id="c1" style="position:absolute;left:120px;top:96px;overflow:hidden"><div style="font-size:24px;font-weight:700;color:#FF9C66;letter-spacing:.3em">COMPANY</div></div>
+<div id="c2" style="position:absolute;left:116px;top:136px;overflow:hidden;height:130px"><div style="font-size:112px;font-weight:800;color:#fff;letter-spacing:-0.05em;line-height:1.1">kt MOS 북부</div></div>
+<div id="c3" style="position:absolute;left:120px;top:272px;font-size:30px;color:#AEB7C4;font-weight:600">KT그룹 정보통신 전문기업 · 2003년 설립 · 100% 직접 수행</div>
+<div id="cline" style="position:absolute;left:120px;top:330px;height:5px;background:#E8632B;width:0"></div>
+<div id="nums"></div><div id="certs" style="position:absolute;left:120px;top:930px;display:flex;gap:14px;perspective:800px"></div>
+<div id="hubT" style="position:absolute;left:1380px;top:560px;width:220px;margin-left:-110px;text-align:center;color:#fff;font-weight:800;font-size:30px;line-height:1.1">kt MOS<br><span style="font-size:22px;color:#FF9C66">50개 사업장</span></div>`;
+const NUMS=[['796','명','기술인력','전 직원의 80%'],['195','명','특급 기술자','인정교육 이수'],['50','개','유지관리 사업장','2025.07 첫 계약'],['23','년','업력','2003년 설립']];
+const numBox=CO.querySelector('#nums');
+NUMS.forEach((n,i)=>{numBox.insertAdjacentHTML('beforeend',`<div class="cn" style="position:absolute;left:${120+(i%2)*400}px;top:${400+Math.floor(i/2)*250}px;width:380px;height:220px;overflow:hidden"><div class="cnI"><div style="font-size:112px;font-weight:800;color:#fff;line-height:1;letter-spacing:-0.04em"><span class="cv">0</span><span style="font-size:48px;color:#FF9C66;margin-left:6px">${n[1]}</span></div><div style="font-size:32px;font-weight:700;color:#E6EAF0;margin-top:14px">${n[2]}</div><div style="font-size:22px;color:#8D98AA;margin-top:4px">${n[3]}</div></div></div>`)});
+const cnEls=[...numBox.querySelectorAll('.cn')];
+const CERT=['정보통신공사업','ISO 45001','5G 기간통신','관제 특허','일자리 으뜸','BBB+ 신용'];
+const certBox=CO.querySelector('#certs');CERT.forEach((c,i)=>certBox.insertAdjacentHTML('beforeend',`<div style="font-size:22px;font-weight:700;color:${i==5?'#111A2B':'#fff'};background:${i==5?'#FF9C66':'rgba(255,255,255,.07)'};border:1px solid ${i==5?'#FF9C66':'#3B4D6B'};border-radius:10px;padding:14px 20px">${c}</div>`));
+const certEls=[...certBox.children];
+const SECT=[['업무시설',14,'#5B8DEF'],['KT그룹',11,'#E8632B'],['의료',8,'#2FBF8A'],['물류·호텔',8,'#A88BEB'],['공공',6,'#F2C14E'],['대학',3,'#7FD3E6']];
+const netG=CO.querySelector('#net');const NODES=[];
+{let k=0;let sd=5;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+ SECT.forEach(([name,n,col],si)=>{const a0=si/6*Math.PI*2-Math.PI/2;for(let j=0;j<n;j++){const a=a0+(j/(n)-.5)*0.95+(r()-.5)*.1;const rad=170+ (j%3)*65+r()*30;NODES.push({x:1380+Math.cos(a)*rad,y:600+Math.sin(a)*rad*.92,col,k:k++,si})}
+  const la=a0;netG.insertAdjacentHTML('beforeend',`<g class="lab" data-si="${si}"><text x="${1380+Math.cos(la)*420}" y="${600+Math.sin(la)*400+8}" font-size="26" font-weight="800" fill="${col}" text-anchor="middle">${name} ${n}</text></g>`)});}
+netG.insertAdjacentHTML('afterbegin',NODES.map(n=>`<line class="ln" x1="1380" y1="600" x2="${n.x}" y2="${n.y}" stroke="${n.col}" stroke-width="1.6" opacity="0"/>`).join(''));
+netG.insertAdjacentHTML('beforeend',NODES.map(n=>`<circle class="nd" cx="${n.x}" cy="${n.y}" r="0" fill="${n.col}"/>`).join('')+`<circle id="hub" cx="1380" cy="600" r="0" fill="#E8632B"/><circle id="hubR" cx="1380" cy="600" r="0" fill="none" stroke="#E8632B" stroke-width="3"/>`);
+const lnEls=[...netG.querySelectorAll('.ln')],ndEls=[...netG.querySelectorAll('.nd')],labEls=[...netG.querySelectorAll('.lab')];
+const grid4=CO.querySelector('#grid4');grid4.innerHTML=`<line id="gv" x1="500" y1="390" x2="500" y2="390"/><line id="gh" x1="120" y1="635" x2="120" y2="635"/>`;
+function renderCO(T){
+ const t=T-54.6;vis(CO,win(T,54.6,62.4,.45,.45));if(t<-.1||t>8)return;
+ const c1=eo(seg(t,.1,.6));CO.querySelector('#c1').firstChild.style.transform=`translateY(${(1-c1)*40}px)`;
+ const c2=eo(seg(t,.3,1.0));CO.querySelector('#c2').firstChild.style.transform=`translateY(${(1-c2)*130}px)`;
+ CO.querySelector('#c3').style.opacity=eo(seg(t,.8,1.4));
+ CO.querySelector('#cline').style.width=(eio(seg(t,.9,1.8))*720)+'px';
+ const gv=eio(seg(t,1.3,2.0)),gh=eio(seg(t,1.4,2.1));grid4.querySelector('#gv').setAttribute('y2',390+gv*470);grid4.querySelector('#gh').setAttribute('x2',120+gh*780);
+ cnEls.forEach((e,i)=>{const x=eo(seg(t,1.5+i*.22,2.2+i*.22));e.firstChild.style.transform=`translateY(${(1-x)*230}px)`;e.querySelector('.cv').textContent=Math.round(+NUMS[i][0]*eo(seg(t,1.6+i*.22,3.2+i*.22)))});
+ const hb=eob(seg(t,2.6,3.2));netG.querySelector('#hub').setAttribute('r',Math.max(0,88*hb));
+ const rr=seg(t,2.8,7.6);netG.querySelector('#hubR').setAttribute('r',90+((rr*3)%1)*220);netG.querySelector('#hubR').setAttribute('opacity',(1-((rr*3)%1))*.6*(rr>0));
+ CO.querySelector('#hubT').style.opacity=seg(t,3.0,3.4);
+ NODES.forEach((n,i)=>{const s=3.0+i*.045;const x=eob(seg(t,s,s+.35));ndEls[i].setAttribute('r',Math.max(0,9*x));lnEls[i].setAttribute('opacity',.55*seg(t,s,s+.3))});
+ labEls.forEach((l,i)=>{l.setAttribute('opacity',seg(t,3.4+i*.3,3.8+i*.3))});
+ certEls.forEach((c,i)=>{const x=eo(seg(t,4.8+i*.14,5.4+i*.14));c.style.opacity=x;c.style.transform=`rotateX(${(1-x)*90}deg)`});
+}
+/* ===== end ===== */
+const EN=layer('EN');
+EN.innerHTML=`<div id="e1" style="position:absolute;left:110px;top:150px"><div style="font-size:88px;font-weight:300;color:#1C2636;line-height:1.1;letter-spacing:-0.045em">점검을 넘어,</div><div style="font-size:88px;font-weight:800;color:#1C2636;line-height:1.1;letter-spacing:-0.045em">건물의 가치를 <span style="color:#E8632B">관리하다.</span></div></div>
+<div id="e2" class="pcard" style="left:110px;top:640px;width:1060px;padding:34px 40px;display:flex;justify-content:space-between;align-items:center">
+<div><div style="font-size:20px;font-weight:700;color:#E8632B;letter-spacing:.1em">● 상담 · 실사 신청</div><div style="font-size:78px;font-weight:800;color:#1C2636;letter-spacing:0;margin-top:4px">02-459-5755</div><div style="font-size:24px;color:#5B6472;margin-top:6px;font-weight:600">icfm@ktmos.com · 서울시 강남구 광평로 47길 28 KT 수서빌딩</div></div>
+<div style="display:flex;gap:18px;text-align:center;font-size:19px;font-weight:700;color:#1C2636"><div><img src="a/qr_home.png" style="width:120px;height:120px;display:block;margin-bottom:6px">홈페이지</div><div><img src="a/qr_blog.png" style="width:120px;height:120px;display:block;margin-bottom:6px">블로그</div></div></div>`;
+/* ===== master ===== */
+const bar=document.createElement('div');bar.id='bar';stage.appendChild(bar);
+const wipe=document.createElement('div');wipe.style.cssText='position:absolute;inset:0;background:#F4EEE5;z-index:45;pointer-events:none;opacity:0';stage.appendChild(wipe);
+const fade=document.createElement('div');fade.style.cssText='position:absolute;inset:0;background:#000;z-index:60;pointer-events:none';stage.appendChild(fade);
+const DUR=68.4;
+window.render=function(T){
+ window.gl3d.update(T);
+ // header shows on world scenes
+ HDR.style.opacity=(T>8.4&&T<18.4)||(T>62.6)?Math.min(seg(T,8.4,9.2),1):0;
+ vis(IN,1);in1.style.opacity=eo(seg(T,2.8,3.4))*(1-seg(T,5.2,5.6));in1.style.transform=`translateY(${(1-eo(seg(T,2.8,3.4)))*30}px)`;in1.style.left='50%';
+ in2.style.opacity=eo(seg(T,6.2,6.9))*(1-seg(T,8.0,8.4));in2.style.transform=`translateY(${(1-eo(seg(T,6.2,6.9)))*40}px)`;
+ vis(HE,T>8.2&&T<11.9?1:0);hl1.forEach((l,i)=>{const x=eo(seg(T,8.5+i*.2,9.2+i*.2));l.style.opacity=x*(1-seg(T,11.3,11.7));l.style.transform=`translateY(${(1-x)*40}px)`});
+ [h2,h3].forEach((e,i)=>{const x=eo(seg(T,9.3+i*.3,10+i*.3));e.style.opacity=x*(1-seg(T,11.3,11.7));e.style.transform=`translateY(${(1-x)*60}px)`});
+ renderCard(EX1,T,11.6,18.75);renderCard(EX2,T,26.2,32.75);renderCard(EX3,T,48.1,54.75);
+ // boat overlay
+ vis(BO,T>18.6&&T<26.3?1:0);
+ if(T>18.6&&T<26.3){const bt=BO.querySelector('#bT');const a=eo(seg(T,20.8,21.6));bt.style.opacity=a*(1-seg(T,25.6,26.1));bt.style.transform=`translateY(${(1-a)*30}px)`;
+  const L=window.gl3d.labels||[];BL.forEach((e,i)=>{const p=L[i];if(!p){e.style.opacity=0;return}e.style.left=p[0]+'px';e.style.top=(p[1]-95)+'px';const o=eob(p[3]);e.style.opacity=seg(p[3],0,.3)*(1-seg(T,25.6,26.1));e.style.transform=`translateY(${(1-o)*30}px) scale(${.8+.2*o})`})}
+ vis(PO,T>32.6&&T<38.8?1:0);{const a=eo(seg(T,34.8,35.6));const p=PO.querySelector('#pT');p.style.opacity=a*(1-seg(T,38.1,38.6));p.style.transform=`translateY(${(1-a)*30}px)`}
+ renderA(T-38.6);
+ renderCO(T);
+ vis(EN,T>62.2?1:0);['#e1','#e2'].forEach((s,i)=>{const e=EN.querySelector(s);const x=eo(seg(T,62.9+i*.4,63.7+i*.4));e.style.opacity=x;e.style.transform=`translateY(${(1-x)*50}px)`});
+ // wipes between GL scenes
+ const wp=Math.max(1-Math.abs(T-18.6)/.35,1-Math.abs(T-26.25)/.35,1-Math.abs(T-32.6)/.35,1-Math.abs(T-38.7)/.35,0);
+ wipe.style.opacity=cl(wp*1.2);
+ bar.style.width=(T/DUR*100)+'%';
+ fade.style.opacity=Math.max(1-seg(T,0,0.5),seg(T,DUR-1.0,DUR));
+};
+</script>
+<script type="module">
+import './world.js';
+const w=setInterval(()=>{if(window.gl3d&&window.gl3d.ready){clearInterval(w);window.render(0);window.READY=true}},50);
+</script>
+</body></html>

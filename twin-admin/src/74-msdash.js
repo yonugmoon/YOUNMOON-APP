@@ -50,7 +50,7 @@
   function signature() {
     try { var r = TX.data && TX.data.raw && TX.data.raw(); if (!r || !r.rows) return ''; var n = 0; r.rows.forEach(function (x) { n += String(x.판정 || '').length + String(x.측정값 || '').length; }); return r.rows.length + ':' + n; } catch (e) { return ''; }
   }
-  function setOn(v) { on = v; sync(true); }
+  function setOn(v) { on = v; document.documentElement.classList.toggle('tx-msx-off', !v); sync(true); }
   /* 「측정 엑셀 등록」을 상단 줄(「풀스크린 관제」 옆)으로: 대리 버튼이 ADMIN 원래 버튼(숨김)을 그대로 눌러 같은 동작 */
   var upBtn = null;
   function placeUpload() {

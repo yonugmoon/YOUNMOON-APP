@@ -7215,6 +7215,11 @@ html:not(.tx-pg-compact) .tx-top-acts, html:not(.tx-pg-compact) .tx-top-met { di
 .tx-top-btn.tx-top-pri:hover { background: #2f52c4; }
 /* 좌측 메뉴: 「건물 탐색」 트리 · 「PC 저장형 HTML」 안내 숨김 */
 aside.sidebar > .tree-title, aside.sidebar > .tree, aside.sidebar > .sidebar-bottom { display: none !important; }
+/* 처음 실행 때 예전 대시보드(KPI·그래프)가 잠깐 보였다가 바뀌는 현상 방지: 새 대시보드가 붙기 전에도 예전 블록은 숨김 */
+html:not(.tx-msx-off) section.measurement-workspace:not(.mini-view):not(.tx-msx-on) > .ms-kpis,
+html:not(.tx-msx-off) section.measurement-workspace:not(.mini-view):not(.tx-msx-on) > .ms-charts,
+html:not(.tx-msx-off) section.measurement-workspace:not(.mini-view):not(.tx-msx-on):has(> .ms-kpis) > .ms-filters,
+html:not(.tx-msx-off) section.measurement-workspace:not(.mini-view):not(.tx-msx-on):has(> .ms-kpis) > .ms-source { visibility: hidden !important; }
 
 /* ---- 76-roomedit.css ---- */
 /* 76-roomedit — 2D 도면 실 크기 조절 */
@@ -17106,7 +17111,7 @@ aside.sidebar > .tree-title, aside.sidebar > .tree, aside.sidebar > .sidebar-bot
       return Promise.all(ul.map(function (r) { var o = Object.assign({}, r); delete o.img; return blobToData(r.blob || r.data || null).then(function (d) { if (d) o._data = d; delete o.blob; return o; }); }));
     }).then(function (ul) {
       var data = { _twinxBackup: 1, at: new Date().toISOString(), reason: reason || '', admin: t, local: loc, underlay: ul };
-      if (/ 전$/.test(reason || '') && !/삭제|초기화/.test(reason || '')) { keepAuto(data); return data; } // 저장 직전 자동 백업: 파일 창 없이 브라우저에 최근 5개 보관
+      if (!/수동 백업|단독 운영판 백업/.test(reason || '')) { keepAuto(data); return data; } // 자동 백업(저장·삭제·초기화 직전): 파일 저장 창 없이 브라우저에 최근 5개 보관 · 파일은 「백업 저장」을 누를 때만
       U.download(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'TwinX_백업_' + stamp() + '.json');
       return data;
     });
@@ -18066,7 +18071,7 @@ aside.sidebar > .tree-title, aside.sidebar > .tree, aside.sidebar > .sidebar-bot
   function signature() {
     try { var r = TX.data && TX.data.raw && TX.data.raw(); if (!r || !r.rows) return ''; var n = 0; r.rows.forEach(function (x) { n += String(x.판정 || '').length + String(x.측정값 || '').length; }); return r.rows.length + ':' + n; } catch (e) { return ''; }
   }
-  function setOn(v) { on = v; sync(true); }
+  function setOn(v) { on = v; document.documentElement.classList.toggle('tx-msx-off', !v); sync(true); }
   /* 「측정 엑셀 등록」을 상단 줄(「풀스크린 관제」 옆)으로: 대리 버튼이 ADMIN 원래 버튼(숨김)을 그대로 눌러 같은 동작 */
   var upBtn = null;
   function placeUpload() {
@@ -19164,7 +19169,7 @@ aside.sidebar > .tree-title, aside.sidebar > .tree, aside.sidebar > .sidebar-bot
     if (!txt && opt && opt.maps && mapsChanged(t, o)) txt = '도면매핑 ' + o.maps.length + '개 층의 도면 파일·크기 초기화';
     var ul = opt && opt.drawings && TX.underlay ? TX.underlay.list().length : 0;
     if (!txt && !ul) { toast('삭제할 자료가 없습니다', 'info'); return; }
-    if (!confirm(label + (opt && opt.note ? '\n' + opt.note : '') + '\n\n삭제 대상: ' + (txt || '없음') + (ul ? (txt ? ' · ' : '') + '트윈 도면 이미지 ' + ul + '장' : '') + '\n\n실행 전에 복원용 백업 파일을 내려받습니다. 진행할까요?')) return;
+    if (!confirm(label + (opt && opt.note ? '\n' + opt.note : '') + '\n\n삭제 대상: ' + (txt || '없음') + (ul ? (txt ? ' · ' : '') + '트윈 도면 이미지 ' + ul + '장' : '') + '\n\n실행 전 복원용 백업을 이 브라우저에 보관합니다. 진행할까요?')) return;
     var dropImgs = function () { if (ul && TX.underlay && TX.underlay.clearAll) TX.underlay.clearAll(); };
     if (!txt) { dropImgs(); toast('트윈 도면 이미지 ' + ul + '장을 삭제했습니다', 'success'); return; }
     var go = function () { S.push(o, label + ' 중…', { autoApply: true, noPend: true, onDone: function (ok, err) { if (ok) { dropImgs(); if (opt && opt.clear && TX.tools && TX.tools.clearPending) TX.tools.clearPending(opt.clear); toast(label + ' 완료 · ' + txt + (ul ? ' · 도면 이미지 ' + ul + '장' : ''), 'success'); } else toast(label + ' 실패: ' + (err || '반영 오류'), 'error'); } }); };

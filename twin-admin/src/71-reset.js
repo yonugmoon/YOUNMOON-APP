@@ -223,7 +223,7 @@
       return Promise.all(ul.map(function (r) { var o = Object.assign({}, r); delete o.img; return blobToData(r.blob || r.data || null).then(function (d) { if (d) o._data = d; delete o.blob; return o; }); }));
     }).then(function (ul) {
       var data = { _twinxBackup: 1, at: new Date().toISOString(), reason: reason || '', admin: t, local: loc, underlay: ul };
-      if (/ 전$/.test(reason || '') && !/삭제|초기화/.test(reason || '')) { keepAuto(data); return data; } // 저장 직전 자동 백업: 파일 창 없이 브라우저에 최근 5개 보관
+      if (!/수동 백업|단독 운영판 백업/.test(reason || '')) { keepAuto(data); return data; } // 자동 백업(저장·삭제·초기화 직전): 파일 저장 창 없이 브라우저에 최근 5개 보관 · 파일은 「백업 저장」을 누를 때만
       U.download(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'TwinX_백업_' + stamp() + '.json');
       return data;
     });

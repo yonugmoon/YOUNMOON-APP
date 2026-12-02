@@ -225,6 +225,7 @@
         door: null, measures: [], raw: copy(r)
       };
       if (roomById[room.id]) return; // 실코드 중복 → 첫 행 사용
+      if ((room.w || 0) > 600000 || (room.h || 0) > 600000 || Math.abs(room.x || 0) > 2000000 || Math.abs(room.y || 0) > 2000000) { room.placeholder = true; room.invalid = true; roomById[room.id] = room; return; } // 예전 도면 배율 오류로 생긴 수백 m~km 크기 실은 도면에서 제외
       // 「실 미지정」 자리표시 실(71-reset): 층은 유지하되 도면에는 그리지 않음, 소속 설비는 미배치
       if (/미지정/.test(str(r.실유형)) || /-UNASSIGNED$/.test(room.id)) { room.placeholder = true; roomById[room.id] = room; if (!floorMap[code].placeholder) floorMap[code].placeholder = room.id; return; }
       roomById[room.id] = room; rooms.push(room); floorMap[code].rooms.push(room);

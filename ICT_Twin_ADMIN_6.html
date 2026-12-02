@@ -7849,6 +7849,7 @@ aside.sidebar > .tree-title, aside.sidebar > .tree, aside.sidebar > .sidebar-bot
         door: null, measures: [], raw: copy(r)
       };
       if (roomById[room.id]) return; // 실코드 중복 → 첫 행 사용
+      if ((room.w || 0) > 600000 || (room.h || 0) > 600000 || Math.abs(room.x || 0) > 2000000 || Math.abs(room.y || 0) > 2000000) { room.placeholder = true; room.invalid = true; roomById[room.id] = room; return; } // 예전 도면 배율 오류로 생긴 수백 m~km 크기 실은 도면에서 제외
       // 「실 미지정」 자리표시 실(71-reset): 층은 유지하되 도면에는 그리지 않음, 소속 설비는 미배치
       if (/미지정/.test(str(r.실유형)) || /-UNASSIGNED$/.test(room.id)) { room.placeholder = true; roomById[room.id] = room; if (!floorMap[code].placeholder) floorMap[code].placeholder = room.id; return; }
       roomById[room.id] = room; rooms.push(room); floorMap[code].rooms.push(room);
@@ -12955,6 +12956,7 @@ aside.sidebar > .tree-title, aside.sidebar > .tree, aside.sidebar > .sidebar-bot
     img.onload = function () { rec.img = img; TX.emit('underlay', { floor: rec.floor }); };
     img.src = rec.url;
     blobToDataURL(rec.blob).then(function (d) { rec.dataURL = d; });
+    if (rec.tf && rec.w && rec.tf.s * Math.max(rec.w, rec.h) > 600000) { rec.tf = { s: 40000 / Math.max(rec.w, rec.h), rot: 0, tx: 0, ty: 0 }; setTimeout(function () { dbPut(rec); }, 0); } // 예전 오류로 수 km 로 커진 도면 배율 자동 복구
     mem[rec.key] = rec;
     return rec;
   }
@@ -12967,7 +12969,7 @@ aside.sidebar > .tree-title, aside.sidebar > .tree, aside.sidebar > .sidebar-bot
       if (!f._b0 && f.bounds) f._b0 = Object.assign({}, f.bounds);
       var b = f._b0 ? Object.assign({}, f._b0) : f.bounds; if (!b) return;
       var r = mem[((f.building) || (m.site && m.site.name) || '') + '|' + f.code];
-      if (r && r.tf && r.show !== false) {
+      if (r && r.tf && r.show !== false && r.tf.s * Math.max(r.w, r.h) <= 600000) { // 600m 넘는 도면 배율(예전 오류로 저장된 값)은 층 범위에 넣지 않음
         var t = r.tf, c = Math.cos(t.rot || 0), s = Math.sin(t.rot || 0);
         [[0, 0], [r.w, 0], [0, r.h], [r.w, r.h]].forEach(function (p) { var x = t.tx + t.s * (c * p[0] - s * p[1]), y = t.ty + t.s * (s * p[0] + c * p[1]); b.x0 = Math.min(b.x0, x); b.y0 = Math.min(b.y0, y); b.x1 = Math.max(b.x1, x); b.y1 = Math.max(b.y1, y); });
       }
@@ -13001,7 +13003,8 @@ aside.sidebar > .tree-title, aside.sidebar > .tree, aside.sidebar > .sidebar-bot
     },
     fitToFloor: function (code) {
       var r = this.get(code), f = TX.floor(code); if (!r || !f || !f.bounds) return;
-      var b = f.bounds, s = Math.min((b.x1 - b.x0) / r.w, (b.y1 - b.y0) / r.h);
+      var b = f._b0 || f.bounds, s = Math.min((b.x1 - b.x0) / r.w, (b.y1 - b.y0) / r.h); // 도면 배경을 뺀 원래 층 범위 기준 (이전 도면 크기에 맞춰 계속 커지지 않게)
+      if (!(s > 0) || (b.x1 - b.x0) > 600000 || (b.y1 - b.y0) > 600000) { this.update(code, { tf: { s: 40000 / Math.max(r.w, r.h), rot: 0, tx: 0, ty: 0 } }); return; }
       this.update(code, { tf: { s: s, rot: 0, tx: b.x0 + ((b.x1 - b.x0) - r.w * s) / 2, ty: b.y0 + ((b.y1 - b.y0) - r.h * s) / 2 } });
     },
     load: function (code, file, opt) { return loadFile(code, file, opt); }
@@ -18401,7 +18404,7 @@ aside.sidebar > .tree-title, aside.sidebar > .tree, aside.sidebar > .sidebar-bot
   /** 층 도면 전체 → 실 후보 [{box(mm)}] (위→아래, 왼쪽→오른쪽 순) */
   function autoRooms(code) {
     var rec = TX.underlay && TX.underlay.get(code); if (!rec) return [];
-    return detectRooms(rec).map(function (b) { return boxWorld(rec, b); }).sort(function (a, b) { return Math.abs(a.y - b.y) > 1500 ? a.y - b.y : a.x - b.x; });
+    return detectRooms(rec).map(function (b) { return boxWorld(rec, b); }).filter(function (b) { return b.w <= 300000 && b.h <= 300000; }).sort(function (a, b) { return Math.abs(a.y - b.y) > 1500 ? a.y - b.y : a.x - b.x; });
   }
 
   TX.autoplan = { autoCrop: autoCrop, detectPins: detectPins, roomAt: roomAt, roomAtWorld: roomAtWorld, pinRooms: pinRooms, detectRooms: detectRooms, autoRooms: autoRooms, isClean: isClean, PINS: PINS };

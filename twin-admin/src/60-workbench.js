@@ -206,6 +206,7 @@
     img.onload = function () { rec.img = img; TX.emit('underlay', { floor: rec.floor }); };
     img.src = rec.url;
     blobToDataURL(rec.blob).then(function (d) { rec.dataURL = d; });
+    if (rec.tf && rec.w && rec.tf.s * Math.max(rec.w, rec.h) > 600000) { rec.tf = { s: 40000 / Math.max(rec.w, rec.h), rot: 0, tx: 0, ty: 0 }; setTimeout(function () { dbPut(rec); }, 0); } // 예전 오류로 수 km 로 커진 도면 배율 자동 복구
     mem[rec.key] = rec;
     return rec;
   }
@@ -218,7 +219,7 @@
       if (!f._b0 && f.bounds) f._b0 = Object.assign({}, f.bounds);
       var b = f._b0 ? Object.assign({}, f._b0) : f.bounds; if (!b) return;
       var r = mem[((f.building) || (m.site && m.site.name) || '') + '|' + f.code];
-      if (r && r.tf && r.show !== false) {
+      if (r && r.tf && r.show !== false && r.tf.s * Math.max(r.w, r.h) <= 600000) { // 600m 넘는 도면 배율(예전 오류로 저장된 값)은 층 범위에 넣지 않음
         var t = r.tf, c = Math.cos(t.rot || 0), s = Math.sin(t.rot || 0);
         [[0, 0], [r.w, 0], [0, r.h], [r.w, r.h]].forEach(function (p) { var x = t.tx + t.s * (c * p[0] - s * p[1]), y = t.ty + t.s * (s * p[0] + c * p[1]); b.x0 = Math.min(b.x0, x); b.y0 = Math.min(b.y0, y); b.x1 = Math.max(b.x1, x); b.y1 = Math.max(b.y1, y); });
       }
@@ -252,7 +253,8 @@
     },
     fitToFloor: function (code) {
       var r = this.get(code), f = TX.floor(code); if (!r || !f || !f.bounds) return;
-      var b = f.bounds, s = Math.min((b.x1 - b.x0) / r.w, (b.y1 - b.y0) / r.h);
+      var b = f._b0 || f.bounds, s = Math.min((b.x1 - b.x0) / r.w, (b.y1 - b.y0) / r.h); // 도면 배경을 뺀 원래 층 범위 기준 (이전 도면 크기에 맞춰 계속 커지지 않게)
+      if (!(s > 0) || (b.x1 - b.x0) > 600000 || (b.y1 - b.y0) > 600000) { this.update(code, { tf: { s: 40000 / Math.max(r.w, r.h), rot: 0, tx: 0, ty: 0 } }); return; }
       this.update(code, { tf: { s: s, rot: 0, tx: b.x0 + ((b.x1 - b.x0) - r.w * s) / 2, ty: b.y0 + ((b.y1 - b.y0) - r.h * s) / 2 } });
     },
     load: function (code, file, opt) { return loadFile(code, file, opt); }

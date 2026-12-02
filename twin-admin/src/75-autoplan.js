@@ -178,7 +178,7 @@
   /** 층 도면 전체 → 실 후보 [{box(mm)}] (위→아래, 왼쪽→오른쪽 순) */
   function autoRooms(code) {
     var rec = TX.underlay && TX.underlay.get(code); if (!rec) return [];
-    return detectRooms(rec).map(function (b) { return boxWorld(rec, b); }).sort(function (a, b) { return Math.abs(a.y - b.y) > 1500 ? a.y - b.y : a.x - b.x; });
+    return detectRooms(rec).map(function (b) { return boxWorld(rec, b); }).filter(function (b) { return b.w <= 300000 && b.h <= 300000; }).sort(function (a, b) { return Math.abs(a.y - b.y) > 1500 ? a.y - b.y : a.x - b.x; });
   }
 
   TX.autoplan = { autoCrop: autoCrop, detectPins: detectPins, roomAt: roomAt, roomAtWorld: roomAtWorld, pinRooms: pinRooms, detectRooms: detectRooms, autoRooms: autoRooms, isClean: isClean, PINS: PINS };

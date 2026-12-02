@@ -14948,8 +14948,8 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v224";
-  const APP_VER_NUM = 224;
+  const APP_VERSION = "v225";
+  const APP_VER_NUM = 225;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;
   const APP_EPOCH = Date.UTC(2026,0,1);
@@ -15021,7 +15021,11 @@ ${m.notes || "-"}`;
         <div style="font-weight:800;font-size:14px;margin-bottom:8px;">① 승인 요청</div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="color:#94A3B8;font-size:12.5px;width:58px;">기기 코드</span><b id="ap-dev" style="font-size:22px;letter-spacing:2px;font-family:ui-monospace,Menlo,monospace;color:#5EEAD4;">${appFmtDev(st.dev)}</b></div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><span style="color:#94A3B8;font-size:12.5px;width:58px;">이름</span><input id="ap-name" placeholder="이름 · 소속 (관리자 확인용)" style="flex:1;min-width:0;background:#0F172A;border:1px solid #475569;color:#fff;border-radius:9px;padding:9px;font-size:14px;"></div>
-        <button id="ap-req" style="${btn("#0D9488")}width:100%;">📤 승인 요청 보내기 (카톡·문자)</button>
+        <button id="ap-req" style="${btn("#0D9488")}width:100%;">📝 승인 요청 만들기</button>
+        <div id="ap-req-box" style="display:none;margin-top:10px;">
+          <div id="ap-req-text" style="white-space:pre-wrap;user-select:all;-webkit-user-select:all;background:#0F172A;border:1px dashed #475569;border-radius:9px;padding:10px;font-size:13px;line-height:1.55;"></div>
+          <div style="display:flex;gap:6px;margin-top:8px;"><button id="ap-copy" style="${btn("#2563EB")}flex:1;">📋 복사</button><button id="ap-share" style="${btn("#475569")}flex:1;">📤 다른 앱으로 보내기</button></div>
+        </div>
         <div id="ap-req-msg" style="color:#94A3B8;font-size:11.5px;margin-top:6px;line-height:1.5;"></div>
       </div>
       <div style="${box}">
@@ -15039,16 +15043,23 @@ ${m.notes || "-"}`;
     document.body.appendChild(ov);
     if(app && !closable) app.style.display="none";
     const nameIn=ov.querySelector("#ap-name"); nameIn.value=_ls.get("kt-device-name")||"";
-    ov.querySelector("#ap-req").onclick=async ()=>{
-      const nm=nameIn.value.trim(); if(!nm){ nameIn.focus(); ov.querySelector("#ap-req-msg").textContent="이름을 넣어 주세요 (관리자가 누구 요청인지 알 수 있게)."; return; }
+    const reqMsg=t=>{ ov.querySelector("#ap-req-msg").textContent=t; };
+    let reqText="";
+    ov.querySelector("#ap-req").onclick=()=>{
+      const nm=nameIn.value.trim(); if(!nm){ nameIn.focus(); reqMsg("이름을 넣어 주세요 (관리자가 누구 요청인지 알 수 있게)."); return; }
       _ls.set("kt-device-name", nm);
-      const text=`[점검앱 승인 요청]\n이름: ${nm}\n기기 코드: ${appFmtDev(st.dev)}\n앱: ${APP_VERSION}\n요청: ${st.reason==="ok"||st.reason==="expired"?"사용 기간 연장":"사용 승인"}`;
-      let done=false;
-      try{ if(navigator.share){ await navigator.share({text, title:"점검앱 승인 요청"}); done=true; } }catch(e){ if(e&&e.name==="AbortError") return; }
-      if(!done){ try{ await navigator.clipboard.writeText(text); done=true; ov.querySelector("#ap-req-msg").textContent="요청 내용을 복사했습니다 — 카톡·문자에 붙여 넣어 관리자에게 보내세요."; }catch(e){} }
-      if(!done){ window.prompt("아래 내용을 복사해 관리자에게 보내세요", text.replace(/\n/g," / ")); }
-      else if(navigator.share) ov.querySelector("#ap-req-msg").textContent="요청을 보냈으면, 관리자에게 받은 승인 코드를 ②에 붙여 넣으세요.";
+      reqText=`[점검앱 승인 요청]\n이름: ${nm}\n기기 코드: ${appFmtDev(st.dev)}\n앱: ${APP_VERSION}\n요청: ${st.reason==="ok"||st.reason==="expired"?"사용 기간 연장":"사용 승인"}`;
+      ov.querySelector("#ap-req-text").textContent=reqText; ov.querySelector("#ap-req-box").style.display="block";
+      ov.querySelector("#ap-share").style.display = navigator.share ? "" : "none";
+      reqMsg("[📋 복사]를 누른 뒤 카톡·문자 대화창에 붙여 넣어 관리자에게 보내세요. 휴대폰에서는 [📤 다른 앱으로 보내기]로 카톡을 바로 고를 수도 있습니다.");
     };
+    ov.querySelector("#ap-copy").onclick=async ()=>{
+      let ok=false; try{ await navigator.clipboard.writeText(reqText); ok=true; }catch(e){}
+      if(!ok){ try{ const ta=document.createElement("textarea"); ta.value=reqText; ta.style.cssText="position:fixed;opacity:0;"; document.body.appendChild(ta); ta.select(); ok=document.execCommand("copy"); ta.remove(); }catch(e){} }
+      if(ok) reqMsg("✅ 복사했습니다 — 카톡(PC·휴대폰)이나 문자 대화창에 붙여 넣기(Ctrl+V / 길게 눌러 붙여넣기) 해서 관리자에게 보내세요. 받은 승인 코드는 아래 ②에 넣으면 됩니다.");
+      else { const r=document.createRange(); r.selectNodeContents(ov.querySelector("#ap-req-text")); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); reqMsg("요청 내용을 선택해 두었습니다 — 복사(Ctrl+C / 길게 눌러 복사)해서 보내세요."); }
+    };
+    ov.querySelector("#ap-share").onclick=async ()=>{ try{ await navigator.share({text:reqText, title:"점검앱 승인 요청"}); reqMsg("보냈으면, 관리자에게 받은 승인 코드를 아래 ②에 붙여 넣으세요."); }catch(e){ if(!(e&&e.name==="AbortError")) reqMsg("이 기기에서는 바로 보내기가 안 됩니다 — [📋 복사]로 보내 주세요."); } };
     ov.querySelector("#ap-ok").onclick=async ()=>{
       const out=ov.querySelector("#ap-ok-msg"); const c=appCheckCode(ov.querySelector("#ap-code").value, st.dev);
       if(!c.ok){ out.style.color="#FCA5A5"; out.textContent=c.msg; return; }

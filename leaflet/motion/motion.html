@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>kt MOS 북부 리플렛 모션</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000}
+body{font-family:"Pretendard",sans-serif;letter-spacing:-0.02em;word-break:keep-all}
+#stage{position:absolute;inset:0;overflow:hidden;background:#F4EEE6}
+.layer{position:absolute;inset:0;opacity:0}
+svg{position:absolute;left:0;top:0}
+/* explain */
+.win{position:absolute;left:100px;top:130px;width:900px;height:860px;border-radius:26px;overflow:hidden;background:#E9E1D6;box-shadow:0 30px 60px rgba(60,40,20,.18),inset 0 0 0 1px rgba(0,0,0,.05)}
+.win img{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 10px 40px rgba(60,40,20,.25)}
+.hl{position:absolute;border:5px solid #E8632B;border-radius:14px;box-shadow:0 0 0 9999px rgba(30,25,20,.0)}
+.cap{position:absolute;left:1090px;top:200px;width:760px}
+.cap .k{font-size:30px;font-weight:700;color:#E8632B;display:flex;align-items:center;gap:14px}
+.cap .k::before{content:"";width:56px;height:7px;border-radius:4px;background:#E8632B}
+.cap h2{font-size:66px;line-height:1.22;font-weight:800;color:#1C2636;margin:26px 0 38px;letter-spacing:-0.045em}
+.cap h2 em{font-style:normal;color:#E8632B}
+.cap li{list-style:none;font-size:35px;font-weight:600;color:#3A4252;line-height:1.35;margin-bottom:22px;padding-left:34px;position:relative}
+.cap li::before{content:"";position:absolute;left:0;top:17px;width:13px;height:13px;border-radius:50%;background:#E8632B}
+.cap li b{color:#1C2636;font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:34px}
+.stats div{background:#fff;border-radius:18px;padding:20px 10px;text-align:center;box-shadow:0 8px 24px rgba(60,40,20,.08);border-top:7px solid #E8632B}
+.stats b{display:block;font-size:58px;font-weight:800;color:#1C2636;line-height:1.05}
+.stats span{font-size:24px;color:#5B6472;font-weight:600}
+.chip{position:absolute;right:70px;top:52px;font-size:26px;font-weight:700;color:#1C2636;background:#fff;border-radius:40px;padding:12px 28px;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.chip i{font-style:normal;color:#E8632B;margin-right:10px}
+.logo{position:absolute;left:100px;top:50px;height:52px}
+#bar{position:absolute;left:0;bottom:0;height:7px;background:#E8632B;z-index:50}
+.big{position:absolute;color:#fff;font-weight:800}
+</style></head>
+<body><div id="stage"></div>
+<script>
+const R={"p0":{"W":374.171875,"H":793.6875,".law":[24.2,116.6,325.8,150],".duty":[24.2,302.7,325.8,73.3],".fine":[24.2,388.8,325.8,108.2],".qa":[24.2,509.9,325.8,204.1]},"p1":{"W":374.171875,"H":793.6875,".stats":[24.2,119.7,325.8,62.8],".cert":[24.2,216,325.8,79.9],".sites":[24.2,306.1,325.8,84.6],".flow":[24.2,589.5,325.8,51.2],".contact":[24.2,669,325.8,103.5]},"p2":{"W":374.171875,"H":793.6875,"h1":[24.2,95.8,325.8,124.9],".hero":[24.2,275.9,325.8,317.5],".zero":[24.2,602.1,325.8,105]},"p3":{"W":374.171875,"H":793.6875,".nums":[24.2,110.5,325.8,57.8],".pics":[24.2,178.2,325.8,105.8],".steps":[24.2,293.8,325.8,241.1],".kick14":[24.2,574.5,325.8,98.1]},"p4":{"W":374.171875,"H":793.6875,".chain":[24.2,110.5,325.8,69.9],".std":[24.2,213.5,325.8,103.7],".dash":[24.2,356,325.8,118.5],".vs":[24.2,484.3,325.8,90],".axis":[24.2,584.2,325.8,54.3],".review":[24.2,648.2,325.8,96.3]},"p5":{"W":374.171875,"H":793.6875,".tier":[24.2,108.3,325.8,138.9],".ext":[24.2,255.8,325.8,148.3],".hist":[24.2,412.8,325.8,145.9],".kpi":[24.2,590.7,325.8,50.2],".hidden":[24.2,649.5,325.8,74.3]}};
+const PW=374.17, PH=793.69, FULL=[0,0,PW,PH];
+const uni=(a,b)=>{const x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]);return [x,y,Math.max(a[0]+a[2],b[0]+b[2])-x,Math.max(a[1]+a[3],b[1]+b[3])-y]};
+const DUR=64.4;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eo=x=>1-Math.pow(1-x,3);
+const eob=x=>{const c1=1.5,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const lerp=(a,b,x)=>a+(b-a)*x;
+const win=(t,a,b,fi=.5,fo=.5)=>Math.min(seg(t,a,a+fi),1-seg(t,b-fo,b));
+const $=(h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
+const NS='http://www.w3.org/2000/svg';
+const stage=document.getElementById('stage');
+function layer(id,bg){const l=document.createElement('div');l.className='layer';l.id=id;if(bg)l.style.background=bg;stage.appendChild(l);return l}
+function vis(el,o){el.style.opacity=o;el.style.visibility=o<=0.001?'hidden':'visible'}
+
+/* ================= A. LEAFLET UNFOLD → PLAN → 3D TWIN ================= */
+const A=layer('A','radial-gradient(ellipse at 40% 35%,#FBF6EE 0%,#EFE5D7 60%,#E3D6C4 100%)');
+A.innerHTML=`<div style="position:absolute;inset:-200px;background:repeating-linear-gradient(115deg,rgba(255,255,255,0) 0 260px,rgba(255,255,255,.35) 260px 330px,rgba(255,255,255,0) 330px 520px);filter:blur(30px)" id="aLight"></div>
+<svg width="1920" height="1080" viewBox="0 0 1920 1080"><defs>
+<filter id="aSh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
+<filter id="aGl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="aHeat" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+</defs><g id="aW"></g></svg>
+<div id="aCards"></div>
+<div id="aT" style="position:absolute;left:110px;top:70px;opacity:0"><div style="font-size:28px;font-weight:700;color:#E8632B">kt MOS 북부 · 정보통신설비 유지관리</div><div style="font-size:60px;font-weight:800;color:#1C2636;margin-top:10px;letter-spacing:-0.045em">모든 점검은 <span style="color:#E8632B">도면 한 장</span>에서 시작합니다</div></div>
+<div id="aS" style="position:absolute;left:112px;top:206px;font-size:28px;font-weight:600;color:#5B6472;opacity:0">현장조사 → 2D 도면 → 3D 디지털 트윈 → 점검 데이터</div>`;
+const aW=A.querySelector('#aW'),aCards=A.querySelector('#aCards'),aT=A.querySelector('#aT'),aS=A.querySelector('#aS');
+const K=7.6,OX=1010-(20)*0.866*K,OY=650-100*0.5*K;
+const PJ=(x,y,z=0)=>[OX+(x-y)*0.866*K,OY+(x+y)*0.5*K-z*K];
+const ps=a=>a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+const AWALL=[[8,8,112,8,14],[8,8,8,72,14],[112,8,112,72,5],[8,72,112,72,5],[44,8,44,48,14],[80,8,80,72,14],[8,48,80,48,14],[80,36,112,36,14],[30,48,30,72,14],[58,48,58,72,14]];
+const AROOM=[['사무공간',24,26],['MDF실',62,30],['서버실',96,22],['TPS실',96,56],['통신장비실',18,62],['복도',44,62],['방송실',69,62]];
+const ARACK=[[50,14,5,7,12],[57,14,5,7,12],[64,14,5,7,12],[71,14,5,7,12],[86,13,5,7,13],[93,13,5,7,13],[100,13,5,7,13],[88,48,5,6,10],[96,48,5,6,10],[12,54,6,6,9],[64,52,7,5,7]];
+const AHOT=[2,5,7,10];
+const ACAB=[[[60,24],[60,42],[22,42],[22,20]],[[60,42],[96,42],[96,22]],[[96,42],[96,58]],[[60,42],[60,60],[16,60]],[[76,42],[76,62],[66,62]]];
+const plen=pts=>{let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return L};
+function partial(pts,f){const L=plen(pts)*f;const out=[pts[0]];let acc=0;for(let i=1;i<pts.length;i++){const s=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);if(acc+s>=L){const r=(L-acc)/s;out.push([lerp(pts[i-1][0],pts[i][0],r),lerp(pts[i-1][1],pts[i][1],r)]);return out}acc+=s;out.push(pts[i])}return out}
+function imgQuad(href,A_,B_,D_,op){return `<image href="${href}" width="1" height="1" preserveAspectRatio="none" opacity="${op}" transform="matrix(${B_[0]-A_[0]},${B_[1]-A_[1]},${D_[0]-A_[0]},${D_[1]-A_[1]},${A_[0]},${A_[1]})"/>`}
+function boxSVG(x,y,w,d,h,z0,cols,extra=''){const P=(a,b,c)=>PJ(a,b,c);
+ const top=[P(x,y,z0+h),P(x+w,y,z0+h),P(x+w,y+d,z0+h),P(x,y+d,z0+h)];
+ const fx=[P(x+w,y,z0),P(x+w,y+d,z0),P(x+w,y+d,z0+h),P(x+w,y,z0+h)];
+ const fy=[P(x,y+d,z0),P(x+w,y+d,z0),P(x+w,y+d,z0+h),P(x,y+d,z0+h)];
+ return `<g ${extra}><polygon points="${ps(fy)}" fill="${cols[0]}"/><polygon points="${ps(fx)}" fill="${cols[1]}"/><polygon points="${ps(top)}" fill="${cols[2]}"/></g>`}
+const mix=(c1,c2,x)=>{const a=parseInt(c1.slice(1),16),b=parseInt(c2.slice(1),16);const r=Math.round(lerp(a>>16,b>>16,x)),g=Math.round(lerp(a>>8&255,b>>8&255,x)),bl=Math.round(lerp(a&255,b&255,x));return '#'+((1<<24)|(r<<16)|(g<<8)|bl).toString(16).slice(1)};
+const CARDS=[[1390,300,'통신망 상태','적합 98.4%','#1E9E6A',[3,5,4,6,5,7,6,8]],[1480,560,'이상 발열 ΔT','22.0℃ 조치','#E8632B',[2,3,2,4,6,8,7,9]],[1380,800,'접지저항 B1 MDF','11.4Ω','#D9412B',[5,5,6,5,7,6,8,7]],[170,420,'광 수신 레벨','−4.2 dBm','#2F6FD6',[6,5,6,7,6,7,6,7]],[230,700,'점검 항목','875 / 875','#1C2636',[2,3,4,5,6,7,8,9]]];
+CARDS.forEach(c=>{const pts=c[5].map((v,i)=>`${i*26},${60-v*6}`).join(' ');aCards.insertAdjacentHTML('beforeend',`<div class="acard" style="position:absolute;left:${c[0]}px;top:${c[1]}px;width:250px;padding:18px 20px 14px;background:rgba(255,255,255,.92);border-radius:18px;box-shadow:0 20px 40px rgba(60,40,20,.16);opacity:0"><div style="font-size:18px;font-weight:700;color:#5B6472">${c[2]}</div><div style="font-size:32px;font-weight:800;color:${c[4]};margin-top:2px">${c[3]}</div><svg width="210" height="64" style="position:static;display:block;margin-top:6px"><polyline points="${pts}" fill="none" stroke="${c[4]}" stroke-width="4" stroke-linejoin="round"/></svg></div>`)});
+const aCardEls=[...aCards.children];
+function renderA(t){
+ vis(A,1-seg(t,9.1,9.9));
+ if(t>10)return;
+ A.querySelector('#aLight').style.transform=`translateX(${t*12}px)`;
+ // camera
+ const cam=eio(seg(t,0,9.5));
+ aW.setAttribute('transform',`translate(960 600) scale(${lerp(1.08,0.98,cam)}) rotate(${lerp(-2,0,cam)}) translate(-960 -600)`);
+ // fold angles
+ const thR=Math.PI*(1-eio(seg(t,0.7,2.1))),thL=Math.PI*(1-eio(seg(t,1.2,2.5)));
+ const lift=1+3*Math.sin(Math.PI*seg(t,0.7,2.5));
+ let s='';
+ // shadow
+ const sh=[PJ(-2,-2),PJ(124,-2),PJ(124,84),PJ(-2,84)];s+=`<polygon points="${ps(sh)}" fill="#6B5A45" opacity=".22" filter="url(#aSh)" transform="translate(18,26)"/>`;
+ const paperIn='#F8F3EA',paperOut='#F2EBDF';
+ // left flap (under while folded)
+ const L=(x,y)=>{const d=40-x;return PJ(40-d*Math.cos(thL),y,-d*Math.sin(thL)*0.98+0.01)};
+ const lq=[L(0,0),L(40,0),L(40,80),L(0,80)];
+ const R=(x,y)=>{const d=x-80;return PJ(80+d*Math.cos(thR),y,d*Math.sin(thR)+(thR>0.01?0.3:0))};
+ const rq=[R(80,0),R(120,0),R(120,80),R(80,80)];
+ const mid=[PJ(40,0),PJ(80,0),PJ(80,80),PJ(40,80)];
+ const leftFace=`<polygon points="${ps(lq)}" fill="${thL>Math.PI/2?paperOut:paperIn}" stroke="#D9CDBB" stroke-width="1.2"/>`;
+ if(thL>Math.PI/2) s+=leftFace;
+ s+=`<polygon points="${ps(mid)}" fill="${paperIn}" stroke="#D9CDBB" stroke-width="1.2"/>`;
+ if(thL<=Math.PI/2) s+=leftFace;
+ // plan drawing on flat paper
+ const flat=thR<0.02&&thL<0.02;
+ const dr=seg(t,2.4,4.4);
+ if(dr>0){
+  let pl='';
+  AWALL.forEach((w,i)=>{const f=eio(seg(dr,i*0.05,0.45+i*0.05));if(f<=0)return;const a=PJ(w[0],w[1]),b=PJ(lerp(w[0],w[2],f),lerp(w[1],w[3],f));pl+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#4A5560" stroke-width="3" stroke-linecap="round"/>`});
+  // hatch grid
+  const gf=seg(dr,0,0.3);for(let g=8;g<=112;g+=8){const a=PJ(g,8),b=PJ(g,72);pl+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#C9BFAF" stroke-width="0.8" opacity="${gf*.6}"/>`}
+  for(let g=8;g<=72;g+=8){const a=PJ(8,g),b=PJ(112,g);pl+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#C9BFAF" stroke-width="0.8" opacity="${gf*.6}"/>`}
+  AROOM.forEach((r,i)=>{const o=seg(dr,0.5+i*0.05,0.7+i*0.05);const p=PJ(r[1],r[2]);pl+=`<text x="${p[0]}" y="${p[1]}" font-size="20" font-weight="700" fill="#6A7480" text-anchor="middle" opacity="${o*(1-seg(t,6.2,7))}">${r[0]}</text>`});
+  ACAB.forEach((c,i)=>{const f=eio(seg(dr,0.55+i*0.06,0.95));if(f<=0)return;pl+=`<polyline points="${ps(partial(c,f).map(p=>PJ(p[0],p[1])))}" fill="none" stroke="#5AA8A0" stroke-width="2.5" stroke-dasharray="8 6"/>`});
+  // accent triangles
+  const a1=[PJ(112,72),PJ(118,72),PJ(118,64)];pl+=`<polygon points="${ps(a1)}" fill="#E8632B" opacity="${seg(dr,.2,.5)}"/>`;
+  const a2=[PJ(2,2),PJ(14,2),PJ(2,10)];pl+=`<polygon points="${ps(a2)}" fill="#E8632B" opacity="${seg(dr,.2,.5)}"/>`;
+  s+=`<g opacity="${flat?1:0}">${pl}</g>`;
+ }
+ // right flap
+ if(thR>Math.PI/2){s+=`<polygon points="${ps(rq)}" fill="${paperOut}" stroke="#D9CDBB" stroke-width="1.2"/>`+imgQuad('a/p2.png',R(120,0),R(80,0),R(120,80),1);}
+ else s+=`<polygon points="${ps(rq)}" fill="${paperIn}" stroke="#D9CDBB" stroke-width="1.2"/>`;
+ // fold creases
+ if(flat){[[40],[80]].forEach(([x])=>{const a=PJ(x,0),b=PJ(x,80);s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#D2C4B0" stroke-width="1.5"/>`})}
+ // 3D: walls + racks
+ const ex=eio(seg(t,4.3,5.8));
+ if(ex>0){
+  const items=[];
+  AWALL.forEach((w,i)=>{const h=w[4]*eob(seg(t,4.3+i*0.04,5.6+i*0.04));if(h<=0.01)return;
+   const q=[PJ(w[0],w[1],0),PJ(w[2],w[3],0),PJ(w[2],w[3],h),PJ(w[0],w[1],h)];
+   items.push({k:(w[0]+w[2])/2+(w[1]+w[3])/2-(w[4]<10?-40:0),svg:`<polygon points="${ps(q)}" fill="rgba(170,212,210,0.30)" stroke="#8FB5B2" stroke-width="1.6"/><line x1="${q[2][0]}" y1="${q[2][1]}" x2="${q[3][0]}" y2="${q[3][1]}" stroke="#E8F6F5" stroke-width="2.5"/>`})});
+  ARACK.forEach((r,i)=>{const dt=5.3+i*0.09;const f=seg(t,dt,dt+0.6);if(f<=0)return;const z0=(1-eob(f))*28;
+   const heat=AHOT.includes(i)?eio(seg(t,7.3+i*0.05,8.1+i*0.05)):0;
+   const cols=[mix('#3A4048','#E0612A',heat),mix('#2A2F36','#C24E1E',heat),mix('#535B66','#FF9A5C',heat)];
+   let g='';if(heat>0){const c=PJ(r[0]+r[2]/2,r[1]+r[3]/2,0);g+=`<ellipse cx="${c[0]}" cy="${c[1]}" rx="${46*heat}" ry="${24*heat}" fill="#FF7A3A" opacity="${.45*heat}" filter="url(#aHeat)"/>`}
+   // led strip
+   g+=boxSVG(r[0],r[1],r[2],r[3],r[4],z0,cols,`opacity="${seg(f,0,.3)}"`);
+   const l1=PJ(r[0]+r[2],r[1]+1,z0+r[4]*0.8),l2=PJ(r[0]+r[2],r[1]+r[3]-1,z0+r[4]*0.8);g+=`<line x1="${l1[0]}" y1="${l1[1]}" x2="${l2[0]}" y2="${l2[1]}" stroke="${heat>0.5?'#FFE0C8':'#6CE3D2'}" stroke-width="2" opacity="${seg(f,.5,1)}"/>`;
+   items.push({k:r[0]+r[2]/2+r[1]+r[3]/2+0.5,svg:g})});
+  // glowing cables on floor (draw before items)
+  const cg=seg(t,6.2,7.4);let cab='';
+  if(cg>0)ACAB.forEach((c,i)=>{const f=eio(seg(cg,i*0.08,0.7+i*0.06));if(f<=0)return;const pts=partial(c,f).map(p=>PJ(p[0],p[1],0.3));cab+=`<polyline points="${ps(pts)}" fill="none" stroke="#38E0C8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#aGl)"/>`;
+   const head=pts[pts.length-1];cab+=`<circle cx="${head[0]}" cy="${head[1]}" r="7" fill="#DFFFF9" filter="url(#aGl)"/>`});
+  items.sort((a,b)=>a.k-b.k);
+  s+=cab+items.map(i=>i.svg).join('');
+ }
+ aW.innerHTML=s;
+ // cards
+ aCardEls.forEach((c,i)=>{const f=eob(seg(t,7.6+i*0.15,8.3+i*0.15));c.style.opacity=seg(t,7.6+i*0.15,7.9+i*0.15);c.style.transform=`translateY(${(1-f)*40+Math.sin(t*1.5+i)*6}px) scale(${0.7+0.3*f})`});
+ const ta=eo(seg(t,2.6,3.4));aT.style.opacity=ta;aT.style.transform=`translateY(${(1-ta)*30}px)`;
+ aS.style.opacity=eo(seg(t,5.8,6.6));
+}
+
+/* ================= B. COVER ================= */
+const B=layer('B','radial-gradient(ellipse at 70% 45%,#FFF9F2 0%,#F3EADF 70%,#EADFD1 100%)');
+B.innerHTML=`<img class="logo" src="a/logo.png">
+<div id="bBadge" style="position:absolute;left:120px;top:250px;background:#E8632B;color:#fff;font-size:30px;font-weight:700;padding:12px 26px;border-radius:12px">건축물 정보통신설비 유지관리 · 성능점검</div>
+<div id="bH" style="position:absolute;left:116px;top:340px;font-size:112px;font-weight:800;line-height:1.16;color:#1C2636;letter-spacing:-0.05em">
+<div class="ln">점검을 넘어,</div><div class="ln">건물의 가치를</div><div class="ln" style="color:#E8632B">관리하다.</div></div>
+<div id="bZ" style="position:absolute;left:120px;top:780px;display:flex;gap:20px"></div>
+<div id="bSheet" style="position:absolute;left:1200px;top:110px;width:404px;height:857px;transform-style:preserve-3d">
+ <img src="a/p2.png" style="width:100%;height:100%;border-radius:6px;box-shadow:0 40px 80px rgba(60,40,20,.3)"></div>`;
+['법정 과태료','선임 공백','이력 단절'].forEach(s=>{B.querySelector('#bZ').appendChild($(`<div style="background:#1C2636;color:#fff;border-radius:18px;padding:20px 30px;font-size:30px;font-weight:700;line-height:1.2">${s}<br><span style="color:#FF9C66;font-size:40px;font-weight:800">ZERO</span></div>`))});
+const bLn=[...B.querySelectorAll('.ln')],bZ=[...B.querySelector('#bZ').children],bSheet=B.querySelector('#bSheet'),bBadge=B.querySelector('#bBadge');
+function renderB(t){
+ vis(B,win(t,6.8,12.0,0.8,0.5));
+ const f=eio(seg(t,6.9,8.4));
+ bSheet.style.transform=`perspective(2200px) rotateY(${lerp(-85,-12,f)+Math.sin(t*1.2)*2}deg) rotateX(${2+Math.sin(t*0.9)*1.5}deg) translateY(${(1-f)*40}px) scale(${lerp(.8,1,f)})`;
+ bSheet.style.opacity=seg(t,6.9,7.3);
+ const bb=eo(seg(t,7.6,8.2));bBadge.style.opacity=bb;bBadge.style.transform=`translateX(${(1-bb)*-40}px)`;
+ bLn.forEach((l,i)=>{const x=eo(seg(t,7.9+i*.25,8.7+i*.25));l.style.opacity=x;l.style.transform=`translateY(${(1-x)*50}px)`});
+ bZ.forEach((z,i)=>{const x=eob(seg(t,9.6+i*.2,10.2+i*.2));z.style.opacity=seg(t,9.6+i*.2,9.9+i*.2);z.style.transform=`scale(${.6+.4*x})`});
+}
+
+/* ================= EXPLAIN (C,E,G,H) ================= */
+function makeExplain(id,img,chip,keys){
+ const L=layer(id,'radial-gradient(ellipse at 30% 40%,#FBF7F1 0%,#F1E8DC 100%)');
+ L.innerHTML=`<img class="logo" src="a/logo.png"><div class="chip">${chip}</div>
+ <div class="win" style="perspective:2400px"><div class="flip" style="position:absolute;inset:0;transform-style:preserve-3d"><img src="${img}" style="width:${PW}px;height:${PH}px"><div class="hl"></div></div></div>`;
+ keys.forEach(k=>{const c=$(`<div class="cap"><div class="k">${k.k}</div><h2>${k.h}</h2>${k.stats?'<div class="stats">'+k.stats.map(s=>`<div><b data-n="${s[0]}" data-p="${s[1]||''}" data-s="${s[2]}">0</b><span>${s[3]}</span></div>`).join('')+'</div>':''}<ul>${k.b.map(b=>`<li>${b}</li>`).join('')}</ul></div>`);L.appendChild(c);k.el=c;k.lis=[...c.querySelectorAll('li')];k.nums=[...c.querySelectorAll('b[data-n]')]});
+ return {L,img:L.querySelector('.win img'),hl:L.querySelector('.hl'),flip:L.querySelector('.flip'),keys};
+}
+function renderExplain(E,t,t0,t1,opts={}){
+ vis(E.L,win(t,t0,t1,opts.fi??.6,opts.fo??.5));
+ if(t<t0-0.1||t>t1+0.1)return;
+ const K=E.keys;let i=0;for(let j=0;j<K.length;j++)if(t>=K[j].t)i=j;
+ const k=K[i],pk=K[Math.max(0,i-1)];
+ const m=eio(seg(t,k.t,k.t+0.9));
+ const r=(i==0?(opts.from||k.r):pk.r).map((v,q)=>lerp(v,k.r[q],i==0&&!opts.from?1:m));
+ const W=900,H=860,pad=46;
+ let s=Math.min((W-2*pad)/r[2],(H-2*pad)/r[3]);s=Math.min(s,3.1);
+ const drift=1+0.015*Math.sin(t*0.6);s*=drift;
+ const tx=W/2-(r[0]+r[2]/2)*s, ty=H/2-(r[1]+r[3]/2)*s;
+ E.img.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
+ const isFull=k.r===FULL;
+ E.hl.style.left=(tx+(k.r[0]-4)*s)+'px';E.hl.style.top=(ty+(k.r[1]-4)*s)+'px';E.hl.style.width=((k.r[2]+8)*s)+'px';E.hl.style.height=((k.r[3]+8)*s)+'px';
+ E.hl.style.opacity=isFull?0:seg(t,k.t+0.8,k.t+1.1)*(0.75+0.25*Math.sin(t*4));
+ K.forEach((kk,j)=>{const end=j<K.length-1?K[j+1].t:t1;const a=eo(seg(t,kk.t+0.25,kk.t+0.9));const o=Math.min(a,1-seg(t,end-0.3,end));
+  kk.el.style.opacity=j===i||(o>0)?o:0;kk.el.style.transform=`translateY(${(1-a)*40}px)`;
+  kk.lis.forEach((li,q)=>{const x=eo(seg(t,kk.t+0.6+q*0.22,kk.t+1.1+q*0.22));li.style.opacity=x;li.style.transform=`translateX(${(1-x)*30}px)`});
+  kk.nums.forEach((nb,q)=>{const x=eo(seg(t,kk.t+0.4+q*.1,kk.t+1.8+q*.1));nb.textContent=nb.dataset.p+Math.round(+nb.dataset.n*x)+nb.dataset.s});
+ });
+ if(opts.flipAt){const f1=seg(t,opts.flipAt-0.35,opts.flipAt),f2=seg(t,opts.flipAt,opts.flipAt+0.35);
+  const ang=t<opts.flipAt?eio(f1)*90:(1-eio(f2))*-90;E.flip.style.transform=`rotateY(${ang}deg)`;
+  if(t>=opts.flipAt&&E.img.dataset.src2){E.img.src=E.img.dataset.src2;E.img.dataset.src2=''}}
+}
+const C=makeExplain('C','a/p0.png','<i>01</i>왜 지금인가',[
+ {t:11.6,r:FULL,k:'왜 지금인가 · 법령 의무화',h:'정보통신설비 점검,<br>이제 <em>법정 의무</em>입니다',b:['건축물 정보통신설비 유지관리·성능점검','2025년부터 연면적별 단계 적용']},
+ {t:13.2,r:R.p0['.law'],k:'의무화 일정',h:'연면적별로<br><em>단계 적용</em> 중',b:['<b>3만㎡ 이상</b> — 2026.7.19부터 과태료 부과 중','<b>1만~3만㎡</b> — 2027.1.18 계도기간 종료','<b>5천~1만㎡</b> — 2027.7.19 적용']},
+ {t:15.4,r:R.p0['.duty'],k:'관리주체 4대 법정 의무',h:'반기·연간 점검과<br><em>5년 기록</em>까지',b:['<b>반기 1회</b> 유지보수·관리점검','<b>연 1회</b> 정밀 성능점검','<b>5년</b> 기록 보존 · <b>30일</b> 내 선임 신고']},
+ {t:17.3,r:R.p0['.fine'],k:'미이행 시',h:'최대 <em>300만원</em><br>과태료가 부과됩니다',b:['관리자 미선임·기록 미작성 — 300만원 이하','점검기록 미보존 — 150만원','요청 시 미제출·미신고 — 100만원']},
+]);
+const Ex=makeExplain('E','a/p3.png','<i>02</i>한눈에 보는 서비스',[
+ {t:25.6,r:R.p3['.nums'],k:'점검 범위와 역량',h:'34종 설비를<br><em>875개 항목</em>으로',stats:[[34,'','종','설비'],[875,'','','표준 항목'],[58,'+','','예방 항목'],[12,'','종','계측장비']],b:['유지보수 508 + 성능점검 367 항목','발열·소음 등 자체 예방점검 58항목 추가']},
+ {t:29.0,r:uni(R.p3['.steps'],R.p3['.pics']),k:'5단계 순환 관리',h:'현장조사부터 이력까지<br><em>5단계 순환</em>',b:['① 현장조사 → ② 점검·측정 → ③ 데이터 분석','④ 고객 리뷰 → ⑤ 결과물·지속 관리','다음 확인 사항은 <b>다음 반기에 같은 자리 재측정</b>']},
+ {t:31.4,r:R.p3['.kick14'],k:'착수 14일 로드맵',h:'계약 <em>당일 선임</em>,<br>14일 내 계획서',b:['D-7 서류 준비 → <b>개시 당일 선임·신고</b>','7일 내 기존 기록 대조 · 14일 내 계획서 제출']},
+]);
+const G=makeExplain('G','a/p4.png','<i>03</i>자체 개발 점검 시스템',[
+ {t:38.6,r:R.p4['.chain'],k:'숫자로 판정',h:'‘적합’ 한 줄 뒤에<br><em>여섯 가지 근거</em>',b:['설비 → 측정 부위 → 계측장비','<b>기준값</b> → 판정 → 기록(측정값·사진)']},
+ {t:40.8,r:R.p4['.std'],k:'8대 수치 기준',h:'감이 아닌<br><em>기준값</em>으로 판정',b:['접지저항 <b>10Ω 이하</b> · 입력전원 <b>AC 220V±10%</b>','이상 발열 <b>ΔT 20℃ 이내</b> · 소음 <b>65dB(A) 이하</b>','광 수신 <b>−10~−3dBm</b> · 방송 <b>57~80dBμV</b>']},
+ {t:43.0,r:uni(R.p4['.dash'],R.p4['.axis']),k:'데이터 분석 · 결과 리뷰',h:'결과는 <em>대시보드</em><br>한 화면에',b:['<b>법정 부적합</b> → 최우선 개선','<b>예방 초과</b> → 고장 전 선제 대응','<b>환경 편차</b> → 과잉 보수 방지']},
+]);
+const H=makeExplain('H','a/p5.png','<i>04</i>맞춤 구성 · 2D·3D 확장',[
+ {t:45.5,r:R.p5['.tier'],k:'맞춤 서비스 구성',h:'필요에 맞춘<br><em>3단계 구성</em>',b:['<b>기본</b> Essential — 법정 의무 이행','<b>표준</b> Standard — 대시보드 리뷰·보고서','<b>프리미엄</b> Premium — 2D 도면·설비대장']},
+ {t:47.6,r:R.p5['.ext'],k:'확장 옵션',h:'2D 도면에서<br><em>3D 디지털 트윈</em>까지',b:['현황표와 실제 설비 일치 여부 대조','층별 히트맵 위에 조치 위치 표시']},
+ {t:49.6,r:uni(R.p5['.hist'],R.p5['.kpi']),k:'이력 · 품질',h:'이력은 이어지고,<br>품질은 <em>숫자</em>로',b:['조치 전 <b>14.8Ω</b> → 조치 후 <b>3.2Ω</b> (예시)','노후도 S·A·B·C 등급으로 예산 근거','선임·신고 기한 준수 <b>100%</b> · 누락 <b>0건</b>']},
+]);
+G.img.dataset.src2='';
+H.L.style.display='none';
+/* G and H share stage via flip: render H content inside G? simpler: crossfade with flip on both */
+
+/* ================= FOLD + BOAT (D) / PLANE (F) ================= */
+function polyStr(P){return P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}
+function morph(A,B,x){return A.map((p,i)=>[lerp(p[0],B[i][0],x),lerp(p[1],B[i][1],x)])}
+const SH={rect:[[-150,-105],[-75,-105],[0,-105],[75,-105],[150,-105],[150,105],[-150,105]],
+ house:[[-150,5],[-75,-62],[0,-128],[75,-62],[150,5],[150,105],[-150,105]],
+ boat:[[-200,10],[-70,10],[0,-140],[70,10],[200,10],[132,92],[-132,92]],
+ prect:[[150,0],[150,-105],[-150,-105],[-150,0],[-150,105],[150,105],[150,50]],
+ pmid:[[170,0],[40,-82],[-150,-105],[-150,0],[-150,105],[40,82],[100,40]],
+ plane:[[200,0],[-150,-125],[-92,-16],[-160,0],[-92,26],[-140,66],[40,10]]};
+function paperSVG(id,img){
+ return `<svg width="1920" height="1080" viewBox="0 0 1920 1080" style="overflow:visible"><defs>
+ <clipPath id="${id}c"><polygon class="cp"/></clipPath>
+ <filter id="${id}s" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#2a1c10" flood-opacity=".28"/></filter></defs>
+ <g class="obj"><g filter="url(#${id}s)"><polygon class="base" fill="#FBF8F4"/>
+ <g clip-path="url(#${id}c)"><image href="${img}" class="tex" preserveAspectRatio="xMidYMid slice"/><polygon class="wash" fill="#FFFFFF"/></g></g>
+ <g class="faces"></g></g></svg>`}
+function setupPaper(L,id,img){L.insertAdjacentHTML('beforeend',paperSVG(id,img));const s=L.lastElementChild;
+ return {s,obj:s.querySelector('.obj'),cp:s.querySelector('.cp'),base:s.querySelector('.base'),wash:s.querySelector('.wash'),tex:s.querySelector('.tex'),faces:s.querySelector('.faces')}}
+function setPaper(P,pts,cx,cy,sc,rot,washO){
+ const str=polyStr(pts);P.cp.setAttribute('points',str);P.base.setAttribute('points',str);P.wash.setAttribute('points',str);P.wash.style.opacity=washO;
+ P.tex.setAttribute('x',-200);P.tex.setAttribute('y',-150);P.tex.setAttribute('width',400);P.tex.setAttribute('height',300);
+ P.obj.setAttribute('transform',`translate(${cx},${cy}) rotate(${rot}) scale(${sc})`)}
+
+/* --- D: ocean + boat --- */
+const D=layer('D','#F1E8DC');
+D.innerHTML=`<div id="ocean" style="position:absolute;inset:0;opacity:0">
+<svg width="1920" height="1080"><defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2C44"/><stop offset=".55" stop-color="#5E6E86"/><stop offset=".9" stop-color="#F0B48A"/><stop offset="1" stop-color="#FFD9B5"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D6A7E"/><stop offset=".4" stop-color="#1D4458"/><stop offset="1" stop-color="#0A2132"/></linearGradient>
+<radialGradient id="sun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFF3DC" stop-opacity="1"/><stop offset=".3" stop-color="#FFC890" stop-opacity=".6"/><stop offset="1" stop-color="#FFB070" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1920" height="620" fill="url(#sky)"/>
+<ellipse cx="1350" cy="600" rx="520" ry="260" fill="url(#sun)"/>
+<g id="clouds" fill="#2A3D57" opacity=".55"></g>
+<rect y="600" width="1920" height="480" fill="url(#sea)"/>
+<path id="glint" fill="#FFE2BF" opacity=".35"/>
+<g id="waves"></g>
+<g id="buoys"></g>
+</svg></div>
+<div id="dT" class="big" style="left:0;right:0;top:110px;text-align:center;font-size:62px;opacity:0">선임 공백 없이, <span style="color:#FFB48A">첫날부터 출항</span>합니다</div>
+<div id="dS" class="big" style="left:0;right:0;top:200px;text-align:center;font-size:30px;font-weight:600;color:#DCE6F0;opacity:0">착수 14일 로드맵 · 위탁업체가 바뀌어도 기록은 이어집니다</div>`;
+const Dp=setupPaper(D,'dp','a/p0.png');
+const oc=D.querySelector('#ocean'),wavesG=D.querySelector('#waves'),buoysG=D.querySelector('#buoys'),glint=D.querySelector('#glint'),cloudsG=D.querySelector('#clouds');
+const WV=[];for(let i=0;i<7;i++){const p=document.createElementNS(NS,'path');p.setAttribute('fill',['#2E5C70','#25506A','#1E465E','#183D53','#123448','#0E2C3E','#0A2334'][i]);p.setAttribute('opacity',.75);wavesG.appendChild(p);WV.push(p)}
+for(let i=0;i<6;i++){const e=document.createElementNS(NS,'ellipse');e.dataset.i=i;e.setAttribute('rx',220+i*40);e.setAttribute('ry',26+i*4);cloudsG.appendChild(e)}
+const BUOY=[[520,'D-7 ~ D-1','서류 준비'],[860,'개시 당일','선임·신고'],[1200,'7일 이내','기존 기록 대조'],[1540,'14일 이내','계획서 제출']];
+const buoyEls=BUOY.map(b=>{const g=document.createElementNS(NS,'g');g.innerHTML=`<g class="lab"><rect x="-120" y="-190" width="240" height="96" rx="16" fill="#FFFFFF" opacity=".95"/><text y="-150" font-size="26" font-weight="800" fill="#E8632B" text-anchor="middle">${b[1]}</text><text y="-114" font-size="25" font-weight="700" fill="#1C2636" text-anchor="middle">${b[2]}</text><path d="M0 -94V-40" stroke="#fff" stroke-width="3"/></g><path d="M-18 0 Q0 -46 18 0Z" fill="#E8632B"/><rect x="-22" y="-4" width="44" height="12" rx="6" fill="#B84A1E"/>`;buoysG.appendChild(g);return g});
+function waveY(x,t,k){return 610+k*70+Math.sin(x*0.004+t*1.3+k)*10*(1+k*.4)+Math.sin(x*0.011-t*1.9+k*2)*5*(1+k*.3)}
+function renderD(t){
+ vis(D,win(t,19.0,26.0,0.6,0.6));
+ if(t<18.9||t>26.1)return;
+ const ocO=seg(t,20.9,21.7);oc.style.opacity=ocO;
+ // fold sequence
+ const appear=eo(seg(t,19.2,19.9));
+ const m1=eio(seg(t,19.9,20.6)),m2=eio(seg(t,20.6,21.3));
+ let pts=m2>0?morph(SH.house,SH.boat,m2):morph(SH.rect,SH.house,m1);
+ const sail=eio(seg(t,21.7,25.6));
+ let cx=960,cy=540,sc=lerp(1.6,1.3,appear),rot=0;
+ if(t>21.0){const k=eio(seg(t,21.0,21.8));const bx=lerp(380,1720,sail);cx=lerp(960,bx,k);cy=lerp(540,waveY(bx,t,1.2)-55,k);sc=lerp(1.3,0.62,k);rot=k*(Math.sin(t*2.1)*4)}
+ setPaper(Dp,pts,cx,cy,sc,rot,0.35+0.25*m2);
+ Dp.s.style.opacity=appear;
+ // boat faces
+ if(m2>0.6){const o=seg(m2,.6,1);Dp.faces.innerHTML=`<polygon points="-70,10 0,-140 0,10" fill="#FFFFFF" opacity="${.35*o}"/><polygon points="0,-140 70,10 0,10" fill="#7A6A5A" opacity="${.22*o}"/><polygon points="-200,10 200,10 132,92 -132,92" fill="#5A4A3A" opacity="${.18*o}"/><path d="M0 -140V10" stroke="#8D7D6C" stroke-width="2" opacity="${.6*o}"/>`}else{Dp.faces.innerHTML=m1>0?`<path d="M-150 ${lerp(-105,5,m1)}L0 ${lerp(-105,-128,m1)}L150 ${lerp(-105,5,m1)}" stroke="#A09080" stroke-width="2" fill="none" opacity="${m1*.7}"/>`:''}
+ // ocean
+ if(ocO>0){
+  WV.forEach((p,k)=>{let d=`M0 1080L0 ${waveY(0,t,k).toFixed(1)}`;for(let x=0;x<=1920;x+=40)d+=`L${x} ${waveY(x,t,k).toFixed(1)}`;d+='L1920 1080Z';p.setAttribute('d',d)});
+  let g='';for(let i=0;i<14;i++){const y=630+i*24,w=40+i*26+Math.sin(t*3+i)*20;g+=`M${1350-w} ${y}h${2*w}v3h${-2*w}Z`}glint.setAttribute('d',g);
+  [...cloudsG.children].forEach((e,i)=>{e.setAttribute('cx',((i*390+t*18*(1+i*.2))%2400)-200);e.setAttribute('cy',150+i*55)});
+  const bx=lerp(380,1720,sail);
+  buoyEls.forEach((g,i)=>{const x=BUOY[i][0];g.setAttribute('transform',`translate(${x},${waveY(x,t,1.5)+Math.sin(t*2+i)*4})`);const on=eob(seg(bx,x-260,x-120));g.querySelector('.lab').setAttribute('opacity',on);g.querySelector('.lab').setAttribute('transform',`translate(0,${(1-on)*30}) scale(${0.8+0.2*on})`)});
+  const ttl=eo(seg(t,21.6,22.4));const dT=D.querySelector('#dT'),dS=D.querySelector('#dS');dT.style.opacity=ttl;dT.style.transform=`translateY(${(1-ttl)*30}px)`;dS.style.opacity=eo(seg(t,22.0,22.8));
+  // waves front of boat
+  D.querySelector('#ocean svg').appendChild(WV[6]);
+ }
+}
+/* --- F: sky + plane --- */
+const F=layer('F','#F1E8DC');
+F.innerHTML=`<div id="sky2" style="position:absolute;inset:0;opacity:0;background:linear-gradient(180deg,#9CC6EA 0%,#CFE3F2 45%,#F6EBDD 100%)">
+<svg width="1920" height="1080"><defs><filter id="blur"><feGaussianBlur stdDeviation="18"/></filter></defs><g id="cl2" fill="#FFFFFF" filter="url(#blur)"></g>
+<path id="trail" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-dasharray="18 16" stroke-linecap="round" opacity=".9"/></svg></div>
+<div id="fT" class="big" style="left:120px;top:150px;font-size:66px;color:#1C2636;line-height:1.25;opacity:0">현장의 기록이<br><span style="color:#E8632B">데이터</span>가 되어 날아갑니다</div>
+<div id="fS" class="big" style="left:122px;top:330px;font-size:30px;font-weight:600;color:#3A4252;opacity:0">모바일 앱 즉시 등록 · 875개 기준값 자동 판정 · 결과서 원스톱 생성</div>`;
+const Fp=setupPaper(F,'fp','a/p3.png');
+const sky2=F.querySelector('#sky2'),cl2=F.querySelector('#cl2'),trail=F.querySelector('#trail');
+for(let i=0;i<9;i++){const e=document.createElementNS(NS,'ellipse');e.setAttribute('rx',160+(i%3)*90);e.setAttribute('ry',50+(i%2)*25);cl2.appendChild(e)}
+function planePos(u){ // bezier path
+ const P=[[-200,900],[500,950],[700,450],[1100,560],[1500,660],[1700,300],[2300,160]];
+ const n=P.length-1;const seg2=Math.min(n-1,Math.floor(u*(n)));// polyline catmull approximation
+ const f=u*n-seg2;const p0=P[Math.max(0,seg2-1)],p1=P[seg2],p2=P[seg2+1],p3=P[Math.min(n,seg2+2)];
+ const cr=(a,b,c,d,x)=>0.5*((2*b)+(-a+c)*x+(2*a-5*b+4*c-d)*x*x+(-a+3*b-3*c+d)*x*x*x);
+ return [cr(p0[0],p1[0],p2[0],p3[0],f),cr(p0[1],p1[1],p2[1],p3[1],f)]}
+function renderF(t){
+ vis(F,win(t,33.2,38.7,0.5,0.5));
+ if(t<33.1||t>38.8)return;
+ const appear=eo(seg(t,33.3,33.9));
+ const m1=eio(seg(t,33.9,34.5)),m2=eio(seg(t,34.5,35.1));
+ const pts=m2>0?morph(SH.pmid,SH.plane,m2):morph(SH.prect,SH.pmid,m1);
+ sky2.style.opacity=seg(t,34.8,35.5);
+ const fl=seg(t,35.2,38.6);const u=eio(fl)*0.98;
+ let cx=960,cy=560,sc=lerp(1.5,1.25,appear),rot=0;
+ if(t>35.1){const p=planePos(u),p2=planePos(Math.min(1,u+0.01));const k=eio(seg(t,35.1,35.6));cx=lerp(960,p[0],k);cy=lerp(560,p[1],k);sc=lerp(1.25,0.75+0.25*Math.sin(u*3),k);rot=k*Math.atan2(p2[1]-p[1],p2[0]-p[0])*180/Math.PI}
+ setPaper(Fp,pts,cx,cy,sc,rot,0.35+0.25*m2);Fp.s.style.opacity=appear;
+ Fp.faces.innerHTML=m2>0.5?(()=>{const o=seg(m2,.5,1);return `<polygon points="200,0 -150,-125 -92,-16" fill="#FFFFFF" opacity="${.4*o}"/><polygon points="200,0 -92,-16 -160,0 -92,26" fill="#5A4A3A" opacity="${.25*o}"/><polygon points="200,0 -92,26 -140,66 40,10" fill="#8D7D6C" opacity="${.2*o}"/>`})():'';
+ if(t>35.2){let d='';const N=60;for(let i=0;i<=N;i++){const uu=Math.max(0,u-0.35)+ (u-Math.max(0,u-0.35))*i/N;const p=planePos(uu);d+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)}trail.setAttribute('d',d);trail.setAttribute('stroke-dashoffset',-t*60)}
+ [...cl2.children].forEach((e,i)=>{e.setAttribute('cx',((i*300-(t-33)*(40+i*15))%2400+2400)%2400-200);e.setAttribute('cy',120+(i*113)%700);e.setAttribute('opacity',.85)});
+ const a=eo(seg(t,35.4,36.2));const fT=F.querySelector('#fT'),fS=F.querySelector('#fS');fT.style.opacity=a*(1-seg(t,38.1,38.5));fT.style.transform=`translateY(${(1-a)*30}px)`;fS.style.opacity=eo(seg(t,35.9,36.6))*(1-seg(t,38.1,38.5));
+}
+/* ================= I. PAPER CITY ================= */
+const I=layer('I','linear-gradient(180deg,#F7EFE4 0%,#EFE3D3 60%,#E2D2BE 100%)');
+I.innerHTML=`<img class="logo" src="a/logo.png"><svg width="1920" height="1080"><g id="city"></g></svg>
+<div id="iT" style="position:absolute;left:0;right:0;top:110px;text-align:center"><div style="font-size:30px;font-weight:700;color:#E8632B">믿고 맡길 수 있는 파트너</div><div style="font-size:64px;font-weight:800;color:#1C2636;margin-top:12px">건물의 안전과 가치를 <span style="color:#E8632B">책임집니다</span></div></div>`;
+const city=I.querySelector('#city');
+function box(x,y,w,d,h,col){ // isometric box: base front-bottom-center at x,y
+ const dx=d*0.87,dy=d*0.5;return `<polygon points="${x-w/2},${y} ${x+w/2},${y} ${x+w/2},${y-h} ${x-w/2},${y-h}" fill="${col[0]}"/><polygon points="${x+w/2},${y} ${x+w/2+dx},${y-dy} ${x+w/2+dx},${y-dy-h} ${x+w/2},${y-h}" fill="${col[1]}"/><polygon points="${x-w/2},${y-h} ${x+w/2},${y-h} ${x+w/2+dx},${y-dy-h} ${x-w/2+dx},${y-dy-h}" fill="${col[2]}"/>`}
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const SMALL=[];for(let i=0;i<34;i++)SMALL.push({x:60+rnd()*1800,y:640+rnd()*100,w:40+rnd()*70,h:60+rnd()*220,d:30+rnd()*40,delay:rnd()*1.2});
+SMALL.sort((a,b)=>a.y-b.y);
+const BIG=[[420,'796','명','기술인력 (전 직원 80%)',430],[800,'195','명','특급 기술자',360],[1180,'50','개','유지관리 사업장',300],[1560,'23','년','업력 · 2003년 설립',390]];
+function renderI(t){
+ vis(I,win(t,51.8,57.0,0.6,0.6));
+ if(t<51.7||t>57.1)return;
+ let s='';
+ SMALL.forEach(b=>{const x=eob(seg(t,52.0+b.delay,52.8+b.delay));s+=`<g opacity=".55">${box(b.x,b.y,b.w,b.d,Math.max(1,b.h*x),['#FFFFFF','#E4D7C6','#F6EEE4'])}</g>`});
+ BIG.forEach((b,i)=>{const x=eob(seg(t,52.6+i*.25,53.6+i*.25));const y=900,h=b[4]*x;s+=box(b[0],y,190,90,Math.max(1,h),[i%2?'#FFFFFF':'#FFFDFB',i%2?'#E8DCCB':'#F2B795','#FAF4EC']);
+  const n=Math.round(+b[1]*eo(seg(t,52.8+i*.25,54.4+i*.25)));const o=seg(t,53.2+i*.25,53.6+i*.25);
+  s+=`<g opacity="${o}"><text x="${b[0]}" y="${y-h+92}" font-size="76" font-weight="800" fill="#1C2636" text-anchor="middle">${n}<tspan font-size="36" fill="#E8632B">${b[2]}</tspan></text><text x="${b[0]}" y="${y-h+136}" font-size="24" font-weight="700" fill="#5B6472" text-anchor="middle">${b[3]}</text></g>`});
+ city.innerHTML=s;
+ const z=1+0.05*seg(t,52,57);city.setAttribute('transform',`translate(960 600) scale(${z}) translate(-960 -600)`);
+ const a=eo(seg(t,52.3,53.0));const T=I.querySelector('#iT');T.style.opacity=a;T.style.transform=`translateY(${(1-a)*-30}px)`;
+}
+/* ================= J. END ================= */
+const J=layer('J','radial-gradient(ellipse at 30% 30%,#243450 0%,#151F30 70%,#0E1624 100%)');
+J.innerHTML=`<div id="j1" style="position:absolute;left:140px;top:150px;background:#fff;border-radius:16px;padding:16px 26px"><img src="a/logo.png" style="height:56px;display:block"></div>
+<div id="j2" style="position:absolute;left:140px;top:290px;font-size:96px;font-weight:800;color:#fff;line-height:1.18;letter-spacing:-0.05em">점검을 넘어,<br>건물의 가치를 <span style="color:#FF9C66">관리하다.</span></div>
+<div id="j3" style="position:absolute;left:140px;top:560px;font-size:32px;color:#AEB7C4;font-weight:600">건축물 정보통신설비 유지관리 · 성능점검 대행 서비스</div>
+<div id="j4" style="position:absolute;left:140px;top:700px;width:1640px;height:220px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:36px 44px;display:flex;justify-content:space-between;align-items:center">
+ <div><span style="background:#E8632B;color:#fff;font-size:26px;font-weight:700;padding:8px 20px;border-radius:30px">상담 · 실사 신청</span>
+ <div style="font-size:84px;font-weight:800;color:#FFB48A;letter-spacing:0;margin-top:10px">02-459-5755</div></div>
+ <div style="color:#D7DCE4;font-size:30px;line-height:1.6;font-weight:500">icfm@ktmos.com<br>서울시 강남구 광평로 47길 28<br>KT 수서빌딩</div>
+ <div style="display:flex;gap:26px;text-align:center;color:#fff;font-size:24px;font-weight:700"><div><img src="a/qr_home.png" style="width:130px;height:130px;background:#fff;padding:8px;border-radius:12px;display:block;margin-bottom:8px">홈페이지</div><div><img src="a/qr_blog.png" style="width:130px;height:130px;background:#fff;padding:8px;border-radius:12px;display:block;margin-bottom:8px">블로그</div></div>
+</div>`;
+const jEls=['#j1','#j2','#j3','#j4'].map(s=>J.querySelector(s));
+function renderJ(t){
+ vis(J,seg(t,56.4,57.2));
+ jEls.forEach((e,i)=>{const x=eo(seg(t,56.9+i*.3,57.7+i*.3));e.style.opacity=x;e.style.transform=`translateY(${(1-x)*40}px)`});
+}
+/* ================= master ================= */
+const bar=document.createElement('div');bar.id='bar';stage.appendChild(bar);
+const fade=document.createElement('div');fade.style.cssText='position:absolute;inset:0;background:#000;z-index:60;pointer-events:none';stage.appendChild(fade);
+const flash=document.createElement('div');flash.style.cssText='position:absolute;inset:0;background:#fff;z-index:55;pointer-events:none;opacity:0';stage.appendChild(flash);
+window.render=function(T){
+ const O=2.4,t=T-O;
+ renderA(T);renderB(t);
+ renderExplain(C,t,11.5,19.6);
+ renderD(t);
+ renderExplain(Ex,t,25.4,33.6);
+ renderF(t);
+ renderExplain(G,t,38.4,45.5,{fo:.01});
+ H.L.style.display='';renderExplain(H,t,45.45,52.4,{fi:.01});
+ const pt=t<45.5?eio(seg(t,45.1,45.5))*90:-(1-eio(seg(t,45.5,45.9)))*90;
+ G.flip.style.transform=`rotateY(${t<45.5?pt:0}deg)`;H.flip.style.transform=`rotateY(${t>=45.5?pt:0}deg)`;
+ renderI(t);renderJ(t);
+ flash.style.opacity=Math.max(0,1-Math.abs(t-38.5)/0.35)*0.9;
+ bar.style.width=(T/DUR*100)+'%';
+ fade.style.opacity=Math.max(1-seg(T,0,0.6),seg(T,DUR-0.9,DUR));
+};
+window.render(0);
+</script></body></html>

@@ -14279,100 +14279,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     // 불량 항목 없어도 페이지 마지막에 생성일시 표기
     body += pp(rn(`생성일시: ${new Date().toLocaleString("ko-KR")}  |  점검자: ${current.inspector||""}  |  현장: ${current.siteName}`,{sz:16,color:"AAAAAA"}),{after:0});
 
-    // ── 매크로 안내 페이지 (페이지 나누기 후 추가) ──
-    const __macroAt = body.length;   // 측정 결과 분석 페이지는 이 앞(점검표 뒤, 매크로 안내 앞)에 넣는다
-    body += `<w:p><w:r><w:br w:type="page"/></w:r></w:p>`;
-
-    // 제목
-    body += pp(rn("📋 이미지 레이아웃 변경 매크로 안내", {sz:28, b:true}), {after:120});
-    body += pp(rn("아래 매크로를 실행하면 문서 내 모든 이미지의 '텍스트 줄 안' 설정이 한 번에 해제됩니다.", {sz:20, color:"555555"}), {after:200});
-
-    // 실행 방법 안내 표
-    const TW2 = 9752;
-    body += `<w:tbl><w:tblPr><w:tblW w:w="${TW2}" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="${TW2}"/></w:tblGrid>`;
-
-    // 헤더 행
-    body += `<w:tr><w:trPr><w:trHeight w:val="440"/></w:trPr><w:tc><w:tcPr><w:tcW w:w="${TW2}" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="1A2540"/><w:tcMar><w:top w:w="80" w:type="dxa"/><w:left w:w="160" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/></w:tcMar></w:tcPr>
-      <w:p><w:pPr><w:spacing w:after="0"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="맑은 고딕" w:eastAsia="맑은 고딕"/><w:b/><w:sz w:val="22"/><w:color w:val="FFFFFF"/></w:rPr><w:t>🔧 매크로 실행 방법 (5단계)</w:t></w:r></w:p>
-    </w:tc></w:tr>`;
-
-    // 단계별 안내
-    const steps = [
-      ["1단계", "워드 파일을 열고 상단 메뉴에서  Alt + F11  키를 누릅니다 (VBA 편집기 열기)"],
-      ["2단계", "메뉴에서  삽입(Insert) → 모듈(Module)  클릭"],
-      ["3단계", "아래 매크로 코드 전체를 복사하여 빈 모듈 창에 붙여넣기"],
-      ["4단계", "커서를 Sub 안에 놓고  F5  키 또는  실행(Run)  버튼 클릭"],
-      ["5단계", "완료 메시지 확인 후 VBA 편집기 닫기 (Alt+F4)"],
-    ];
-
-    steps.forEach(([step, desc], idx)=>{
-      const bg = idx%2===0 ? "F8F9FB" : "FFFFFF";
-      body += `<w:tr><w:trPr><w:trHeight w:val="480"/></w:trPr>
-        <w:tc><w:tcPr><w:tcW w:w="${TW2}" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${bg}"/><w:tcMar><w:top w:w="80" w:type="dxa"/><w:left w:w="160" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/></w:tcMar></w:tcPr>
-        <w:p><w:pPr><w:spacing w:after="0"/></w:pPr>
-          <w:r><w:rPr><w:rFonts w:ascii="맑은 고딕" w:eastAsia="맑은 고딕"/><w:b/><w:sz w:val="20"/><w:color w:val="155EEF"/></w:rPr><w:t xml:space="preserve">${step}  </w:t></w:r>
-          <w:r><w:rPr><w:rFonts w:ascii="맑은 고딕" w:eastAsia="맑은 고딕"/><w:sz w:val="20"/></w:rPr><w:t>${x(desc)}</w:t></w:r>
-        </w:p></w:tc></w:tr>`;
-    });
-    body += `</w:tbl>`;
-
-    body += pp(rn(""), {after:160});
-
-    // 매크로 코드 박스 제목
-    body += pp(rn("▼ 아래 코드를 전체 복사하여 사용하세요", {sz:20, b:true, color:"1A2540"}), {after:80});
-
-    // 매크로 코드 (배경색 박스)
-    const macroLines = [
-      "Sub 이미지레이아웃변경()",
-      "    '----------------------------------------------",
-      "    ' ktMOS 이미지 텍스트 줄 안 일괄 해제 매크로",
-      "    ' 모든 인라인 이미지 → 사각형 배치로 변경",
-      "    '----------------------------------------------",
-      "    Dim oDoc As Document",
-      "    Dim oILS As InlineShape",
-      "    Dim oShape As Shape",
-      "    Dim i As Integer",
-      "    Dim cnt As Integer",
-      "    ",
-      "    Set oDoc = ActiveDocument",
-      "    cnt = oDoc.InlineShapes.Count",
-      "    ",
-      "    If cnt = 0 Then",
-      "        MsgBox \"변경할 이미지가 없습니다.\", vbInformation",
-      "        Exit Sub",
-      "    End If",
-      "    ",
-      "    For i = cnt To 1 Step -1",
-      "        Set oILS = oDoc.InlineShapes(i)",
-      "        Set oShape = oILS.ConvertToShape()",
-      "        With oShape",
-      "            .WrapFormat.Type = wdWrapSquare",
-      "            .WrapFormat.Side = wdWrapBoth",
-      "        End With",
-      "    Next i",
-      "    ",
-      "    MsgBox \"완료! \" & cnt & \"개 이미지의 레이아웃이 변경됐습니다.\", vbInformation",
-      "End Sub",
-    ];
-
-    const TW3 = 9752;
-    body += `<w:tbl><w:tblPr><w:tblW w:w="${TW3}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="4" w:color="1A2540"/><w:bottom w:val="single" w:sz="4" w:color="1A2540"/><w:left w:val="single" w:sz="4" w:color="1A2540"/><w:right w:val="single" w:sz="4" w:color="1A2540"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="${TW3}"/></w:tblGrid>`;
-
-    macroLines.forEach((line, idx)=>{
-      const isComment = line.trim().startsWith("'");
-      const isKeyword = /^(Sub |End Sub|Dim |Set |For |Next |If |Then|Exit |With |End With|MsgBox)/.test(line.trim());
-      const color = isComment ? "888888" : isKeyword ? "0000AA" : "1A1A1A";
-      const bg = idx%2===0 ? "F0F4FF" : "F8FAFF";
-      body += `<w:tr><w:trPr><w:trHeight w:val="340"/></w:trPr>
-        <w:tc><w:tcPr><w:tcW w:w="${TW3}" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="${bg}"/><w:tcMar><w:top w:w="30" w:type="dxa"/><w:left w:w="200" w:type="dxa"/><w:bottom w:w="30" w:type="dxa"/></w:tcMar></w:tcPr>
-        <w:p><w:pPr><w:spacing w:after="0"/></w:pPr>
-          <w:r><w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:eastAsia="맑은 고딕"/><w:sz w:val="18"/><w:color w:val="${color}"/></w:rPr><w:t xml:space="preserve">${x(line||" ")}</w:t></w:r>
-        </w:p></w:tc></w:tr>`;
-    });
-
-    body += `</w:tbl>`;
-    body += pp(rn(""), {after:80});
-    body += pp(rn("※ 이 매크로는 문서를 저장한 후 다시 열어도 이미지 위치가 유지됩니다.", {sz:18, color:"888888"}), {after:0});
+    // (v228) 매크로 안내 페이지 제거 — 측정 결과 분석 페이지는 점검표 바로 뒤에 붙인다
+    const __macroAt = body.length;
 
 
     // ── 측정 결과 분석(대시보드) 페이지 덧붙이기 (내보내기 창에서 선택한 경우) ──
@@ -15391,8 +15299,8 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v227";
-  const APP_VER_NUM = 227;
+  const APP_VERSION = "v228";
+  const APP_VER_NUM = 228;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;
   const APP_EPOCH = Date.UTC(2026,0,1);

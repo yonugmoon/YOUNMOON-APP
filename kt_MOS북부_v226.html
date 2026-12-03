@@ -955,7 +955,28 @@
   .hx-sec-meta{font-size:12.5px;color:#9AA4B8;text-align:right;}
 
   /* 점검 유형 카드 */
-  .hx-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .hx-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  @media (max-width:1100px){ .hx-modes{grid-template-columns:repeat(2,1fr);} }
+  /* 🎓 대학교 점검 */
+  .univ-wrap{max-width:860px;margin:0 auto;}
+  .univ-head{margin:6px 2px 14px;} .univ-head h3{margin:0;font-size:18px;font-weight:800;color:#111827;} .univ-head p{margin:5px 0 0;font-size:12.5px;color:var(--muted);}
+  .univ-type{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1.5px solid;border-radius:14px;padding:16px 14px;margin-bottom:12px;cursor:pointer;text-align:left;font-family:inherit;}
+  .univ-type .ut-ico{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;}
+  .univ-type .ut-txt{flex:1;min-width:0;} .univ-type b{display:block;font-size:16px;} .univ-type small{display:block;font-size:12px;color:var(--muted);margin-top:3px;}
+  .univ-type .ut-n{color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:4px 11px;} .univ-type .ut-go{font-size:20px;color:#9AA4B8;font-weight:800;}
+  .ub-list{margin-top:10px;background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+  .ub-row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--border);cursor:pointer;}
+  .ub-row:last-child{border-bottom:none;} .ub-row:hover{background:#F7F9FC;} .ub-row.has{background:#F6FBF9;}
+  .ub-no{min-width:46px;font-size:12px;font-weight:800;color:#0E7C66;background:#E3F4EF;border-radius:7px;padding:4px 6px;text-align:center;flex-shrink:0;}
+  .ub-nm{flex:1;min-width:0;font-size:14px;font-weight:700;color:var(--ink);word-break:keep-all;} .ub-nm small{display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:2px;}
+  .ub-st{font-size:11px;font-weight:800;border:1.5px solid;border-radius:999px;padding:3px 8px;white-space:nowrap;flex-shrink:0;}
+  .ub-new{background:#fff;border:1.5px solid #0E7C66;color:#0E7C66;border-radius:8px;width:30px;height:30px;font-size:16px;font-weight:800;cursor:pointer;flex-shrink:0;}
+  .ub-go{color:#9AA4B8;font-size:18px;font-weight:800;} .ub-empty{text-align:center;color:var(--muted);padding:24px;font-size:13px;}
+  .univ-loc{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;}
+  .univ-loc .ul-b{font-size:13.5px;font-weight:800;color:#0E7C66;background:#E3F4EF;border:1.5px solid #9ED7C8;border-radius:8px;padding:7px 10px;}
+  .univ-loc .ul-row{display:flex;gap:6px;} .univ-loc .ul-f{flex:0 0 108px;border:1px solid var(--accent);border-radius:7px;padding:7px 6px;font-size:13.5px;font-weight:700;background:#fff;}
+  .univ-loc .ul-r{flex:1;min-width:0;} .univ-loc .ul-prev{font-size:11.5px;color:var(--muted);} .univ-loc .ul-prev b{color:var(--ink);}
+  .loc-name-edit.univ{align-items:flex-start;flex-wrap:wrap;}
   .hx-card{position:relative;overflow:hidden;border:1px solid #E8EAEE;border-radius:16px;padding:20px 18px 18px;
     cursor:pointer;text-align:left;font-family:inherit;transition:transform .14s,box-shadow .14s;
     display:grid;grid-template-columns:1fr;grid-template-areas:"ico" "txt" "pill";}
@@ -3083,6 +3104,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const p = computeProgress(insp);
     const idx = indexList.findIndex(e=>e.id===insp.id);
     const entry = {id:insp.id, siteName:insp.siteName, date:insp.date, endDate:insp.endDate||insp.date, inspector:insp.inspector, done:p.done, total:p.total, createdAt: insp.createdAt, inspType: insp.inspType||"성능"};
+    if(insp.univ){ entry.univ = insp.univ; entry.univBldg = insp.univBldg||insp.buildingName||""; entry.univNo = insp.univNo||""; }
     if(idx>=0) indexList[idx] = entry; else indexList.unshift(entry);
   }
 
@@ -4893,13 +4915,130 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     inp.addEventListener('keydown', e=>{ if(e.key==='Enter') save(); });
   }
 
+  /* ============ 🎓 대학교 점검 (v226) ============
+     홈 → 대학교 점검 → 유지보수/성능 → 캠퍼스 건물 선택 → (기본정보) → 설비 선택 → 점검
+     · 건물 하나 = 점검 하나 (siteName=대학교, buildingName=건물명, univ/univBldg 표시)
+     · 위치명은 "건물명(고정) + 층 + 위치" 로만 입력 */
+  const UNIV_DATA = { '연세대학교': [["102", "공학원"], ["107", "학군단"], ["114", "신학협동관"], ["115", "GS칼텍스산학협력관"], ["117", "첨단과학기술연구원"], ["121", "제1공학관/공과대학-공학대학원"], ["122", "제2공학관/공과대학"], ["123", "제3공학관/공과대학"], ["124", "제4공학관/공과대학"], ["130", "백양누리"], ["201", "백주년기념관(박물관)"], ["207", "학생회관"], ["207-A", "학생회관 별관"], ["208", "루스채플"], ["211", "대강당"], ["212", "경영관"], ["213", "음악관"], ["301", "중앙도서관"], ["302", "연세·삼성학술정보관"], ["304", "체육관"], ["305", "스포츠과학관"], ["306", "체육교육관"], ["307", "광복관 별관"], ["308", "광복관"], ["310", "백양관"], ["322", "과학관"], ["323", "과학원"], ["324", "IBS관"], ["325", "삼성관"], ["326", "언더우드가기념관"], ["401", "노천극장"], ["403", "전파천문대"], ["414", "상남경영관"], ["416", "어린이생활지도연구원"], ["417", "알렌관"], ["501", "언더우드관(본관)"], ["502", "스팀슨관"], ["503", "아펜젤러관"], ["505", "논지당"], ["506", "성암관"], ["507", "유억겸기념관"], ["511", "연희관"], ["512", "빌링슬리관"], ["513", "대우관"], ["514", "대우관 별관"], ["521", "핀슨관(윤동주기념관)"], ["522", "한경관"], ["523", "원두우신학관"], ["524", "외솔관"], ["526", "교육과학관"], ["527", "위당관"], ["602", "법현학사"], ["603-A", "제중학사"], ["604", "SK국제학사"], ["605", "국제학사"], ["606", "새천년관"], ["621", "언어연구교육원(한국어학당)"], ["622", "이윤재관"], ["701", "무악 1학사"], ["702", "무악 2학사"], ["703", "무악 3학사"], ["704", "무악 4학사"], ["706", "운동선수기숙사"], ["708", "연세우유"], ["709", "아식설계공동연구소"], ["713", "우정원"], ["715", "대창고"]] };
+  const UNIV_DEFAULT = '연세대학교';
+  let univCtx = null;        // {univ, type, q}
+  const UNIV_FLOORS = ['지하5층','지하4층','지하3층','지하2층','지하1층']
+    .concat(Array.from({length:20},(_,i)=>(i+1)+'층')).concat(['옥상']);
+  function univSplitLoc(name, bldg){
+    let s = String(name||'').trim();
+    if(bldg && s.startsWith(bldg)) s = s.slice(bldg.length).trim();
+    s = normFloorText(s);
+    const m = s.match(/^(지하\s*\d+층|\d+층|옥상)\s*/);
+    return { floor: m ? m[1].replace(/\s+/g,'') : '', room: m ? s.slice(m[0].length) : s };
+  }
+  // 위치 입력칸: [🏛 건물명(고정)] [층 ▾] [위치 입력]
+  function univLocWidget(bldg, initName){
+    const sp = univSplitLoc(initName, bldg);
+    const floors = UNIV_FLOORS.slice();
+    if(sp.floor && !floors.includes(sp.floor)) floors.push(sp.floor);
+    const w = document.createElement('div');
+    w.className = 'univ-loc';
+    w.innerHTML = `<div class="ul-b" title="선택한 건물 — 고정">🏛 ${escapeHtml(bldg)}</div>
+      <div class="ul-row">
+        <select class="ul-f"><option value="">층 선택</option>${floors.map(f=>`<option value="${f}"${f===sp.floor?' selected':''}>${f}</option>`).join('')}</select>
+        <input class="text-input ul-r" placeholder="위치 (예: TPS실, 복도 MDF)" value="${escapeHtml(sp.room)}">
+      </div>
+      <div class="ul-prev"></div>`;
+    const sel = w.querySelector('.ul-f'), rm = w.querySelector('.ul-r'), pv = w.querySelector('.ul-prev');
+    w.getName = ()=>{
+      const f = sel.value, r = normLocName(rm.value);
+      if(!f && !r) return '';
+      return normLocName([bldg, f, r].filter(Boolean).join(' '));
+    };
+    const upd = ()=>{ const n = w.getName(); pv.innerHTML = n ? `등록될 위치명: <b>${escapeHtml(n)}</b>` : '층을 고르고 위치를 입력하세요'; };
+    sel.addEventListener('change', upd); rm.addEventListener('input', upd); upd();
+    w.roomInput = rm; w.floorSelect = sel;
+    return w;
+  }
+  const UNIV_LOC_GUIDE_HTML = `<div class="loc-name-guide" style="font-size:11.5px;line-height:1.55;color:var(--text-sub,#5b6478);margin:6px 2px 2px;">건물명은 고정입니다. <b>층</b>을 고르고 <b>위치(실 이름)</b>만 입력하세요.</div>`;
+
+  function univEntries(univ, type, bldg){
+    return indexList.filter(e=> e.univ===univ && (e.inspType||'성능')===type && (bldg==null || e.univBldg===bldg))
+      .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  }
+  function univStartNew(univ, type, no, name){
+    currentMode = type; currentMainTab = 'inspection';
+    showNewForm = true; newFormStep = 1;
+    newFormData = { inspType:type, site:univ, building:name, univ, univBldg:name, univNo:no };
+    renderList();
+  }
+
+  async function renderUniv(){
+    view = "univ";
+    await loadIndex();
+    if(!univCtx) univCtx = {univ:UNIV_DEFAULT, type:null, q:''};
+    const U = univCtx.univ, list = UNIV_DATA[U] || [];
+    const top = `<div class="topbar"><div class="topbar-row">
+      <button id="univ-home" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:8px;padding:6px 11px;font-size:14px;cursor:pointer;flex-shrink:0;margin-right:8px;">🏠</button>
+      ${univCtx.type?'<button id="univ-back" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:8px;padding:6px 11px;font-size:14px;cursor:pointer;flex-shrink:0;margin-right:8px;">‹</button>':''}
+      <div class="brand" style="flex:1;">🎓 대학교 점검 · ${escapeHtml(U)}</div></div></div>`;
+    if(!univCtx.type){
+      const tcard = t=>{
+        const m = MODE_INFO[t], n = univEntries(U,t).length;
+        return `<button class="univ-type" data-t="${t}" type="button" style="border-color:${m.color}55;">
+          <span class="ut-ico" style="background:${m.color}18;">${m.icon}</span>
+          <span class="ut-txt"><b style="color:${m.color};">${m.label}</b><small>${m.desc}</small></span>
+          <span class="ut-n" style="background:${m.color};">${n}건</span><span class="ut-go">›</span></button>`;
+      };
+      app.innerHTML = top + `<div class="container univ-wrap">
+        <div class="univ-head"><h3>점검 종류를 선택하세요</h3><p>${escapeHtml(U)} 캠퍼스 건물 ${list.length}개</p></div>
+        ${tcard('유지보수')}${tcard('성능')}</div>`;
+      app.querySelectorAll('.univ-type').forEach(b=> b.onclick = ()=>{ univCtx.type = b.dataset.t; univCtx.q=''; renderUniv(); });
+    } else {
+      const T = univCtx.type, mi = MODE_INFO[T];
+      const all = univEntries(U, T);
+      const doneB = new Set(all.map(e=>e.univBldg));
+      const rows = list.map(([no,name])=>{
+        const es = univEntries(U, T, name), e = es[0];
+        const pct = e && e.total ? Math.round(e.done/e.total*100) : 0;
+        const col = !e ? 'var(--muted-weak)' : pct>=100 ? 'var(--good)' : 'var(--accent)';
+        const st = !e ? '미점검' : pct>=100 ? '완료' : pct>0 ? '진행중' : '시작';
+        return `<div class="ub-row${e?' has':''}" data-no="${escapeHtml(no)}" data-name="${escapeHtml(name)}" data-id="${e?e.id:''}" data-s="${escapeHtml((no+' '+name).toLowerCase())}">
+          <span class="ub-no">${escapeHtml(no)}</span>
+          <span class="ub-nm">${escapeHtml(name)}${e?`<small>${escapeHtml(e.date||'')}${e.inspector?' · '+escapeHtml(e.inspector):''}${es.length>1?` · 점검 ${es.length}건`:''}</small>`:''}</span>
+          <span class="ub-st" style="color:${col};border-color:${col};">${st}${e?` ${pct}%`:''}</span>
+          ${e?'<button class="ub-new" type="button" title="이 건물 새 점검 추가">＋</button>':''}
+          <span class="ub-go">›</span></div>`;
+      }).join('');
+      app.innerHTML = top + `<div class="container univ-wrap">
+        <div class="univ-head"><h3>${mi.icon} ${mi.label} · 건물 선택</h3>
+          <p>전체 ${list.length}개 · 점검 ${doneB.size}개 건물 · 건물을 누르면 점검을 시작/이어서 합니다</p></div>
+        <input class="text-input" id="ub-q" placeholder="🔍 건물 번호·이름 검색 (예: 공학, 302)" value="${escapeHtml(univCtx.q||'')}">
+        <div class="ub-list" id="ub-list">${rows}</div>
+        <div class="ub-empty" id="ub-empty" style="display:none;">검색 결과가 없습니다.</div></div>`;
+      const q = document.getElementById('ub-q');
+      const filt = ()=>{
+        univCtx.q = q.value; const s = q.value.trim().toLowerCase().replace(/\s+/g,'');
+        let n=0; app.querySelectorAll('.ub-row').forEach(r=>{ const ok = !s || r.dataset.s.replace(/\s+/g,'').includes(s); r.style.display = ok?'':'none'; if(ok) n++; });
+        document.getElementById('ub-empty').style.display = n?'none':'block';
+      };
+      q.addEventListener('input', filt); filt();
+      app.querySelectorAll('.ub-row').forEach(r=>{
+        r.addEventListener('click', ev=>{
+          if(ev.target.closest('.ub-new')){ univStartNew(U, T, r.dataset.no, r.dataset.name); return; }
+          if(r.dataset.id){ currentMode = T; currentMainTab='inspection'; openInspection(r.dataset.id); }
+          else univStartNew(U, T, r.dataset.no, r.dataset.name);
+        });
+      });
+      document.getElementById('univ-back').onclick = ()=>{ univCtx.type=null; renderUniv(); };
+    }
+    document.getElementById('univ-home').onclick = ()=>{ univCtx=null; currentMode=null; showNewForm=false; newFormStep=1; newFormData={}; renderHome(); };
+    window.scrollTo({top:0, behavior:'auto'});
+  }
+
   async function renderHome(){
     view = "home";
     await loadIndex();
     const vmNow = getViewMode();
     const compact = (vmNow === 'mobile');          // 단말기 모드 → 한눈에 보는 목록형
     const who = (await sGet("last-inspector", false)) || "";
-    const cnt = t => indexList.filter(e=>(e.inspType||'성능')===t).length;
+    const cnt = t => indexList.filter(e=>(e.inspType||'성능')===t && !e.univ).length;
+    const univCnt = indexList.filter(e=>e.univ).length;
 
     const cards = Object.keys(MODE_INFO).map(k=>{
       const m = MODE_INFO[k], t = HX_TONE[k] || HX_TONE['성능'];
@@ -4911,7 +5050,14 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         <span class="txt"><h3 style="color:${t.title};">${m.label}</h3><p>${m.desc}</p></span>
         <span class="hx-pill" style="background:${t.pill};">${cnt(k)}건</span>
       </button>`;
-    }).join('');
+    }).join('') + `<button class="hx-card" id="hx-univ" type="button" style="background:linear-gradient(135deg,#EEF9F5 0%,#FFFFFF 58%);">
+        <span class="bar" style="background:#0E7C66;"></span>
+        <span class="ghost">🎓</span>
+        <span class="go">›</span>
+        <span class="ico" style="background:#D3EFE6;">🎓</span>
+        <span class="txt"><h3 style="color:#0E7C66;">대학교 점검</h3><p>캠퍼스 건물별 유지보수·성능점검</p></span>
+        <span class="hx-pill" style="background:#0E7C66;">${univCnt}건</span>
+      </button>`;
 
     app.innerHTML = `
       <div class="hx${compact?' hx-compact':''}">
@@ -4982,14 +5128,17 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     });
     const uBtn = document.getElementById('hx-user');
     if(uBtn) uBtn.addEventListener('click', ()=> showInspectorSheet(who, ()=>renderHome()));
-    document.querySelectorAll('.hx-card').forEach(b=>{
+    document.querySelectorAll('.hx-card[data-mode]').forEach(b=>{
       b.addEventListener('click', ()=>{
+        univCtx = null;
         currentMode = b.dataset.mode;
         currentMainTab = 'inspection';
         showNewForm = false; newFormStep = 1; newFormData = {};
         renderList();
       });
     });
+    const uv = document.getElementById('hx-univ');
+    if(uv) uv.addEventListener('click', ()=>{ univCtx = {univ:UNIV_DEFAULT, type:null, q:''}; showNewForm=false; newFormStep=1; newFormData={}; renderUniv(); });
     const rg = document.getElementById('hx-repgen');
     if(rg) rg.addEventListener('click', ()=>{ if(window.__openRepGen) window.__openRepGen(); });
     const mg = document.getElementById('hx-merge');
@@ -5056,6 +5205,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   }
 
   async function renderList(){
+    if(univCtx && !showNewForm){ return renderUniv(); }
     if(!currentMode){ return renderHome(); }
     view = "list";
     await loadIndex();
@@ -5090,14 +5240,15 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
             <button id="mode-change-btn" style="background:none;border:1px solid var(--border);border-radius:7px;padding:5px 9px;font-size:11px;color:var(--muted);cursor:pointer;">변경</button>
           </div>
           <div class="new-form-title" style="margin-top:14px;"><span class="step-badge">1/2</span>기본 정보 입력</div>
+          ${newFormData.univ ? `<div style="margin-top:10px;background:#EEF9F5;border:1.5px solid #9ED7C8;border-radius:10px;padding:10px 12px;font-size:13px;color:#0E7C66;font-weight:700;">🎓 대학교 점검 · 건물 ${escapeHtml(newFormData.univNo||'')} ${escapeHtml(newFormData.univBldg||'')}<div style="font-size:11.5px;font-weight:500;color:var(--muted);margin-top:3px;">설치 위치는 이 건물명이 고정되고 층·위치만 입력합니다.</div></div>` : ''}
           <div class="field-label">현장명 *</div>
-          <input class="text-input" id="f-site" placeholder="예: 분당서울대병원" value="${escapeHtml(newFormData.site||"")}">
+          <input class="text-input" id="f-site" placeholder="예: 분당서울대병원" value="${escapeHtml(newFormData.site||"")}"${newFormData.univ?' readonly style="background:#F3F4F6;"':''}>
           <div class="field-label">점검 시작일</div>
           <input class="text-input" id="f-date" type="date" value="${newFormData.date||todayStr()}">
           <div class="field-label">점검 마감일</div>
           <input class="text-input" id="f-enddate" type="date" value="${newFormData.endDate||newFormData.date||todayStr()}">
           <div class="field-label">건물명 (사진 정보판에 표시됩니다)</div>
-          <input class="text-input" id="f-building" placeholder="예: kt광화문빌딩" value="${escapeHtml(newFormData.building||"")}">
+          <input class="text-input" id="f-building" placeholder="예: kt광화문빌딩" value="${escapeHtml(newFormData.building||"")}"${newFormData.univ?' readonly style="background:#F3F4F6;"':''}>
           <div class="field-label">점검자</div>
           <input class="text-input" id="f-inspector" placeholder="이름" value="${escapeHtml(newFormData.inspector||lastInspector||"")}">
           <div class="form-row-btns">
@@ -5138,7 +5289,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     } else {
       // 작업 큐 헤더 — 제목 + 새 점검 버튼
       const _mi = MODE_INFO[currentMode] || MODE_INFO['성능'];
-      const _n  = indexList.filter(e=>(e.inspType||'성능')===currentMode).length;
+      const _n  = indexList.filter(e=>(e.inspType||'성능')===currentMode && !e.univ).length;
       html.push(`<div class="q-head">
         <div><h3>${_mi.icon} ${escapeHtml(_mi.label)}</h3>
           <p>${_n ? '저장된 점검 '+_n+'건' : '저장된 점검 없음'}</p></div>
@@ -5147,7 +5298,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       html.push('<button class="cmp-banner-btn" id="mdash-list-btn" style="margin-top:6px;background:#ECFDF8;border-color:#B7EBDD;color:#0B7B74;"><span>📊 측정 대시보드 · 엑셀 불러와 보기</span><span>›</span></button>');
     }
 
-    const modeList = indexList.filter(e=>(e.inspType||'성능')===currentMode);
+    const modeList = indexList.filter(e=>(e.inspType||'성능')===currentMode && !e.univ);
     if(modeList.length===0 && !showNewForm){
       html.push(`<div class="empty-state">${MODE_INFO[currentMode]?MODE_INFO[currentMode].label:''} 점검이 없습니다.<br>위 버튼을 눌러 새 점검을 시작하세요.</div>`);
     } else if(modeList.length>0 && vmList === 'mobile') {
@@ -5245,9 +5396,9 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const openBtn = document.getElementById("open-new");
     if(openBtn) openBtn.onclick = ()=>{ showNewForm=true; newFormStep=1; newFormData={inspType: currentMode||"성능"}; renderList(); };
     const homeBtn = document.getElementById('home-btn');
-    if(homeBtn) homeBtn.onclick = ()=>{ currentMode=null; showNewForm=false; newFormStep=1; newFormData={}; renderHome(); };
+    if(homeBtn) homeBtn.onclick = ()=>{ univCtx=null; currentMode=null; showNewForm=false; newFormStep=1; newFormData={}; renderHome(); };
     const modeChangeBtn = document.getElementById('mode-change-btn');
-    if(modeChangeBtn) modeChangeBtn.onclick = ()=>{ currentMode=null; showNewForm=false; newFormStep=1; newFormData={}; renderHome(); };
+    if(modeChangeBtn) modeChangeBtn.onclick = ()=>{ if(univCtx){ showNewForm=false; newFormStep=1; newFormData={}; renderUniv(); return; } currentMode=null; showNewForm=false; newFormStep=1; newFormData={}; renderHome(); };
     const joinBtn = document.getElementById("join-btn");
     if(joinBtn) joinBtn.onclick = openJoinSheet;
     const xlBtn = document.getElementById("xl-btn");
@@ -5267,6 +5418,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       newFormData.endDate = document.getElementById("f-enddate").value || newFormData.date;
       if(newFormData.endDate < newFormData.date) newFormData.endDate = newFormData.date;
       newFormData.building = document.getElementById("f-building").value.trim();
+      if(newFormData.univ){ newFormData.site = newFormData.univ; newFormData.building = newFormData.univBldg; }
       newFormData.inspector = document.getElementById("f-inspector").value.trim();
       // Default: all selected
       if(!newFormData.selectedEquip) newFormData.selectedEquip = new Set(tpl().map(c=>c.name));
@@ -5365,6 +5517,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       inspector: inspector,
       inspType: newFormData.inspType || "성능",
       createdAt: Date.now(),
+      ...(newFormData.univ ? {univ:newFormData.univ, univBldg:newFormData.univBldg, univNo:newFormData.univNo||""} : {}),
       targetEquip: Array.from(selected),
       categories: tplByType(newFormData.inspType||"성능")
         .filter(c => selected.has(c.name))
@@ -10050,7 +10203,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
             <button class="back-btn" id="back-btn">‹</button>
             <div style="min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">
-                <div class="brand brand-edit" id="site-edit-btn" style="font-size:14.5px;min-width:0;" title="현장명 수정"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(current.siteName)}</span><span class="brand-pen">✏️</span></div>
+                <div class="brand brand-edit" id="site-edit-btn" style="font-size:14.5px;min-width:0;" title="현장명 수정"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(current.siteName)}${current.univBldg?` · 🏛 ${escapeHtml(current.univBldg)}`:""}</span><span class="brand-pen">✏️</span></div>
                 ${(()=>{ const t=eqTotals(current); return `<button class="eq-total-btn" id="eq-total-btn" title="점검 대상 설비 목록">🗂 설비 ${t.cats}종 · ${t.locs}개소</button>`; })()}
               </div>
               <div class="site-line">${escapeHtml(current.date||"")}${current.inspector?" · "+escapeHtml(current.inspector):""}
@@ -10993,10 +11146,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       inp.className = "text-input";
       inp.placeholder = "위치명 입력 (예: 제1공장 본관동 지하2층 TPS실)";
       inp.value = activeLoc.name || "";
+      const univW = current.univBldg ? univLocWidget(current.univBldg, activeLoc.name==="기본위치" ? "" : activeLoc.name) : null;
+      if(univW) nameEdit.classList.add("univ");
       const confirmBtn = document.createElement("button");
       confirmBtn.textContent = "확인";
       const doConfirm = async ()=>{
-        const raw = inp.value.trim();
+        const raw = univW ? univW.getName() : inp.value.trim();
+        if(univW && !raw){ (univW.floorSelect.value ? univW.roomInput : univW.floorSelect).focus(); return; }
         const v = normLocName(raw);
         if(v && v !== raw) showToast("밑줄(_)을 띄어쓰기로 바꿔 등록했습니다: " + v);
         if(v){
@@ -11020,7 +11176,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       };
       confirmBtn.onclick = doConfirm;
       inp.addEventListener("keydown", e=>{ if(e.key==="Enter") doConfirm(); });
-      nameEdit.appendChild(inp);
+      if(univW){ univW.roomInput.addEventListener("keydown", e=>{ if(e.key==="Enter") doConfirm(); }); nameEdit.appendChild(univW); }
+      else nameEdit.appendChild(inp);
       nameEdit.appendChild(confirmBtn);
 
       // 수정/삭제 버튼 (이름 있을 때만)
@@ -11046,10 +11203,10 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       }
       body.appendChild(nameEdit);
       const nmGuide = document.createElement("div");
-      nmGuide.innerHTML = LOC_NAME_GUIDE_HTML;
-      body.appendChild(attachLocUnderscoreWarn(inp));
+      nmGuide.innerHTML = univW ? UNIV_LOC_GUIDE_HTML : LOC_NAME_GUIDE_HTML;
+      body.appendChild(attachLocUnderscoreWarn(univW ? univW.roomInput : inp));
       body.appendChild(nmGuide.firstChild);
-      setTimeout(()=>{ if(!activeLoc.name) inp.focus(); }, 50);
+      setTimeout(()=>{ if(!activeLoc.name) (univW ? univW.floorSelect : inp).focus(); }, 50);
     } else {
       // Name is set — show small edit/delete bar
       const actions = document.createElement("div");
@@ -11121,13 +11278,22 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       `;
       setTimeout(()=>{
         const inp2 = addForm.querySelector("#nl-name");
+        const univW2 = current.univBldg ? univLocWidget(current.univBldg, "") : null;
+        if(univW2){
+          inp2.style.display = "none"; inp2.after(univW2);
+          const g = addForm.querySelector(".loc-name-guide"); if(g) g.outerHTML = UNIV_LOC_GUIDE_HTML;
+          univW2.after(attachLocUnderscoreWarn(univW2.roomInput));
+          univW2.roomInput.addEventListener("keydown", e=>{ if(e.key==="Enter") addForm.querySelector("#nl-add").click(); });
+          univW2.floorSelect.focus();
+        } else {
         inp2.after(attachLocUnderscoreWarn(inp2));
         inp2.focus();
+        }
         addForm.querySelector("#nl-cancel").onclick = ()=>{ addingLocationFor=null; rerenderCategoryBody(cat); };
         addForm.querySelector("#nl-add").onclick = ()=>{
-          const rawName = inp2.value.trim();
+          const rawName = univW2 ? univW2.getName() : inp2.value.trim();
           const name = normLocName(rawName);
-          if(!name){ inp2.focus(); return; }
+          if(!name){ (univW2 ? univW2.floorSelect : inp2).focus(); return; }
           if(name !== rawName) showToast("밑줄(_)을 띄어쓰기로 바꿔 등록했습니다: " + name);
           if(cat.locations.length===1 && !cat.locations[0].name) cat.locations[0].name = "기본위치";
           const baseItems = cat.locations[0]?.items || [];
@@ -14948,8 +15114,8 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v225";
-  const APP_VER_NUM = 225;
+  const APP_VERSION = "v226";
+  const APP_VER_NUM = 226;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;
   const APP_EPOCH = Date.UTC(2026,0,1);

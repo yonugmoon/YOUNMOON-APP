@@ -977,6 +977,34 @@
   .univ-loc .ul-row{display:flex;gap:6px;} .univ-loc .ul-f{flex:0 0 108px;border:1px solid var(--accent);border-radius:7px;padding:7px 6px;font-size:13.5px;font-weight:700;background:#fff;}
   .univ-loc .ul-r{flex:1;min-width:0;} .univ-loc .ul-prev{font-size:11.5px;color:var(--muted);} .univ-loc .ul-prev b{color:var(--ink);}
   .loc-name-edit.univ{align-items:flex-start;flex-wrap:wrap;}
+  .ub-merge{width:100%;margin:0 0 10px;padding:11px;font-weight:800;color:#0E7C66;border-color:#9ED7C8;}
+  /* ⚠️ 부적합 보고서 */
+  .dx-tip{font-size:12px;line-height:1.6;color:#7A5A12;background:#FFF8E6;border:1px solid #F3D68A;border-radius:10px;padding:9px 12px;margin:8px 0 4px;}
+  .dx-lsrc{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:800;color:#B7791F;background:#FFF4D6;border-radius:6px;padding:1px 6px;vertical-align:middle;}
+  .dx-wrap{max-width:900px;margin:0 auto;}
+  .dx-sum{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px;}
+  .dx-sum-h{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);}
+  .dx-src{font-size:12.5px;font-weight:800;border-radius:999px;padding:4px 11px;color:#fff;} .dx-src.mt{background:#E60012;} .dx-src.pf{background:#2563EB;}
+  .dx-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;}
+  .dx-kpi div{background:#F6F7F9;border-radius:10px;padding:9px 4px;text-align:center;} .dx-kpi b{display:block;font-size:19px;color:var(--ink);} .dx-kpi b i{font-size:12px;font-style:normal;color:var(--muted);}
+  .dx-kpi small{font-size:11px;color:var(--muted);} .dx-kpi .bad b{color:#D7263D;}
+  .dx-files summary{font-size:12.5px;font-weight:700;color:var(--accent);cursor:pointer;} .dx-files ul{margin:6px 0 0;padding-left:18px;font-size:12px;} .dx-files li span{display:block;color:var(--muted);font-size:11px;}
+  .dx-btns{display:flex;gap:8px;margin-top:12px;} .dx-btns button{flex:1;padding:12px 6px;font-size:13.5px;}
+  .dx-note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.55;}
+  .dx-cat{background:#fff;border:1px solid var(--border);border-radius:12px;margin-bottom:8px;overflow:hidden;}
+  .dx-cat summary{display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:pointer;font-weight:800;font-size:14.5px;}
+  .dx-cat summary span{flex:1;min-width:0;} .dx-cat summary small{font-weight:500;color:var(--muted);font-size:11.5px;}
+  .dx-badn{font-size:11px;color:#fff;background:#D7263D;border-radius:6px;padding:2px 7px;} .dx-okn{font-size:11px;color:#1A8754;background:#E7F6EE;border-radius:6px;padding:2px 7px;}
+  .dx-phn{font-size:11px;color:#7A5A12;background:#FFF4D6;border-radius:6px;padding:2px 7px;margin-left:4px;}
+  .dx-loc{border-top:1px solid var(--border);padding:10px 12px;} .dx-loc-h{font-size:13px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .dx-tbl{width:100%;border-collapse:collapse;font-size:12.5px;} .dx-tbl td{border-bottom:1px solid #EEF0F3;padding:6px 4px;vertical-align:top;}
+  .dx-tbl td small{display:block;color:#D7263D;font-size:11px;} .dx-tbl td.v{color:var(--muted);font-size:11.5px;white-space:nowrap;text-align:right;} .dx-tbl td.r{width:76px;text-align:right;white-space:nowrap;}
+  .dx-tbl tr.bad td{background:#FFF5F6;}
+  .dx-r{display:inline-block;border-radius:5px;padding:2px 6px;font-size:11px;font-weight:800;} .dx-r.ok{background:#E7F6EE;color:#1A8754;} .dx-r.bad{background:#FDEAEC;color:#D7263D;} .dx-r.na{background:#FBF1DD;color:#B07A14;} .dx-r.none{background:#F0F0F0;color:#999;}
+  .dx-phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px;}
+  .dx-ph{display:block;border:2px solid #D7263D;border-radius:10px;overflow:hidden;cursor:pointer;background:#fff;}
+  .dx-ph img{display:block;width:100%;aspect-ratio:7.2/9.3;object-fit:cover;background:#EEE;} .dx-ph span{display:block;font-size:12px;font-weight:700;padding:5px 7px;}
+  .dx-ph.off{border-color:#CBD2DC;opacity:.45;}
   .hx-card{position:relative;overflow:hidden;border:1px solid #E8EAEE;border-radius:16px;padding:20px 18px 18px;
     cursor:pointer;text-align:left;font-family:inherit;transition:transform .14s,box-shadow .14s;
     display:grid;grid-template-columns:1fr;grid-template-areas:"ico" "txt" "pill";}
@@ -3061,8 +3089,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   let currentMode = null; // null=홈 표시 | '유지보수' | '유지보수2' | '성능'
   const MODE_INFO = {
     '유지보수':  {label:'유지보수점검',        icon:'🔧', color:'#E60012', desc:'외관·기능·안전 유지보수 점검'},
-    '유지보수2': {label:'유지보수점검(부적합)', icon:'⚠️', color:'#6B7280', desc:'부적합 사진만 추출 보고서'},
-    '성능':      {label:'성능점검',            icon:'📊', color:'#2563EB', desc:'설비 성능 측정·점검'}
+    '성능':      {label:'성능점검',            icon:'📊', color:'#2563EB', desc:'설비 성능 측정·점검'},
+    '유지보수2': {label:'부적합 보고서',        icon:'⚠️', color:'#B7791F', desc:'점검 JSON 불러와 체크리스트 + 부적합 사진'}
   };
   let meetings = [];  // 회의록 목록
   let currentMeetingForm = null;  // 현재 작성 중인 회의록
@@ -3104,6 +3132,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const p = computeProgress(insp);
     const idx = indexList.findIndex(e=>e.id===insp.id);
     const entry = {id:insp.id, siteName:insp.siteName, date:insp.date, endDate:insp.endDate||insp.date, inspector:insp.inspector, done:p.done, total:p.total, createdAt: insp.createdAt, inspType: insp.inspType||"성능"};
+    if(insp.dxReport){ entry.dxSrc = insp.dxSrc||"유지보수"; }
     if(insp.univ){ entry.univ = insp.univ; entry.univBldg = insp.univBldg||insp.buildingName||""; entry.univNo = insp.univNo||""; }
     if(idx>=0) indexList[idx] = entry; else indexList.unshift(entry);
   }
@@ -3384,6 +3413,10 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         (theirLoc.photos||[]).forEach(key=>{
           if(!myLoc.photos) myLoc.photos = [];
           if(!myLoc.photos.includes(key)) myLoc.photos.push(key);
+        });
+        // 부적합 표시 사진·선택 사진 병합
+        ["badPhotos","selectedPhotos"].forEach(f=>{
+          (theirLoc[f]||[]).forEach(key=>{ if(!myLoc[f]) myLoc[f] = []; if(!myLoc[f].includes(key)) myLoc[f].push(key); });
         });
         // 동산보드 재합성 메타 병합
         if(theirLoc.photoMeta){
@@ -4915,6 +4948,190 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     inp.addEventListener('keydown', e=>{ if(e.key==='Enter') save(); });
   }
 
+  /* ============ ⚠️ 부적합 보고서 (v227) ============
+     유지보수/성능점검에서 내보낸 점검데이터 .json 을 (여러 개 합쳐) 불러와
+     체크리스트(보기 전용) + 부적합 사진만 → 결과서 앞장과 한 파일로 내보낸다.
+     점검 객체: inspType "유지보수2", dxReport:true, dxSrc:"유지보수"|"성능", dxFiles:[…], dxExclude:[사진키] */
+  const dxSrcOf = i => i.dxReport ? (i.dxSrc||"유지보수") : (i.inspType==="성능" ? "성능" : "유지보수");
+  const dxSrcLabel = s => s==="성능" ? "성능점검" : "유지보수점검";
+
+  function dxProgress(title){
+    const ov = document.createElement("div");
+    ov.className = "overlay center top-layer";
+    ov.innerHTML = `<div class="sheet" style="text-align:center;padding:26px 18px;"><div class="sheet-title">${escapeHtml(title)}</div>
+      <div class="dx-prog" style="font-size:13.5px;color:var(--accent);min-height:20px;margin-top:8px;">준비 중…</div></div>`;
+    document.body.appendChild(ov);
+    return { set:t=>{ ov.querySelector(".dx-prog").textContent = t; }, close:()=>ov.remove() };
+  }
+  function dxPickFiles(cb){
+    const inp = document.createElement("input");
+    inp.type = "file"; inp.accept = ".json,application/json"; inp.multiple = true; inp.style.display = "none";
+    document.body.appendChild(inp);
+    inp.addEventListener("change", ()=>{ const fs = Array.from(inp.files||[]); inp.remove(); if(fs.length) cb(fs); });
+    inp.click();
+  }
+  // 점검데이터 .json 여러 개 읽기 + 사진 복원
+  async function dxReadFiles(files, set){
+    const out = [];
+    for(let fi=0; fi<files.length; fi++){
+      const f = files[fi];
+      set(`파일 읽는 중… (${fi+1}/${files.length}) ${f.name}`);
+      let data;
+      try{ data = JSON.parse(await f.text()); }catch(e){ throw new Error(`${f.name}: JSON 파일을 읽을 수 없습니다`); }
+      if(!data || !data.siteName || !Array.isArray(data.categories)) throw new Error(`${f.name}: 점검 데이터 파일이 아닙니다`);
+      let pt = 0, pd = 0;
+      data.categories.forEach(c=>(c.locations||[]).forEach(l=>{ pt += (l._photoData||[]).length; }));
+      for(const c of data.categories) for(const l of (c.locations||[])){
+        for(const p of (l._photoData||[])){
+          if(p && p.key && p.data && !(await sGet(p.key))) await sSet(p.key, p.data);
+          pd++; if(pd%5===0 || pd===pt) set(`사진 복원 중… ${f.name} (${pd}/${pt})`);
+        }
+        delete l._photoData;
+      }
+      out.push({ name:f.name, insp: migrateInspection(data) });
+    }
+    return out;
+  }
+  // 합친 뒤 빈 위치·빈 설비 정리
+  function dxClean(D){
+    D.categories.forEach(c=>{
+      c.locations = (c.locations||[]).filter(l=>{
+        const has = (l.items||[]).some(it=>it.result) || (l.photos||[]).length;
+        if(l.pending && !has) return false;
+        return has || (l.name && l.name!=="기본위치");
+      });
+    });
+    D.categories = D.categories.filter(c=> c.locations.length && c.locations.some(l=>(l.items||[]).some(it=>it.result) || (l.photos||[]).length));
+  }
+  function dxFileMeta(x){ return { id:x.insp.id, name:x.name, site:x.insp.siteName||"", building:x.insp.buildingName||"", inspector:x.insp.inspector||"", date:x.insp.date||"", type:dxSrcOf(x.insp) }; }
+  function dxMergeList(base, list){
+    const src = base ? dxSrcOf(base) : dxSrcOf(list[0].insp);
+    const wrong = list.filter(x=> dxSrcOf(x.insp)!==src);
+    if(wrong.length) throw new Error(`${dxSrcLabel(src)} 파일끼리만 합칠 수 있습니다 — 다른 종류: ${wrong.map(x=>x.name).join(", ")}`);
+    let D = base, rest = list;
+    if(!D){
+      D = JSON.parse(JSON.stringify(list[0].insp));
+      D.id = uid(); D.inspType = "유지보수2"; D.dxReport = true; D.dxSrc = src; D.dxFiles = []; D.dxExclude = [];
+      delete D.univ; delete D.univBldg; delete D.univNo; delete D.shareCode; delete D.rgSiteName;
+      D.createdAt = Date.now();
+      D.dxFiles.push(dxFileMeta(list[0]));
+      rest = list.slice(1);
+    }
+    for(const x of rest){
+      mergeInspectionData(D, x.insp);
+      const m = dxFileMeta(x), i = (D.dxFiles||[]).findIndex(f=>f.id===m.id);
+      if(i>=0) D.dxFiles[i] = m; else (D.dxFiles = D.dxFiles||[]).push(m);
+    }
+    const ds = D.dxFiles.map(f=>f.date).filter(Boolean).sort();
+    if(ds.length){ D.date = ds[0]; D.endDate = ds[ds.length-1]; }
+    const who = [...new Set(D.dxFiles.map(f=>f.inspector).filter(Boolean).flatMap(s=>s.split(/\s*,\s*/)))];
+    if(who.length) D.inspector = who.join(", ");
+    dxClean(D);
+    return D;
+  }
+  // 새 부적합 보고서 만들기 / 기존 보고서에 더 합치기
+  async function dxImport(files, base){
+    const pr = dxProgress(base ? "📥 JSON 더 합치기" : "📥 JSON 불러오기");
+    try{
+      const list = await dxReadFiles(files, pr.set);
+      pr.set("합치는 중…");
+      const D = dxMergeList(base, list);
+      await sSet("inspection:"+D.id, JSON.stringify(D));
+      updateIndexEntry(D); await saveIndex();
+      pr.close();
+      if(base){ current = D; renderDx(); } else { currentMode = "유지보수2"; openInspection(D.id); }
+      showToast(`${list.length}개 파일을 ${base?"더 ":""}합쳤습니다 — ${dxSrcLabel(D.dxSrc)} · 파일 ${D.dxFiles.length}개`);
+    }catch(e){ pr.close(); alert("불러오기 실패\n" + e.message); }
+  }
+
+  // 대학교: 여러 직원의 JSON → 건물·점검 종류별로 기존 점검에 합치기 (없으면 새로 등록)
+  async function univMergeFiles(files){
+    const U = (univCtx && univCtx.univ) || UNIV_DEFAULT;
+    const blds = new Map((UNIV_DATA[U]||[]).map(([no,n])=>[n,no]));
+    const pr = dxProgress("📥 JSON 합치기 · " + U);
+    const done = [], skipped = [];
+    try{
+      const list = await dxReadFiles(files, pr.set);
+      for(const x of list){
+        const insp = x.insp;
+        const bl = insp.univBldg || insp.buildingName || "";
+        if(insp.dxReport || !blds.has(bl)){ skipped.push(x.name + (insp.dxReport ? " (부적합 보고서 파일)" : bl ? ` (목록에 없는 건물: ${bl})` : " (건물 정보 없음)")); continue; }
+        const type = insp.inspType==="성능" ? "성능" : "유지보수";
+        pr.set(`${bl} 합치는 중…`);
+        const ex = univEntries(U, type, bl)[0];
+        if(ex){
+          const raw = await sGet("inspection:"+ex.id, false);
+          const mine = raw ? migrateInspection(JSON.parse(raw)) : null;
+          if(mine){
+            mergeInspectionData(mine, insp);
+            if(envDedupSync(mine)){}
+            await sSet("inspection:"+mine.id, JSON.stringify(mine)); updateIndexEntry(mine);
+            done.push(`${bl}(${MODE_INFO[type].label}) 합침`); continue;
+          }
+        }
+        insp.univ = U; insp.univBldg = bl; insp.univNo = blds.get(bl); insp.inspType = type; insp.siteName = U; insp.buildingName = bl;
+        if(await sGet("inspection:"+insp.id, false)) insp.id = uid();
+        await sSet("inspection:"+insp.id, JSON.stringify(insp)); updateIndexEntry(insp);
+        done.push(`${bl}(${MODE_INFO[type].label}) 새로 등록`);
+      }
+      await saveIndex();
+      pr.close();
+      renderUniv();
+      alert(`JSON 합치기 완료 — 파일 ${list.length}개\n\n` + (done.length ? done.map(s=>"✔ "+s).join("\n") : "합친 건물 없음")
+        + (skipped.length ? "\n\n건너뜀:\n" + skipped.map(s=>"✖ "+s).join("\n") : ""));
+    }catch(e){ pr.close(); alert("합치기 실패\n" + e.message); }
+  }
+
+  // 부적합 보고서 화면 (보기 전용 체크리스트 + 부적합 사진 선택)
+  function renderDx(){
+    view = "detail";
+    const D = current; if(!D) return renderList();
+    const ex = new Set(D.dxExclude||[]);
+    const RB = r => r==="양호" ? '<span class="dx-r ok">적합</span>' : r==="불량" ? '<span class="dx-r bad">부적합</span>' : r==="해당없음" ? '<span class="dx-r na">해당없음</span>' : '<span class="dx-r none">—</span>';
+    const valTxt = it => { if(it.vals && Object.keys(it.vals).some(k=>it.vals[k])) return Object.keys(it.vals).filter(k=>it.vals[k]).map(k=>`${k} ${it.vals[k]}`).join(" / "); return it.value ? `${it.value}${it.unit||""}` : ""; };
+    let nLoc = 0, nBad = 0, nPh = 0, nPhOn = 0;
+    const cats = D.categories.map(c=>{
+      let cBad = 0;
+      const locs = c.locations.map(l=>{
+        nLoc++;
+        const bads = (l.items||[]).filter(it=>it.result==="불량").length; cBad += bads; nBad += bads;
+        const bp = (l.badPhotos||[]).filter(k=>(l.photos||[]).includes(k));
+        nPh += bp.length; nPhOn += bp.filter(k=>!ex.has(k)).length;
+        const rows = (l.items||[]).map(it=>`<tr class="${it.result==="불량"?"bad":""}"><td>${escapeHtml(it.name)}${it.note?`<small>${escapeHtml(it.note)}</small>`:""}</td><td class="v">${escapeHtml(valTxt(it))}</td><td class="r">${RB(it.result)}</td></tr>`).join("");
+        const phs = bp.length ? `<div class="dx-phs">${bp.map(k=>`<label class="dx-ph${ex.has(k)?" off":""}"><img data-k="${escapeHtml(k)}" alt=""><span><input type="checkbox" data-pk="${escapeHtml(k)}" ${ex.has(k)?"":"checked"}> 포함</span></label>`).join("")}</div>` : "";
+        return `<div class="dx-loc"><div class="dx-loc-h">📍 ${escapeHtml(l.name||"(위치명 없음)")}${bads?`<b class="dx-badn">부적합 ${bads}</b>`:""}${bp.length?`<b class="dx-phn">📷 ${bp.length}</b>`:""}</div>
+          <table class="dx-tbl"><tbody>${rows}</tbody></table>${phs}</div>`;
+      }).join("");
+      return `<details class="dx-cat"${cBad?" open":""}><summary><span>${escapeHtml(c.name)}</span><small>위치 ${c.locations.length}</small>${cBad?`<b class="dx-badn">부적합 ${cBad}</b>`:'<b class="dx-okn">부적합 없음</b>'}</summary>${locs}</details>`;
+    }).join("");
+    const files = (D.dxFiles||[]).map(f=>`<li><b>${escapeHtml(f.name)}</b><span>${escapeHtml([f.site, f.building, f.inspector, f.date].filter(Boolean).join(" · "))}</span></li>`).join("");
+    app.innerHTML = `<div class="topbar"><div class="topbar-row"><button class="back-btn" id="dx-back">‹</button>
+        <div class="brand" style="flex:1;min-width:0;"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">⚠️ ${escapeHtml(D.siteName||"")}${D.buildingName&&D.buildingName!==D.siteName?" · "+escapeHtml(D.buildingName):""}</span></div></div></div>
+      <div class="container dx-wrap">
+        <div class="dx-sum">
+          <div class="dx-sum-h"><span class="dx-src ${D.dxSrc==="성능"?"pf":"mt"}">${D.dxSrc==="성능"?"📊":"🔧"} ${dxSrcLabel(D.dxSrc)} 기준</span><span>${escapeHtml(D.date||"")}${D.endDate&&D.endDate!==D.date?" ~ "+escapeHtml(D.endDate):""}</span></div>
+          <div class="dx-kpi"><div><b>${D.categories.length}</b><small>설비</small></div><div><b>${nLoc}</b><small>위치</small></div><div class="bad"><b>${nBad}</b><small>부적합 항목</small></div><div class="bad"><b>${nPhOn}<i>/${nPh}</i></b><small>부적합 사진</small></div></div>
+          <details class="dx-files"><summary>불러온 JSON 파일 ${(D.dxFiles||[]).length}개</summary><ul>${files}</ul></details>
+          <div class="dx-btns"><button class="outline-btn" id="dx-more">📥 JSON 더 합치기</button><button class="primary-btn" id="dx-word">📄 부적합 결과서 워드</button></div>
+          <div class="dx-note">체크리스트는 보기 전용입니다. 고칠 내용은 원래 점검에서 수정한 뒤 JSON을 다시 합치세요. 사진의 ☑ 를 끄면 결과서에서 빠집니다.</div>
+        </div>
+        ${cats || '<div class="empty-state">판정이 입력된 설비가 없습니다.</div>'}
+      </div>`;
+    document.getElementById("dx-back").onclick = ()=>{ current = null; renderList(); };
+    document.getElementById("dx-more").onclick = ()=> dxPickFiles(fs=> dxImport(fs, current));
+    document.getElementById("dx-word").onclick = ()=> openExportSheet();
+    app.querySelectorAll("input[data-pk]").forEach(cb=> cb.addEventListener("change", ()=>{
+      const k = cb.dataset.pk, s = new Set(current.dxExclude||[]);
+      if(cb.checked) s.delete(k); else s.add(k);
+      current.dxExclude = [...s]; cb.closest(".dx-ph").classList.toggle("off", !cb.checked);
+      scheduleSave();
+      const on = app.querySelectorAll("input[data-pk]:checked").length, tot = app.querySelectorAll("input[data-pk]").length;
+      const kp = app.querySelector(".dx-kpi > div:last-child b"); if(kp) kp.innerHTML = `${on}<i>/${tot}</i>`;
+    }));
+    (async ()=>{ for(const im of app.querySelectorAll("img[data-k]")){ const d = await sGet(im.dataset.k); if(d) im.src = d; } })();
+    window.scrollTo({top:0, behavior:"auto"});
+  }
+
   /* ============ 🎓 대학교 점검 (v226) ============
      홈 → 대학교 점검 → 유지보수/성능 → 캠퍼스 건물 선택 → (기본정보) → 설비 선택 → 점검
      · 건물 하나 = 점검 하나 (siteName=대학교, buildingName=건물명, univ/univBldg 표시)
@@ -5008,6 +5225,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       app.innerHTML = top + `<div class="container univ-wrap">
         <div class="univ-head"><h3>${mi.icon} ${mi.label} · 건물 선택</h3>
           <p>전체 ${list.length}개 · 점검 ${doneB.size}개 건물 · 건물을 누르면 점검을 시작/이어서 합니다</p></div>
+        <button class="outline-btn ub-merge" id="ub-merge" type="button">📥 JSON 합치기 (여러 직원 파일 한 번에)</button>
         <input class="text-input" id="ub-q" placeholder="🔍 건물 번호·이름 검색 (예: 공학, 302)" value="${escapeHtml(univCtx.q||'')}">
         <div class="ub-list" id="ub-list">${rows}</div>
         <div class="ub-empty" id="ub-empty" style="display:none;">검색 결과가 없습니다.</div></div>`;
@@ -5026,6 +5244,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         });
       });
       document.getElementById('univ-back').onclick = ()=>{ univCtx.type=null; renderUniv(); };
+      document.getElementById('ub-merge').onclick = ()=> dxPickFiles(fs=> univMergeFiles(fs));
     }
     document.getElementById('univ-home').onclick = ()=>{ univCtx=null; currentMode=null; showNewForm=false; newFormStep=1; newFormData={}; renderHome(); };
     window.scrollTo({top:0, behavior:'auto'});
@@ -5311,7 +5530,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           <div class="insp-card" data-id="${e.id}">
             <div class="insp-card-top">
               <div>
-                <div class="insp-name">${escapeHtml(e.siteName)}</div>
+                <div class="insp-name">${escapeHtml(e.siteName)}${e.dxSrc?`<small class="dx-lsrc">${dxSrcLabel(e.dxSrc)} 기준</small>`:""}</div>
                 <div class="insp-meta">${escapeHtml(e.date||"")}${e.inspector ? " · "+escapeHtml(e.inspector) : ""}
                   <span class="insp-type-badge" style="background:${(MODE_INFO[e.inspType]||MODE_INFO['성능']).color};color:#fff;margin-left:6px;">${(MODE_INFO[e.inspType]||MODE_INFO['성능']).icon} ${(MODE_INFO[e.inspType]||MODE_INFO['성능']).label}</span>
                 </div>
@@ -5339,7 +5558,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         // 색: 100% 완료=녹색 / 진행중=파랑 / 미착수=회색  (인덱스에 불량 정보가 없어 진행률로만 판단)
         const col  = pct>=100 ? 'var(--good)' : pct>0 ? 'var(--accent)' : 'var(--muted-weak)';
         return `<tr class="insp-card" data-id="${e.id}">
-          <td><span class="q-site">${escapeHtml(e.siteName)}</span></td>
+          <td><span class="q-site">${escapeHtml(e.siteName)}</span>${e.dxSrc?`<small class="dx-lsrc">${dxSrcLabel(e.dxSrc)} 기준</small>`:""}</td>
           <td class="q-col-type"><span class="q-type" style="color:${mi.color};border-color:${mi.color}44;background:${mi.color}0D;">${mi.icon} ${escapeHtml(mi.label)}</span></td>
           <td class="q-mono" style="color:var(--muted);">${escapeHtml(e.date||"—")}</td>
           <td class="q-col-insp" style="color:var(--muted);">${escapeHtml(e.inspector||"—")}</td>
@@ -5395,6 +5614,15 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     { const mlb=document.getElementById("mdash-list-btn"); if(mlb) mlb.onclick=()=>showMeasureDashboard({rows:[],catStat:[],title:'앱에서 내보낸 📈 대시보드 엑셀·부적합 엑셀을 불러오세요',date:'',source:'엑셀 미선택'}); }
     const openBtn = document.getElementById("open-new");
     if(openBtn) openBtn.onclick = ()=>{ showNewForm=true; newFormStep=1; newFormData={inspType: currentMode||"성능"}; renderList(); };
+    if(openBtn && currentMode==="유지보수2"){
+      openBtn.textContent = "📥 점검 JSON 불러오기 (여러 개 가능)";
+      openBtn.onclick = ()=> dxPickFiles(fs=> dxImport(fs, null));
+      const tip = document.createElement("div");
+      tip.className = "dx-tip";
+      tip.innerHTML = "유지보수점검·성능점검에서 <b>공유 → 점검데이터 내보내기</b>로 만든 .json 파일을 고르세요. 여러 직원의 파일을 한 번에 골라 하나로 합칠 수 있습니다. (유지보수와 성능은 따로)";
+      (openBtn.closest(".q-head") || openBtn).after(tip);
+      const es = app.querySelector(".empty-state"); if(es) es.innerHTML = "부적합 보고서가 없습니다.<br>위 버튼으로 점검 JSON 파일을 불러오세요.";
+    }
     const homeBtn = document.getElementById('home-btn');
     if(homeBtn) homeBtn.onclick = ()=>{ univCtx=null; currentMode=null; showNewForm=false; newFormStep=1; newFormData={}; renderHome(); };
     const modeChangeBtn = document.getElementById('mode-change-btn');
@@ -5765,6 +5993,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     addingItemFor = null; addingCategory = false; addingLocationFor = null; renamingLocId = null; noteOpenItems = new Set();
     deleteConfirmId = null;
     detailMode = "check";
+    if(current.dxReport){ currentMode = "유지보수2"; renderDx(); return; }
     renderDetail();
     // 목록에서 ✏️(현장명 수정)으로 들어온 경우 바로 수정 시트 열기
     if(opts && opts.editSite) setTimeout(()=>openSiteEditSheet(), 120);
@@ -12842,7 +13071,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       if(current.rgSiteName==="") pick = -1;   // 지난번에 '앞장 없이'를 골랐으면 그대로
       sel.innerHTML = `<option value="">결과서 앞장 없이 — 점검표·사진만</option>` + rgSites.map((x,i)=>`<option value="${i}" ${i===pick?"selected":""}>${escapeHtml(x.name||("(이름없음 "+(i+1)+")"))}${x.de?" · "+escapeHtml(x.de):""}</option>`).join("");
       const upd = ()=>{ hint.textContent = sel.value==="" ? (rgSites.length ? "결과서 앞장(표지·제출문·종합 판정 등) 없이 점검표·사진만 저장합니다." : "결과서 자동생성기에 등록된 사업장이 없습니다. 홈 → 결과서 자동생성기에서 사업장을 먼저 입력하면 여기서 고를 수 있습니다.")
-        : `결과서 자동생성기의 「${rgSites[+sel.value].name||"사업장"}」 결과서 앞장 뒤에 이 점검표·사진을 붙여 한 파일(${current.inspType==="성능"?"성능점검":"유지보수"} 결과서)로 저장합니다.`; };
+        : `결과서 자동생성기의 「${rgSites[+sel.value].name||"사업장"}」 결과서 앞장 뒤에 이 점검표·사진을 붙여 한 파일(${(current.dxReport?current.dxSrc:current.inspType)==="성능"?"성능점검":"유지보수"} 결과서)로 저장합니다.`; };
       sel.onchange = upd; upd(); }
 
     // ── 워드 방식 (선택 사진만) ──
@@ -12851,9 +13080,16 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     current.categories.forEach(cat=> cat.locations.forEach(loc=>{ selTotal += (loc.selectedPhotos||[]).length; }));
     const selCntEl = document.getElementById("exp-sel-count");
     if(selCntEl) selCntEl.textContent = selTotal>0 ? `✓ 표시한 사진 ${selTotal}장만 포함` : "선택된 사진이 없습니다 (사진 ✓ 먼저 선택)";
+    if(current.dxReport){
+      const wb = document.getElementById("exp-word-sel"); if(wb && wb.firstChild) wb.firstChild.textContent = "📄 부적합 결과서 워드(.docx) ";
+      const ex = new Set(current.dxExclude||[]); let n = 0;
+      current.categories.forEach(c=>c.locations.forEach(l=>(l.badPhotos||[]).forEach(k=>{ if((l.photos||[]).includes(k) && !ex.has(k)) n++; })));
+      if(selCntEl) selCntEl.textContent = `${dxSrcLabel(current.dxSrc)} 체크리스트 + 부적합 사진 ${n}장`;
+      const tr = document.getElementById("exp-trend"); if(tr) tr.style.display = "none";
+    }
     document.getElementById("exp-word-sel").onclick = async ()=>{
       if(!noResultOk()) return;
-      if(selTotal===0){ prog.textContent = "먼저 각 설비에서 사진 오른쪽 아래 ✓를 눌러 선택하세요."; return; }
+      if(selTotal===0 && !current.dxReport){ prog.textContent = "먼저 각 설비에서 사진 오른쪽 아래 ✓를 눌러 선택하세요."; return; }
       disableAll(); prog.textContent = "선택 사진 워드 생성 중…";
       try{
         window.__mdAppend = !!document.getElementById("exp-dash").checked; window.__mdStyle = document.getElementById("exp-dash-style").value;
@@ -12865,11 +13101,11 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         try{ await buildWordReport((msg)=>{ prog.textContent = msg; }, true); } finally{ window.__wordReturnBlob = false; }
         const app = window.__wordBlob; if(!app) throw new Error("점검표 워드를 만들지 못했습니다.");
         prog.textContent = "결과서 앞장 만드는 중… (결과서 자동생성기)";
-        const rep = await rgBuildSilently(rgIdx, current.inspType==="성능" ? "perf" : "maint");
+        const rep = await rgBuildSilently(rgIdx, (current.dxReport ? current.dxSrc : current.inspType)==="성능" ? "perf" : "maint");
         prog.textContent = "결과서와 점검표 합치는 중…";
         const r = await window.__RepMerge.mergeDocx(new Uint8Array(await rep.blob.arrayBuffer()), new Uint8Array(await app.blob.arrayBuffer()), window.JSZip,
           {outType:"blob", tag:"apx", fixPages:true, autofitWindow:true, firstSamePage:true});   // 첫 점검표는 「성능점검표(설비별)」·「점검표_설비별」 제목 바로 아래에
-        const fname = rep.name.replace(/\.docx$/i, "") + "_점검표포함.docx";
+        const fname = rep.name.replace(/\.docx$/i, "") + (current.dxReport ? "_부적합보고서.docx" : "_점검표포함.docx");
         await downloadFile(r.out, fname);
         showToast(`결과서 + 점검표(사진 ${r.imgs}장) 완성본이 저장됩니다.` + (rep.warn&&rep.warn.length ? ` · 결과서 알림: ${rep.warn.join(", ")}` : ""));
         ov.remove();
@@ -13044,6 +13280,12 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   }
 
   async function buildWordReport(onProgress, selectedOnly){
+    if(current && current.dxReport && !window.__dxMode){
+      const t0 = current.inspType;
+      current.inspType = current.dxSrc || "유지보수"; window.__dxMode = true;
+      try{ return await buildWordReport(onProgress, false); }
+      finally{ current.inspType = t0; window.__dxMode = false; }
+    }
     // 선택 사진만 모드: 아직 열어보지 않은 위치도 기본 선택(첫+마지막)이 반영되도록 먼저 적용
     if(selectedOnly){
       let changed = false;
@@ -13052,6 +13294,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     }
     // 선택 사진만 모드: 각 위치에서 선택된 사진만 사용 (선택 없으면 그 위치는 사진 없음 처리)
     const photosOf = (loc)=>{
+      if(window.__dxMode) return [];
       const all = loc.photos||[];
       if(!selectedOnly) return all;
       const sel = (loc.selectedPhotos||[]).filter(k=>all.includes(k));
@@ -13585,7 +13828,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       }
 
       // 사진 행 (2장씩, 최소 2행)
-      const rowsN = Math.max(2, Math.ceil(photos.length/2));
+      const rowsN = window.__dxMode ? 0 : Math.max(2, Math.ceil(photos.length/2));
       for(let ri=0, pi=0; ri<rowsN; ri++, pi+=2){
         const leftKey = photos[pi], rightKey = photos[pi+1];
         // 캐시에 없으면 저장소에서 즉시 재조회 (캐시 누락으로 사진이 빠지는 것 방지)
@@ -13650,7 +13893,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         `<w:tc><w:tcPr><w:tcW w:w="${S.noteW}" w:type="dxa"/><w:gridSpan w:val="${S.note}"/>${phB("3","3","9","3")}<w:vAlign w:val="center"/></w:tcPr>`+
           String(noteText).split("\n").map(line=> pp(rn(line,{sz:18}))).join("")+`</w:tc></w:tr>`;
 
-      // 작 성 방 법 행 (회색 음영 + 굵은 상단선)
+      // 작 성 방 법 행 (회색 음영 + 굵은 상단선) — 부적합 보고서(사진 칸 없음)에서는 생략
+      if(!window.__dxMode){
       const _mtPh = (current && (current.inspType==="유지보수"||current.inspType==="유지보수2"));
       const PH_GUIDE_USE = _mtPh ? PH_GUIDE_MT : PH_GUIDE;
       out += `<w:tr>${PX}<w:trPr><w:trHeight w:val="454"/><w:jc w:val="center"/></w:trPr>`+
@@ -13666,6 +13910,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       out += `<w:tr>${PX}<w:trPr><w:trHeight w:val="1123"/><w:jc w:val="center"/></w:trPr>`+
         `<w:tc><w:tcPr><w:tcW w:w="${TW}" w:type="dxa"/><w:gridSpan w:val="${S.full}"/>${phB("3","none","3","none")}<w:vAlign w:val="center"/></w:tcPr>`+
         guideParas+`</w:tc></w:tr>`;
+      }
 
       if(!M){
         out += `</w:tbl>`;
@@ -13883,10 +14128,12 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
 
           // ── 점검표(1쪽) / 사진표(1쪽)를 각각 정해진 페이지에 — 사진표는 항상 새 페이지 맨 위에서 시작 ──
           body += closeTbl();
+          if(!window.__dxMode){
           body += PAGE_TOP;
           body += openPerfTbl();
           body += await buildPhotoSec(loc, secNo, cat.name, SP_PF);
           body += closeTbl();
+          }
           // 표 뒤 빈 단락 없음 — 다음 섹션 제목 단락이 표 구분자 역할을 한다.
           // (빈 단락이 있으면 표가 페이지를 꽉 채웠을 때 다음 장 맨 위에 빈 줄이 생겨 이후 내용이 밀림)
         }
@@ -13989,16 +14236,46 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
 
         // ── 체크리스트(1쪽) / 사진등록(1쪽)을 각각 정해진 페이지에 — 사진표는 항상 새 페이지 맨 위에서 시작 ──
         body += closeTbl();
+        if(!window.__dxMode){   // 부적합 보고서: 사진표 쪽 생략 (점검표 비고 칸에 부적합 내용이 있음)
         body += PAGE_TOP;
         body += openTbl();
         body += await buildPhotoSec(loc, secNo, cat.name, SP_MT);
         body += closeTbl();
+        }
         // 표 뒤 빈 단락 없음 — 다음 섹션 제목 단락이 표 구분자 역할을 한다.
         // (빈 단락이 있으면 표가 페이지를 꽉 채웠을 때 다음 장 맨 위에 빈 줄이 생겨 이후 내용이 밀림)
       }
     }
     }
 
+    if(window.__dxMode){
+      onProgress("부적합 사진 정리 중…");
+      const exK = new Set(current.dxExclude||[]), dxl = [];
+      for(const cat of current.categories) for(const loc of cat.locations){
+        const bad = (loc.items||[]).filter(it=>it.result==="불량").map(it=>it.name+(it.note?" — "+it.note:""));
+        for(const k of (loc.badPhotos||[])) if((loc.photos||[]).includes(k) && !exK.has(k)) dxl.push({k, cat:cat.name, loc:loc.name||"", bad});
+      }
+      body += PAGE_TOP;
+      body += pp(rn(`부적합 사항 사진 (${dxl.length}장)`,{sz:24,b:true}),{after:100});
+      if(!dxl.length) body += pp(rn("부적합으로 표시된 사진이 없습니다.",{sz:20}),{after:120});
+      else {
+        const GC = Math.round(TW/2), GC2 = TW-GC;
+        const DX_CX = Math.round(7.2*360000), DX_CY = Math.round(9.3*360000);
+        body += `<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/><w:jc w:val="center"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="${GC}"/><w:gridCol w:w="${GC2}"/></w:tblGrid>`;
+        const rowC = (h, inner, rule)=>`<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="${h}"${rule?` w:hRule="${rule}"`:""}/><w:jc w:val="center"/></w:trPr>${inner}</w:tr>`;
+        for(let i=0; i<dxl.length; i+=2){
+          onProgress(`부적합 사진 넣는 중… (${Math.min(i+2,dxl.length)}/${dxl.length})`);
+          const a = dxl[i], b = dxl[i+1];
+          const img = async o=>{ if(!o) return ""; const d = await sGet(o.k); return d ? await addImg(d, DX_CX, DX_CY) : ""; };
+          const cap = o=> o ? `${o.cat}${o.loc?" · "+o.loc:""}` : "";
+          const dsc = o=> o ? (o.bad.length ? o.bad.slice(0,3).map(t=>"ㅇ "+t).join("\n") + (o.bad.length>3?`\n외 ${o.bad.length-3}건`:"") : "ㅇ 부적합 표시 사진") : "";
+          body += rowC(420, tc(pp(rn(cap(a),{sz:17,b:true}),{jc:"center"}), GC, {bg:"D9D9D9"}) + tc(pp(rn(cap(b),{sz:17,b:true}),{jc:"center"}), GC2, {bg:"D9D9D9"}));
+          body += rowC(5330, tc(pp(await img(a),{jc:"center"}), GC, {vm:"center", tight:true}) + tc(pp(await img(b),{jc:"center"}), GC2, {vm:"center", tight:true}), "exact");
+          body += rowC(560, tc(dsc(a).split("\n").map(t=>pp(rn(t,{sz:16}))).join("")||pp(rn("")), GC, {vm:"top"}) + tc(dsc(b).split("\n").map(t=>pp(rn(t,{sz:16}))).join("")||pp(rn("")), GC2, {vm:"top"}), "atLeast");
+        }
+        body += `</w:tbl>`;
+      }
+    }
     // 불량 항목 없어도 페이지 마지막에 생성일시 표기
     body += pp(rn(`생성일시: ${new Date().toLocaleString("ko-KR")}  |  점검자: ${current.inspector||""}  |  현장: ${current.siteName}`,{sz:16,color:"AAAAAA"}),{after:0});
 
@@ -14161,7 +14438,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     Object.keys(mediaFiles).forEach(k=>{ if(!k.startsWith("__r")) zip.file(`word/media/${k}`, mediaFiles[k]); });
 
     const blob=await zip.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",compression:"DEFLATE",compressionOptions:{level:6}});
-    const fname=`점검보고서_${current.siteName}_${current.date||todayStr()}${selectedOnly?"_선택사진":""}.docx`;
+    const fname=`${window.__dxMode?"부적합보고서":"점검보고서"}_${current.siteName}_${current.date||todayStr()}${selectedOnly?"_선택사진":""}.docx`;
     if(window.__wordReturnBlob){ window.__wordBlob = {blob, fname}; return; }   // 결과서 앞장과 합칠 때
     await downloadFile(blob, fname);
     showToast("워드(.docx) 파일이 저장됩니다.");
@@ -15114,8 +15391,8 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v226";
-  const APP_VER_NUM = 226;
+  const APP_VERSION = "v227";
+  const APP_VER_NUM = 227;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;
   const APP_EPOCH = Date.UTC(2026,0,1);

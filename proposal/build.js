@@ -363,8 +363,42 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
     { text: "계측장비 12종 · 점검앱", options: { bullet: true } }], { placeholder: "body", paraSpaceAfter: 8 });
 
   // =====================================================================
+  // S0 4대 설비군 — hub diagram (design: center + 4 petals)
+  s = content("Ⅱ Solution", "SOLUTION 1 · 점검 대상 설비",
+    "34종 설비를 방송 · 정보 · 통신 · 기타 4개 설비군으로 빠짐없이 관리합니다",
+    "출처: [고시] 과기정통부 고시(정보통신설비 34종) · [제안] kt MOS북부 제안서(26.10.06) 사업 범위 · 운영 기간 계약일로부터 1년", "S");
+  {
+    const cx = 6.67, cy = 4.15, R = 1.15, d = 1.55, off = 1.25;
+    const pet = [
+      { n: "통신설비", k: "8종", ic: "FaBroadcastTower", dx: -1, dy: -1, c: HEX.blue, t: "건물 안팎의 안정적인 통신 연결 보장", b: "통화 품질 시험 · 회선 모니터링 · 배선 점검으로 장애 예방" },
+      { n: "정보설비", k: "23종", ic: "FaServer", dx: 1, dy: -1, c: HEX.navy, t: "건물 핵심 정보시스템 안정성 강화", b: "서버 · 네트워크 알람과 상태 점검, 신호 품질 · 연결 안정성 확인" },
+      { n: "방송설비", k: "1종", ic: "FaVolumeUp", dx: -1, dy: 1, c: HEX.sky, t: "재난 상황에도 즉각 대응 가능한 방송 체계", b: "정기 시험방송 · 음향 품질 점검, 회선 · 스피커 연결 상태 점검" },
+      { n: "기타설비", k: "2종", ic: "FaShieldAlt", dx: 1, dy: 1, c: HEX.slate, t: "건물 안전과 시설 보안을 위한 통합 관리", b: "보안 · 전력 관련 설비 상태 점검으로 중단 위험 최소화" },
+    ];
+    // faint ring behind petals
+    s.addShape(pres.shapes.OVAL, { x: cx - 2.35, y: cy - 2.35, w: 4.7, h: 4.7, fill: { color: HEX.white }, line: { color: HEX.line, width: 1, dashType: "dash" }, objectName: "hub-ring" });
+    for (const p of pet) {
+      const px = cx + p.dx * off, py = cy + p.dy * off;
+      s.addShape(pres.shapes.OVAL, { x: px - d / 2, y: py - d / 2, w: d, h: d, fill: { color: HEX.white }, line: { color: p.c, width: 3 }, shadow: shadow(), objectName: nm("petal") });
+      s.addImage({ data: await icon(p.ic, p.c), x: px - 0.22, y: py - 0.5, w: 0.44, h: 0.44, objectName: nm("petal-icon") });
+      txt(s, p.n, { x: px - 0.75, y: py - 0.02, w: 1.5, h: 0.3, fontSize: 12.5, bold: true, align: "center", color: S.navy });
+      txt(s, p.k, { x: px - 0.75, y: py + 0.27, w: 1.5, h: 0.28, fontSize: 12, bold: true, align: "center", color: S.blue });
+      // side description
+      const left = p.dx < 0, tx = left ? 0.6 : 9.0, ty = py - 0.75;
+      txt(s, [{ text: p.n + " ", options: { bold: true, color: S.navy } }, { text: p.k, options: { bold: true, color: S.blue } }], { x: tx, y: ty, w: 3.7, h: 0.38, fontSize: 17, align: left ? "right" : "left" });
+      txt(s, p.t, { x: tx, y: ty + 0.42, w: 3.7, h: 0.32, fontSize: 13, bold: true, color: S.ink, align: left ? "right" : "left" });
+      txt(s, p.b, { x: tx, y: ty + 0.78, w: 3.7, h: 0.6, fontSize: 12, color: C.accent6, align: left ? "right" : "left" });
+    }
+    s.addShape(pres.shapes.OVAL, { x: cx - R, y: cy - R, w: 2 * R, h: 2 * R, fill: { color: HEX.navy }, line: { color: HEX.white, width: 4 }, shadow: shadow(), objectName: "hub-center" });
+    txt(s, "34종", { x: cx - R, y: cy - 0.55, w: 2 * R, h: 0.6, fontSize: 32, bold: true, align: "center", color: S.white });
+    txt(s, "정보통신설비", { x: cx - R, y: cy + 0.08, w: 2 * R, h: 0.35, fontSize: 13, bold: true, align: "center", color: S.white });
+    txt(s, "과기정통부 고시", { x: cx - R, y: cy + 0.42, w: 2 * R, h: 0.28, fontSize: 10, align: "center", color: C.background2 });
+  }
+  s.addNotes("점검 대상 34종 = 정보 23 · 통신 8 · 기타 2 · 방송 1. 4개 설비군은 상호배타 · 전체포괄(MECE). 기타설비 세부(CCTV · 출입통제 표현)는 기존 제안서 메모에 따라 확인 필요.");
+
+  // =====================================================================
   // S1 범위: 법정 + 추가
-  s = content("Ⅱ Solution", "SOLUTION 1 · 서비스 범위",
+  s = content("Ⅱ Solution", "SOLUTION 2 · 서비스 범위",
     "법정 점검 2종에 예방점검 58항목과 기록 · 도면 관리를 더합니다",
     "출처: [고시] 과기정통부 고시(유지보수 508항목 · 성능점검 367항목) · [제안] kt MOS북부 제안서(26.10.06) · +58항목은 성능점검 367항목 안에서 추가 측정하는 항목으로 합산 아님", "S");
   // left: 법정
@@ -399,7 +433,7 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // S2 6단계 절차
-  s = content("Ⅱ Solution", "SOLUTION 2 · 표준 수행 절차",
+  s = content("Ⅱ Solution", "SOLUTION 3 · 표준 수행 절차",
     "6단계 표준 절차, 단계마다 고객이 받는 산출물이 정해져 있습니다",
     "출처: [제안] kt MOS북부 제안서(26.10.06) 수행 절차 · 사업장 수가 늘어나도 점검 기준 · 기록 형식 · 보고 절차를 동일하게 유지", "S");
   const steps = [["FaMapMarkedAlt", "사전 준비", "도면 검토\n점검 계획 수립", "점검 계획서"], ["FaClipboardCheck", "현장 점검", "도면 대조\n육안 · 기능 · 안전", "현장 사진"], ["FaRulerCombined", "측정 · 판정", "계측장비 측정\n고시 기준 판정", "측정값 · 판정"], ["FaMobileAlt", "현장 기록", "측정값 · 사진 · 위치\n점검앱 실시간 기록", "점검 데이터"], ["FaComments", "결과 리뷰", "부적합 원인 · 위치\n다음 조치 협의", "결과 리뷰 회의"], ["FaHistory", "보고 · 이력", "결과서 · 종합평가\n이력 누적 관리", "결과서 · 종합평가보고서"]];
@@ -421,7 +455,7 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // S3 전국 거점 현황 — 본부별 지정권역 (가로 4열)
-  s = content("Ⅱ Solution", "SOLUTION 3 · 본부별 지정권역",
+  s = content("Ⅱ Solution", "SOLUTION 4 · 본부별 지정권역",
     "4개 본부가 1순위 권역을 상시 관리하고, 2순위 권역으로 전진배치합니다",
     "출처: kt MOS북부 본부별 지정권역(1순위 · 2순위) 및 본부 주소 · 지도: 통계청 시군구 경계(2013) · 경기 북부/남부는 행정 구분 기준 · 인력은 발표 전 입력", "S");
   // 본사 banner
@@ -456,7 +490,7 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // S4 전진배치 — 2순위 권역
-  s = content("Ⅱ Solution", "SOLUTION 4 · 전진배치 체계(안)",
+  s = content("Ⅱ Solution", "SOLUTION 5 · 전진배치 체계(안)",
     "2순위 권역은 지정 본부 인력을 바로 전진배치해 수도권 밖 사업장을 커버합니다",
     "출처: kt MOS북부 본부별 지정권역 · 거리는 본부 주소 기준 거점 도시까지 직선거리(km, 지도 좌표 산출 · 실제 도로 거리는 더 김) · 출동 방식은 제안(안)", "S");
   const m2H = 5.25, m2W = m2H * MAP.aspect, m2X = 0.6, m2Y = 1.55;
@@ -514,7 +548,7 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // S5 전진배치 운영 프로세스
-  s = content("Ⅱ Solution", "SOLUTION 5 · 전진배치 운영",
+  s = content("Ⅱ Solution", "SOLUTION 6 · 전진배치 운영",
     "본사가 권역을 배정하면 지정 본부 인력이 장비를 갖춰 현장에 바로 투입됩니다",
     "출처: kt MOS북부 본사 · 4개 본부 역할 기반 운영 프로세스 제안(안) · 리드타임은 사업장 규모 · 일정에 따라 협의", "S");
   const flow = [
@@ -548,7 +582,7 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // S6 계측장비 12종
-  s = content("Ⅱ Solution", "SOLUTION 6 · 계측장비",
+  s = content("Ⅱ Solution", "SOLUTION 7 · 계측장비",
     "측정은 직접 보유한 계측장비 12종으로 하며, 모든 장비는 연 1회 교정합니다",
     "출처: [제안] kt MOS북부 계측장비 보유 현황 · 교정 주기 1년 · 사용 전 상태 확인 · 예비품 보유", "S");
   const eqn = ["디지털 다기능 계측기", "열화상 카메라", "클램프미터", "광원", "광심선 대조기", "OTDR", "케이블테스터기", "광파워 측정기", "방송 신호 측정기", "스펙트럼 아날라이저", "전계강도 측정기", "배터리 측정기"];
@@ -565,7 +599,7 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // S7 점검앱
-  s = content("Ⅱ Solution", "SOLUTION 7 · 디지털 기록",
+  s = content("Ⅱ Solution", "SOLUTION 8 · 디지털 기록",
     "측정값 · 사진 · 위치를 점검앱에 바로 기록해 대시보드로 공유합니다",
     "출처: kt MOS북부 정보통신설비 점검 시스템 시연 화면 (고객명 제거)", "S");
   s.addImage({ path: M("image-14-1.png"), x: 0.6, y: 1.65, w: 5.55, h: 3.3, objectName: "app-home" });
@@ -602,22 +636,31 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
     "점검항목 98.3% · 성능 측정 97.1% 적합, 종합 S 등급을 받았습니다",
     "출처: [평가] 종합평가보고서(대상 건물 1개 동) · 성능 측정 적합률 97.1% = 306 ÷ 315 산출 · 외부 공개 전 고객사 공개 동의 확인 필요", "I");
   // S badge
-  s.addShape(pres.shapes.HEXAGON, { x: 0.75, y: 1.85, w: 2.9, h: 2.5, fill: { color: HEX.navy }, line: { color: HEX.navy }, shadow: shadow(), objectName: "grade-badge" });
-  txt(s, "S", { x: 0.75, y: 2.0, w: 2.9, h: 1.5, fontSize: 88, bold: true, align: "center", valign: "middle", color: S.white });
-  txt(s, "종합 등급 · 우수", { x: 0.75, y: 3.5, w: 2.9, h: 0.4, fontSize: 15, bold: true, align: "center", color: S.white });
-  txt(s, "종합평가보고서", { x: 0.6, y: 4.5, w: 3.2, h: 0.35, fontSize: 13, align: "center", color: C.accent6 });
-  // stacked bars
-  const sb = [["점검항목", 658, 647, 11, "98.3%"], ["성능 측정", 315, 306, 9, "97.1%"]];
-  sb.forEach(([n, tot, ok, bad, pct], i) => {
-    const y = 1.85 + i * 1.5, x = 4.35, w = 6.0;
-    txt(s, n, { x, y, w: 2, h: 0.35, fontSize: 15, bold: true, color: S.navy });
-    txt(s, `총 ${tot}건`, { x: x + 2.0, y, w: 2, h: 0.35, fontSize: 13, color: C.accent6 });
-    const wOk = w * ok / tot;
-    box(s, { x, y: y + 0.45, w: wOk, h: 0.5, fill: { color: HEX.ok }, line: { color: HEX.white, width: 1 } });
-    box(s, { x: x + wOk, y: y + 0.45, w: Math.max(w - wOk, 0.12), h: 0.5, fill: { color: HEX.bad }, line: { color: HEX.white, width: 1 } });
-    txt(s, `적합 ${ok}`, { x: x + 0.15, y: y + 0.45, w: 2, h: 0.5, fontSize: 14, bold: true, color: S.white, valign: "middle" });
-    txt(s, `부적합 ${bad}`, { x: x + w - 1.8, y: y + 0.97, w: 1.85, h: 0.3, fontSize: 12, bold: true, color: S.bad, align: "right" });
-    txt(s, pct, { x: x + w + 0.2, y: y + 0.3, w: 2.1, h: 0.75, fontSize: 36, bold: true, color: S.ok });
+  s.addShape(pres.shapes.HEXAGON, { x: 0.6, y: 1.8, w: 2.9, h: 2.5, fill: { color: HEX.navy }, line: { color: HEX.navy }, shadow: shadow(), objectName: "grade-badge" });
+  txt(s, "S", { x: 0.6, y: 1.95, w: 2.9, h: 1.5, fontSize: 88, bold: true, align: "center", valign: "middle", color: S.white });
+  txt(s, "종합 등급 · 우수", { x: 0.6, y: 3.45, w: 2.9, h: 0.4, fontSize: 15, bold: true, align: "center", color: S.white });
+  txt(s, "종합평가보고서", { x: 0.6, y: 4.42, w: 2.9, h: 0.35, fontSize: 13, align: "center", color: C.accent6 });
+  // ring gauges (design: % rings)
+  const rings = [["점검항목", 647, 11, "98.3%", "658개 중 647개 적합"], ["성능 측정", 306, 9, "97.1%", "315건 중 306건 적합"]];
+  rings.forEach(([n, ok, bad, pct, sub], i) => {
+    const x = 3.95 + i * 3.05, y = 1.6, w = 2.7;
+    s.addChart(pres.charts.DOUGHNUT, [{ name: n, labels: ["적합", "부적합"], values: [ok, bad] }], {
+      x, y, w, h: w, holeSize: 82, showLegend: false, showValue: false, showPercent: false, showLabel: false,
+      chartColors: [HEX.ok, HEX.bad], dataBorder: { pt: 0.5, color: "FFFFFF" }, firstSliceAng: 0, objectName: nm("ring"),
+    });
+    txt(s, pct, { x, y: y + w / 2 - 0.4, w, h: 0.5, fontSize: 22, bold: true, align: "center", color: S.ok });
+    txt(s, n, { x, y: y + w / 2 + 0.12, w, h: 0.3, fontSize: 13, bold: true, align: "center", color: S.navy });
+    txt(s, sub, { x, y: y + w + 0.0, w, h: 0.3, fontSize: 12, align: "center", color: C.accent6 });
+    txt(s, `부적합 ${bad}`, { x: x + 0.75, y: y + w + 0.3, w: 1.2, h: 0.26, fontSize: 11, bold: true, align: "center", valign: "middle", color: S.white, fill: { color: HEX.bad } });
+  });
+  // legend
+  box(s, { x: 10.2, y: 1.85, w: 2.53, h: 2.6, fill: { color: HEX.bg }, line: { color: HEX.bg } });
+  txt(s, "판정 색상", { x: 10.4, y: 2.0, w: 2.2, h: 0.3, fontSize: 12, bold: true, color: S.navy });
+  [["적합", "기준 충족", HEX.ok], ["주의", "관리 필요", HEX.warn], ["부적합", "조치 대상", HEX.bad]].forEach(([a, b, c], j) => {
+    const yy = 2.45 + j * 0.62;
+    s.addShape(pres.shapes.OVAL, { x: 10.42, y: yy + 0.06, w: 0.26, h: 0.26, fill: { color: c }, line: { color: c }, objectName: nm("legend-dot") });
+    txt(s, a, { x: 10.8, y: yy, w: 0.85, h: 0.38, fontSize: 13, bold: true, valign: "middle", color: S.ink });
+    txt(s, b, { x: 11.6, y: yy, w: 1.05, h: 0.38, fontSize: 11, valign: "middle", color: C.accent6 });
   });
   // status legend + KPI tiles
   const tiles = [["658", "점검항목", "34종 설비 현장 확인", HEX.navy, HEX.navyT], ["647", "적합", "기준 충족 항목", HEX.ok, HEX.okT], ["11", "부적합", "원인 5유형 조치", HEX.bad, HEX.badT], ["315", "성능 측정", "계측장비 측정 · 판정", HEX.blue, HEX.navyT]];
@@ -648,28 +691,40 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   nh.forEach((h, i) => { txt(s, h, { x: nx, y: 1.6, w: nw[i], h: 0.32, fontSize: 11, bold: true, color: C.accent6 }); nx += nw[i]; });
   s.addShape(pres.shapes.LINE, { x: 0.6, y: 1.95, w: 12.13, h: 0, line: { color: HEX.navy, width: 1.25 }, objectName: "hdr-line" });
   nc.forEach(([n, cnt, pr, c, t, act, eff], i) => {
-    const y = 2.07 + i * 0.78;
-    box(s, { x: 0.6, y, w: 12.13, h: 0.68, fill: { color: i % 2 ? HEX.white : HEX.bg }, line: { color: i % 2 ? HEX.white : HEX.bg } });
-    txt(s, n, { x: 0.75, y, w: 2.8, h: 0.68, fontSize: 14, bold: true, color: S.navy, valign: "middle" });
+    const y = 2.07 + i * 0.7;
+    box(s, { x: 0.6, y, w: 12.13, h: 0.62, fill: { color: i % 2 ? HEX.white : HEX.bg }, line: { color: i % 2 ? HEX.white : HEX.bg } });
+    txt(s, n, { x: 0.75, y, w: 2.8, h: 0.62, fontSize: 14, bold: true, color: S.navy, valign: "middle" });
     for (let k = 0; k < 3; k++) {
       const on = k < cnt;
-      box(s, { x: 3.6 + k * 0.62, y: y + 0.16, w: 0.5, h: 0.36, fill: { color: on ? c : HEX.white }, line: { color: on ? c : HEX.line, width: 0.75 } });
+      box(s, { x: 3.6 + k * 0.62, y: y + 0.13, w: 0.5, h: 0.36, fill: { color: on ? c : HEX.white }, line: { color: on ? c : HEX.line, width: 0.75 } });
     }
-    txt(s, `${cnt}건`, { x: 5.5, y, w: 0.7, h: 0.68, fontSize: 14, bold: true, valign: "middle", color: c === HEX.bad ? S.bad : c === HEX.warn ? S.warn : S.ok });
-    txt(s, pr, { x: 6.3, y: y + 0.17, w: 0.9, h: 0.34, fontSize: 12, bold: true, align: "center", valign: "middle", color: S.white, fill: { color: c } });
-    txt(s, eff, { x: 7.4, y, w: 2.1, h: 0.68, fontSize: 12.5, valign: "middle", color: S.ink });
-    txt(s, act, { x: 9.6, y, w: 3.05, h: 0.68, fontSize: 12.5, bold: true, valign: "middle", color: S.ink });
+    txt(s, `${cnt}건`, { x: 5.5, y, w: 0.7, h: 0.62, fontSize: 14, bold: true, valign: "middle", color: c === HEX.bad ? S.bad : c === HEX.warn ? S.warn : S.ok });
+    txt(s, pr, { x: 6.3, y: y + 0.14, w: 0.9, h: 0.34, fontSize: 12, bold: true, align: "center", valign: "middle", color: S.white, fill: { color: c } });
+    txt(s, eff, { x: 7.4, y, w: 2.1, h: 0.62, fontSize: 12.5, valign: "middle", color: S.ink });
+    txt(s, act, { x: 9.6, y, w: 3.05, h: 0.62, fontSize: 12.5, bold: true, valign: "middle", color: S.ink });
   });
-  // example callout
-  box(s, { x: 0.6, y: 6.08, w: 12.13, h: 0.68, round: 0.06, fill: { color: HEX.badT }, line: { color: HEX.bad, width: 1 } });
-  txt(s, [
-    { text: "예시  ", options: { bold: true, color: S.bad } },
-    { text: "B1 MDF 접지저항 ", options: { color: S.ink } },
-    { text: "11.4 Ω", options: { bold: true, color: S.bad } },
-    { text: " (기준 ", options: { color: S.ink } },
-    { text: "10 Ω 이하", options: { bold: true, color: S.ok } },
-    { text: ")  →  원인: 접지단자 접촉저항 상승  →  보수 후 다음 점검에서 같은 자리 재측정", options: { color: S.ink } }],
-    { x: 0.85, y: 6.08, w: 11.7, h: 0.68, fontSize: 13, valign: "middle" });
+  // ruler scale example (design: scale bar)
+  {
+    const y0 = 5.62;
+    box(s, { x: 0.6, y: y0, w: 12.13, h: 1.18, fill: { color: HEX.white }, line: { color: HEX.line, width: 0.75 } });
+    txt(s, "예시", { x: 0.8, y: y0 + 0.15, w: 0.6, h: 0.26, fontSize: 10.5, bold: true, align: "center", valign: "middle", color: S.white, fill: { color: HEX.bad } });
+    txt(s, "B1 MDF 접지저항", { x: 1.5, y: y0 + 0.12, w: 2.0, h: 0.32, fontSize: 13, bold: true, color: S.navy });
+    txt(s, "원인: 접지단자 접촉저항 상승\n→ 보수 후 같은 자리 재측정", { x: 0.8, y: y0 + 0.5, w: 2.75, h: 0.6, fontSize: 11, color: S.ink });
+    const rx0 = 3.85, rw = 8.6, per = rw / 15, by = y0 + 0.55;
+    box(s, { x: rx0, y: by, w: per * 10, h: 0.2, fill: { color: HEX.ok, transparency: 55 }, line: { color: HEX.ok, transparency: 55 } });
+    box(s, { x: rx0 + per * 10, y: by, w: per * 5, h: 0.2, fill: { color: HEX.bad, transparency: 55 }, line: { color: HEX.bad, transparency: 55 } });
+    for (let v = 0; v <= 15; v++) {
+      const tx = rx0 + per * v;
+      s.addShape(pres.shapes.LINE, { x: tx, y: by + 0.2, w: 0, h: v % 5 === 0 ? 0.12 : 0.07, line: { color: HEX.mute, width: 0.75 }, objectName: nm("tick") });
+      if (v % 5 === 0 || v === 10) txt(s, `${v}`, { x: tx - 0.25, y: by + 0.33, w: 0.5, h: 0.2, fontSize: 9, align: "center", color: C.accent6 });
+    }
+    txt(s, "적합 · 기준 10 Ω 이하", { x: rx0, y: y0 + 0.17, w: 3, h: 0.3, fontSize: 11.5, bold: true, color: S.ok });
+    txt(s, "부적합", { x: rx0 + per * 13, y: y0 + 0.17, w: per * 2, h: 0.3, fontSize: 11.5, bold: true, color: S.bad, align: "right" });
+    const mx = rx0 + per * 11.4;
+    s.addShape(pres.shapes.ISOSCELES_TRIANGLE, { x: mx - 0.1, y: by - 0.17, w: 0.2, h: 0.15, flipV: true, fill: { color: HEX.bad }, line: { color: HEX.bad }, objectName: "marker" });
+    txt(s, "11.4 Ω", { x: mx - 0.6, y: y0 + 0.13, w: 1.2, h: 0.28, fontSize: 13, bold: true, align: "center", color: S.bad });
+    txt(s, "Ω", { x: rx0 + rw + 0.08, y: by + 0.3, w: 0.25, h: 0.22, fontSize: 9, color: C.accent6 });
+  }
   s.addNotes("부적합 11건: 접지저항 초과 3, 조도 미달 3, 단자함 고정 불량 3, 케이블 수용공간 부족 1, 저장공간 관리 1. 우선순위 색상: 빨강=긴급(안전), 주황=중요, 초록=관리. 우선순위 배정은 제안이며 현장 협의 후 확정. B1 MDF 사례는 결과 리뷰 화면 예시.");
 
   // =====================================================================
@@ -706,21 +761,28 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   s = content("Ⅲ Impact", "IMPACT 4 · 개선 로드맵",
     "점검 데이터를 근거로 4개 방향의 개선을 실행합니다",
     "출처: [제안] kt MOS북부 제안서(26.10.06) 개선 계획 4대 방향 · 제공 가치", "I");
-  const road = [
-    ["FaSyncAlt", "자산 교체 로드맵", "내용연수 기준 교체 우선순위 · 예산 계획", "설비대장 · 이력", "image-29-1.png"],
-    ["FaShieldAlt", "업무 연속성", "단일 장애점 제거, 이중화 검토", "장애 · 부적합 이력", null],
-    ["FaLeaf", "그린 IT 전환", "고발열 · 저효율 장비 정비, 전력 · 냉방 효율", "열화상 · 발열 26항목", null],
-    ["FaWifi", "체감 품질 개선", "이동통신 · 영상 · 방송 재측정, 지표 관리", "성능 측정 315건", null],
-  ];
-  for (let i = 0; i < 4; i++) {
-    const [ic, h, d, src] = road[i], x = 0.6 + i * 3.06;
-    box(s, { x, y: 1.65, w: 2.9, h: 3.6, fill: { color: HEX.white }, line: { color: HEX.line, width: 0.75 }, shadow: shadow() });
-    txt(s, `0${i + 1}`, { x: x + 0.25, y: 1.85, w: 1, h: 0.5, fontSize: 26, bold: true, color: S.blue });
-    await iconCircle(s, ic, x + 2.0, 1.85, 0.65, HEX.navy);
-    txt(s, h, { x: x + 0.25, y: 2.7, w: 2.5, h: 0.4, fontSize: 17, bold: true, color: S.navy });
-    txt(s, d, { x: x + 0.25, y: 3.2, w: 2.45, h: 0.95, fontSize: 13, color: S.ink });
-    txt(s, "근거 데이터", { x: x + 0.25, y: 4.3, w: 2.4, h: 0.25, fontSize: 10, bold: true, color: C.accent6 });
-    txt(s, src, { x: x + 0.25, y: 4.58, w: 2.4, h: 0.35, fontSize: 12.5, bold: true, color: S.blue });
+  // cross 2x2 (design: tiles joined by cross lines)
+  {
+    const cx = 6.67, cy = 3.42, tile = 1.0, g = 0.42;
+    s.addShape(pres.shapes.LINE, { x: cx, y: 1.65, w: 0, h: 3.6, line: { color: HEX.sky, width: 4 }, objectName: "cross-v" });
+    s.addShape(pres.shapes.LINE, { x: cx - 1.75, y: cy, w: 3.5, h: 0, line: { color: HEX.sky, width: 4 }, objectName: "cross-h" });
+    const road = [
+      ["FaSyncAlt", "자산 교체 로드맵", "내용연수 기준 교체 우선순위 · 예산 계획", "설비대장 · 이력", -1, -1],
+      ["FaShieldAlt", "업무 연속성", "단일 장애점 제거, 이중화 검토", "장애 · 부적합 이력", 1, -1],
+      ["FaLeaf", "그린 IT 전환", "고발열 · 저효율 장비 정비, 전력 · 냉방 효율", "열화상 · 발열 26항목", -1, 1],
+      ["FaWifi", "체감 품질 개선", "이동통신 · 영상 · 방송 재측정, 지표 관리", "성능 측정 315건", 1, 1],
+    ];
+    for (let i = 0; i < 4; i++) {
+      const [ic, h, d, src, dx, dy] = road[i];
+      const tx = dx < 0 ? cx - g - tile : cx + g, ty = dy < 0 ? cy - g - tile : cy + g, solid = i === 0;
+      box(s, { x: tx, y: ty, w: tile, h: tile, round: 0.12, fill: { color: solid ? HEX.blue : HEX.white }, line: { color: HEX.sky, width: 3 }, shadow: shadow() });
+      s.addImage({ data: await icon(ic, solid ? HEX.white : HEX.blue), x: tx + 0.3, y: ty + 0.3, w: 0.4, h: 0.4, objectName: nm("tile-icon") });
+      const left = dx < 0, bx = left ? 0.6 : cx + g + tile + 0.35, bw = left ? (cx - g - tile - 0.35 - 0.6) : (12.73 - (cx + g + tile + 0.35)), al = left ? "right" : "left";
+      const by = dy < 0 ? 1.7 : cy + g - 0.05;
+      txt(s, [{ text: `0${i + 1}  `, options: { color: S.blue } }, { text: h, options: { color: S.navy } }], { x: bx, y: by, w: bw, h: 0.4, fontSize: 17, bold: true, align: al });
+      txt(s, d, { x: bx, y: by + 0.45, w: bw, h: 0.55, fontSize: 13, color: S.ink, align: al });
+      txt(s, [{ text: "근거 데이터  ", options: { color: C.accent6, bold: false } }, { text: src, options: { color: S.blue, bold: true } }], { x: bx, y: by + 1.05, w: bw, h: 0.3, fontSize: 12, align: al });
+    }
   }
   // value strip
   box(s, { x: 0.6, y: 5.5, w: 12.13, h: 1.25, fill: { color: HEX.navy }, line: { color: HEX.navy } });
@@ -748,13 +810,15 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
     txt(s, h, { x, y: 2.65, w: 1.95, h: 0.35, fontSize: 13.5, bold: true, align: "center", color: S.ink });
     txt(s, d, { x: x + 0.05, y: 3.02, w: 1.85, h: 0.75, fontSize: 11, align: "center", color: C.accent6 });
   });
-  const pill = [["FaShieldAlt", "안정적 운영", ["정기 예방 중심 유지보수", "정부 체크리스트 기반 점검", "ICT 인프라 안정성 확보"]], ["FaChartLine", "품질 · 안정성 강화", ["성능 측정 기반 품질 진단", "개선 보완 체계 운영", "서비스 품질 지속 향상"]], ["FaUsers", "전문성 기반 수행", ["병원 · 공공기관 수행 경험", "전문 PM · PL 중심 운영", "보고 · 피드백 체계 제공"]]];
+  // hexagon · circle · hexagon (design: OUR TEAM)
+  const pill = [["FaShieldAlt", "안정적 운영", ["정기 예방 중심 유지보수", "정부 체크리스트 기반 점검", "ICT 인프라 안정성 확보"], "hex"], ["FaChartLine", "품질 · 안정성 강화", ["성능 측정 기반 품질 진단", "개선 보완 체계 운영", "서비스 품질 지속 향상"], "circle"], ["FaUsers", "전문성 기반 수행", ["병원 · 공공기관 수행 경험", "전문 PM · PL 중심 운영", "보고 · 피드백 체계 제공"], "hex"]];
   for (let i = 0; i < 3; i++) {
-    const [ic, h, li] = pill[i], x = 0.6 + i * 4.1;
-    box(s, { x, y: 4.1, w: 3.85, h: 2.65, fill: { color: HEX.bg }, line: { color: HEX.bg } });
-    await iconCircle(s, ic, x + 0.25, 4.3, 0.6, HEX.navy);
-    txt(s, h, { x: x + 1.0, y: 4.3, w: 2.7, h: 0.6, fontSize: 17, bold: true, color: S.navy, valign: "middle" });
-    txt(s, li.map((t, j) => ({ text: t, options: { bullet: true, breakLine: j < 2 } })), { x: x + 0.3, y: 5.1, w: 3.4, h: 1.5, fontSize: 13.5, color: S.ink, paraSpaceAfter: 6 });
+    const [ic, h, li, shp] = pill[i], colX = 0.6 + i * 4.1, mid = colX + 1.95;
+    const sw = shp === "hex" ? 1.35 : 1.25, sh = shp === "hex" ? 1.17 : 1.25;
+    s.addShape(shp === "hex" ? pres.shapes.HEXAGON : pres.shapes.OVAL, { x: mid - sw / 2, y: 3.95, w: sw, h: sh, fill: { color: i === 1 ? HEX.blue : HEX.navy }, line: { color: i === 1 ? HEX.blue : HEX.navy }, shadow: shadow(), objectName: nm("team-shape") });
+    s.addImage({ data: await icon(ic, HEX.white), x: mid - 0.25, y: 3.95 + sh / 2 - 0.25, w: 0.5, h: 0.5, objectName: nm("team-icon") });
+    txt(s, h, { x: colX, y: 5.22, w: 3.9, h: 0.36, fontSize: 16, bold: true, align: "center", color: S.navy });
+    txt(s, li.join("  ·  ").replace(/ · /g, "·").length > 0 ? li.map((t, j) => ({ text: t, options: { breakLine: j < 2 } })) : "", { x: colX, y: 5.62, w: 3.9, h: 1.1, fontSize: 12.5, align: "center", color: S.ink, paraSpaceAfter: 3 });
   }
   s.addNotes("주요 연혁 발췌와 수행 전략 3개 기둥. 기존 제안서의 '20년 병원·공공기관 경험' 표기는 근거 확인 전이라 '수행 경험'으로 완화함.");
 
@@ -763,20 +827,24 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   s = content("Ⅳ 제안사 · 도입", "NEXT STEPS",
     "현장 조사로 범위를 확정하면, 계약 후 바로 첫 점검에 들어갑니다",
     "출처: [제안] kt MOS북부 서비스 도입 절차 · 운영 기간 계약일로부터 1년(유지보수 점검 2회 · 성능점검 1회, 성능점검만 별도 계약 가능) · 일정 · 조건은 고객별 협의");
+  // chevron band (design: coloured panel with chevron separators)
   const intro = [["FaComments", "상담 · 요구 파악", "건물 현황과 요구사항 확인"], ["FaSearch", "현장 조사", "설비 현황 조사, 점검 범위 · 일정 확정"], ["FaFileAlt", "제안 · 견적", "점검 기준 · 범위 반영 맞춤 제안"], ["FaHandshake", "계약 체결", "범위 · 일정 · 조건 협의 후 계약"], ["FaTools", "서비스 수행", "정기 점검 · 결과 보고 · 개선"]];
+  box(s, { x: 0.6, y: 1.65, w: 12.13, h: 2.95, fill: { color: HEX.teal }, line: { color: HEX.teal } });
+  const cwid = 12.13 / 5;
   for (let i = 0; i < 5; i++) {
-    const [ic, h, d] = intro[i], x = 0.6 + i * 2.45, on = i === 1;
-    box(s, { x, y: 1.7, w: 2.25, h: 2.7, round: 0.06, fill: { color: on ? HEX.navy : HEX.white }, line: { color: on ? HEX.navy : HEX.line, width: 0.75 }, shadow: shadow() });
-    await iconCircle(s, ic, x + 0.8, 1.95, 0.65, on ? HEX.blue : HEX.navy);
-    txt(s, `0${i + 1}`, { x, y: 2.72, w: 2.25, h: 0.3, fontSize: 12, bold: true, align: "center", color: on ? C.background2 : S.blue });
-    txt(s, h, { x: x + 0.1, y: 3.02, w: 2.05, h: 0.4, fontSize: 15, bold: true, align: "center", color: on ? S.white : S.navy });
-    txt(s, d, { x: x + 0.15, y: 3.48, w: 1.95, h: 0.75, fontSize: 12, align: "center", color: on ? S.white : S.ink });
+    const [ic, h, d] = intro[i], x = 0.6 + i * cwid, on = i === 1;
+    if (on) box(s, { x: x + 0.08, y: 1.65, w: cwid - 0.16, h: 2.95, fill: { color: HEX.navy, transparency: 75 }, line: { color: HEX.navy, transparency: 100 } });
+    if (i > 0) s.addShape(pres.shapes.CHEVRON, { x: x - 0.17, y: 1.85, w: 0.34, h: 2.55, fill: { color: HEX.white, transparency: 80 }, line: { color: HEX.white, transparency: 100 }, objectName: nm("band-chevron") });
+    s.addImage({ data: await icon(ic, HEX.white), x: x + cwid / 2 - 0.3, y: 1.95, w: 0.6, h: 0.6, objectName: nm("band-icon") });
+    txt(s, `STEP 0${i + 1}`, { x, y: 2.72, w: cwid, h: 0.28, fontSize: 11, bold: true, align: "center", color: S.white });
+    txt(s, h, { x: x + 0.15, y: 3.02, w: cwid - 0.3, h: 0.4, fontSize: 16, bold: true, align: "center", color: S.white });
+    txt(s, d, { x: x + 0.3, y: 3.48, w: cwid - 0.6, h: 0.75, fontSize: 12, align: "center", color: S.white });
   }
-  txt(s, "▲ 다음 단계", { x: 3.05, y: 4.5, w: 2.25, h: 0.3, fontSize: 12, bold: true, align: "center", color: S.red });
+  txt(s, "▲ 다음 단계", { x: 0.6 + cwid, y: 4.68, w: cwid, h: 0.3, fontSize: 12, bold: true, align: "center", color: S.red });
   // ask box
   box(s, { x: 0.6, y: 5.05, w: 12.13, h: 1.7, fill: { color: HEX.bg }, line: { color: HEX.bg } });
   txt(s, "요청 사항", { x: 0.9, y: 5.2, w: 3, h: 0.35, fontSize: 15, bold: true, color: S.navy });
-  const asks = [["01", "현장 조사 일정 확정", "대상 건물 · 설비 목록 · 도면 공유"], ["02", "점검 범위 선택", "유지보수 + 성능점검 / 성능점검 단독"], ["03", "담당 거점 지정", "사업장 위치 기준 주관 · 지원 본부 확정"]];
+  const asks = [["01", "현장 조사 일정 확정", "대상 건물 · 설비 목록 · 도면 공유"], ["02", "점검 범위 선택", "유지보수 + 성능점검 / 성능점검 단독"], ["03", "담당 거점 지정", "사업장 위치 기준 1순위 · 2순위 본부 확정"]];
   asks.forEach(([n, h, d], i) => {
     const x = 0.9 + i * 3.95;
     txt(s, n, { x, y: 5.65, w: 0.55, h: 0.5, fontSize: 22, bold: true, color: S.blue });

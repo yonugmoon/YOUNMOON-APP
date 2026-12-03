@@ -162,7 +162,7 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
     { k: "SOLUTION", t: "어떻게 해결하는가", c: HEX.blue, ct: HEX.navyT, items: [
       ["법정 + α 점검", "법정 508·367항목에 자체 예방점검 +58항목 추가 측정", "제안"],
       ["표준 수행 체계", "6단계 절차 · 점검앱 실시간 기록 · 계측장비 12종 직접 보유", "제안"],
-      ["전국 전진배치", "수도권 5 · 강원 1 거점, 거리별 3단계 출동 체계(안)", "거점"]] },
+      ["전국 전진배치", "4개 본부 1순위 상시 관리 · 2순위 전진배치", "권역"]] },
     { k: "IMPACT", t: "무엇이 달라지는가", c: HEX.ok, ct: HEX.okT, items: [
       ["검증된 품질", "점검항목 647/658 적합(98.3%) · 성능 측정 306/315 적합", "평가"],
       ["조치 우선순위", "부적합 11건을 원인 5유형으로 분류해 조치 순서 확정", "평가"],
@@ -195,7 +195,7 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   const br = [
     { q: "Q1. 반드시 해야 하는가?", a: "법정 의무", c: HEX.bad, leaves: [["34종 설비 · 연 1,383 점검항목", "고시"], ["유지보수 반기 1회 · 성능점검 연 1회 주기", "고시"]] },
     { q: "Q2. 직접 하기 어려운가?", a: "관리 난이도", c: HEX.warn, leaves: [["부적합이 전 설비군에 2.0~2.9% 분산 → 전수 점검 필요", "평가"], ["측정 315건 · 계측장비 12종 · 연 1회 교정", "제안"]] },
-    { q: "Q3. 누가 가장 잘하는가?", a: "수행 역량", c: HEX.ok, leaves: [["적합률 98.3% · 종합평가 S 등급 실적", "평가"], ["6개 거점 · 2003년부터 통신 유지관리", "제안"]] },
+    { q: "Q3. 누가 가장 잘하는가?", a: "수행 역량", c: HEX.ok, leaves: [["적합률 98.3% · 종합평가 S 등급 실적", "평가"], ["4개 본부 지정권역 · 2003년부터 통신 유지관리", "제안"]] },
   ];
   const bx = 3.75, bw = 3.0, lx = 7.35, lw = 5.35;
   br.forEach((b, i) => {
@@ -359,7 +359,7 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   s.addText([
     { text: "법정 + α 점검 범위", options: { bullet: true, breakLine: true } },
     { text: "6단계 표준 수행 절차", options: { bullet: true, breakLine: true } },
-    { text: "전국 6개 거점 · 전진배치 체계", options: { bullet: true, breakLine: true } },
+    { text: "4개 본부 지정권역 · 전진배치 체계", options: { bullet: true, breakLine: true } },
     { text: "계측장비 12종 · 점검앱", options: { bullet: true } }], { placeholder: "body", paraSpaceAfter: 8 });
 
   // =====================================================================
@@ -420,136 +420,113 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   s.addNotes("6단계 수행 절차와 단계별 산출물. 다수 사업장도 같은 기준과 절차로 운영.");
 
   // =====================================================================
-  // S3 전국 거점 현황 MAP
-  s = content("Ⅱ Solution", "SOLUTION 3 · 전국 거점 현황",
-    "수도권 5개 · 강원 1개 거점이 전국 17개 시 · 도를 관리합니다",
-    "출처: kt MOS북부 거점 주소(본사 · 4개 본부 · 품질지원단) · 지도: 통계청 시도 경계(2013) · 담당 권역은 제안(안) · 인력은 발표 전 입력", "S");
-  const mapH = 5.35, mapW = mapH * MAP.aspect, mapX = 6.67 - mapW / 2 + 0.25, mapY = 1.5;
-  s.addImage({ path: path.join(__dirname, "map_hq.png"), x: mapX, y: mapY, w: mapW, h: mapH, objectName: "korea-map" });
-  const P = (f) => [mapX + f[0] * mapW, mapY + f[1] * mapH];
-  const HQ = [
-    { k: "hq", n: "본사", role: "총괄 PMO · 일정 · 품질 관리", addr: "서울 강남구 광평로47길 28 · 수서동 KT", area: "전국 총괄", side: "L", c: HEX.red, hi: true },
-    { k: "gb", n: "강북본부", role: "수도권 북부 현장 점검", addr: "서울 강북구 솔매로50길 43 · KT강북지사", area: "서울 강북 · 경기 북부", side: "L", c: HEX.navy },
-    { k: "gn", n: "강남본부", role: "수도권 남부 점검 · 영남 지원", addr: "서울 동작구 등용로4길 139 · KT동작지사", area: "서울 강남 · 인천", side: "L", c: HEX.navy },
-    { k: "sb", n: "서부본부", role: "경기 남부 점검 · 충청·호남 배치", addr: "안양시 동안구 평촌대로 243 · KT안양지사", area: "경기 남·서부 · 충청 · 호남", side: "L", c: HEX.navy },
-    { k: "qa", n: "품질지원단", role: "계측장비 교정 · 결과서 품질 검수", addr: "경기 과천시 새술막길 39 · KT과천빌딩", area: "전 권역 품질 지원", side: "R", c: HEX.navy, hi: true },
-    { k: "gw", n: "강원본부", role: "강원·충북 점검 · 영남 배치", addr: "원주시 중앙로 189 · kt학성빌딩", area: "강원 · 충북 · 영남", side: "R", c: HEX.blue },
+  // S3 전국 거점 현황 — 본부별 지정권역 (가로 4열)
+  s = content("Ⅱ Solution", "SOLUTION 3 · 본부별 지정권역",
+    "4개 본부가 1순위 권역을 상시 관리하고, 2순위 권역으로 전진배치합니다",
+    "출처: kt MOS북부 본부별 지정권역(1순위 · 2순위) 및 본부 주소 · 지도: 통계청 시군구 경계(2013) · 경기 북부/남부는 행정 구분 기준 · 인력은 발표 전 입력", "S");
+  // 본사 banner
+  box(s, { x: 0.6, y: 1.58, w: 12.13, h: 0.52, round: 0.06, fill: { color: HEX.bg }, line: { color: HEX.bg } });
+  txt(s, "본사", { x: 0.75, y: 1.66, w: 0.75, h: 0.36, fontSize: 12, bold: true, color: S.white, fill: { color: HEX.red }, align: "center", valign: "middle" });
+  txt(s, [{ text: "총괄 PMO · 일정 · 품질 관리", options: { bold: true, color: S.navy } }, { text: "    서울 강남구 광평로47길 28 (수서동, KT)  ·  4개 본부 권역 배정 · 진척 모니터링", options: { color: C.accent6 } }],
+    { x: 1.65, y: 1.58, w: 10.9, h: 0.52, fontSize: 12.5, valign: "middle" });
+  const HQS = [
+    { n: "강북본부", img: "mini_gb.png", c: HEX.navy, addr: "서울 강북구 솔매로50길 43", bld: "미아동, KT강북지사", p1: "서울 · 경기북부", p2: "충청권" },
+    { n: "강남본부", img: "mini_gn.png", c: HEX.blue, addr: "서울 동작구 등용로4길 139", bld: "대방동, KT동작지사", p1: "서울 · 경기남부", p2: "충청권" },
+    { n: "서부본부", img: "mini_sb.png", c: HEX.teal, addr: "경기 안양시 동안구 평촌대로 243", bld: "비산동, KT안양지사", p1: "인천 · 경기남부", p2: "전라 · 제주" },
+    { n: "강원본부", img: "mini_gw.png", c: HEX.purple, addr: "강원 원주시 중앙로 189", bld: "학성동, kt학성빌딩", p1: "강원권", p2: "경상권" },
   ];
-  const cardW = 3.55, cardH = 1.12;
-  const Ls = HQ.filter((h) => h.side === "L"), Rs = HQ.filter((h) => h.side === "R");
-  const place = (list, x0, ys) => list.forEach((h, i) => { h.cx = x0; h.cy = ys[i]; });
-  place(Ls, 0.6, [1.6, 2.85, 4.1, 5.35]);
-  place(Rs, 9.18, [1.6, 3.3]);
-  for (const h of HQ) {
-    const [dx, dy] = P(MAP.hq[h.k]);
-    const ax = h.side === "L" ? h.cx + cardW : h.cx, ay = h.cy + cardH / 2;
-    const midX = h.side === "L" ? ax + 0.35 : ax - 0.35;
-    // elbow leader line
-    s.addShape(pres.shapes.LINE, { x: Math.min(ax, midX), y: ay, w: Math.abs(midX - ax), h: 0, line: { color: "A8AFBD", width: 0.75 }, objectName: nm("leader") });
-    s.addShape(pres.shapes.LINE, { x: Math.min(midX, dx), y: Math.min(ay, dy), w: Math.abs(dx - midX), h: Math.abs(dy - ay), flipV: (dx - midX) * (dy - ay) < 0, line: { color: "A8AFBD", width: 0.75 }, objectName: nm("leader") });
-    box(s, { x: h.cx, y: h.cy, w: cardW, h: cardH, fill: { color: HEX.white }, line: { color: h.hi ? h.c : HEX.line, width: h.hi ? 1.25 : 0.75 }, shadow: shadow() });
-    box(s, { x: h.cx + 0.12, y: h.cy + 0.14, w: 0.42, h: cardH - 0.28, fill: { color: h.c }, line: { color: h.c } });
-    txt(s, h.n.split("").join("\n").length > 9 ? h.n : h.n, { x: h.cx + 0.12, y: h.cy + 0.14, w: 0.42, h: cardH - 0.28, fontSize: h.n.length > 3 ? 9.5 : 11, bold: true, color: S.white, align: "center", valign: "middle", vert: "eaVert" });
-    txt(s, h.role, { x: h.cx + 0.66, y: h.cy + 0.1, w: cardW - 0.75, h: 0.3, fontSize: 12, bold: true, color: S.navy });
-    txt(s, h.addr, { x: h.cx + 0.66, y: h.cy + 0.42, w: cardW - 0.75, h: 0.27, fontSize: 9, color: C.accent6 });
-    txt(s, [{ text: "담당 ", options: { color: C.accent6 } }, { text: h.area, options: { bold: true, color: S.ink } }, { text: "   인력 ○명", options: { color: S.red, bold: true } }],
-      { x: h.cx + 0.66, y: h.cy + 0.73, w: cardW - 0.75, h: 0.28, fontSize: 10 });
+  const tintHex = (h, a) => { const n = (i) => Math.round(parseInt(h.substr(i, 2), 16) * a + 255 * (1 - a)).toString(16).padStart(2, "0").toUpperCase(); return n(0) + n(2) + n(4); };
+  for (let i = 0; i < 4; i++) {
+    const h = HQS[i], x = 0.6 + i * 3.07, w = 2.92, y = 2.28;
+    box(s, { x, y, w, h: 4.47, fill: { color: HEX.white }, line: { color: HEX.line, width: 0.75 }, shadow: shadow() });
+    box(s, { x, y, w, h: 0.78, fill: { color: h.c }, line: { color: h.c } });
+    txt(s, h.n, { x: x + 0.2, y: y + 0.06, w: 1.6, h: 0.38, fontSize: 17, bold: true, color: S.white });
+    txt(s, "인력 ○명", { x: x + w - 1.0, y: y + 0.12, w: 0.85, h: 0.27, fontSize: 10, bold: true, align: "center", valign: "middle", color: S.navy, fill: { color: HEX.white } });
+    txt(s, `${h.addr} (${h.bld})`, { x: x + 0.2, y: y + 0.44, w: w - 0.3, h: 0.28, fontSize: 9, color: S.white });
+    const mh = 2.35, mw = mh * MAP.aspect;
+    s.addImage({ path: path.join(__dirname, h.img), x: x + (w - mw) / 2, y: y + 0.92, w: mw, h: mh, objectName: nm("mini-map") });
+    // 1순위 / 2순위 rows
+    [["1순위", h.p1, h.c, S.white], ["2순위", h.p2, tintHex(h.c, 0.5), S.ink]].forEach(([lab, val, fc, tc], j) => {
+      const ry = y + 3.4 + j * 0.5;
+      txt(s, lab, { x: x + 0.2, y: ry, w: 0.72, h: 0.36, fontSize: 11, bold: true, align: "center", valign: "middle", color: tc, fill: { color: fc } });
+      txt(s, val, { x: x + 1.02, y: ry, w: w - 1.15, h: 0.36, fontSize: 14, bold: true, valign: "middle", color: S.navy });
+    });
   }
-  // dots on top
-  for (const h of HQ) {
-    const [dx, dy] = P(MAP.hq[h.k]);
-    const d = h.k === "gw" ? 0.16 : 0.11;
-    s.addShape(pres.shapes.OVAL, { x: dx - d / 2, y: dy - d / 2, w: d, h: d, fill: { color: h.k === "hq" ? HEX.red : HEX.white }, line: { color: h.k === "hq" ? HEX.white : HEX.red, width: 1.25 }, objectName: nm("hq-dot") });
-  }
-  // KPI + legend right bottom
-  box(s, { x: 9.18, y: 4.75, w: 3.55, h: 2.0, fill: { color: HEX.bg }, line: { color: HEX.bg } });
-  [["6", "거점"], ["5", "수도권"], ["17", "시·도"]].forEach(([n, l], i) => {
-    txt(s, n, { x: 9.3 + i * 1.15, y: 4.85, w: 1.1, h: 0.6, fontSize: 28, bold: true, align: "center", color: i === 2 ? S.blue : S.navy });
-    txt(s, l, { x: 9.3 + i * 1.15, y: 5.43, w: 1.1, h: 0.28, fontSize: 11, align: "center", color: C.accent6 });
-  });
-  [["수도권 상주 권역", HEX.navy], ["강원본부 상주 권역", HEX.blue], ["전진배치 권역", HEX.slate]].forEach(([l, c], i) => {
-    box(s, { x: 9.4, y: 5.88 + i * 0.27, w: 0.18, h: 0.18, fill: { color: c }, line: { color: c } });
-    txt(s, l, { x: 9.68, y: 5.83 + i * 0.27, w: 2.8, h: 0.27, fontSize: 10.5, color: S.ink, valign: "middle" });
-  });
-  s.addNotes("거점 6곳: 본사(수서, 총괄 PMO), 강북본부(미아동), 강남본부(대방동), 서부본부(안양), 품질지원단(과천), 강원본부(원주). 수도권 5곳은 반경 약 25km 안에 모여 있어 수도권은 상시 대응, 그 외 권역은 다음 장의 전진배치 체계로 커버. 카드의 '인력 ○명'은 본부별 가용 인력으로 발표 전 입력. 담당 권역 배분은 제안(안).");
+  s.addNotes("본부별 지정권역 — 강북본부: 1순위 서울·경기북부 / 2순위 충청권. 강남본부: 1순위 서울·경기남부 / 2순위 충청권. 서부본부: 1순위 인천·경기남부 / 2순위 전라·제주. 강원본부: 1순위 강원권 / 2순위 경상권. 지도 진한 색 = 1순위(상시 관리), 연한 색 = 2순위(전진배치). 서울은 강북·강남, 경기남부는 강남·서부, 충청권은 강북·강남이 함께 담당. '인력 ○명'은 발표 전 입력.");
 
   // =====================================================================
-  // S4 전진배치 MAP
+  // S4 전진배치 — 2순위 권역
   s = content("Ⅱ Solution", "SOLUTION 4 · 전진배치 체계(안)",
-    "거리별 3단계 출동 체계로 본부 인력을 지방 현장에 바로 전진배치합니다",
-    "출처: 거점 좌표 기준 직선거리(km, 지도 좌표로 산출 · 실제 도로 거리는 더 김) · 권역 배분 · 출동 방식은 제안(안)으로 협의 후 확정", "S");
-  const m2H = 5.3, m2W = m2H * MAP.aspect, m2X = 0.55, m2Y = 1.5;
-  s.addImage({ path: path.join(__dirname, "map_deploy.png"), x: m2X, y: m2Y, w: m2W, h: m2H, objectName: "deploy-map" });
-  const P2 = (f) => [m2X + f[0] * m2W, m2Y + f[1] * m2H];
-  // range rings around 서부본부(안양) : 50km / 200km
-  const kmIn = m2W / MAP.km_per_wfrac; // inches per km
-  const [ax2, ay2] = P2(MAP.hq.sb);
-  [[50, HEX.navy]].forEach(([km, c]) => {
-    const r = km * kmIn;
-    s.addShape(pres.shapes.OVAL, { x: ax2 - r, y: ay2 - r, w: 2 * r, h: 2 * r, fill: { color: c, transparency: 100 }, line: { color: c, width: 1.25, dashType: "dash" }, objectName: nm("ring") });
+    "2순위 권역은 지정 본부 인력을 바로 전진배치해 수도권 밖 사업장을 커버합니다",
+    "출처: kt MOS북부 본부별 지정권역 · 거리는 본부 주소 기준 거점 도시까지 직선거리(km, 지도 좌표 산출 · 실제 도로 거리는 더 김) · 출동 방식은 제안(안)", "S");
+  const m2H = 5.25, m2W = m2H * MAP.aspect, m2X = 0.6, m2Y = 1.55;
+  const MAP2 = require("./map2.json");
+  s.addImage({ path: path.join(__dirname, "map_deploy2.png"), x: m2X, y: m2Y, w: m2W, h: m2H, objectName: "deploy-map" });
+  const Q = (f) => [m2X + f[0] * m2W, m2Y + f[1] * m2H];
+  // labels on map
+  [["수도권", "capital", "1순위"], ["강원", "gangwon", "1순위"], ["충청", "chung", "2순위"], ["전라", "jeolla", "2순위"], ["경상", "gyeong", "2순위"], ["제주", "jeju", "2순위"]].forEach(([l, k, p]) => {
+    const [cx, cy] = Q(MAP2.cent[k]);
+    txt(s, l, { x: cx - 0.45, y: cy - 0.13, w: 0.9, h: 0.26, fontSize: 11, bold: true, align: "center", valign: "middle", color: S.white });
   });
-  const r200 = 200 * kmIn;
-    txt(s, "50km", { x: ax2 + 50 * kmIn * 0.7, y: ay2 + 50 * kmIn * 0.55, w: 0.6, h: 0.22, fontSize: 9, bold: true, color: S.white });
-  for (const k of ["sb", "gw", "gb", "gn", "hq", "qa"]) {
-    const [dx, dy] = P2(MAP.hq[k]); const d = k === "sb" || k === "gw" ? 0.15 : 0.09;
-    s.addShape(pres.shapes.OVAL, { x: dx - d / 2, y: dy - d / 2, w: d, h: d, fill: { color: HEX.white }, line: { color: HEX.red, width: 1.25 }, objectName: nm("dot") });
-  }
-  // tier legend under map? -> right top tiers
+  // tiers
   const tiers = [
-    ["1단계", "상시 대응", "50km 이내 · 수도권", "거점 출발 당일 출동", HEX.navy],
-    ["2단계", "당일 출동", "50~200km · 강원 · 충청 · 경북 북부", "거점 출발 · 당일 점검 후 복귀", HEX.blue],
-    ["3단계", "전진배치", "200km 이상 · 호남 · 영남 남부 · 제주", "점검 기간 현지 상주 · 장비 사전 탁송", HEX.purple],
+    ["1순위", "상시 관리", "수도권 · 강원 — 본부 인근", "본부 출발 당일 점검 · 정기 일정 운영", HEX.navy],
+    ["2순위", "전진배치", "충청 · 전라 · 제주 · 경상", "지정 본부 인력이 현장에 바로 투입", HEX.sky],
   ];
-  const tx0 = 4.75;
+  const tx0 = 4.85;
   tiers.forEach(([a, b, c, d, col], i) => {
-    const x = tx0 + i * 2.68;
-    box(s, { x, y: 1.6, w: 2.55, h: 1.5, fill: { color: HEX.bg }, line: { color: HEX.bg } });
-    txt(s, a, { x: x + 0.15, y: 1.7, w: 0.75, h: 0.3, fontSize: 10, bold: true, color: S.white, fill: { color: col }, align: "center", valign: "middle" });
-    txt(s, b, { x: x + 1.0, y: 1.68, w: 1.5, h: 0.34, fontSize: 15, bold: true, color: S.navy });
-    txt(s, c, { x: x + 0.15, y: 2.12, w: 2.3, h: 0.45, fontSize: 11, color: C.accent6 });
-    txt(s, d, { x: x + 0.15, y: 2.58, w: 2.3, h: 0.45, fontSize: 11.5, bold: true, color: S.ink });
+    const x = tx0 + i * 3.99;
+    box(s, { x, y: 1.6, w: 3.85, h: 1.25, fill: { color: HEX.bg }, line: { color: HEX.bg } });
+    txt(s, a, { x: x + 0.18, y: 1.72, w: 0.75, h: 0.3, fontSize: 10.5, bold: true, color: S.white, fill: { color: col }, align: "center", valign: "middle" });
+    txt(s, b, { x: x + 1.05, y: 1.7, w: 2.6, h: 0.34, fontSize: 15, bold: true, color: S.navy });
+    txt(s, c, { x: x + 0.18, y: 2.12, w: 3.5, h: 0.3, fontSize: 11.5, color: C.accent6 });
+    txt(s, d, { x: x + 0.18, y: 2.43, w: 3.5, h: 0.3, fontSize: 12, bold: true, color: S.ink });
   });
-  // regional callouts with distance bars (image-1 style)
+  // 2순위 region rows
   const regs = [
-    ["충청", "대전 · 세종 · 충남 · 충북", "서부본부", "강원본부(충북)", 122, "대전", HEX.sky, "2단계"],
-    ["강원", "강원 전역", "강원본부", "강북본부", 93, "강릉", HEX.blue, "2단계"],
-    ["영남", "경북 · 대구 · 경남 · 울산 · 부산", "강원본부", "강남본부", 175, "대구", HEX.purple, "2·3단계"],
-    ["호남", "전북 · 전남 · 광주 · 제주", "서부본부", "강북본부", 249, "광주", HEX.teal, "3단계"],
+    ["충청권", "대전 · 세종 · 충남 · 충북", [["강북본부", HEX.navy], ["강남본부", HEX.blue]], [["대전", 135], ["청주", 108]], HEX.sky, "강남본부 기준 · 강북본부 대전 144km"],
+    ["전라 · 제주", "전북 · 전남 · 광주 · 제주", [["서부본부", HEX.teal]], [["전주", 175], ["광주", 249]], HEX.teal, "서부본부 기준 · 제주 435km (항공 이동)"],
+    ["경상권", "경북 · 대구 · 경남 · 울산 · 부산", [["강원본부", HEX.purple]], [["대구", 175], ["부산", 262]], "A88BD0", "강원본부 기준 · 안동 112km"],
   ];
-  const ry0 = 3.3, rh = 0.74, bx0 = 9.5, bW = 2.4, kmMax = 300;
-  txt(s, "권역", { x: tx0, y: ry0 - 0.02, w: 0.6, h: 0.25, fontSize: 10, bold: true, color: C.accent6 });
-  txt(s, "주관 · 지원 거점", { x: 5.55, y: ry0 - 0.02, w: 2.5, h: 0.25, fontSize: 10, bold: true, color: C.accent6 });
-  txt(s, "주관 거점 → 거점 도시 직선거리", { x: bx0, y: ry0 - 0.02, w: 3.2, h: 0.25, fontSize: 10, bold: true, color: C.accent6 });
-  regs.forEach(([r, area, main, sub, km, city, col, tier], i) => {
-    const y = ry0 + 0.3 + i * rh;
-    box(s, { x: tx0, y, w: 0.62, h: 0.62, fill: { color: col }, line: { color: col } });
-    txt(s, r, { x: tx0, y, w: 0.62, h: 0.62, fontSize: 13, bold: true, color: S.white, align: "center", valign: "middle" });
-    txt(s, [{ text: main, options: { bold: true, color: S.navy } }, { text: "  지원 " + sub, options: { color: C.accent6, fontSize: 10.5 } }], { x: 5.55, y, w: 3.85, h: 0.33, fontSize: 13 });
-    txt(s, area, { x: 5.55, y: y + 0.35, w: 3.85, h: 0.3, fontSize: 11, color: S.ink });
-    box(s, { x: bx0, y: y + 0.1, w: bW, h: 0.2, fill: { color: HEX.bg }, line: { color: HEX.bg } });
-    box(s, { x: bx0, y: y + 0.1, w: bW * km / kmMax, h: 0.2, fill: { color: col }, line: { color: col } });
-    txt(s, `${km}km`, { x: bx0 + bW * km / kmMax + 0.06, y: y + 0.03, w: 0.8, h: 0.32, fontSize: 12, bold: true, color: S.ink, valign: "middle" });
-    txt(s, `${city} 기준 · ${tier}`, { x: bx0, y: y + 0.37, w: 3.2, h: 0.27, fontSize: 10, color: C.accent6 });
+  const ry0 = 3.1, rh = 1.2, bx0 = 9.0, bW = 2.6, kmMax = 300;
+  txt(s, "2순위 권역", { x: tx0, y: ry0, w: 1.6, h: 0.25, fontSize: 10, bold: true, color: C.accent6 });
+  txt(s, "전진배치 본부", { x: 7.1, y: ry0, w: 2, h: 0.25, fontSize: 10, bold: true, color: C.accent6 });
+  txt(s, "본부 → 거점 도시 직선거리", { x: bx0, y: ry0, w: 3.5, h: 0.25, fontSize: 10, bold: true, color: C.accent6 });
+  regs.forEach(([r, area, hqs, kms, col, note], i) => {
+    const y = ry0 + 0.35 + i * rh;
+    box(s, { x: tx0, y, w: 7.88, h: rh - 0.14, fill: { color: i % 2 ? HEX.white : HEX.bg }, line: { color: HEX.line, width: 0.5 } });
+    box(s, { x: tx0, y, w: 0.14, h: rh - 0.14, fill: { color: col }, line: { color: col } });
+    txt(s, r, { x: tx0 + 0.3, y: y + 0.14, w: 1.5, h: 0.36, fontSize: 15, bold: true, color: S.navy });
+    txt(s, area, { x: tx0 + 0.3, y: y + 0.55, w: 1.95, h: 0.4, fontSize: 10, color: C.accent6 });
+    hqs.forEach(([hn, hc], j) => {
+      txt(s, hn, { x: 7.1, y: y + 0.14 + j * 0.42, w: 1.15, h: 0.34, fontSize: 11.5, bold: true, align: "center", valign: "middle", color: S.white, fill: { color: hc } });
+    });
+    kms.forEach(([city, km], j) => {
+      const yy = y + 0.12 + j * 0.34;
+      txt(s, city, { x: bx0, y: yy, w: 0.5, h: 0.28, fontSize: 10.5, color: S.ink, valign: "middle" });
+      box(s, { x: bx0 + 0.55, y: yy + 0.06, w: bW, h: 0.16, fill: { color: HEX.line }, line: { color: HEX.line } });
+      box(s, { x: bx0 + 0.55, y: yy + 0.06, w: bW * km / kmMax, h: 0.16, fill: { color: col }, line: { color: col } });
+      txt(s, `${km}km`, { x: bx0 + 0.6 + bW * km / kmMax, y: yy, w: 0.7, h: 0.28, fontSize: 10.5, bold: true, color: S.ink, valign: "middle" });
+    });
+    txt(s, note, { x: bx0, y: y + 0.8, w: 3.7, h: 0.24, fontSize: 9.5, color: C.accent6 });
   });
-  box(s, { x: tx0, y: 6.42, w: 7.98, h: 0.38, fill: { color: HEX.navyT }, line: { color: HEX.navyT } });
-  txt(s, "제주는 서부본부 인력이 항공 이동 후 전진배치 · 계측장비 키트는 품질지원단이 사전 탁송 (안)", { x: tx0 + 0.15, y: 6.42, w: 7.7, h: 0.38, fontSize: 11.5, bold: true, color: S.navy, valign: "middle" });
-  s.addNotes("주관 거점 → 거점 도시 직선거리(지도 좌표 산출): 서부본부→대전 122km, 강원본부→강릉 93km, 강원본부→대구 175km(부산 262km), 서부본부→광주 249km, 서부본부→제주 435km. 실제 도로 거리는 이보다 김. 지도의 점선 원은 서부본부(안양) 기준 반경 50km·200km. 권역 배분과 출동 방식은 제안(안).");
+  s.addNotes("2순위 권역 전진배치 — 충청권: 강북·강남본부(강남본부→대전 135km, 청주 108km / 강북본부→대전 144km), 전라·제주: 서부본부(→전주 175km, 광주 249km, 제주 435km 항공), 경상권: 강원본부(→대구 175km, 부산 262km, 안동 112km). 직선거리이며 실제 도로 거리는 더 김. 출동 방식은 제안(안).");
 
   // =====================================================================
   // S5 전진배치 운영 프로세스
   s = content("Ⅱ Solution", "SOLUTION 5 · 전진배치 운영",
-    "본사가 배정하고 품질지원단이 장비를 보내면 본부 인력이 투입됩니다",
-    "출처: kt MOS북부 거점별 역할(본사 · 4개 본부 · 품질지원단) 기반 운영 프로세스 제안(안) · 리드타임은 사업장 규모 · 일정에 따라 협의", "S");
+    "본사가 권역을 배정하면 지정 본부 인력이 장비를 갖춰 현장에 바로 투입됩니다",
+    "출처: kt MOS북부 본사 · 4개 본부 역할 기반 운영 프로세스 제안(안) · 리드타임은 사업장 규모 · 일정에 따라 협의", "S");
   const flow = [
-    ["FaHeadset", "요청 접수", "본사 PMO", "점검 일정 · 사업장 정보 접수"],
-    ["FaProjectDiagram", "권역 배정", "본사 PMO", "주관 · 지원 본부와 투입 인력 결정"],
-    ["FaToolbox", "장비 출고", "품질지원단", "교정 완료 계측장비 키트 출고 · 탁송"],
-    ["FaTruck", "전진배치", "주관 본부", "현장 투입 · 34종 점검 · 측정"],
+    ["FaHeadset", "요청 접수", "본사", "점검 일정 · 사업장 정보 접수"],
+    ["FaProjectDiagram", "권역 배정", "본사", "지정권역 기준 1순위 · 2순위 본부 결정"],
+    ["FaToolbox", "장비 준비", "지정 본부", "계측장비 · 점검 키트 점검 후 출발"],
+    ["FaTruck", "전진배치", "지정 본부", "현장 투입 · 34종 점검 · 측정"],
     ["FaMobileAlt", "실시간 보고", "본부 → 본사", "점검앱 기록을 본사가 실시간 확인"],
-    ["FaFileSignature", "결과 검수", "품질지원단", "결과서 검수 후 고객 보고 · 이력 등록"],
+    ["FaFileSignature", "결과 보고", "지정 본부", "결과서 작성 · 고객 보고 · 이력 등록"],
   ];
   for (let i = 0; i < 6; i++) {
-    const [ic, h, who, d] = flow[i], x = 0.6 + i * 2.05, col = who.includes("PMO") ? HEX.red : who.includes("품질") ? HEX.teal : HEX.blue;
+    const [ic, h, who, d] = flow[i], x = 0.6 + i * 2.05, col = who === "본사" ? HEX.red : HEX.blue;
     box(s, { x, y: 1.7, w: 1.85, h: 2.75, round: 0.06, fill: { color: HEX.white }, line: { color: HEX.line, width: 0.75 }, shadow: shadow() });
     await iconCircle(s, ic, x + 0.6, 1.9, 0.65, col);
     txt(s, `STEP ${i + 1}`, { x, y: 2.65, w: 1.85, h: 0.25, fontSize: 10, bold: true, align: "center", color: C.accent6 });
@@ -558,17 +535,16 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
     txt(s, d, { x: x + 0.12, y: 3.7, w: 1.61, h: 0.65, fontSize: 11.5, align: "center", color: S.ink });
     if (i < 5) s.addImage({ data: await icon("FaChevronRight", HEX.line), x: x + 1.88, y: 2.95, w: 0.15, h: 0.15, objectName: nm("chev") });
   }
-  // RACI-lite matrix of roles
-  txt(s, "거점별 역할 (MECE)", { x: 0.6, y: 4.75, w: 4, h: 0.32, fontSize: 13, bold: true, color: S.navy });
-  const roles = [["본사", "계획 · 배정 · 모니터링", "전국 일정 통합 관리, 사업장별 진척 확인", HEX.red], ["4개 본부", "현장 수행", "강북 · 강남 · 서부 · 강원 인력이 권역 점검과 전진배치 수행", HEX.blue], ["품질지원단", "장비 · 품질", "계측장비 교정(연 1회) · 키트 관리, 결과서 품질 검수", HEX.teal]];
+  txt(s, "본사 · 본부 역할 (MECE)", { x: 0.6, y: 4.75, w: 4, h: 0.32, fontSize: 13, bold: true, color: S.navy });
+  const roles = [["본사", "계획 · 배정 · 모니터링", "전국 일정 통합 관리, 권역 배정, 사업장별 진척 확인", HEX.red], ["1순위 본부", "상시 관리", "본부 인근 지정권역의 정기 점검 · 장애 대응을 상시 수행", HEX.navy], ["2순위 본부", "전진배치", "충청 · 전라 · 제주 · 경상 사업장에 지정 본부 인력 투입", HEX.blue]];
   roles.forEach(([a, b, c, col], i) => {
     const x = 0.6 + i * 4.1;
     box(s, { x, y: 5.15, w: 3.95, h: 1.6, fill: { color: HEX.bg }, line: { color: HEX.bg } });
-    txt(s, a, { x: x + 0.2, y: 5.3, w: 1.6, h: 0.38, fontSize: 16, bold: true, color: col === HEX.red ? S.red : (col === HEX.blue ? S.blue : S.navy) });
-    txt(s, b, { x: x + 1.8, y: 5.32, w: 2.0, h: 0.36, fontSize: 12.5, bold: true, color: S.ink, align: "right" });
+    txt(s, a, { x: x + 0.2, y: 5.3, w: 1.8, h: 0.38, fontSize: 16, bold: true, color: col === HEX.red ? S.red : (col === HEX.blue ? S.blue : S.navy) });
+    txt(s, b, { x: x + 1.9, y: 5.32, w: 1.9, h: 0.36, fontSize: 12.5, bold: true, color: S.ink, align: "right" });
     txt(s, c, { x: x + 0.2, y: 5.8, w: 3.55, h: 0.8, fontSize: 12.5, color: S.ink });
   });
-  s.addNotes("전진배치 프로세스 6단계(안). 본사=계획·배정·모니터링, 4개 본부=현장 수행, 품질지원단=장비·품질 — 역할이 겹치지 않도록 구분. 실제 운영 체계와 일치하는지 확인 후 사용.");
+  s.addNotes("전진배치 프로세스 6단계(안). 본사=계획·배정·모니터링, 1순위 본부=상시 관리, 2순위 본부=전진배치. 실제 운영 체계와 일치하는지 확인 후 사용.");
 
   // =====================================================================
   // S6 계측장비 12종
@@ -817,7 +793,7 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   s.addText("THANK YOU", { placeholder: "kicker" });
   s.addText("점검부터 개선까지,\n전국 현장에서 끝까지 책임집니다", { placeholder: "title" });
   s.addText("kt MOS북부 · 사업혁신팀 고객지원파트 · 담당자 연락처 (발표 전 입력)", { placeholder: "body" });
-  const end = [["1,383", "연간 법정 점검항목 관리"], ["98.3%", "점검항목 적합률"], ["6", "전국 거점"]];
+  const end = [["1,383", "연간 법정 점검항목 관리"], ["98.3%", "점검항목 적합률"], ["4", "본부 지정권역"]];
   end.forEach(([n, l], i) => {
     const x = 0.9 + i * 3.2;
     txt(s, n, { x, y: 5.2, w: 3, h: 0.75, fontSize: 36, bold: true, color: S.white });

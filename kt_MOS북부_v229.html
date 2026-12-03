@@ -5614,6 +5614,12 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     { const mlb=document.getElementById("mdash-list-btn"); if(mlb) mlb.onclick=()=>showMeasureDashboard({rows:[],catStat:[],title:'앱에서 내보낸 📈 대시보드 엑셀·부적합 엑셀을 불러오세요',date:'',source:'엑셀 미선택'}); }
     const openBtn = document.getElementById("open-new");
     if(openBtn) openBtn.onclick = ()=>{ showNewForm=true; newFormStep=1; newFormData={inspType: currentMode||"성능"}; renderList(); };
+    if(currentMode==="유지보수2"){
+      // 부적합 보고서 화면의 [📥 가져오기]도 새 방식(JSON 여러 개 → 부적합 보고서)으로. 엑셀·워드 가져오기(예전 방식)는 숨김
+      const jb = document.getElementById("join-btn");
+      if(jb){ jb.textContent = "📥 JSON"; jb.onclick = ()=> dxPickFiles(fs=> dxImport(fs, null)); }
+      ["xl-btn","wd-btn"].forEach(id=>{ const b = document.getElementById(id); if(b) b.style.display = "none"; });
+    }
     if(openBtn && currentMode==="유지보수2"){
       openBtn.textContent = "📥 점검 JSON 불러오기 (여러 개 가능)";
       openBtn.onclick = ()=> dxPickFiles(fs=> dxImport(fs, null));
@@ -5628,7 +5634,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const modeChangeBtn = document.getElementById('mode-change-btn');
     if(modeChangeBtn) modeChangeBtn.onclick = ()=>{ if(univCtx){ showNewForm=false; newFormStep=1; newFormData={}; renderUniv(); return; } currentMode=null; showNewForm=false; newFormStep=1; newFormData={}; renderHome(); };
     const joinBtn = document.getElementById("join-btn");
-    if(joinBtn) joinBtn.onclick = openJoinSheet;
+    if(joinBtn && currentMode!=="유지보수2") joinBtn.onclick = openJoinSheet;
     const xlBtn = document.getElementById("xl-btn");
     if(xlBtn) xlBtn.addEventListener("click", openExcelImportSheet);
     const wdBtn = document.getElementById("wd-btn");
@@ -15299,8 +15305,8 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v228";
-  const APP_VER_NUM = 228;
+  const APP_VERSION = "v229";
+  const APP_VER_NUM = 229;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;
   const APP_EPOCH = Date.UTC(2026,0,1);

@@ -288,47 +288,58 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
     { text: "직접 하기 어려움 — 장비 · 인력 · 보고", options: { bullet: true } }], { placeholder: "body", paraSpaceAfter: 8 });
 
   // =====================================================================
-  // P1 법정 의무량
+  // P1 법정 의무량 — triangle peak chart (design ref) + equation + implications
   s = content("Ⅰ 필요성", "필요성 ① 법으로 정해진 점검",
     "건물 한 동마다 통신설비 34종을 매년 1,383개 항목 점검해야 합니다",
     "출처: [법령] 과기정통부 「정보통신설비의 유지보수·관리 기준」 · 설비 구성은 kt MOS북부 제안서(26.10.06) · 실제 적용 항목은 건물 설비와 계약 범위에 따라 확정", "P");
-  // equation
-  const eq = [["508", "상태 점검 항목", "× 1년에 2번 (6개월마다)", HEX.navy], ["367", "성능 측정 항목", "× 1년에 1번", HEX.blue]];
-  eq.forEach(([n, l, m, c], i) => {
-    const x = 0.6 + i * 3.25;
-    box(s, { x, y: 1.75, w: 2.85, h: 2.1, round: 0.06, fill: { color: HEX.white }, line: { color: HEX.line, width: 1 }, shadow: shadow() });
-    txt(s, n, { x, y: 1.9, w: 2.85, h: 0.95, fontSize: 54, bold: true, align: "center", color: i ? S.blue : S.navy });
-    txt(s, l, { x, y: 2.85, w: 2.85, h: 0.35, fontSize: 14, bold: true, align: "center", color: S.ink });
-    txt(s, m, { x, y: 3.25, w: 2.85, h: 0.35, fontSize: 13, align: "center", color: C.accent6 });
-  });
-  txt(s, "+", { x: 3.45, y: 2.4, w: 0.4, h: 0.6, fontSize: 30, bold: true, align: "center", color: C.accent6 });
-  txt(s, "=", { x: 6.7, y: 2.4, w: 0.4, h: 0.6, fontSize: 30, bold: true, align: "center", color: C.accent6 });
-  box(s, { x: 7.1, y: 1.75, w: 2.65, h: 2.1, round: 0.06, fill: { color: HEX.bad }, line: { color: HEX.bad }, shadow: shadow() });
-  txt(s, "1,383", { x: 7.1, y: 1.9, w: 2.65, h: 0.95, fontSize: 50, bold: true, align: "center", color: S.white });
-  txt(s, "1년 점검 항목 수", { x: 7.1, y: 2.85, w: 2.65, h: 0.35, fontSize: 14, bold: true, align: "center", color: S.white });
-  txt(s, "건물 1개 동 기준", { x: 7.1, y: 3.25, w: 2.65, h: 0.35, fontSize: 13, align: "center", color: S.white });
-  // donut 34종
-  s.addChart(pres.charts.DOUGHNUT, [{ name: "설비", labels: ["정보", "통신", "기타", "방송"], values: [23, 8, 2, 1] }], {
-    x: 10.05, y: 1.6, w: 2.7, h: 2.4, holeSize: 62, showLegend: false, showValue: false, showPercent: false,
-    chartColors: [HEX.navy, HEX.blue, HEX.sky, HEX.slate], dataBorder: { pt: 1, color: "FFFFFF" }, objectName: "donut-34",
-  });
-  txt(s, "34종", { x: 10.05, y: 2.55, w: 2.7, h: 0.5, fontSize: 22, bold: true, align: "center", color: S.navy });
-  txt(s, "정보 23 · 통신 8 · 기타 2 · 방송 1", { x: 9.95, y: 4.0, w: 2.9, h: 0.3, fontSize: 11, align: "center", color: C.accent6 });
-  // MECE implications
-  const imp = [
-    ["FaCalendarAlt", "시기 관리", "6개월 · 1년 주기를 한 번이라도 놓치면 법정 점검을 못 한 상태가 됩니다", "점검 일정을 꼼꼼히 챙겨야 합니다"],
-    ["FaListOl", "기록 관리", "1,383개 항목의 결과를 설비별로 기록하고 보관해야 합니다", "체계적인 기록 도구가 필요합니다"],
-    ["FaLayerGroup", "전문 지식", "방송 · 정보 · 통신 · 기타 설비마다 필요한 지식이 다릅니다", "분야별 전문 인력이 필요합니다"],
-  ];
-  for (let i = 0; i < 3; i++) {
-    const [ic, h, b, so] = imp[i], x = 0.6 + i * 4.1;
-    box(s, { x, y: 4.55, w: 3.85, h: 2.2, fill: { color: HEX.bg }, line: { color: HEX.bg } });
-    await iconCircle(s, ic, x + 0.25, 4.75, 0.55, HEX.navy);
-    txt(s, h, { x: x + 0.95, y: 4.82, w: 2.7, h: 0.4, fontSize: 16, bold: true, color: S.navy, valign: "middle" });
-    txt(s, b, { x: x + 0.25, y: 5.45, w: 3.4, h: 0.75, fontSize: 13, color: S.ink });
-    txt(s, "→ " + so, { x: x + 0.25, y: 6.25, w: 3.4, h: 0.32, fontSize: 12.5, bold: true, color: S.bad });
+  {
+    const YEL = "F2B705", base = 6.3, top = 2.3, sc = (top - base) / -25; // inch per 종
+    txt(s, "법정 점검 설비 34종 구성", { x: 0.6, y: 1.62, w: 4, h: 0.32, fontSize: 13, bold: true, color: S.navy });
+    for (let v = 0; v <= 25; v += 5) {
+      const y = base - v * sc;
+      s.addShape(pres.shapes.LINE, { x: 0.95, y, w: 5.45, h: 0, line: { color: v ? "E6E9EF" : HEX.line, width: v ? 0.5 : 1 }, objectName: nm("grid") });
+      txt(s, String(v), { x: 0.55, y: y - 0.11, w: 0.32, h: 0.22, fontSize: 8.5, align: "right", color: C.accent6 });
+    }
+    // [label, value, color, baseX, baseW, callout {x,y} , below]
+    const PK = [["정보 설비", 23, HEX.navy, 1.05, 2.0], ["통신 설비", 8, HEX.teal, 2.45, 1.6], ["기타 설비", 2, YEL, 3.65, 1.3], ["방송 설비", 1, HEX.slate, 4.65, 1.15]];
+    PK.forEach(([n, v, c, bx, bw]) => {
+      const h = v * sc;
+      s.addShape(pres.shapes.ISOSCELES_TRIANGLE, { x: bx, y: base - h, w: bw, h, fill: { color: c }, line: { color: HEX.white, width: 0.75 }, shadow: { type: "outer", color: "1A1F2E", blur: 6, offset: 3, angle: 0, opacity: 0.18 }, objectName: nm("peak") });
+    });
+    const call = (x, y, w, t, c, px, py) => {
+      if (py !== undefined) s.addShape(pres.shapes.LINE, { x: px, y: Math.min(py, y + 0.34), w: 0, h: Math.abs(py - (y + 0.34)), line: { color: c, width: 1 }, objectName: nm("leader") });
+      txt(s, t, { x, y, w, h: 0.34, fontSize: 11, bold: true, align: "center", valign: "middle", color: S.white, fill: { color: c } });
+    };
+    call(1.35, 1.98, 1.4, "정보 23종 · 68%", HEX.navy, 2.05, base - 23 * sc);
+    call(2.55, 4.2, 1.4, "통신 8종 · 24%", HEX.teal, 3.25, base - 8 * sc);
+    call(3.6, 3.55, 1.4, "기타 2종 · 6%", "D49E00", 4.3, base - 2 * sc);
+    call(4.55, 2.9, 1.4, "방송 1종 · 3%", HEX.slate, 5.22, base - 1 * sc);
+    // equation strip
+    const ex = 6.95, eq = [["508", "상태 점검 항목", "× 1년 2번", HEX.navy], ["367", "성능 측정 항목", "× 1년 1번", HEX.blue], ["1,383", "1년 점검 항목", "건물 1개 동", HEX.bad]];
+    eq.forEach(([n, l, m, c], i) => {
+      const x = ex + i * 2.0, last = i === 2;
+      box(s, { x, y: 1.65, w: 1.72, h: 1.45, round: 0.08, fill: { color: last ? c : HEX.white }, line: { color: last ? c : HEX.line, width: 1 }, shadow: shadow() });
+      txt(s, n, { x, y: 1.75, w: 1.72, h: 0.55, fontSize: last ? 28 : 30, bold: true, align: "center", color: last ? S.white : (i ? S.blue : S.navy) });
+      txt(s, l, { x, y: 2.33, w: 1.72, h: 0.3, fontSize: 11.5, bold: true, align: "center", color: last ? S.white : S.ink });
+      txt(s, m, { x, y: 2.65, w: 1.72, h: 0.28, fontSize: 11, align: "center", color: last ? S.white : C.accent6 });
+      if (i < 2) txt(s, i ? "=" : "+", { x: x + 1.72, y: 2.1, w: 0.28, h: 0.5, fontSize: 22, bold: true, align: "center", color: C.accent6 });
+    });
+    // implications (CONTENTS list style)
+    const imp = [
+      ["FaCalendarAlt", "시기 관리", "6개월 · 1년 주기를 한 번이라도 놓치면 법정 점검을 못 한 상태가 됩니다", "점검 일정을 꼼꼼히 챙겨야 합니다"],
+      ["FaListOl", "기록 관리", "1,383개 항목의 결과를 설비별로 기록하고 보관해야 합니다", "체계적인 기록 도구가 필요합니다"],
+      ["FaLayerGroup", "전문 지식", "정보 · 통신 · 방송 · 기타 설비마다 필요한 지식이 다릅니다", "분야별 전문 인력이 필요합니다"],
+    ];
+    for (let i = 0; i < 3; i++) {
+      const [ic, h, b, so] = imp[i], y = 3.42 + i * 1.12;
+      await iconCircle(s, ic, ex, y + 0.05, 0.5, HEX.navy);
+      txt(s, h, { x: ex + 0.68, y, w: 2.0, h: 0.34, fontSize: 15, bold: true, color: S.navy });
+      txt(s, "→ " + so, { x: ex + 2.3, y: y + 0.02, w: 3.5, h: 0.3, fontSize: 12, bold: true, color: S.bad, align: "right" });
+      txt(s, b, { x: ex + 0.68, y: y + 0.38, w: 5.1, h: 0.55, fontSize: 12, color: S.ink });
+      if (i < 2) s.addShape(pres.shapes.LINE, { x: ex, y: y + 1.0, w: 5.78, h: 0, line: { color: HEX.line, width: 0.5 }, objectName: nm("sep") });
+    }
   }
-  s.addNotes("연 1,383항목 = 508×2 + 367×1 (산출). 고시 기준 항목 수이며 실제 적용 항목은 건물에 있는 설비만 해당, 현장 조사 후 계약으로 확정. 질문 대비: 성능점검만 별도 계약도 가능.");
+  s.addNotes("봉우리 높이 = 설비 종류 수(정보 23 · 통신 8 · 기타 2 · 방송 1 = 34종, 비율은 반올림). 연 1,383항목 = 508×2 + 367×1 (산출). 고시 기준 항목 수이며 실제 적용 항목은 건물에 있는 설비만 해당, 현장 조사 후 계약으로 확정. 질문 대비: 성능점검만 별도 계약도 가능.");
 
   // =====================================================================
   // P2 숨은 문제 — wave line + magnifier (reference design)
@@ -396,39 +407,49 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   s.addNotes("설비군별 부적합률 상위 6개: 케이블 2.9, 단자함 2.8, 배관 2.7, 방송음향 2.4, 영상정보 2.1, 네트워크 2.0 (%). 선 그래프는 시각화를 위해 높고 낮은 값을 번갈아 배치한 것으로 시간 순서가 아님. 확대 원은 최고(케이블 2.9%) · 평균(2.48%) · 최저(네트워크 2.0%)가 좁은 범위 안에 있음을 보여줌. 2.5% 기준선은 내부 관리 등급이며 법정 기준이 아님.");
 
   // =====================================================================
-  // P3 관리 공백 matrix
+  // P3 직접 하기 어려운 이유 — three phone mockups (design ref)
   s = content("Ⅰ 필요성", "필요성 ③ 직접 하기 어려운 이유",
     "직접 관리하면 담당자 · 점검 품질 · 전문성이 모두 부족해지기 쉽습니다",
     "출처: [자사] kt MOS북부 제안서(26.10.06) 세부 전략 · 계측장비 수량과 교정 주기는 kt MOS북부 보유 현황 기준", "P");
-  const hdr = ["구분", "지금 겪는 어려움", "수치로 보면", "그대로 두면", "kt MOS북부가 바꾸는 점"];
-  const cw = [2.0, 3.0, 2.3, 2.4, 2.43];
-  const rows = [
-    ["FaUserSlash", "담당자", "어떤 설비가 어디 있는지 모르고, 맡을 사람이 없습니다", "34종 설비 · 4개 분야", "고장 대응이 늦고 법정 점검을 놓칩니다", "설비를 전부 조사해 목록을 만들고 전담팀이 맡습니다"],
-    ["FaClipboardCheck", "품질", "성능을 정기적으로 측정하지 않아 개선이 안 됩니다", "건물 한 동 측정 315건", "문제가 오래 방치됩니다 (11건 사례)", "정기적으로 측정하고 고칠 곳을 찾아 개선합니다"],
-    ["FaUserTie", "전문성", "전문 인력이 부족하고, 결과를 정리할 방법이 없습니다", "측정 장비 12종 · 매년 교정", "점검 결과를 예산 · 교체 계획에 쓸 수 없습니다", "한눈에 보는 종합 보고서를 드리고, 3D 설비 지도로 확장합니다"],
-  ];
-  let hx0 = 0.6;
-  hdr.forEach((h, i) => {
-    box(s, { x: hx0, y: 1.65, w: cw[i] - 0.06, h: 0.5, fill: { color: i === 4 ? HEX.blue : HEX.navy }, line: { color: i === 4 ? HEX.blue : HEX.navy } });
-    txt(s, h, { x: hx0 + 0.15, y: 1.65, w: cw[i] - 0.3, h: 0.5, fontSize: 13, bold: true, color: S.white, valign: "middle" });
-    hx0 += cw[i];
-  });
-  for (let r = 0; r < 3; r++) {
-    const y = 2.25 + r * 1.5, row = rows[r];
-    let x = 0.6;
-    for (let i = 0; i < 5; i++) {
-      const fillc = i === 4 ? HEX.navyT : (i === 3 ? HEX.badT : HEX.bg);
-      box(s, { x, y, w: cw[i] - 0.06, h: 1.4, fill: { color: fillc }, line: { color: fillc } });
-      if (i === 0) {
-        await iconCircle(s, row[0], x + 0.15, y + 0.42, 0.56, HEX.bad);
-        txt(s, row[1], { x: x + 0.8, y, w: 1.1, h: 1.4, fontSize: 18, bold: true, color: S.navy, valign: "middle" });
-      } else {
-        txt(s, row[i + 1], { x: x + 0.15, y, w: cw[i] - 0.36, h: 1.4, fontSize: 13, valign: "middle", bold: i === 2 || i === 4, color: i === 3 ? S.bad : (i === 4 ? S.blue : S.ink) });
-      }
-      x += cw[i];
+  {
+    const PH = [
+      ["FaUserSlash", "담당자", "어떤 설비가 어디 있는지 모르고, 맡을 사람이 없습니다", "34종 설비\n4개 분야", "고장 대응이 늦고 법정 점검을 놓칩니다", false, 1.9],
+      ["FaClipboardCheck", "품질", "성능을 정기적으로 측정하지 않아 개선이 안 됩니다", "건물 한 동\n측정 315건", "문제가 오래 방치됩니다 (11건 사례)", true, 1.9],
+      ["FaUserTie", "전문성", "전문 인력이 부족하고, 결과를 정리할 방법이 없습니다", "측정 장비 12종\n매년 교정", "점검 결과를 예산 · 교체 계획에 쓸 수 없습니다", false, 1.62],
+    ];
+    const W = 2.35, H = 4.85;
+    for (let i = 0; i < 3; i++) {
+      const [ic, n, a, b, c, dark, y] = PH[i], x = 0.6 + i * 2.6;
+      const scr = dark ? "2F3542" : "EEF1F6", tc = dark ? S.white : S.ink, mc = dark ? "AEB6C6" : C.accent6, lc = dark ? "4A5265" : HEX.line;
+      // side buttons
+      box(s, { x: x - 0.04, y: y + 1.0, w: 0.06, h: 0.45, fill: { color: "1E2229" }, line: { color: "1E2229" } });
+      box(s, { x: x + W - 0.02, y: y + 1.2, w: 0.06, h: 0.7, fill: { color: "1E2229" }, line: { color: "1E2229" } });
+      box(s, { x, y, w: W, h: H, round: 0.3, fill: { color: "2B2F38" }, line: { color: "1E2229", width: 1 }, shadow: { type: "outer", color: "1A1F2E", blur: 12, offset: 5, angle: 90, opacity: 0.25 } });
+      box(s, { x: x + 0.1, y: y + 0.1, w: W - 0.2, h: H - 0.2, round: 0.22, fill: { color: scr }, line: { color: scr } });
+      box(s, { x: x + W / 2 - 0.38, y: y + 0.1, w: 0.76, h: 0.17, round: 0.08, fill: { color: "2B2F38" }, line: { color: "2B2F38" } });
+      const sx = x + 0.25, sw = W - 0.5, y0 = y + 0.42;
+      await iconCircle(s, ic, sx, y0, 0.44, dark ? HEX.red : HEX.bad);
+      txt(s, n, { x: sx + 0.55, y: y0, w: sw - 0.55, h: 0.44, fontSize: 17, bold: true, valign: "middle", color: dark ? S.white : S.navy });
+      const blk = [["지금 겪는 어려움", a, 11, false, tc, 0.62], ["수치로 보면", b, 13, true, dark ? "7FC3F0" : S.blue, 1.75], ["그대로 두면", c, 11, true, dark ? "FF8A94" : S.bad, 2.82]];
+      blk.forEach(([lab, t, fs, bd, col, dy], j) => {
+        if (j) s.addShape(pres.shapes.LINE, { x: sx, y: y0 + dy - 0.1, w: sw, h: 0, line: { color: lc, width: 0.75 }, objectName: nm("phone-sep") });
+        txt(s, lab, { x: sx, y: y0 + dy, w: sw, h: 0.24, fontSize: 9.5, bold: true, color: mc });
+        txt(s, t, { x: sx, y: y0 + dy + 0.28, w: sw, h: 0.72, fontSize: fs, bold: bd, color: col });
+      });
     }
+    // right panel — what changes
+    const px = 8.55, pw = 4.18;
+    txt(s, "kt MOS북부가 바꾸는 점", { x: px, y: 1.9, w: pw, h: 0.46, fontSize: 14, bold: true, align: "center", valign: "middle", color: S.white, fill: { color: HEX.teal } });
+    const tb = [["담당자", "전담팀이 맡습니다", "설비를 전부 조사해 목록을 만들고 전담팀이 책임집니다"], ["품질", "정기적으로 측정합니다", "정기적으로 측정하고 고칠 곳을 찾아 개선합니다"], ["전문성", "보고서로 정리해 드립니다", "한눈에 보는 종합 보고서를 드리고, 3D 설비 지도로 확장합니다"]];
+    tb.forEach(([k, h, d], i) => {
+      const y = 2.6 + i * 1.18;
+      txt(s, [{ text: k + "  ", options: { color: S.teal !== undefined ? HEX.teal : HEX.teal } }, { text: h, options: { color: S.navy } }], { x: px, y, w: pw, h: 0.36, fontSize: 15, bold: true, align: "center" });
+      txt(s, d, { x: px + 0.15, y: y + 0.4, w: pw - 0.3, h: 0.55, fontSize: 12, align: "center", color: S.ink });
+      if (i < 2) s.addShape(pres.shapes.LINE, { x: px, y: y + 1.05, w: pw, h: 0, line: { color: HEX.line, width: 0.75 }, objectName: nm("tb-sep") });
+    });
+    txt(s, "자세한 방법은 Ⅱ 해결 방법에서 설명합니다", { x: 9.0, y: 6.3, w: 3.3, h: 0.36, fontSize: 11, bold: true, align: "center", valign: "middle", color: S.white, fill: { color: HEX.blue } });
   }
-  s.addNotes("세 영역은 상호배타(책임 = 누가, 품질 = 무엇을 얼마나, 전문성 = 어떻게)이며 관리 공백 전체를 포괄. 각 To-Be가 다음 Solution 장의 구성 요소와 1:1 대응.");
+  s.addNotes("세 화면 = 세 영역(담당자 = 누가, 품질 = 무엇을 얼마나, 전문성 = 어떻게)으로 상호배타 · 전체포괄. 화면마다 지금 겪는 어려움 → 수치 → 그대로 두면 순서. 오른쪽 '바꾸는 점'은 다음 해결 방법 장과 1:1 대응.");
 
   // =====================================================================
   // DIVIDER S

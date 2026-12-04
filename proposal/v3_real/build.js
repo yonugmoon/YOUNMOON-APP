@@ -45,12 +45,16 @@ function photo(s, key, x, y, w, h, opts = {}) {
 function t(s, text, x, y, w, h, o = {}) {
   s.addText(text, { x, y, w, h, fontFace: F, fontSize: 12, color: C.ink, margin: 0, valign: "top", ...o });
 }
+const SH = process.env.SH || "S1";
 function rect(s, x, y, w, h, fill, o = {}) {
-  s.addShape(o.round ? pres.shapes.ROUNDED_RECTANGLE : pres.shapes.RECTANGLE, {
+  const sq = SH === "S2";
+  const card = sq && o.shadow && ["FFFFFF", "F7F3EE", "F6F3EF"].includes(fill);
+  s.addShape(o.round && !sq ? pres.shapes.ROUNDED_RECTANGLE : pres.shapes.RECTANGLE, {
     x, y, w, h, fill: { color: fill, transparency: o.tr || 0 },
-    line: o.line ? { color: o.line, width: o.lw || 0.75 } : { type: "none" },
-    rectRadius: o.round || 0, shadow: o.shadow ? { type: "outer", color: "000000", opacity: 0.14, blur: 8, offset: 2, angle: 90 } : undefined,
+    line: o.line ? { color: o.line, width: o.lw || 0.75 } : card ? { color: "CFD8E3", width: 0.75 } : { type: "none" },
+    rectRadius: o.round || 0, shadow: o.shadow && !sq ? { type: "outer", color: "000000", opacity: 0.14, blur: 8, offset: 2, angle: 90 } : undefined,
   });
+  if (card) s.addShape(pres.shapes.RECTANGLE, { x, y, w: Math.min(w, 1.2), h: 0.05, fill: { color: C.orange }, line: { type: "none" } });
 }
 function hline(s, x, y, w, color, wt = 0.75) { s.addShape(pres.shapes.LINE, { x, y, w, h: 0, line: { color, width: wt } }); }
 function vline(s, x, y, h, color, wt = 0.75) { s.addShape(pres.shapes.LINE, { x, y, w: 0, h, line: { color, width: wt } }); }
@@ -88,14 +92,19 @@ function headline(s, parts, x, y, w, h, size, dark) {
   t(s, runs, x, y, w, h, { fontSize: size, lineSpacingMultiple: 1.05, valign: "top" });
 }
 function tagPent(s, text, x, y, w, h, fill = C.orange, size = 14) {
-  s.addShape(pres.shapes.PENTAGON, { x, y, w, h, fill: { color: fill }, line: { type: "none" } });
+  if (SH === "S2") s.addShape(pres.shapes.SNIP_1_RECTANGLE, { x, y, w: w - 0.1, h, fill: { color: fill }, line: { type: "none" }, rectRadius: 0.18 });
+  else s.addShape(pres.shapes.PENTAGON, { x, y, w, h, fill: { color: fill }, line: { type: "none" } });
   t(s, text, x, y, w - 0.18, h, { fontSize: size, bold: true, color: C.white, align: "center", valign: "middle" });
 }
 function pill(s, text, x, y, w, h, fill, color = C.white, size = 11) {
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: fill }, line: { type: "none" }, rectRadius: h / 2 });
+  if (SH === "S2") s.addShape(pres.shapes.RECTANGLE, { x, y, w, h, fill: { color: fill }, line: { type: "none" } });
+  else s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, fill: { color: fill }, line: { type: "none" }, rectRadius: h / 2 });
   t(s, text, x, y, w, h, { fontSize: size, bold: true, color, align: "center", valign: "middle" });
 }
-function chev(s, x, y, color = C.orange, size = 18) { t(s, "›", x, y, 0.3, 0.4, { fontSize: size, color, align: "center", valign: "middle", bold: true }); }
+function chev(s, x, y, color = C.orange, size = 18) {
+  if (SH === "S2") s.addShape(pres.shapes.LINE, { x: x + 0.02, y: y + 0.2, w: 0.26, h: 0, line: { color: C.orange, width: 1.5, endArrowType: "triangle" } });
+  else t(s, "›", x, y, 0.3, 0.4, { fontSize: size, color, align: "center", valign: "middle", bold: true });
+}
 function note(s, text) { s.addNotes(text); }
 function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, { fontSize: 8.5, color: dark ? "9AA3B2" : C.lgray, valign: "middle" }); }
 
@@ -153,7 +162,7 @@ function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, 
   s = pres.addSlide(); s.background = { path: BG("s04") };
   header(s, "04", "한눈에 보는 서비스", true);
   headline(s, [["점검부터 기록 · 결과서 · 도면 · 이력까지,\n"], ["건물 하나를 끝까지 관리", 1], ["해 드립니다."]], 0.6, 0.9, 9, 1.25, 28, true);
-  s.addShape(pres.shapes.OVAL, { x: 3.55, y: 2.15, w: 6.23, h: 4.3, fill: { type: "none" }, line: { color: ACC[1], width: 1.5, transparency: 20 } });
+  s.addShape(pres.shapes.OVAL, { x: 3.55, y: 2.15, w: 6.23, h: 4.3, fill: { type: "none" }, line: { color: ACC[1], width: 1.5, transparency: 20, dashType: SH === "S2" ? "dash" : "solid" } });
   const ov = [
     ["01", "현장 점검", "도면과 현장을 대조해\n34종 설비를 직접 확인", "r_panel", "LuClipboardList"],
     ["02", "측정 · 판정", "전문 계측장비로\n기준값과 비교해 판정", "r_rack", "LuGauge"],

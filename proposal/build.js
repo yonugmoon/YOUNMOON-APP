@@ -85,6 +85,31 @@ pres.defineSlideMaster({
   ],
 });
 
+pres.defineSlideMaster({ title: "WHITE", background: { color: HEX.white }, objects: [] });
+const SM = require("./sites_meta.json");
+const SITES = require("./sites.json");
+// B-style cover / closing: text left, 본부 map with 수행 사업장 dots right
+function mapHero(s, kicker, title, body, statsArr, tsize) {
+  s.addShape(pres.shapes.OVAL, { x: 8.15, y: 0.75, w: 4.9, h: 4.9, fill: { color: HEX.bg }, line: { color: HEX.bg }, objectName: nm("map-bg") });
+  const mh = 5.9, mw = mh * SM.cover;
+  s.addImage({ path: path.join(__dirname, "cover_sites.png"), x: 8.45, y: 0.55, w: mw, h: mh, objectName: nm("cover-map") });
+  [["강북본부", HEX.navy], ["강남본부", HEX.blue], ["서부본부", HEX.teal], ["강원본부", HEX.purple]].forEach(([n, c], i) => {
+    const x = 8.0 + i * 1.3, y = 6.6;
+    s.addShape(pres.shapes.OVAL, { x, y: y + 0.07, w: 0.18, h: 0.18, fill: { color: c }, line: { color: c }, objectName: nm("legend-dot") });
+    txt(s, n, { x: x + 0.25, y, w: 1.05, h: 0.32, fontSize: 12, bold: true, valign: "middle" });
+  });
+  box(s, { x: 11.05, y: 5.75, w: 1.95, h: 0.4, round: 0.2, fill: { color: HEX.white }, line: { color: HEX.line, width: 0.75 } });
+  s.addShape(pres.shapes.OVAL, { x: 11.2, y: 5.86, w: 0.18, h: 0.18, fill: { color: HEX.red }, line: { color: HEX.white, width: 1.5 }, objectName: nm("site-dot") });
+  txt(s, [{ text: "수행 사업장 ", options: { color: S.ink } }, { text: SITES.length + "곳", options: { color: S.red } }], { x: 11.45, y: 5.75, w: 1.5, h: 0.4, fontSize: 12, bold: true, valign: "middle" });
+  txt(s, kicker, { x: 0.8, y: 1.55, w: 6.5, h: 0.4, fontSize: 16, bold: true, color: S.blue });
+  txt(s, title, { x: 0.8, y: 2.0, w: 7.0, h: 1.9, fontSize: tsize || 36, bold: true, color: S.navy });
+  txt(s, body, { x: 0.8, y: 4.1, w: 6.3, h: 0.75, fontSize: 15, color: C.accent6 });
+  box(s, { x: 0.8, y: 5.2, w: 6.3, h: 0.95, fill: { color: HEX.navy }, line: { color: HEX.navy } });
+  statsArr.forEach(([n, l], i) => { const x = 0.95 + i * 2.1; txt(s, n, { x, y: 5.27, w: 1.9, h: 0.45, fontSize: 20, bold: true, color: S.white }); txt(s, l, { x, y: 5.72, w: 1.95, h: 0.3, fontSize: 10.5, color: "C8D2E8" }); });
+  s.addImage({ path: LOGO, x: 0.8, y: 6.75, w: 1.3, h: 0.28, objectName: nm("logo") });
+}
+const HERO_STATS = [["50곳", "전국 수행 사업장"], ["98.3%", "점검 기준 통과율"], ["4개 본부", "전국 담당"]];
+
 // ---------- helpers ----------
 let N = 0;
 const nm = (p) => `${p}-${++N}`;
@@ -133,21 +158,9 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   // =====================================================================
   // 1 COVER
   pres.addSection({ title: "표지 · 요약" });
-  let s = pres.addSlide({ masterName: "COVER", sectionTitle: "표지 · 요약" });
-  s.addImage({ path: M("image-1-1.png"), x: 0, y: 0, w: 13.333, h: 7.5, objectName: "cover-photo" });
-  box(s, { x: 0, y: 0, w: 13.333, h: 7.5, fill: { color: HEX.navy, transparency: 35 }, line: { color: HEX.navy, transparency: 100 } });
-  s.addText("제안서 · 2026", { placeholder: "kicker" });
-  s.addText("건축물 정보통신설비\n유지관리 · 성능점검 제안서", { placeholder: "title" });
-  s.addText("법으로 정해진 건물 통신설비 점검, 처음부터 끝까지 kt MOS북부가 맡겠습니다", { placeholder: "body" });
-  const chips = [["필요성", "왜 점검해야 할까요"], ["해결 방법", "어떻게 관리하나요"], ["기대 효과", "무엇이 좋아지나요"]];
-  chips.forEach(([a, b], i) => {
-    const x = 0.9 + i * 2.75;
-    box(s, { x, y: 5.35, w: 2.55, h: 0.78, round: 0.08, fill: { color: HEX.white, transparency: 88 }, line: { color: HEX.white, transparency: 50, width: 0.75 } });
-    txt(s, a, { x: x + 0.2, y: 5.43, w: 2.2, h: 0.3, fontSize: 13, bold: true, color: S.white });
-    txt(s, b, { x: x + 0.2, y: 5.75, w: 2.2, h: 0.28, fontSize: 11, color: S.white });
-  });
-  s.addImage({ path: LOGO_W, x: 11.2, y: 6.65, w: 1.5, h: 0.323, objectName: "logo-white" });
-  s.addNotes("표지. 고객사명과 발표일을 추가하세요. 이 제안서는 Problem → Solution → Impact 로직 트리 구조로 구성됩니다.");
+  let s = pres.addSlide({ masterName: "WHITE", sectionTitle: "표지 · 요약" });
+  mapHero(s, "전국 4개 본부가 책임지는", "건축물 정보통신설비\n유지관리 · 성능점검 제안서", "법으로 정해진 건물 통신설비 점검, 처음부터 끝까지 kt MOS북부가 맡겠습니다", HERO_STATS);
+  s.addNotes("표지. 지도 색 = 본부별 1순위 담당 권역(경상권은 강원본부 2순위라 연한 색), 빨간 점 = 지금까지 수행한 사업장 50곳(고객 목록 기준, 중복 계약 1곳으로 집계). 고객사명과 발표일을 추가하세요. 이 제안서는 Problem → Solution → Impact 로직 트리 구조로 구성됩니다.");
 
   // =====================================================================
   // 2 EXECUTIVE SUMMARY
@@ -852,6 +865,57 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   s.addNotes("주요 연혁 발췌와 수행 전략 3개 기둥. 기존 제안서의 '20년 병원·공공기관 경험' 표기는 근거 확인 전이라 '수행 경험'으로 완화함.");
 
   // =====================================================================
+  // 전국 수행 실적
+  s = content("Ⅳ 제안사 · 도입", "전국 수행 실적",
+    "수도권부터 경상 · 전라까지, 전국 50곳 건물을 맡아 왔습니다",
+    "출처: [실적] kt MOS북부 사업장 수행 내역(고객 목록 · 주소) · 반복 계약은 1곳으로 집계 · 위치는 주소 기준 대략 표시");
+  {
+    const TY = { "공공기관": HEX.navy, "KT": HEX.red, "민간기업": HEX.warn, "병원": HEX.teal, "학교": HEX.purple };
+    const cnt = (f) => SITES.filter(f).length;
+    // national map
+    const fh = 5.15, fw = fh * SM.full, fx = 0.55, fy = 1.6;
+    s.addImage({ path: path.join(__dirname, "sites_full.png"), x: fx, y: fy, w: fw, h: fh, objectName: "sites-map" });
+    Object.entries(SM.lab).forEach(([r, [u, v]]) => {
+      const x = fx + u * fw, y = fy + v * fh, n = cnt((t) => t[0] === r);
+      txt(s, [{ text: r + " ", options: { color: S.navy } }, { text: n + "곳", options: { color: S.red } }], { x: x - 0.55, y: y - 0.16, w: 1.1, h: 0.32, fontSize: 11, bold: true, align: "center", valign: "middle", fill: { color: HEX.white }, line: { color: HEX.line, width: 0.75 } });
+    });
+    // zoom panel
+    const zx = 4.65, zy = 1.6, zh = 3.55, zw = zh * SM.cap;
+    const [[b0x, b0y], [b1x, b1y]] = SM.capbox;
+    s.addShape(pres.shapes.LINE, { x: fx + b1x * fw, y: fy + b0y * fh, w: zx - (fx + b1x * fw), h: 0, line: { color: HEX.navy, width: 1, dashType: "dash" }, objectName: "zoom-line-1" });
+    s.addShape(pres.shapes.LINE, { x: fx + b1x * fw, y: fy + b1y * fh, w: zx - (fx + b1x * fw), h: zy + zh - (fy + b1y * fh), line: { color: HEX.navy, width: 1, dashType: "dash" }, objectName: "zoom-line-2" });
+    s.addImage({ path: path.join(__dirname, "sites_cap.png"), x: zx, y: zy, w: zw, h: zh, objectName: "sites-zoom" });
+    box(s, { x: zx, y: zy, w: zw, h: zh, fill: { color: HEX.white, transparency: 100 }, line: { color: HEX.navy, width: 1.5 } });
+    txt(s, "수도권 확대", { x: zx, y: zy, w: 1.15, h: 0.3, fontSize: 10.5, bold: true, color: S.white, fill: { color: HEX.navy }, align: "center", valign: "middle" });
+    Object.entries(SM.caplab).forEach(([r, [u, v]]) => {
+      const n = cnt((t) => t[0] === r);
+      txt(s, [{ text: r + " ", options: { color: S.navy } }, { text: n + "곳", options: { color: S.red } }], { x: Math.min(zx + u * zw - 0.55, zx + zw - 1.2), y: zy + v * zh - 0.16, w: 1.1, h: 0.32, fontSize: 11, bold: true, align: "center", valign: "middle", fill: { color: HEX.white }, line: { color: HEX.line, width: 0.75 } });
+    });
+    // type legend
+    txt(s, "건물 유형별", { x: zx, y: 5.32, w: 3, h: 0.3, fontSize: 12.5, bold: true, color: S.navy });
+    Object.entries(TY).forEach(([t, c], i) => {
+      const x = zx + (i % 2) * 1.85, y = 5.7 + Math.floor(i / 2) * 0.36;
+      s.addShape(pres.shapes.OVAL, { x, y: y + 0.08, w: 0.16, h: 0.16, fill: { color: c }, line: { color: c }, objectName: nm("type-dot") });
+      txt(s, [{ text: t + "  ", options: { color: S.ink } }, { text: cnt((r) => r[1] === t) + "곳", options: { color: S.navy, bold: true } }], { x: x + 0.24, y, w: 1.55, h: 0.32, fontSize: 12, valign: "middle" });
+    });
+    // region table
+    const RG = [["경기", HEX.navy, "분당서울대병원 · 아주대병원 · 킨텍스 외"], ["서울", HEX.navy, "경찰청 · 연세대학교 · KT광화문East 외"], ["인천", HEX.navy, "인하대병원 · 셀트리온 · 연수구청 외"],
+      ["충청", HEX.sky, "충남대병원 · 건양대병원 · 사학연금 외"], ["경상", "C397CC", "대구신용보증재단 · KT김해연수원 외"], ["강원", HEX.purple, "KT원주연수원 · 교직원공제회 강원회관"], ["전라", HEX.teal, "교직원공제회 전북회관 · 광주회관"]];
+    const tx = 8.55, tw = 4.18;
+    txt(s, "지역별 수행 현황", { x: tx, y: 1.6, w: 3, h: 0.32, fontSize: 12.5, bold: true, color: S.navy });
+    RG.forEach(([r, c, d], i) => {
+      const y = 2.02 + i * 0.68, n = cnt((t) => t[0] === r);
+      txt(s, r, { x: tx, y, w: 0.6, h: 0.3, fontSize: 13, bold: true, valign: "middle" });
+      box(s, { x: tx + 0.65, y: y + 0.07, w: 2.75, h: 0.16, fill: { color: HEX.bg }, line: { color: HEX.bg } });
+      box(s, { x: tx + 0.65, y: y + 0.07, w: 2.75 * n / 16, h: 0.16, fill: { color: c }, line: { color: c } });
+      txt(s, n + "곳", { x: tx + 3.45, y, w: 0.73, h: 0.3, fontSize: 14, bold: true, align: "right", valign: "middle", color: S.navy });
+      txt(s, d, { x: tx + 0.65, y: y + 0.3, w: tw - 0.65, h: 0.28, fontSize: 10, color: C.accent6 });
+      if (i < 6) s.addShape(pres.shapes.LINE, { x: tx, y: y + 0.63, w: tw, h: 0, line: { color: HEX.line, width: 0.5 }, objectName: nm("row-line") });
+    });
+  }
+  s.addNotes("수행 사업장 50곳: 서울 12 · 경기 16 · 인천 6 · 충청(대전·세종 포함) 6 · 경상(부산·대구 포함) 6 · 강원 2 · 전라(광주 포함) 2. 유형: 공공기관 18 · KT 14 · 민간기업 8 · 병원 7 · 학교 3. 집계 기준: 고객 목록에서 같은 고객의 반복 계약(분당서울대병원, 건양대병원, 사학연금공단, 아주대요양병원, 교직원공제회 대전회관 등)은 1곳으로 계산, 인하대병원은 부속병원·정석빌딩 2곳으로 계산. 점 위치는 주소 기준 대략 위치. 발표 전 최신 목록과 대조 필요.");
+
+  // =====================================================================
   // 도입 절차 + Next step
   s = content("Ⅳ 제안사 · 도입", "다음 단계",
     "건물을 둘러보고 범위를 정하면, 계약 후 바로 첫 점검을 시작합니다",
@@ -884,19 +948,8 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // CLOSING
-  s = pres.addSlide({ masterName: "COVER", sectionTitle: "Ⅳ 제안사 · 도입" });
-  s.addImage({ path: M("image-1-1.png"), x: 0, y: 0, w: 13.333, h: 7.5, objectName: "closing-photo" });
-  box(s, { x: 0, y: 0, w: 13.333, h: 7.5, fill: { color: HEX.navy, transparency: 25 }, line: { color: HEX.navy, transparency: 100 } });
-  s.addText("THANK YOU", { placeholder: "kicker" });
-  s.addText("점검부터 개선까지,\n전국 현장에서 끝까지 책임집니다", { placeholder: "title" });
-  s.addText("kt MOS북부 · 사업혁신팀 고객지원파트 · 담당자 연락처 (발표 전 입력)", { placeholder: "body" });
-  const end = [["34종", "통신설비 빠짐없이 점검"], ["98.3%", "점검 기준 통과율"], ["4개 본부", "전국 담당"]];
-  end.forEach(([n, l], i) => {
-    const x = 0.9 + i * 3.2;
-    txt(s, n, { x, y: 5.2, w: 3, h: 0.75, fontSize: 36, bold: true, color: S.white });
-    txt(s, l, { x, y: 5.95, w: 3, h: 0.35, fontSize: 13, color: C.background2 });
-  });
-  s.addImage({ path: LOGO_W, x: 11.2, y: 6.65, w: 1.5, h: 0.323, objectName: "logo-white" });
+  s = pres.addSlide({ masterName: "WHITE", sectionTitle: "Ⅳ 제안사 · 도입" });
+  mapHero(s, "감사합니다", "점검부터 개선까지,\n전국 현장에서 끝까지 책임집니다", "kt MOS북부 · 사업혁신팀 고객지원파트\n담당자 연락처 (발표 전 입력)", HERO_STATS, 30);
   s.addNotes("마무리. 담당자 연락처 입력 필요.");
 
   await pres.writeFile({ fileName: OUT });

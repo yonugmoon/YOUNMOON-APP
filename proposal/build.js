@@ -88,6 +88,21 @@ pres.defineSlideMaster({
 pres.defineSlideMaster({ title: "WHITE", background: { color: HEX.white }, objects: [] });
 const SM = require("./sites_meta.json");
 const SITES = require("./sites.json");
+// Calendar-style cover / closing (halftone gray, option H)
+function calHero(s, kicker, title, body, footer1, footer2) {
+  s.addImage({ path: path.join(__dirname, "ht_gray.jpg"), x: 0, y: 0, w: 13.333, h: 7.5, objectName: nm("halftone-bg") });
+  s.addImage({ path: LOGO_W, x: 0.8, y: 0.75, w: 1.3, h: 0.28, objectName: nm("logo-white") });
+  txt(s, kicker, { x: 6.75, y: 3.7, w: 4.3, h: 0.35, fontSize: 13, bold: true, color: S.white });
+  txt(s, title, { x: 6.75, y: 4.08, w: 4.4, h: 1.25, fontSize: 28, bold: true, color: S.white });
+  txt(s, body, { x: 6.75, y: 5.4, w: 4.3, h: 0.6, fontSize: 12.5, color: "F0F0F2" });
+  s.addShape(pres.shapes.LINE, { x: 11.2, y: 3.8, w: 0, h: 2.15, line: { color: HEX.white, width: 1 }, objectName: nm("divider") });
+  txt(s, "27", { x: 11.3, y: 4.3, w: 1.5, h: 1.2, fontSize: 72, bold: true, align: "right", color: S.white });
+  s.addShape(pres.shapes.LINE, { x: 0.8, y: 6.3, w: 11.93, h: 0, line: { color: HEX.white, width: 0.75, transparency: 50 }, objectName: nm("footer-rule") });
+  txt(s, footer1, { x: 0.8, y: 6.42, w: 11.9, h: 0.32, fontSize: 13, bold: true, color: S.white });
+  txt(s, footer2, { x: 0.8, y: 6.8, w: 11.9, h: 0.3, fontSize: 12, color: "FFFFFF" });
+}
+const NAV = "01 필요성 (법정 의무)      ·      02 해결 방법 (34종 · 1,383항목)      ·      03 기대 효과 (무장애 운영)";
+const META = "제안 대상 : [고객사명]     |     제출일 : 2026. 00. 00";
 // B-style cover / closing: text left, 본부 map with 수행 사업장 dots right
 function mapHero(s, kicker, title, body, statsArr, tsize) {
   s.addShape(pres.shapes.OVAL, { x: 8.15, y: 0.75, w: 4.9, h: 4.9, fill: { color: HEX.bg }, line: { color: HEX.bg }, objectName: nm("map-bg") });
@@ -159,8 +174,8 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   // 1 COVER
   pres.addSection({ title: "표지 · 요약" });
   let s = pres.addSlide({ masterName: "WHITE", sectionTitle: "표지 · 요약" });
-  mapHero(s, "전국 4개 본부가 책임지는", "건축물 정보통신설비\n유지관리 · 성능점검 제안서", "법으로 정해진 건물 통신설비 점검, 처음부터 끝까지 kt MOS북부가 맡겠습니다", HERO_STATS);
-  s.addNotes("표지. 지도 색 = 본부별 1순위 담당 권역(경상권은 강원본부 2순위라 연한 색), 빨간 점 = 지금까지 수행한 사업장 50곳(고객 목록 기준, 중복 계약 1곳으로 집계). 고객사명과 발표일을 추가하세요. 이 제안서는 Problem → Solution → Impact 로직 트리 구조로 구성됩니다.");
+  calHero(s, "kt MOS북부 제안서", "건축물 정보통신설비\n유지관리 · 성능점검", "법으로 정해진 건물 통신설비 점검,\n처음부터 끝까지 kt MOS북부가 맡겠습니다", NAV, META);
+  s.addNotes("표지(달력 스타일). 27 = 2027년 운영 제안. 하단의 [고객사명]과 제출일을 발표 전 입력하세요. 34종 · 1,383항목 = 법정 점검 설비 34종, 연간 점검 항목(유지보수 508×2회 + 성능점검 367×1회). 이 제안서는 Problem → Solution → Impact 로직 트리 구조로 구성됩니다.");
 
   // =====================================================================
   // 2 EXECUTIVE SUMMARY
@@ -949,7 +964,7 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   // =====================================================================
   // CLOSING
   s = pres.addSlide({ masterName: "WHITE", sectionTitle: "Ⅳ 제안사 · 도입" });
-  mapHero(s, "감사합니다", "점검부터 개선까지,\n전국 현장에서 끝까지 책임집니다", "kt MOS북부 · 사업혁신팀 고객지원파트\n담당자 연락처 (발표 전 입력)", HERO_STATS, 30);
+  calHero(s, "감사합니다", "점검부터 개선까지,\n끝까지 책임집니다", "전국 4개 본부 · 수행 사업장 50곳\nkt MOS북부가 함께하겠습니다", "kt MOS북부 · 사업혁신팀 고객지원파트", "담당자 : [이름]     |     연락처 : [전화 · 이메일]  (발표 전 입력)");
   s.addNotes("마무리. 담당자 연락처 입력 필요.");
 
   await pres.writeFile({ fileName: OUT });

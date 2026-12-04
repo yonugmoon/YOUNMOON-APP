@@ -46,6 +46,8 @@ function t(s, text, x, y, w, h, o = {}) {
   s.addText(text, { x, y, w, h, fontFace: F, fontSize: 12, color: C.ink, margin: 0, valign: "top", ...o });
 }
 const SH = process.env.SH || "S1";
+const DG = process.env.DG === "1";
+function dln(s, x, y, w, h, color, wt = 1.25, arrow) { const fh = w < 0, fv = h < 0; s.addShape(pres.shapes.LINE, { x: fh ? x + w : x, y: fv ? y + h : y, w: Math.abs(w), h: Math.abs(h), flipH: fh, flipV: fv, line: { color, width: wt, endArrowType: arrow } }); }
 function rect(s, x, y, w, h, fill, o = {}) {
   const sq = SH === "S2";
   const card = sq && o.shadow && ["FFFFFF", "F7F3EE", "F6F3EF"].includes(fill);
@@ -131,6 +133,21 @@ function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, 
   t(s, "CCTV, 네트워크, 방송설비 등 정보통신설비는\n건물의 안전, 소통, 운영 효율을 책임지는\n핵심 기반 시설입니다.", 0.6, 4.35, 7, 1.3, { fontSize: 15, color: "D3D7DD", lineSpacingMultiple: 1.25 });
   rect(s, 8.75, 0, 4.583, 7.5, C.cream);
   s.addImage({ path: LOGO_N, x: 11.6, y: 0.32, w: 1.3, h: 0.29 });
+if (DG) {
+    const vals = [["LuShieldCheck", "안전", "재난 대응 · 보안 강화"], ["LuWaypoints", "연결", "사람과 공간을 잇는 네트워크"], ["LuSettings", "운영", "시설 운영의 안정성"], ["LuChartColumn", "가치", "자산 가치 유지 · 향상"]];
+    const cx = 11.04, cy = 4.15;
+    const pos = [[-1.15, -1.75], [1.15, -1.75], [-1.15, 1.75], [1.15, 1.75]];
+    pos.forEach(([dx, dy]) => dln(s, cx, cy, dx * 0.75, dy * 0.62, ACC[2], 2));
+    s.addShape(pres.shapes.OVAL, { x: cx - 0.85, y: cy - 0.85, w: 1.7, h: 1.7, fill: { color: C.orange }, line: { color: ACC[2], width: 6 } });
+    t(s, "정보통신\n인프라", cx - 0.85, cy - 0.85, 1.7, 1.7, { fontSize: 15, bold: true, color: C.white, align: "center", valign: "middle" });
+    for (let i = 0; i < 4; i++) {
+      const nx = cx + pos[i][0], ny = cy + pos[i][1];
+      s.addShape(pres.shapes.OVAL, { x: nx - 0.42, y: ny - 0.62, w: 0.84, h: 0.84, fill: { color: C.white }, line: { color: C.orange, width: 1.5 } });
+      await ic(s, vals[i][0], nx - 0.22, ny - 0.42, 0.44, C.navy);
+      t(s, vals[i][1], nx - 1.0, ny + 0.27, 2.0, 0.34, { fontSize: 16, bold: true, align: "center", valign: "middle" });
+      t(s, vals[i][2], nx - 1.05, ny + 0.6, 2.1, 0.3, { fontSize: 10, color: C.gray, align: "center", valign: "middle" });
+    }
+  } else {
   const vals = [["LuShieldCheck", "안전", "재난 대응 및 보안 강화"], ["LuWaypoints", "연결", "사람과 공간을 잇는 네트워크"], ["LuSettings", "운영", "시설 운영의 안정성 확보"], ["LuChartColumn", "가치", "건물의 자산 가치 유지 · 향상"]];
   for (let i = 0; i < 4; i++) {
     const y = 1.35 + i * 1.42;
@@ -139,13 +156,28 @@ function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, 
     t(s, vals[i][2], 10.05, y + 0.48, 3.1, 0.35, { fontSize: 12.5, color: C.gray });
     if (i < 3) hline(s, 9.15, y + 1.15, 3.8, "DDD5CB", 0.75);
   }
-  note(s, "정보통신설비가 건물 운영의 기반이라는 문제 제기. 안전·연결·운영·가치 4가지 관점.");
+  }
+    note(s, "정보통신설비가 건물 운영의 기반이라는 문제 제기. 안전·연결·운영·가치 4가지 관점.");
 
   // ---------- 03 LEGAL
   s = pres.addSlide(); s.background = { path: BG("s03") };
   header(s, "03", "관리 체계 및 법적 기준", true, false);
   headline(s, [["법정 기준에 따른\n체계적인 "], ["유지관리.", 1]], 0.6, 1.2, 7, 1.7, 36, true);
   t(s, "정보통신설비의 안정적 운영과 성능 유지를 위해,\n법령에 따른 점검 · 관리 체계를 제공합니다.", 0.6, 3.0, 6.6, 1.0, { fontSize: 15, color: "D3D7DD", lineSpacingMultiple: 1.25 });
+if (DG) {
+    rect(s, 0.45, 4.45, 12.43, 2.45, C.cream, { round: 0.12 });
+    const legal = [["LuClipboardList", "유지보수 · 관리점검", "연 2회 · 508항목"], ["LuActivity", "성능점검", "연 1회 · 367항목"], ["LuDatabase", "기록관리", "점검 결과 · 이력 보관"], ["LuUsers", "관리자 선임 · 신고", "관리자 선임 · 관할청 신고"]];
+    const hs = [0.85, 1.15, 1.45, 1.75], fills = [ACC[2], ACC[1], C.orange, C.navy2];
+    for (let i = 0; i < 4; i++) {
+      const x = 0.7 + i * 3.05, w = 2.9, top = 6.72 - hs[i], dk = i >= 2;
+      rect(s, x, top, w, hs[i], fills[i]);
+      await ic(s, legal[i][0], x + 0.15, top + 0.12, 0.34, dk ? C.white : C.ink);
+      t(s, legal[i][1], x + 0.58, top + 0.08, w - 0.65, 0.42, { fontSize: 14.5, bold: true, color: dk ? C.white : C.ink, valign: "middle" });
+      t(s, legal[i][2], x + 0.18, top + 0.5, w - 0.3, 0.3, { fontSize: 11, color: dk ? "E6EEF7" : C.ink, valign: "middle" });
+      t(s, "STEP " + (i + 1), x + w - 0.95, 6.72 - 0.34, 0.85, 0.28, { fontSize: 9, bold: true, color: dk ? "C9D6E6" : "3B5168", align: "right", valign: "middle" });
+    }
+    dln(s, 0.75, 5.6, 11.7, -0.98, C.orange, 2, "triangle");
+  } else {
   rect(s, 0.45, 4.45, 12.43, 2.45, C.cream, { round: 0.12 });
   const legal = [["LuClipboardList", "유지보수 · 관리점검", "설비 상태 점검\n연 2회 · 508항목"], ["LuActivity", "성능점검", "법정 기준 정기 측정\n연 1회 · 367항목"], ["LuDatabase", "기록관리", "점검 결과 · 이력\n체계적 보관"], ["LuUsers", "관리자 선임 · 신고", "정보통신설비 관리자\n선임 및 관할청 신고"]];
   for (let i = 0; i < 4; i++) {
@@ -155,7 +187,8 @@ function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, 
     t(s, legal[i][2], x, 5.88, 2.8, 0.7, { fontSize: 12, color: C.gray, align: "center", lineSpacingMultiple: 1.15 });
     if (i < 3) { vline(s, x + 2.94, 4.75, 1.85, "DDD5CB"); chev(s, x + 2.8, 5.35, C.orange, 22); }
   }
-  foot(s, "근거: 과학기술정보통신부 「정보통신설비의 유지보수 · 관리 기준」 · 연간 1,383항목 = 508항목 × 연 2회 + 367항목 × 연 1회", true);
+  }
+    foot(s, "근거: 과학기술정보통신부 「정보통신설비의 유지보수 · 관리 기준」 · 연간 1,383항목 = 508항목 × 연 2회 + 367항목 × 연 1회", true);
   note(s, "법정 관리 체계 4요소. 유지보수·관리점검(반기 1회, 연 2회, 508항목), 성능점검(연 1회, 367항목), 기록 보관, 관리자 선임·신고.");
 
   // ---------- 04 OVERVIEW
@@ -200,6 +233,23 @@ function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, 
   header(s, "05", "점검 범위와 기술 역량", false, false);
   headline(s, [["경험을 기준으로 만들고,\n"], ["기준을 데이터로 증명", 1], ["합니다."]], 0.6, 0.95, 7.5, 1.55, 32, false);
   t(s, "34종 정보통신설비를 표준화된 점검항목과 전문 계측장비로\n빠짐없이, 정확하게 점검합니다.", 0.6, 2.55, 7, 0.8, { fontSize: 14, color: C.gray, lineSpacingMultiple: 1.2 });
+if (DG) {
+    rect(s, 2.75, 3.4, 4.4, 0.72, C.navy2, { round: 0.08, shadow: 1 });
+    await ic(s, "LuClipboardCheck", 2.95, 3.53, 0.46, C.white);
+    t(s, [{ text: "표준 점검항목  ", options: { fontSize: 14, bold: true, color: C.white } }, { text: "875", options: { fontSize: 30, bold: true, color: C.orange } }, { text: " 개", options: { fontSize: 14, bold: true, color: C.white } }], 3.55, 3.4, 3.5, 0.72, { valign: "middle" });
+    vline(s, 4.95, 4.12, 0.22, C.orange, 1.5);
+    hline(s, 2.55, 4.34, 4.8, C.orange, 1.5); // children centers 2.55 / 7.35
+    const kids = [["유지보수 · 관리", "508", "연 2회 · 반기 1회"], ["성능점검", "367", "연 1회 · 예방점검 58 포함"]];
+    for (let k = 0; k < 2; k++) {
+      const kx = 0.55 + k * 4.8;
+      vline(s, kx + 2.0, 4.34, 0.18, C.orange, 1.5);
+      rect(s, kx, 4.52, 4.0, 0.62, C.white, { round: 0.08, line: C.orange, lw: 1.25 });
+      t(s, kids[k][0], kx + 0.15, 4.52, 1.65, 0.62, { fontSize: 13, bold: true, valign: "middle" });
+      t(s, [{ text: kids[k][1], options: { fontSize: 22, bold: true, color: C.orange } }, { text: " 개", options: { fontSize: 11, bold: true } }], kx + 1.75, 4.52, 1.05, 0.62, { valign: "middle" });
+      t(s, kids[k][2], kx + 2.8, 4.52, 1.15, 0.62, { fontSize: 9, lineSpacingMultiple: 1.1, color: C.gray, valign: "middle" });
+    }
+    t(s, "1회 점검 기준", 7.25, 3.4, 1.5, 0.72, { fontSize: 10, color: C.gray, valign: "middle" });
+  } else {
   rect(s, 0.4, 3.45, 9.1, 1.65, C.navy2, { round: 0.12, shadow: 1 });
   await ic(s, "LuClipboardCheck", 0.7, 3.88, 0.75, C.white);
   t(s, [{ text: "표준 점검항목", options: { color: C.orange, bold: true, fontSize: 20, breakLine: true } }, { text: "(점검앱 기준)", options: { color: "D3D7DD", fontSize: 13 } }], 1.65, 3.8, 2.4, 0.9, { valign: "middle" });
@@ -208,7 +258,8 @@ function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, 
   t(s, "1회 점검 기준 항목 수", 4.3, 4.62, 2.6, 0.3, { fontSize: 11, color: "B8C0CC" });
   t(s, [{ text: "✓ ", options: { color: C.orange, bold: true } }, { text: "유지보수 · 관리 ", options: {} }, { text: "508개", options: { bold: true, breakLine: true } },
     { text: "✓ ", options: { color: C.orange, bold: true } }, { text: "성능점검 ", options: {} }, { text: "367개", options: { bold: true } }], 6.75, 3.75, 2.7, 1.05, { fontSize: 14, color: C.white, valign: "middle", lineSpacingMultiple: 1.4 });
-  const sc = [
+  }
+    const sc = [
     ["LuServer", "34", "종", "정보통신설비", "통신 8종 · 방송 1종 · 정보 23종 · 기타 2종", "servers"],
     ["LuShieldCheck", "58", "항목", "자체 예방점검", "발열 26 · 소음 26 · 환경 3 · 조명 3\n(성능점검 367항목에 포함)", "thermo_s"],
     ["LuSettings", "12", "종", "전문 계측장비 직접 보유", "정확한 측정을 위한 표준 장비 운영\n(연 1회 교정 · 예비품 보유)", "equip"],
@@ -297,6 +348,17 @@ function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, 
   }
   rect(s, 0.4, 6.2, 12.53, 0.82, C.white, { round: 0.08, shadow: 1 });
   tagPent(s, "점검 · 판정 절차", 0.4, 6.36, 2.0, 0.5, C.navy, 13);
+if (DG) {
+    const pr7 = [["기준값 확인", "설비별 점검 기준 검토"], ["현장 계측", "전문 장비로 실측"], ["적합 여부 판정", "기준값과 비교해 판정"], ["앱 기록", "측정값 · 사진 저장"]];
+    hline(s, 3.0, 6.6, 8.3, C.orange, 3);
+    for (let i = 0; i < 4; i++) {
+      const cx = 3.3 + i * 2.6;
+      s.addShape(pres.shapes.OVAL, { x: cx - 0.15, y: 6.45, w: 0.3, h: 0.3, fill: { color: i === 3 ? C.orange : C.white }, line: { color: C.orange, width: 2 } });
+      t(s, String(i + 1), cx - 0.15, 6.45, 0.3, 0.3, { fontSize: 9, bold: true, color: i === 3 ? C.white : C.orange, align: "center", valign: "middle" });
+      t(s, pr7[i][0], cx + 0.25, 6.24, 2.1, 0.3, { fontSize: 12.5, bold: true, valign: "middle" });
+      t(s, pr7[i][1], cx + 0.25, 6.66, 2.2, 0.28, { fontSize: 9.5, color: C.gray, valign: "middle" });
+    }
+  } else {
   const pr7 = [["LuFileSearch", "기준값 확인", "설비별 점검 기준 검토"], ["LuGauge", "현장 계측", "전문 장비로 실측"], ["LuShieldCheck", "적합 여부 판정", "기준값과 비교해 판정"], ["LuSmartphone", "앱 기록", "측정값 · 판정 · 위치 사진 저장"]];
   for (let i = 0; i < 4; i++) {
     const x = 2.65 + i * 2.6;
@@ -305,7 +367,8 @@ function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, 
     t(s, pr7[i][2], x + 0.55, 6.62, 2.0, 0.3, { fontSize: 9.5, color: C.gray, valign: "middle" });
     if (i < 3) chev(s, x + 2.3, 6.42, C.lgray, 18);
   }
-  foot(s, "※ 판정 기준은 설비 · 규격별 적용 기준에 따르며, 측정값은 예시입니다.", false);
+  }
+    foot(s, "※ 판정 기준은 설비 · 규격별 적용 기준에 따르며, 측정값은 예시입니다.", false);
   note(s, "측정 사례 3종(접지저항, 광 수신 레벨, 방송 공동수신). 판정 기준 수치는 설비·규격에 따라 다를 수 있으므로 현장 적용 기준으로 확인. 측정값은 예시.");
 
   // ---------- 08 PREVENT
@@ -417,6 +480,20 @@ function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, 
   rect(s, 0.5, 3.25, 6.75, 0.42, C.navy);
   s.addImage({ path: LOGO_W, x: 0.65, y: 3.34, w: 1.05, h: 0.24 });
   t(s, "|   점검 결과 분석", 1.8, 3.25, 3, 0.42, { fontSize: 11, bold: true, color: C.white, valign: "middle" });
+if (DG) {
+    rect(s, 0.62, 3.78, 3.0, 3.2, C.white, { round: 0.06 });
+    t(s, [{ text: "점검 결과 깔때기  ", options: { bold: true } }, { text: "통과율 98.3%", options: { fontSize: 9, bold: true, color: C.orange } }], 0.72, 3.82, 2.8, 0.28, { fontSize: 10.5 });
+    const fn = [["점검 항목", "658", "개", ACC[3], C.ink], ["기준 통과", "647", "개", ACC[2], C.ink], ["보완 필요", "11", "건", C.orange, C.white], ["보완 분야", "5", "개", C.navy2, C.white]];
+    for (let i = 0; i < 4; i++) {
+      const fw = 2.8 - i * 0.42, fx = 0.72 + i * 0.21, fy = 4.2 + i * 0.68;
+      s.addShape(pres.shapes.TRAPEZOID, { x: fx, y: fy, w: fw, h: 0.62, fill: { color: fn[i][3] }, line: { type: "none" }, rotate: 180 });
+      t(s, [{ text: fn[i][0] + "  ", options: { fontSize: 9, bold: true } }, { text: fn[i][1], options: { fontSize: 16, bold: true } }, { text: fn[i][2], options: { fontSize: 9, bold: true } }], fx, fy, fw, 0.62, { color: fn[i][4], align: "center", valign: "middle" });
+    }
+    rect(s, 3.72, 3.78, 3.41, 3.2, C.white, { round: 0.06 });
+    t(s, [{ text: "보완 필요 Top 5 ", options: { bold: true } }, { text: "(건수)", options: { fontSize: 8.5, color: C.gray } }], 3.82, 3.82, 3.2, 0.28, { fontSize: 10.5 });
+    s.addChart(pres.charts.BAR, [{ name: "건", labels: ["접지저항 초과", "조도 미달", "단자함 고정 불량", "케이블 수용공간", "저장공간 관리"], values: [3, 3, 3, 1, 1] }],
+      { x: 3.75, y: 4.15, w: 3.35, h: 2.75, barDir: "bar", chartColors: [C.orange], catAxisLabelFontSize: 8.5, catAxisLabelFontFace: F, valAxisHidden: true, valGridLine: { style: "none" }, showValue: true, dataLabelFontSize: 8.5, catAxisOrientation: "maxMin", barGapWidthPct: 55, catAxisLineShow: false });
+  } else {
   const k10 = [["점검 항목", "658", "개", C.ink], ["기준 통과", "647", "개", C.green], ["보완 필요", "11", "건", C.orange], ["보완 분야", "5", "개", C.ink]];
   for (let i = 0; i < 4; i++) {
     const x = 0.62 + i * 1.64;
@@ -434,7 +511,8 @@ function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, 
   t(s, [{ text: "보완 필요 Top 5 ", options: { bold: true } }, { text: "(건수)", options: { fontSize: 8.5, color: C.gray } }], 3.57, 4.72, 3.4, 0.28, { fontSize: 10.5 });
   s.addChart(pres.charts.BAR, [{ name: "건", labels: ["접지저항 초과", "조도 미달", "단자함 고정 불량", "케이블 수용공간", "저장공간 관리"], values: [3, 3, 3, 1, 1] }],
     { x: 3.5, y: 5.02, w: 3.6, h: 1.9, barDir: "bar", chartColors: [C.orange], catAxisLabelFontSize: 8.5, catAxisLabelFontFace: F, valAxisHidden: true, valGridLine: { style: "none" }, showValue: true, dataLabelFontSize: 8.5, catAxisOrientation: "maxMin", barGapWidthPct: 55, catAxisLineShow: false });
-  rect(s, 7.55, 2.45, 5.38, 4.75, C.white, { round: 0.1, shadow: 1 });
+  }
+    rect(s, 7.55, 2.45, 5.38, 4.75, C.white, { round: 0.1, shadow: 1 });
   rect(s, 7.55, 2.45, 5.38, 0.5, C.navy, { round: 0.1 });
   rect(s, 7.55, 2.7, 5.38, 0.25, C.navy);
   t(s, "분석 사례   |   접지설비 보완 (예시)", 7.75, 2.45, 5, 0.5, { fontSize: 13, bold: true, color: C.white, valign: "middle" });
@@ -530,6 +608,16 @@ function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, 
   }
   rect(s, 0.4, 5.6, 12.53, 1.45, C.cream, { round: 0.12, shadow: 1 });
   tagPent(s, "운영\n프로세스", 0.4, 5.6, 1.9, 1.45, C.orange, 16);
+if (DG) {
+    const op = [["LuCalendarDays", "일정 계획"], ["LuHardHat", "현장 점검"], ["LuLaptop", "기록 · 등록"], ["LuFileText", "보고서 제공"], ["LuRefreshCw", "지속 운영"]];
+    const cf = [ACC[3], ACC[2], ACC[1], C.orange, C.navy2], bw = 2.2;
+    for (let i = 0; i < 5; i++) s.addShape(pres.shapes.CHEVRON, { x: 2.45 + i * (bw - 0.15), y: 5.82, w: bw, h: 1.0, fill: { color: cf[i] }, line: { type: "none" } });
+    for (let i = 0; i < 5; i++) {
+      const x = 2.45 + i * (bw - 0.15), dk = i >= 3;
+      await ic(s, op[i][0], x + bw / 2 - 0.18, 5.9, 0.36, dk ? C.white : C.ink);
+      t(s, op[i][1], x + 0.45, 6.3, bw - 0.9, 0.4, { fontSize: 12.5, bold: true, color: dk ? C.white : C.ink, align: "center", valign: "middle" });
+    }
+  } else {
   const op = [["LuCalendarDays", "일정 계획"], ["LuHardHat", "현장 점검"], ["LuLaptop", "기록 · 등록"], ["LuFileText", "보고서 제공"], ["LuRefreshCw", "지속 운영"]];
   for (let i = 0; i < 5; i++) {
     const x = 2.6 + i * 2.05;
@@ -537,7 +625,8 @@ function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, 
     t(s, op[i][1], x, 6.38, 1.65, 0.45, { fontSize: 14, bold: true, align: "center", valign: "middle" });
     if (i < 4) chev(s, x + 1.72, 6.0, C.orange, 22);
   }
-  note(s, "수행 사업장 50곳(서울 12, 경기 16, 인천 6, 충청 6, 경상 6, 강원 2, 전라 2)을 4개 본부(강북·강남·서부·강원)가 지역별로 대응.");
+  }
+    note(s, "수행 사업장 50곳(서울 12, 경기 16, 인천 6, 충청 6, 경상 6, 강원 2, 전라 2)을 4개 본부(강북·강남·서부·강원)가 지역별로 대응.");
 
   // ---------- 14 REFERENCES
   s = pres.addSlide(); s.background = { path: BG("s14") };
@@ -561,6 +650,34 @@ function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, 
   s = pres.addSlide(); s.background = { path: BG("light") };
   header(s, "15", "서비스 구성과 선택 기준", false);
   headline(s, [["건축물의 규모와 운영 목적에 맞춰\n"], ["최적의 유지관리 서비스", 1], ["를 제공합니다."]], 0.6, 0.95, 10, 1.25, 28, false);
+if (DG) {
+    const cols = [["LuShield", "Essential", "기본관리", C.navy, "법정 점검 중심\n안정적 운영 지원"], ["LuChartColumn", "Standard", "표준관리", C.orange, "점검 + 데이터 관리로\n효율 · 신뢰성 강화"], ["LuLayers", "Premium", "통합관리", C.navy, "생애주기까지 고려한\n맞춤형 종합 서비스"]];
+    const rows = [["유지보수 · 관리점검 (연 2회)", 1, 1, 1], ["점검 결과 리포트", 1, 1, 1], ["성능점검 (연 1회)", 0, 1, 1], ["측정 · 기록 데이터 관리", 0, 1, 1], ["종합평가보고서", 0, 1, 1], ["정기점검 데이터 분석", 0, 0, 1], ["개선 · 보수 컨설팅", 0, 0, 1], ["관리자 선임 대행 (해당 시)", 0, 0, 1], ["2D 도면 · 3D 트윈", 0, 0, 2]];
+    const X0 = 0.75, FW = 4.15, CW = 2.6, Y0 = 2.4, HH = 0.95, DH = 0.62, RH = 0.33;
+    rect(s, X0, Y0, FW + CW * 3, HH + DH + RH * rows.length, C.white, { shadow: 1 });
+    rect(s, X0 + FW + CW, Y0, CW, HH + DH + RH * rows.length, ACC[3]);
+    t(s, "제공 항목", X0 + 0.25, Y0, FW, HH, { fontSize: 15, bold: true, valign: "middle" });
+    for (let c = 0; c < 3; c++) {
+      const cx = X0 + FW + c * CW;
+      rect(s, cx + 0.06, Y0 + 0.08, CW - 0.12, HH - 0.12, cols[c][3]);
+      await ic(s, cols[c][0], cx + 0.2, Y0 + 0.27, 0.42, C.white);
+      t(s, [{ text: cols[c][1], options: { fontSize: 14, breakLine: true } }, { text: cols[c][2], options: { fontSize: 14 } }], cx + 0.75, Y0 + 0.08, CW - 0.85, HH - 0.12, { bold: true, color: C.white, valign: "middle" });
+      if (c === 1) pill(s, "추천", cx + CW - 0.8, Y0 - 0.12, 0.66, 0.3, C.navy, C.white, 10);
+      t(s, cols[c][4], cx, Y0 + HH, CW, DH, { fontSize: 10, color: C.gray, align: "center", valign: "middle", lineSpacingMultiple: 1.1 });
+    }
+    hline(s, X0, Y0 + HH + DH, FW + CW * 3, C.line);
+    rows.forEach((r, i) => {
+      const y = Y0 + HH + DH + i * RH;
+      if (i) hline(s, X0 + 0.2, y, FW + CW * 3 - 0.4, "EEF1F4", 0.5);
+      t(s, r[0], X0 + 0.25, y, FW - 0.3, RH, { fontSize: 12, bold: true, valign: "middle" });
+      for (let c = 0; c < 3; c++) {
+        const v = r[c + 1], cx = X0 + FW + c * CW;
+        if (v === 1) s.addShape(pres.shapes.OVAL, { x: cx + CW / 2 - 0.09, y: y + RH / 2 - 0.09, w: 0.18, h: 0.18, fill: { color: C.orange }, line: { type: "none" } });
+        else if (v === 2) t(s, "선택", cx, y, CW, RH, { fontSize: 10.5, bold: true, color: C.orange, align: "center", valign: "middle" });
+        else t(s, "–", cx, y, CW, RH, { fontSize: 11, color: "B8C0CC", align: "center", valign: "middle" });
+      }
+    });
+  } else {
   const tiers = [
     ["LuShield", "Essential", "기본관리", C.navy, "법정 점검을 중심으로\n안정적인 운영을 지원", ["유지보수 · 관리점검 (연 2회)", "점검 결과 리포트 제공"]],
     ["LuChartColumn", "Standard", "표준관리", C.orange, "점검과 데이터 관리로\n운영 효율과 신뢰성 강화", ["유지보수 + 성능점검", "측정 · 기록 데이터 관리", "종합평가보고서 제공"]],
@@ -578,7 +695,8 @@ function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, 
     hline(s, x + 0.35, y + 2.1, w - 0.7, C.line);
     t(s, tiers[i][5].map((v, k) => [{ text: "✓  ", options: { color: C.orange, bold: true } }, { text: v, options: { breakLine: k < tiers[i][5].length - 1 } }]).flat(), x + 0.4, y + 2.25, w - 0.6, 1.9, { fontSize: 12.5, bold: true, lineSpacingMultiple: 1.55 });
   }
-  foot(s, "※ 서비스별 세부 범위 · 조건은 현장 확인 후 협의하며, 성능점검만 별도 계약도 가능합니다.", false);
+  }
+    foot(s, "※ 서비스별 세부 범위 · 조건은 현장 확인 후 협의하며, 성능점검만 별도 계약도 가능합니다.", false);
   note(s, "고객 규모·목적별 3단계 구성. Standard(유지보수+성능점검+종합평가보고서)를 기본 추천. 가격·범위는 현장조사 후 확정.");
 
   // ---------- 16 PROCESS

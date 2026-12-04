@@ -14,9 +14,13 @@ const C = {
   white: "FFFFFF", ink: "1E2633", gray: "5E6673", lgray: "8C939E", line: "DCE1E7",
   soft: "D5DAE2", green: "1E9E5A", red: "D7263D", panel: "16233A",
 };
-const IMG = (n) => __dirname + "/img/" + n + ".jpg";
+const MOOD = process.env.MOOD || "M0";
+const MD = MOOD === "M2" || MOOD === "M3" ? "_" + MOOD : "";
+const ACC = { M0: ["F26B1F","F39A4E","FFC48A","FFF4EA","F6D2B3"], M1: ["E60012","EF5A63","F7A1A7","FDEEEF","F5C2C6"], M2: ["F26B1F","F39A4E","FFC48A","FFF4EA","F6D2B3"], M3: ["0091DA","4FB3E8","9FD6F3","EAF6FC","BFE3F6"] }[MOOD];
+C.orange = ACC[0];
+const IMG = (n) => __dirname + "/img" + MD + "/" + n + ".jpg";
 const TH = process.env.TH || "A";
-const BG = (n) => __dirname + (TH === "A" ? "/bg/" : "/bg_" + TH + "/") + n + ".jpg";
+const BG = (n) => __dirname + (TH === "A" ? "/bg" + (MOOD === "M2" ? "_M2" : "") + "/" : "/bg_" + TH + "/") + n + ".jpg";
 let PAGE = 0;
 const LOGO_W = __dirname + "/img/logo_w.png", LOGO_N = __dirname + "/img/logo_n.png";
 const SZ = JSON.parse(fs.readFileSync(__dirname + "/img/sizes.json"));
@@ -149,7 +153,7 @@ function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, 
   s = pres.addSlide(); s.background = { path: BG("s04") };
   header(s, "04", "한눈에 보는 서비스", true);
   headline(s, [["점검부터 기록 · 결과서 · 도면 · 이력까지,\n"], ["건물 하나를 끝까지 관리", 1], ["해 드립니다."]], 0.6, 0.9, 9, 1.25, 28, true);
-  s.addShape(pres.shapes.OVAL, { x: 3.55, y: 2.15, w: 6.23, h: 4.3, fill: { type: "none" }, line: { color: "F39A4E", width: 1.5, transparency: 20 } });
+  s.addShape(pres.shapes.OVAL, { x: 3.55, y: 2.15, w: 6.23, h: 4.3, fill: { type: "none" }, line: { color: ACC[1], width: 1.5, transparency: 20 } });
   const ov = [
     ["01", "현장 점검", "도면과 현장을 대조해\n34종 설비를 직접 확인", "r_panel", "LuClipboardList"],
     ["02", "측정 · 판정", "전문 계측장비로\n기준값과 비교해 판정", "r_rack", "LuGauge"],
@@ -169,7 +173,7 @@ function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, 
     await ic(s, ov[i][4], tx, y + 0.6, 0.42, C.ink);
     t(s, ov[i][2], tx + 0.5, y + 0.55, 1.72, 0.62, { fontSize: 10, color: C.ink, valign: "middle", lineSpacingMultiple: 1.1 });
     const dx = left ? x + w + 0.02 : x - 0.14;
-    s.addShape(pres.shapes.OVAL, { x: dx, y: y + h / 2 - 0.06, w: 0.12, h: 0.12, fill: { color: "FFC48A" }, line: { color: C.orange, width: 1 } });
+    s.addShape(pres.shapes.OVAL, { x: dx, y: y + h / 2 - 0.06, w: 0.12, h: 0.12, fill: { color: ACC[2] }, line: { color: C.orange, width: 1 } });
   }
   hline(s, 0.4, 6.55, 12.53, "3B4A63", 0.5);
   tagPent(s, "제공 가치", 0.4, 6.68, 1.6, 0.5, C.orange, 14);
@@ -330,7 +334,7 @@ function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, 
     await ic(s, pv8[i][0], x + 0.45, 6.12, 0.4, C.ink);
     t(s, [{ text: pv8[i][1], options: { bold: true, breakLine: true } }, { text: pv8[i][2], options: { fontSize: 9.5, color: C.gray } }], x, 6.55, 1.3, 0.6, { fontSize: 11.5, align: "center" });
   }
-  rect(s, 8.95, 5.55, 3.98, 1.7, "FFF4EA", { round: 0.1, line: "F6D2B3" });
+  rect(s, 8.95, 5.55, 3.98, 1.7, ACC[3], { round: 0.1, line: ACC[4] });
   await ic(s, "LuShieldCheck", 9.12, 5.68, 0.4, C.orange);
   t(s, "기대 효과", 9.6, 5.68, 2, 0.4, { fontSize: 15, bold: true, color: C.orange, valign: "middle" });
   t(s, ["설비 이상 조기 발견 및 선제 조치", "장애 · 서비스 중단 리스크 감소", "설비 수명 연장 및 유지비 절감"].map((x, i) => ({ text: x, options: { bullet: { code: "2713" }, breakLine: i < 2 } })), 9.15, 6.15, 3.7, 1.0, { fontSize: 11, color: C.ink, lineSpacingMultiple: 1.2 });
@@ -441,7 +445,7 @@ function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, 
   await ic(s, "LuWrench", 10.42, 4.95, 0.3, C.ink);
   t(s, "개선 방안", 10.77, 4.93, 2, 0.34, { fontSize: 12.5, bold: true, valign: "middle" });
   t(s, ["보조접지 추가 및 접지선 상태 점검", "개선 후 재측정 · 기준 충족 확인"].map((x, i) => ({ text: x, options: { bullet: { code: "2713" }, breakLine: i < 1 } })), 10.42, 5.32, 2.45, 0.75, { fontSize: 9.5, lineSpacingMultiple: 1.15 });
-  rect(s, 7.72, 6.2, 5.05, 0.85, "FFF4EA", { round: 0.08 });
+  rect(s, 7.72, 6.2, 5.05, 0.85, ACC[3], { round: 0.08 });
   pill(s, "기대 효과", 7.85, 6.42, 1.25, 0.4, C.orange, C.white, 12);
   t(s, "설비 안정성 확보 및 장애 예방\n장기적 유지관리 비용 절감", 9.25, 6.25, 3.5, 0.75, { fontSize: 10.5, bold: true, valign: "middle", lineSpacingMultiple: 1.15 });
   foot(s, "출처: 종합평가보고서(건물 1개 동) 보완 필요 11건 · 분석 사례의 위치 · 수치는 예시", false);

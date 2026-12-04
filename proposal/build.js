@@ -178,76 +178,101 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   s.addNotes("표지(달력 스타일). 27 = 2027년 운영 제안. 하단의 [고객사명]과 제출일을 발표 전 입력하세요. 34종 · 1,383항목 = 법정 점검 설비 34종, 연간 점검 항목(유지보수 508×2회 + 성능점검 367×1회). 이 제안서는 Problem → Solution → Impact 로직 트리 구조로 구성됩니다.");
 
   // =====================================================================
-  // 2 EXECUTIVE SUMMARY
+  // 2 한눈에 보기 — hub & spoke circles (design ref: centre circle + 5 number circles)
   s = content("표지 · 요약", "한눈에 보기",
     "법으로 정한 점검을 빠짐없이, 검증된 품질로, 전국 어디서나 대신 해드립니다",
     "출처: [법령] 과기정통부 정보통신설비 유지보수·관리 기준 · [실적] 종합평가보고서(대상 건물 1개 동) · [자사] kt MOS북부 제안서(26.10.06)");
-  const cols = [
-    { k: "필요성", t: "왜 점검해야 할까요", c: HEX.bad, ct: HEX.badT, items: [
-      ["법적 의무", "건물 통신설비 34종을 법에 따라 매년 1,383개 항목 점검해야 합니다", "법령"],
-      ["숨은 문제", "관리가 잘 된 S 등급 건물에서도 보완할 곳이 11건 나왔습니다", "실적"],
-      ["직접 하기 어려움", "전문 측정 장비 12종과 전담 인력이 있어야 제대로 점검할 수 있습니다", "자사"]] },
-    { k: "해결 방법", t: "어떻게 관리하나요", c: HEX.blue, ct: HEX.navyT, items: [
-      ["법정+추가 점검", "법에서 정한 항목은 물론, 고장 예방 항목 58개를 더 점검합니다", "자사"],
-      ["정해진 절차", "6단계 절차로 점검하고, 결과를 앱에 바로 기록해 공유합니다", "자사"],
-      ["전국 대응", "4개 본부가 가까운 지역은 상시로, 먼 지역은 인력을 보내 관리합니다", "자사"]] },
-    { k: "기대 효과", t: "무엇이 좋아지나요", c: HEX.ok, ct: HEX.okT, items: [
-      ["검증된 품질", "실제 점검한 건물에서 658개 항목 중 647개가 기준을 통과했습니다(98.3%)", "실적"],
-      ["빠른 보완", "보완이 필요한 11건을 원인별로 정리해 급한 것부터 고칩니다", "실적"],
-      ["체계적 관리", "보고서 · 도면 · 점검 기록이 쌓여 교체 · 개선 계획을 세울 수 있습니다", "자사"]] },
-  ];
-  for (let i = 0; i < 3; i++) {
-    const c = cols[i], x = 0.6 + i * 4.1, w = 3.85;
-    box(s, { x, y: 1.65, w, h: 5.1, fill: { color: HEX.bg }, line: { color: HEX.bg } });
-    box(s, { x, y: 1.65, w, h: 0.85, fill: { color: c.c }, line: { color: c.c } });
-    txt(s, c.k, { x: x + 0.25, y: 1.72, w: 3, h: 0.3, fontSize: 12, bold: true, color: S.white, charSpacing: 2 });
-    txt(s, c.t, { x: x + 0.25, y: 2.03, w: 3.4, h: 0.38, fontSize: 18, bold: true, color: S.white });
-    c.items.forEach(([h, b, src], j) => {
-      const y = 2.72 + j * 1.33;
-      txt(s, `${j + 1}`, { x: x + 0.25, y, w: 0.3, h: 0.32, fontSize: 18, bold: true, color: c.c === HEX.blue ? S.blue : (c.c === HEX.ok ? S.ok : S.bad) });
-      txt(s, h, { x: x + 0.62, y, w: 2.3, h: 0.32, fontSize: 15, bold: true, color: S.navy, valign: "middle" });
-      tag(s, src, x + w - 0.85, y + 0.04);
-      txt(s, b, { x: x + 0.62, y: y + 0.38, w: w - 0.85, h: 0.8, fontSize: 12.5, color: S.ink });
+  {
+    const YEL = "F2B705", GL = "C9D0DC", hubX = 2.2, hubY = 4.2;
+    const CAT = { "필요성": HEX.bad, "해결 방법": HEX.blue, "기대 효과": HEX.ok };
+    // [cx, cy, d, fill, num, small, cat, title, desc, src, labelSide, lineY, elbowX]
+    const N = [
+      [5.6, 2.35, 1.25, null, "34종", "법정 점검 설비", "필요성", "법으로 정한 점검", "통신설비 34종, 매년 1,383개 항목을 꼭 점검해야 합니다", "법령", "L", 3.95, 5.6],
+      [7.0, 3.1, 1.25, null, "11건", "보완 필요", "필요성", "숨은 문제", "관리가 잘 된 S 등급 건물에서도 보완할 곳 11건이 나왔습니다", "실적", "R", 4.05, 6.1],
+      [8.45, 4.2, 1.45, HEX.teal, "4개", "전국 본부", "해결 방법", "전국 어디서나 직접 관리", "4개 본부가 가까운 곳은 상시로, 먼 곳은 인력을 보내 점검합니다", "자사", "R", 4.2, null],
+      [7.0, 5.3, 1.25, null, "58개", "추가 예방 점검", "해결 방법", "법정 항목 + 고장 예방", "법정 항목에 고장 예방 항목 58개를 더해 6단계 절차로 점검합니다", "자사", "R", 4.35, 6.1],
+      [5.6, 5.95, 1.45, YEL, "98.3%", "기준 통과율", "기대 효과", "검증된 품질", "실제 점검한 658개 항목 중 647개가 기준을 통과했습니다", "실적", "L", 4.45, 5.6],
+    ];
+    // connectors first (hub hides their start)
+    N.forEach(([cx, cy, d, f, , , , , , , side, ly, ex]) => {
+      const col = f || GL, wd = f ? 2 : 1.5, r = d / 2;
+      if (ex === null) { s.addShape(pres.shapes.LINE, { x: 3.0, y: ly, w: cx - r - 3.0, h: 0, line: { color: col, width: wd }, objectName: nm("spoke") }); return; }
+      s.addShape(pres.shapes.LINE, { x: 3.0, y: ly, w: ex - 3.0, h: 0, line: { color: col, width: wd }, objectName: nm("spoke") });
+      if (ex === cx) { // vertical straight into circle top/bottom
+        const yEnd = cy < ly ? cy + r : cy - r;
+        s.addShape(pres.shapes.LINE, { x: ex, y: Math.min(ly, yEnd), w: 0, h: Math.abs(yEnd - ly), line: { color: col, width: wd }, objectName: nm("spoke") });
+      } else { // vertical then horizontal into circle side
+        s.addShape(pres.shapes.LINE, { x: ex, y: Math.min(ly, cy), w: 0, h: Math.abs(cy - ly), line: { color: col, width: wd }, objectName: nm("spoke") });
+        s.addShape(pres.shapes.LINE, { x: ex, y: cy, w: cx - r - ex, h: 0, line: { color: col, width: wd }, objectName: nm("spoke") });
+      }
+    });
+    // hub
+    s.addShape(pres.shapes.OVAL, { x: hubX - 1.0, y: hubY - 1.0, w: 2.0, h: 2.0, fill: { color: HEX.white }, line: { color: HEX.teal, width: 1.5 }, shadow: shadow(), objectName: "hub" });
+    await iconCircle(s, "FaBuilding", hubX - 0.42, hubY - 0.62, 0.84, HEX.navy);
+    txt(s, "고객님 건물", { x: hubX - 0.9, y: hubY + 0.3, w: 1.8, h: 0.3, fontSize: 12.5, bold: true, align: "center", color: S.navy });
+    // number circles + labels
+    N.forEach(([cx, cy, d, f, num, small, cat, title, desc, src, side]) => {
+      const r = d / 2;
+      if (f) s.addShape(pres.shapes.OVAL, { x: cx - r - 0.1, y: cy - r - 0.1, w: d + 0.2, h: d + 0.2, fill: { color: HEX.white }, line: { color: f, width: 1.25, transparency: 40 }, objectName: nm("halo") });
+      s.addShape(pres.shapes.OVAL, { x: cx - r, y: cy - r, w: d, h: d, fill: { color: f || HEX.white }, line: { color: f || GL, width: f ? 0 : 1.5 }, shadow: shadow(), objectName: nm("num-circle") });
+      txt(s, small, { x: cx - r, y: cy - 0.36, w: d, h: 0.24, fontSize: 9, align: "center", color: f ? S.white : C.accent6 });
+      txt(s, num, { x: cx - r, y: cy - 0.12, w: d, h: 0.45, fontSize: num.length > 4 ? 20 : 22, bold: true, align: "center", color: f ? S.white : S.navy });
+      const L = side === "L", lx = L ? 0.6 : cx + r + 0.3, lw = L ? (cx - r - 0.3 - 0.6) : (12.73 - (cx + r + 0.3)), al = L ? "right" : "left", ly = num === "11건" ? 1.75 : num === "58개" ? 5.12 : cy - 0.55;
+      const cw = 0.16 + cat.length * 0.13;
+      box(s, { x: L ? lx + lw - cw : lx, y: ly, w: cw, h: 0.26, round: 0.13, fill: { color: CAT[cat] }, line: { color: CAT[cat] } });
+      txt(s, cat, { x: L ? lx + lw - cw : lx, y: ly, w: cw, h: 0.26, fontSize: 9.5, bold: true, align: "center", valign: "middle", color: S.white });
+      txt(s, title, { x: lx, y: ly + 0.32, w: lw, h: 0.34, fontSize: 15, bold: true, align: al, color: S.navy });
+      txt(s, [{ text: desc + "  " }, { text: `[${src}]`, options: { color: C.accent6, fontSize: 10 } }], { x: lx, y: ly + 0.68, w: lw, h: 0.55, fontSize: 12, align: al, color: S.ink });
     });
   }
-  s.addNotes("핵심 메시지(Governing thought): 법적으로 반드시 해야 하는 점검을, 검증된 품질(98.3%·S등급)로, 전국 어디서든 수행할 수 있다. 연 1,383항목 = 유지보수 508항목 × 반기 2회 + 성능점검 367항목 × 연 1회 (산출값).");
+  s.addNotes("핵심 메시지: 법적으로 반드시 해야 하는 점검(34종 · 연 1,383항목)을, 숨은 문제(11건)까지 찾아내는 방식(4개 본부 · 추가 58개 항목 · 6단계)으로, 검증된 품질(98.3%)로 해드립니다. 원 색: 청록 = 해결 방법 핵심, 노랑 = 기대 효과 핵심. 라벨 색 칩: 빨강 필요성 / 파랑 해결 방법 / 초록 기대 효과. 연 1,383항목 = 유지보수 508항목 × 반기 2회 + 성능점검 367항목 × 연 1회 (산출값).");
 
   // =====================================================================
-  // 3 LOGIC TREE
+  // 3 왜 전문 업체 — bicycle with ring-gauge wheels (design ref)
   s = content("표지 · 요약", "왜 전문 업체에 맡겨야 할까요",
     "세 가지 질문에 모두 '예'라면, 전문 업체에 맡기는 것이 가장 효율적입니다",
-    "출처: [법령] 과기정통부 고시 · [실적] 종합평가보고서 · [자사] kt MOS북부 제안서(26.10.06) · 연 1,383항목은 508×2 + 367×1 산출값");
-  // root
-  box(s, { x: 0.6, y: 3.2, w: 2.5, h: 1.6, round: 0.08, fill: { color: HEX.navy }, line: { color: HEX.navy }, shadow: shadow() });
-  txt(s, "건물 통신설비 관리,\n왜 전문 업체에\n맡겨야 할까요?", { x: 0.75, y: 3.28, w: 2.2, h: 1.44, fontSize: 15, bold: true, color: S.white, align: "center", valign: "middle" });
-  const br = [
-    { q: "Q1. 꼭 해야 하나요?", a: "법적 의무", c: HEX.bad, leaves: [["통신설비 34종 · 매년 1,383개 항목 점검", "법령"], ["상태 점검 6개월마다 · 성능 측정 1년마다", "법령"]] },
-    { q: "Q2. 직접 하기 어렵나요?", a: "전문성 필요", c: HEX.warn, leaves: [["문제가 모든 설비에 고르게 숨어 있어 전부 점검해야 함", "실적"], ["건물 한 동에 측정만 315건 · 전문 장비 12종 필요", "자사"]] },
-    { q: "Q3. 누구에게 맡길까요?", a: "검증된 실적", c: HEX.ok, leaves: [["점검 항목 98.3% 기준 통과 · 최고 S 등급", "실적"], ["전국 4개 본부 · 2003년부터 통신 관리 경험", "자사"]] },
-  ];
-  const bx = 3.75, bw = 3.0, lx = 7.35, lw = 5.35;
-  br.forEach((b, i) => {
-    const by = 1.65 + i * 1.75, bh = 1.45;
-    // connectors root -> branch
-    s.addShape(pres.shapes.LINE, { x: 3.1, y: 4.0, w: 0.32, h: 0, line: { color: HEX.line, width: 1.5 }, objectName: nm("conn") });
-    s.addShape(pres.shapes.LINE, { x: 3.42, y: Math.min(4.0, by + bh / 2), w: 0, h: Math.abs(by + bh / 2 - 4.0), line: { color: HEX.line, width: 1.5 }, objectName: nm("conn") });
-    s.addShape(pres.shapes.LINE, { x: 3.42, y: by + bh / 2, w: bx - 3.42, h: 0, line: { color: HEX.line, width: 1.5 }, objectName: nm("conn") });
-    box(s, { x: bx, y: by, w: bw, h: bh, round: 0.06, fill: { color: HEX.white }, line: { color: b.c, width: 1.5 }, shadow: shadow() });
-    txt(s, b.q, { x: bx + 0.2, y: by + 0.2, w: bw - 0.75, h: 0.35, fontSize: 13, color: S.gray !== undefined ? C.accent6 : S.ink });
-    txt(s, b.a, { x: bx + 0.2, y: by + 0.58, w: bw - 0.4, h: 0.5, fontSize: 22, bold: true, color: i === 0 ? S.bad : i === 1 ? S.warn : S.ok });
-    txt(s, "예", { x: bx + bw - 0.5, y: by + 0.2, w: 0.36, h: 0.26, fontSize: 9, bold: true, color: S.white, fill: { color: b.c }, align: "center", valign: "middle" });
-    // leaves
-    b.leaves.forEach(([t, src], j) => {
-      const ly = by + j * 0.76;
-      s.addShape(pres.shapes.LINE, { x: bx + bw, y: by + bh / 2, w: 0.3, h: 0, line: { color: HEX.line, width: 1.25 }, objectName: nm("conn") });
-      s.addShape(pres.shapes.LINE, { x: bx + bw + 0.3, y: Math.min(by + bh / 2, ly + 0.34), w: 0, h: Math.abs(ly + 0.34 - (by + bh / 2)), line: { color: HEX.line, width: 1.25 }, objectName: nm("conn") });
-      s.addShape(pres.shapes.LINE, { x: bx + bw + 0.3, y: ly + 0.34, w: lx - (bx + bw + 0.3), h: 0, line: { color: HEX.line, width: 1.25 }, objectName: nm("conn") });
-      box(s, { x: lx, y: ly, w: lw, h: 0.68, fill: { color: HEX.bg }, line: { color: HEX.bg } });
-      txt(s, t, { x: lx + 0.2, y: ly, w: lw - 1.1, h: 0.68, fontSize: 13.5, bold: true, color: S.navy, valign: "middle" });
-      tag(s, src, lx + lw - 0.75, ly + 0.22);
-    });
-  });
-  s.addNotes("로직 트리: 루트 질문을 상호배타·전체포괄(MECE)한 세 질문(의무 여부 / 자체 수행 난이도 / 수행자 역량)으로 분해. 각 잎(leaf)은 출처가 있는 수치 근거.");
+    "출처: [법령] 과기정통부 고시 · [실적] 종합평가보고서(대상 건물 1개 동) · [자사] kt MOS북부 제안서(26.10.06) · 연 1,383항목은 508×2 + 367×1 산출값");
+  {
+    const YEL = "F2B705", TRACK = "ECEFF3";
+    // rider body (FaBiking without wheels / head), 640x512 viewBox
+    const body = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512" width="1280" height="1024"><path fill="#E4E8EE" d="M396 217a31.9 31.9 0 0 0 20 7h64a32 32 0 0 0 0-64h-52.78L356 103a31.94 31.94 0 0 0-40.81.68l-112 96a32 32 0 0 0 3.08 50.92L288 305.12V416a32 32 0 0 0 64 0V288a32 32 0 0 0-14.25-26.62l-41.36-27.57 58.25-49.92z"/></svg>';
+    const png = await sharp(Buffer.from(body)).png().toBuffer();
+    const X0 = 4.35, Y0 = 2.7, k = 0.0075; // inches per viewBox unit
+    const at = (u, v) => [X0 + u * k, Y0 + v * k];
+    s.addImage({ data: "image/png;base64," + png.toString("base64"), x: X0, y: Y0, w: 640 * k, h: 512 * k, objectName: "rider" });
+    const ring = (u, v, ru, val, col, hole, name) => {
+      const [cx, cy] = at(u, v), d = 2 * ru * k;
+      s.addChart(pres.charts.DOUGHNUT, [{ name, labels: ["값", "나머지"], values: [val, Math.max(0.0001, 100 - val)] }], {
+        x: cx - d / 2, y: cy - d / 2, w: d, h: d, holeSize: hole, showLegend: false, showValue: false, showPercent: false, showLabel: false,
+        chartColors: [col, TRACK], dataBorder: { pt: 0, color: "FFFFFF" }, firstSliceAng: 0, objectName: nm("wheel-ring"),
+      });
+      return [cx, cy, d / 2];
+    };
+    const rear = ring(128, 384, 128, 100, HEX.teal, 72, "Q1");
+    const front = ring(512, 384, 128, 100, YEL, 72, "Q2");
+    const head = ring(400, 48, 52, 98.3, HEX.navy, 55, "Q3");
+    // root question (top-left)
+    txt(s, "건물 통신설비 관리,\n왜 전문 업체에 맡겨야 할까요?", { x: 0.6, y: 1.7, w: 3.9, h: 0.8, fontSize: 17, bold: true, color: S.navy });
+    txt(s, "두 바퀴(법적 의무 · 전문성)가 있어야 굴러가고, 머리(검증된 업체)가 방향을 잡아야 끝까지 갑니다", { x: 0.6, y: 2.6, w: 3.6, h: 0.8, fontSize: 12, color: C.accent6 });
+    // labels
+    const lab = (x, y, w, al, big, bigCol, q, a, desc, src) => {
+      txt(s, big, { x, y, w, h: 0.62, fontSize: 32, bold: true, align: al, color: bigCol });
+      txt(s, q, { x, y: y + 0.66, w, h: 0.3, fontSize: 12.5, align: al, color: C.accent6 });
+      txt(s, a, { x, y: y + 0.96, w, h: 0.36, fontSize: 16, bold: true, align: al, color: S.navy });
+      txt(s, [{ text: desc + "  " }, { text: `[${src}]`, options: { color: C.accent6, fontSize: 10 } }], { x, y: y + 1.34, w, h: 0.62, fontSize: 12, align: al, color: S.ink });
+    };
+    const arrow = (x1, y1, x2, y2) => s.addShape(pres.shapes.LINE, { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.abs(y2 - y1), flipH: x2 < x1, flipV: y2 < y1, line: { color: "8A8F99", width: 1, dashType: "dash", endArrowType: "triangle" }, objectName: nm("pointer") });
+    // Q3 head — top right
+    lab(8.75, 1.62, 3.98, "left", "98.3%", S.navy, "Q3. 누구에게 맡길까요?", "검증된 kt MOS북부", "실제 점검 항목 98.3% 기준 통과 · 종합평가 S 등급 · 2003년부터 통신 관리", "실적");
+    arrow(8.65, 2.0, head[0] + head[2] + 0.08, head[1]);
+    // Q2 front wheel — right
+    lab(9.6, 4.15, 3.13, "left", "6개 분야", "D49E00", "Q2. 직접 하기 어렵나요?", "예, 전문성이 필요합니다", "보완할 곳이 6개 분야 모두에 숨어 있고, 측정만 315건 · 장비 12종 필요", "실적");
+    arrow(9.5, 4.5, front[0] + front[2] * 0.75, front[1] - front[2] * 0.75);
+    // Q1 rear wheel — left
+    lab(0.6, 4.15, 3.25, "right", "100%", S.teal !== undefined ? HEX.teal : HEX.teal, "Q1. 꼭 해야 하나요?", "예, 법적 의무입니다", "통신설비 34종 모두 법정 점검 대상 · 매년 1,383개 항목", "법령");
+    arrow(3.95, 4.5, rear[0] - rear[2] * 0.75, rear[1] - rear[2] * 0.75);
+  }
+  s.addNotes("자전거 비유: 뒷바퀴 = Q1 법적 의무(34종 모두 법정 점검 대상 → 100%), 앞바퀴 = Q2 전문성(보완 필요 사항이 6개 분야 모두에서 발견 → 6/6), 머리 = Q3 검증된 업체(점검 항목 98.3% 기준 통과). 세 질문 모두 '예'이면 전문 업체 위탁이 합리적이라는 로직 트리(MECE: 의무 여부 / 자체 수행 난이도 / 수행자 역량).");
 
   // =====================================================================
   // DIVIDER P

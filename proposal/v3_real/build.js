@@ -254,18 +254,20 @@ if (dg("05")) {
     t(s, "1회 점검 기준", 7.25, 3.4, 1.5, 0.72, { fontSize: 10, color: C.gray, valign: "middle" });
   } else {
   rect(s, 0.4, 3.45, 9.1, 1.65, C.navy2, { round: 0.12, shadow: 1 });
-  await ic(s, "LuClipboardCheck", 0.7, 3.88, 0.75, C.white);
-  t(s, [{ text: "표준 점검항목", options: { color: C.orange, bold: true, fontSize: 20, breakLine: true } }, { text: "(점검앱 기준)", options: { color: "D3D7DD", fontSize: 13 } }], 1.65, 3.8, 2.4, 0.9, { valign: "middle" });
-  vline(s, 4.05, 3.75, 1.05, "5A6A85", 1);
-  t(s, [{ text: "875", options: { fontSize: 58, bold: true, color: C.orange } }, { text: " 개", options: { fontSize: 22, bold: true, color: C.white } }], 4.25, 3.5, 2.7, 1.2, { valign: "middle" });
-  t(s, "1회 점검 기준 항목 수", 4.3, 4.62, 2.6, 0.3, { fontSize: 11, color: "B8C0CC" });
-  t(s, [{ text: "✓ ", options: { color: C.orange, bold: true } }, { text: "유지보수 · 관리 ", options: {} }, { text: "508개", options: { bold: true, breakLine: true } },
-    { text: "✓ ", options: { color: C.orange, bold: true } }, { text: "성능점검 ", options: {} }, { text: "367개", options: { bold: true } }], 6.75, 3.75, 2.7, 1.05, { fontSize: 14, color: C.white, valign: "middle", lineSpacingMultiple: 1.4 });
+  const eq = [["508", "유지보수 · 관리 항목", "× 연 2회 (반기 1회)", "2C3F60", C.white], ["367", "성능점검 항목", "× 연 1회", "2C3F60", C.white], ["1,383", "연간 점검 항목", "1회 점검 기준 875개", C.orange, C.white]];
+  for (let k = 0; k < 3; k++) {
+    const ex = 0.6 + k * 2.95;
+    rect(s, ex, 3.62, 2.5, 1.31, eq[k][3], { round: 0.08 });
+    t(s, eq[k][0], ex + 0.15, 3.66, 2.2, 0.62, { fontSize: 32, bold: true, color: k === 2 ? C.white : C.orange, valign: "middle" });
+    t(s, eq[k][1], ex + 0.15, 4.27, 2.25, 0.3, { fontSize: 12.5, bold: true, color: C.white, valign: "middle" });
+    t(s, eq[k][2], ex + 0.15, 4.56, 2.25, 0.28, { fontSize: 10, color: k === 2 ? "E6F4FC" : "B8C0CC", valign: "middle" });
+    if (k < 2) t(s, k === 0 ? "+" : "=", ex + 2.5, 3.62, 0.45, 1.31, { fontSize: 26, bold: true, color: C.white, align: "center", valign: "middle" });
   }
-    const sc = [
+  }
+  const sc = [
     ["LuServer", "34", "종", "정보통신설비", "통신 8종 · 방송 1종 · 정보 23종 · 기타 2종", "servers"],
     ["LuShieldCheck", "58", "항목", "자체 예방점검", "발열 26 · 소음 26 · 환경 3 · 조명 3\n(성능점검 367항목에 포함)", "thermo_s"],
-    ["LuSettings", "12", "종", "전문 계측장비 직접 보유", "정확한 측정을 위한 표준 장비 운영\n(연 1회 교정 · 예비품 보유)", "equip"],
+    ["LuSettings", "12", "종", "계측장비 직접 보유", "전원 4 · 광 4 · 전파 2 · 통신방송 2\n(연 1회 교정 · 예비품 보유)", "equip"],
   ];
   for (let i = 0; i < 3; i++) {
     const x = 0.4 + i * 4.22, y = 5.35, w = 4.08, h = 1.7;
@@ -432,9 +434,11 @@ if (dg("07")) {
   header(s, "xx", "디지털 현장기록", false);
   headline(s, [["점검의 모든 과정을\n현장에서 "], ["디지털로 기록", 1], ["합니다."]], 0.6, 0.95, 6.3, 1.5, 30, false);
   t(s, "점검 결과를 모바일로 실시간 기록하여\n측정값, 판정, 사진 등 객관적인 증거를 남깁니다.", 0.6, 2.5, 6.2, 0.75, { fontSize: 13.5, color: C.gray, lineSpacingMultiple: 1.2 });
-  photo(s, "tabapp", 0.5, 3.4, 4.1, 2.38);
+  rect(s, 0.5, 3.35, 4.2, 2.45, C.navy2, { round: 0.06 });
+  photo(s, "lt_result", 0.56, 3.41, 4.08, 2.08);
+  t(s, "점검 결과 화면 (실제 시스템 시연)", 0.6, 5.5, 4.0, 0.27, { fontSize: 9.5, bold: true, color: C.white, valign: "middle" });
   rect(s, 4.8, 3.5, 2.05, 2.2, C.white, { round: 0.1, shadow: 1 });
-  t(s, ["실시간 입력", "위치 사진 첨부", "판정 자동 표시", "보고서 자동 생성"].map((v, k, a) => [{ text: "✓ ", options: { color: C.orange, bold: true } }, { text: v, options: { breakLine: k < a.length - 1 } }]).flat(), 4.95, 3.6, 1.85, 2.0, { fontSize: 11.5, bold: true, valign: "middle", lineSpacingMultiple: 1.6 });
+  t(s, ["현장 즉시 입력", "위치 · 사진 저장", "기록 자동 누적", "휴대폰 · 태블릿 · PC"].map((v, k, a) => [{ text: "✓ ", options: { color: C.orange, bold: true } }, { text: v, options: { breakLine: k < a.length - 1 } }]).flat(), 4.95, 3.6, 1.85, 2.0, { fontSize: 11.5, bold: true, valign: "middle", lineSpacingMultiple: 1.6 });
   rect(s, 7.05, 1.0, 5.88, 4.75, C.navy2, { round: 0.1, shadow: 1 });
   photo(s, "r_app", 7.2, 1.15, 5.58, 3.85);
   await ic(s, "LuMonitorSmartphone", 7.25, 5.15, 0.36, C.white).catch(() => {});
@@ -570,9 +574,17 @@ if (dg("10")) {
       t(s, [{ text: fn[i][0] + "  ", options: { fontSize: 9, bold: true } }, { text: fn[i][1], options: { fontSize: 16, bold: true } }, { text: fn[i][2], options: { fontSize: 9, bold: true } }], fx, fy, fw, 0.62, { color: fn[i][4], align: "center", valign: "middle" });
     }
     rect(s, 3.72, 3.78, 3.41, 3.2, C.white, { round: 0.06 });
-    t(s, [{ text: "보완 필요 Top 5 ", options: { bold: true } }, { text: "(건수)", options: { fontSize: 8.5, color: C.gray } }], 3.82, 3.82, 3.2, 0.28, { fontSize: 10.5 });
-    s.addChart(pres.charts.BAR, [{ name: "건", labels: ["접지저항 초과", "조도 미달", "단자함 고정 불량", "케이블 수용공간", "저장공간 관리"], values: [3, 3, 3, 1, 1] }],
-      { x: 3.75, y: 4.15, w: 3.35, h: 2.75, barDir: "bar", chartColors: [C.orange], catAxisLabelFontSize: 8.5, catAxisLabelFontFace: F, valAxisHidden: true, valGridLine: { style: "none" }, showValue: true, dataLabelFontSize: 8.5, catAxisOrientation: "maxMin", barGapWidthPct: 55, catAxisLineShow: false });
+    t(s, [{ text: "보완 필요 11건 ", options: { bold: true } }, { text: "· 급한 정도", options: { fontSize: 8.5, color: C.gray } }], 3.82, 3.82, 3.2, 0.28, { fontSize: 10.5 });
+    const ur = [["접지 불량 (전기 안전)", 3, "긴급", C.red], ["설비실 조명 어두움", 3, "중요", "EE8A1C"], ["단자함 고정 불량", 3, "중요", "EE8A1C"], ["케이블 넣을 공간 부족", 1, "일반", C.green], ["저장공간 관리 필요", 1, "일반", C.green]];
+    ur.forEach(([nm, n, lv, col], r) => {
+      const ry = 4.22 + r * 0.5;
+      if (r % 2 === 0) rect(s, 3.78, ry, 3.29, 0.44, "F4F6F9");
+      t(s, nm, 3.85, ry, 1.58, 0.44, { fontSize: 8.8, bold: true, valign: "middle" });
+      for (let q = 0; q < 3; q++) rect(s, 5.45 + q * 0.2, ry + 0.13, 0.17, 0.18, q < n ? col : "FFFFFF", { line: q < n ? undefined : "CFD6DE", lw: 0.5 });
+      t(s, n + "건", 6.07, ry, 0.38, 0.44, { fontSize: 9, bold: true, color: col, valign: "middle" });
+      pill(s, lv, 6.47, ry + 0.09, 0.55, 0.26, col, C.white, 8.5);
+    });
+    t(s, "위험한 것부터 정비 후 같은 자리 재측정", 3.82, 6.7, 3.2, 0.24, { fontSize: 8.5, color: C.gray, valign: "middle" });
   } else {
   const k10 = [["점검 항목", "658", "개", C.ink], ["기준 통과", "647", "개", C.green], ["보완 필요", "11", "건", C.orange], ["보완 분야", "5", "개", C.ink]];
   for (let i = 0; i < 4; i++) {
@@ -653,7 +665,14 @@ if (dg("10")) {
   s = pres.addSlide(); s.background = { path: BG("s12") };
   header(s, "12", "기술 운영 역량", false, false);
   headline(s, [["통신 인프라 운영 경험과\n전문 기술인력으로\n"], ["신뢰할 수 있는", 1], [" 운영을 제공합니다."]], 0.6, 1.0, 7, 2.1, 30, false);
-  t(s, "2003년 설립 이후 평창 동계올림픽 5G 통신망 운영,\n국가 재난안전통신망 구축 · 유지보수 등 국가 핵심 통신망을 운영해 왔습니다.", 0.6, 3.3, 6.6, 0.9, { fontSize: 13, color: C.gray, lineSpacingMultiple: 1.25 });
+  const hs = [["2003", "회사 설립"], ["2018", "kt MOS북부\n출범 · 평창 5G"], ["2019", "재난안전\n통신망"], ["2021", "전자파\n측정 사업"], ["2023", "노사문화\n우수기업"], ["2025", "설비 관리\n대행 시작"], ["2026", "전국 50곳\n수행"]];
+  hline(s, 0.75, 3.75, 6.2, "C5CEDA", 1.5);
+  hs.forEach(([y, l], k) => {
+    const hx = 0.75 + k * 1.03, last = k === hs.length - 1;
+    t(s, y, hx - 0.45, 3.28, 0.9, 0.3, { fontSize: 12, bold: true, color: last ? C.orange : C.ink, align: "center", valign: "middle" });
+    s.addShape(pres.shapes.OVAL, { x: hx - 0.08, y: 3.67, w: 0.16, h: 0.16, fill: { color: last ? C.orange : C.white }, line: { color: last ? C.orange : C.navy, width: 1.5 } });
+    t(s, l, hx - 0.5, 3.9, 1.0, 0.55, { fontSize: 8.5, color: C.gray, align: "center", valign: "top", lineSpacingMultiple: 1.1 });
+  });
   rect(s, 0.4, 4.95, 12.53, 2.15, C.cream, { round: 0.12, shadow: 1 });
   const st = [["LuUsers", "995", "명", "임직원"], ["LuHardHat", "796", "명", "기술인력"], ["LuSettings", "195", "명", "특급기술자"]];
   for (let i = 0; i < 3; i++) {
@@ -669,7 +688,7 @@ if (dg("10")) {
   vline(s, 8.85, 5.25, 1.55, "DDD5CB");
   await ic(s, "LuRadioTower", 9.1, 5.55, 0.6, C.ink);
   t(s, "KT 통신망\n국가 재난안전통신망\n5G 특화망 수행 경험", 9.85, 5.3, 3, 1.4, { fontSize: 13.5, bold: true, valign: "middle", lineSpacingMultiple: 1.3 });
-  foot(s, "출처: kt MOS북부 회사 소개 · 인원 및 신용등급은 제출 시점 기준으로 확인", false);
+  foot(s, "출처: kt MOS북부 회사 소개 · 주요 연혁(2003~2026) · 인원 및 신용등급은 제출 시점 기준으로 확인", false);
   note(s, "인원 수(995/796/195)와 신용등급(BBB+, NICE디앤비)은 제출 전 최신 자료로 반드시 확인하세요. 연혁: 2003 설립, 2018 평창 5G, 2019 재난안전통신망.");
 
   // ---------- 13 MULTI-SITE

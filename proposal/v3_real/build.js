@@ -15,7 +15,9 @@ const C = {
   soft: "D5DAE2", green: "1E9E5A", red: "D7263D", panel: "16233A",
 };
 const IMG = (n) => __dirname + "/img/" + n + ".jpg";
-const BG = (n) => __dirname + "/bg/" + n + ".jpg";
+const TH = process.env.TH || "A";
+const BG = (n) => __dirname + (TH === "A" ? "/bg/" : "/bg_" + TH + "/") + n + ".jpg";
+let PAGE = 0;
 const LOGO_W = __dirname + "/img/logo_w.png", LOGO_N = __dirname + "/img/logo_n.png";
 const SZ = JSON.parse(fs.readFileSync(__dirname + "/img/sizes.json"));
 
@@ -51,9 +53,23 @@ function vline(s, x, y, h, color, wt = 0.75) { s.addShape(pres.shapes.LINE, { x,
 
 function header(s, num, title, dark, logo = true) {
   const fg = dark ? C.white : C.ink;
-  t(s, [{ text: num, options: { bold: true, fontSize: 15 } }, { text: "   " + title, options: { bold: true, fontSize: 13 } }], 0.55, 0.26, 7.5, 0.34, { color: fg, valign: "middle" });
-  rect(s, 0.55, 0.64, 0.5, 0.05, C.orange);
-  hline(s, 1.05, 0.665, 5.4, dark ? "4A5262" : "CBD2DB", 0.5);
+  if (TH === "A") {
+    t(s, [{ text: num, options: { bold: true, fontSize: 15 } }, { text: "   " + title, options: { bold: true, fontSize: 13 } }], 0.55, 0.26, 7.5, 0.34, { color: fg, valign: "middle" });
+    rect(s, 0.55, 0.64, 0.5, 0.05, C.orange);
+    hline(s, 1.05, 0.665, 5.4, dark ? "4A5262" : "CBD2DB", 0.5);
+  } else if (TH === "B") {
+    rect(s, 0.42, 0.24, 0.07, 0.4, C.orange);
+    t(s, [{ text: num, options: { bold: true, fontSize: 15, color: C.orange } }, { text: "  |  " + title, options: { bold: true, fontSize: 13 } }], 0.6, 0.26, 7.5, 0.36, { color: fg, valign: "middle" });
+    hline(s, 0.42, 0.8, 12.5, dark ? "3E4A5E" : "D9DEE5", 0.5);
+    hline(s, 0.42, 7.08, 12.5, dark ? "3E4A5E" : "D9DEE5", 0.5);
+    t(s, num + " / 18", 12.1, 7.12, 0.83, 0.26, { fontSize: 9, color: dark ? "9AA3B2" : C.lgray, align: "right", valign: "middle" });
+  } else {
+    rect(s, 0, 0, 13.333, 0.06, C.orange);
+    rect(s, 0.5, 0.24, 0.5, 0.42, C.orange);
+    t(s, num, 0.5, 0.24, 0.5, 0.42, { fontSize: 15, bold: true, color: C.white, align: "center", valign: "middle" });
+    t(s, title, 1.12, 0.24, 7, 0.42, { fontSize: 13.5, bold: true, color: fg, valign: "middle" });
+    s.addShape(pres.shapes.LINE, { x: 1.12, y: 0.72, w: 3.2, h: 0, line: { color: C.orange, width: 0.75, dashType: "sysDot" } });
+  }
   if (logo) s.addImage({ path: dark ? LOGO_W : LOGO_N, x: 11.55, y: 0.3, w: 1.3, h: 0.29 });
 }
 // headline runs: array of [text, orange?] ; "\n" breaks allowed in text
@@ -82,8 +98,8 @@ function foot(s, text, dark, x = 0.55, w = 10.5) { t(s, text, x, 7.12, w, 0.26, 
 (async () => {
   // ---------- 01 COVER
   let s = pres.addSlide(); s.background = { path: BG("s01") };
-  t(s, [{ text: "01", options: { bold: true } }, { text: "     Proposal" }], 0.6, 0.28, 4, 0.3, { fontSize: 11, color: "D8DCE2", valign: "middle" });
-  hline(s, 0.6, 0.66, 5.6, "4A5262", 0.5);
+  if (TH === "A") { t(s, [{ text: "01", options: { bold: true } }, { text: "     Proposal" }], 0.6, 0.28, 4, 0.3, { fontSize: 11, color: "D8DCE2", valign: "middle" }); hline(s, 0.6, 0.66, 5.6, "4A5262", 0.5); }
+  else header(s, "01", "Proposal", true, false);
   t(s, "건축물 정보통신설비 유지관리 기술제안서", 0.6, 1.2, 6.5, 0.45, { fontSize: 17, color: "E6E8EC" });
   t(s, [{ text: "BEYOND", options: { breakLine: true } }, { text: "INSPECTION" }, { text: ".", options: { color: C.orange } }], 0.6, 1.75, 7, 2.0,
     { fontSize: 60, bold: true, italic: true, color: "EDEEF0", lineSpacingMultiple: 0.92, fontFace: "Arial Black" });

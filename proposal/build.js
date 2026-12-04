@@ -278,40 +278,69 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   s.addNotes("연 1,383항목 = 508×2 + 367×1 (산출). 고시 기준 항목 수이며 실제 적용 항목은 건물에 있는 설비만 해당, 현장 조사 후 계약으로 확정. 질문 대비: 성능점검만 별도 계약도 가능.");
 
   // =====================================================================
-  // P2 숨은 리스크 - severity colored horizontal bars
+  // P2 숨은 문제 — wave line + magnifier (reference design)
   s = content("Ⅰ 필요성", "필요성 ② 눈에 안 보이는 문제",
     "문제는 특정 설비가 아니라 모든 설비에 조금씩 숨어 있습니다",
-    "출처: [실적] 종합평가보고서 — 설비군별 부적합률 상위 6개 · 색상은 자사 관리 기준(2.5% 이상 높음, 미만 보통)", "P");
-  const rates = [["케이블", 2.9], ["단자함", 2.8], ["배관", 2.7], ["방송음향", 2.4], ["영상정보", 2.1], ["네트워크", 2.0]];
-  const gx = 2.0, gw = 5.8, gmax = 3.5, gy = 1.95, rowH = 0.72;
-  txt(s, "설비 종류별 기준 미달 비율 (%)", { x: 0.6, y: 1.55, w: 5, h: 0.3, fontSize: 12, bold: true, color: C.accent6 });
-  rates.forEach(([n, v], i) => {
-    const y = gy + i * rowH, col = v >= 2.5 ? HEX.bad : HEX.warn;
-    txt(s, n, { x: 0.6, y, w: 1.3, h: 0.5, fontSize: 14, bold: true, color: S.ink, align: "right", valign: "middle" });
-    box(s, { x: gx, y: y + 0.07, w: gw, h: 0.36, fill: { color: HEX.bg }, line: { color: HEX.bg } });
-    box(s, { x: gx, y: y + 0.07, w: gw * v / gmax, h: 0.36, fill: { color: col }, line: { color: col } });
-    txt(s, v.toFixed(1) + "%", { x: gx + gw * v / gmax + 0.1, y, w: 0.9, h: 0.5, fontSize: 15, bold: true, color: v >= 2.5 ? S.bad : S.warn, valign: "middle" });
-  });
-  // threshold line at 2.5
-  const tx = gx + gw * 2.5 / gmax;
-  s.addShape(pres.shapes.LINE, { x: tx, y: gy - 0.1, w: 0, h: rowH * 6 + 0.05, line: { color: HEX.ink, width: 1, dashType: "dash" }, objectName: "threshold" });
-  txt(s, "주의 기준 2.5%", { x: tx - 0.8, y: gy + rowH * 6 - 0.02, w: 1.6, h: 0.28, fontSize: 10, align: "center", color: S.ink });
-  // legend
-  [["높음 (2.5% 이상)", HEX.bad], ["보통 (2.0~2.5%)", HEX.warn]].forEach(([l, c], i) => {
-    box(s, { x: 2.0 + i * 2.3, y: 6.5, w: 0.2, h: 0.2, fill: { color: c }, line: { color: c } });
-    txt(s, l, { x: 2.28 + i * 2.3, y: 6.46, w: 2, h: 0.28, fontSize: 11, color: S.ink, valign: "middle" });
-  });
-  // so-what panel
-  box(s, { x: 9.0, y: 1.6, w: 3.73, h: 5.15, fill: { color: HEX.navy }, line: { color: HEX.navy } });
-  txt(s, "이것이 뜻하는 것", { x: 9.3, y: 1.85, w: 3, h: 0.3, fontSize: 12, bold: true, color: C.background2, charSpacing: 2 });
-  txt(s, "최고 2.9% ↔ 최저 2.0%", { x: 9.3, y: 2.25, w: 3.2, h: 0.45, fontSize: 18, bold: true, color: S.white });
-  txt(s, "차이는 0.9%p뿐", { x: 9.3, y: 2.72, w: 3.2, h: 0.4, fontSize: 15, color: S.white });
-  txt(s, [
-    { text: "일부 설비만 골라 점검하면 나머지 설비의 문제를 놓칩니다", options: { bullet: true, breakLine: true } },
-    { text: "관리가 잘 된 S 등급 건물에서도 보완할 곳이 11건 나왔습니다", options: { bullet: true, breakLine: true } },
-    { text: "그래서 34종 전부를 장비로 측정해 점검해야 합니다", options: { bullet: true, bold: true } }],
-    { x: 9.3, y: 3.35, w: 3.2, h: 3.1, fontSize: 13.5, color: S.white, paraSpaceAfter: 10 });
-  s.addNotes("설비군별 부적합률 상위 6개: 케이블 2.9, 단자함 2.8, 배관 2.7, 방송음향 2.4, 영상정보 2.1, 네트워크 2.0 (%). 2.5% 기준선은 시각화를 위한 내부 관리 등급이며 법정 기준이 아님.");
+    "출처: [실적] 종합평가보고서 — 설비군별 부적합률 상위 6개 · 평균 2.5%는 6개 설비 단순 평균(2.48%) 반올림 · 색상은 자사 관리 기준(2.5% 이상 높음, 미만 보통)", "P");
+  {
+    // absolute-coordinate smooth path helper
+    const path2 = (pts, line, name) => {
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(Math.max(...xs) - x0, 0.01), h = Math.max(Math.max(...ys) - y0, 0.01);
+      const P = [{ x: pts[0][0] - x0, y: pts[0][1] - y0 }];
+      for (let i = 1; i < pts.length; i++) {
+        const [ax, ay] = pts[i - 1], [bx, by] = pts[i], dx = (bx - ax) * 0.45;
+        P.push({ x: bx - x0, y: by - y0, curve: { type: "cubic", x1: ax + dx - x0, y1: ay - y0, x2: bx - dx - x0, y2: by - y0 } });
+      }
+      s.addShape(pres.shapes.CUSTOM_GEOMETRY, { x: x0, y: y0, w, h, points: P, fill: { color: HEX.white, transparency: 100 }, line, objectName: nm(name) });
+    };
+    const WAVE = "00AEEF";
+    const data = [["네트워크", 2.0], ["단자함", 2.8], ["영상정보", 2.1], ["케이블", 2.9], ["방송음향", 2.4], ["배관", 2.7]];
+    const vy = (v) => 3.7 - (v - 1.8) * 1.45;
+    const X = (i) => 1.25 + i * 1.95;
+    const pts = [[0.6, vy(1.75)], ...data.map(([, v], i) => [X(i), vy(v)]), [12.4, vy(2.45)]];
+    // threshold
+    s.addShape(pres.shapes.LINE, { x: 0.6, y: vy(2.5), w: 11.8, h: 0, line: { color: HEX.mute, width: 0.75, dashType: "dash" }, objectName: "threshold" });
+    txt(s, "주의 기준 2.5%", { x: 0.6, y: vy(2.5) - 0.3, w: 1.4, h: 0.26, fontSize: 10, align: "left", color: C.accent6 });
+    path2(pts, { color: WAVE, width: 3 }, "wave");
+    data.forEach(([n, v], i) => {
+      const x = X(i), y = vy(v), hi = v >= 2.5, peak = i % 2 === 1;
+      const col = hi ? HEX.bad : HEX.warn;
+      s.addShape(pres.shapes.OVAL, { x: x - 0.08, y: y - 0.08, w: 0.16, h: 0.16, fill: { color: col }, line: { color: HEX.white, width: 1.5 }, objectName: nm("pt") });
+      const focus = i === 3, ly = focus ? y + 0.05 : (peak ? y - 0.62 : y + 0.14), lx = focus ? x - 1.85 : x - 0.6;
+      txt(s, `${v.toFixed(1)}%`, { x: lx, y: ly, w: 1.2, h: 0.3, fontSize: i === 3 ? 17 : 14, bold: true, align: "center", color: hi ? S.bad : S.warn });
+      txt(s, n, { x: lx, y: ly + 0.3, w: 1.2, h: 0.24, fontSize: 10.5, align: "center", color: C.accent6 });
+    });
+    // highlight A on 케이블
+    const hx = X(3), hy = vy(2.9);
+    s.addShape(pres.shapes.OVAL, { x: hx - 0.5, y: hy - 0.45, w: 1.0, h: 1.0, fill: { color: WAVE, transparency: 92 }, line: { color: WAVE, width: 1.5, dashType: "dash" }, objectName: "focus-ring" });
+    s.addShape(pres.shapes.OVAL, { x: hx - 0.13, y: hy - 0.62, w: 0.26, h: 0.26, fill: { color: WAVE }, line: { color: HEX.white, width: 1 }, objectName: "focus-badge" });
+    txt(s, "A", { x: hx - 0.13, y: hy - 0.62, w: 0.26, h: 0.26, fontSize: 10, bold: true, align: "center", valign: "middle", color: S.white });
+    // magnifier
+    const mx = 10.75, my = 5.45, mr = 1.2;
+    path2([[hx + 0.15, hy + 0.58], [8.9, 4.35], [mx - 0.25, my - mr - 0.02]], { color: WAVE, width: 1.5, dashType: "dash", endArrowType: "triangle" }, "zoom-arrow");
+    s.addShape(pres.shapes.OVAL, { x: mx - mr, y: my - mr, w: 2 * mr, h: 2 * mr, fill: { color: HEX.white }, line: { color: WAVE, width: 2.5 }, objectName: "magnifier" });
+    path2([[9.65, 5.12], [10.7, 4.78], [11.6, 4.62]], { color: "FF7A85", width: 2, dashType: "dash" }, "zoom-max");
+    path2([[9.62, 5.85], [10.75, 5.1], [11.88, 5.78]], { color: WAVE, width: 6 }, "zoom-avg");
+    path2([[9.85, 6.2], [10.75, 5.82], [11.9, 5.25]], { color: HEX.navy, width: 2, dashType: "dash" }, "zoom-min");
+    txt(s, [{ text: "최고 2.9% ", options: { bold: true } }, { text: "케이블", options: {} }], { x: 11.5, y: 4.22, w: 1.75, h: 0.28, fontSize: 11.5, color: S.bad });
+    txt(s, "평균 2.5%", { x: 12.0, y: 5.6, w: 1.25, h: 0.36, fontSize: 15, bold: true, color: S.blue });
+    txt(s, [{ text: "최저 2.0% ", options: { bold: true } }, { text: "네트워크", options: {} }], { x: 7.75, y: 6.3, w: 1.95, h: 0.28, fontSize: 11.5, align: "right", color: S.navy });
+    // text block (CONTENTS A style)
+    txt(s, "차이는 0.9%p뿐입니다", { x: 2.2, y: 4.35, w: 6.6, h: 0.45, fontSize: 22, bold: true, align: "right", color: S.blue });
+    txt(s, [
+      { text: "가장 높은 케이블(2.9%)과 가장 낮은 네트워크(2.0%)가 거의 같은 수준입니다.", options: { breakLine: true } },
+      { text: "일부 설비만 골라 점검하면 나머지 설비의 문제를 놓치게 됩니다.", options: { breakLine: true } },
+      { text: "관리가 잘 된 S 등급 건물에서도 보완할 곳이 11건 나왔습니다.", options: { breakLine: true } },
+      { text: "그래서 34종 전부를 장비로 측정해 점검해야 합니다.", options: { bold: true, color: S.navy } }],
+      { x: 1.6, y: 4.9, w: 7.2, h: 1.6, fontSize: 13, align: "right", color: C.accent6, paraSpaceAfter: 5 });
+    // legend
+    [["높음 (2.5% 이상)", HEX.bad], ["보통 (2.0~2.5%)", HEX.warn]].forEach(([l, c], i) => {
+      s.addShape(pres.shapes.OVAL, { x: 0.6 + i * 2.1, y: 6.58, w: 0.16, h: 0.16, fill: { color: c }, line: { color: c }, objectName: nm("legend") });
+      txt(s, l, { x: 0.82 + i * 2.1, y: 6.52, w: 1.9, h: 0.28, fontSize: 10.5, valign: "middle", color: S.ink });
+    });
+  }
+  s.addNotes("설비군별 부적합률 상위 6개: 케이블 2.9, 단자함 2.8, 배관 2.7, 방송음향 2.4, 영상정보 2.1, 네트워크 2.0 (%). 선 그래프는 시각화를 위해 높고 낮은 값을 번갈아 배치한 것으로 시간 순서가 아님. 확대 원은 최고(케이블 2.9%) · 평균(2.48%) · 최저(네트워크 2.0%)가 좁은 범위 안에 있음을 보여줌. 2.5% 기준선은 내부 관리 등급이며 법정 기준이 아님.");
 
   // =====================================================================
   // P3 관리 공백 matrix

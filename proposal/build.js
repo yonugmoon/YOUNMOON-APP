@@ -98,7 +98,7 @@ function box(slide, o) {
 const shadow = () => ({ type: "outer", color: "1A1F2E", blur: 8, offset: 2, angle: 90, opacity: 0.12 });
 // Logic-tree breadcrumb motif: Problem / Solution / Impact, current highlighted
 function crumb(slide, active) {
-  const items = [["P", "Problem"], ["S", "Solution"], ["I", "Impact"]];
+  const items = [["P", "필요성"], ["S", "해결 방법"], ["I", "기대 효과"]];
   let x = 10.05;
   items.forEach(([k, label], i) => {
     const on = k === active;
@@ -116,7 +116,7 @@ function content(sec, kicker, title, source, active) {
   if (active) crumb(s, active);
   return s;
 }
-// source tag pill e.g. [고시]
+// source tag pill e.g. [법령]
 function tag(slide, label, x, y, color) {
   const w = 0.16 + label.length * 0.13;
   box(slide, { x, y, w, h: 0.24, round: 0.12, fill: { color: HEX.white }, line: { color: color || HEX.line, width: 0.75 } });
@@ -136,10 +136,10 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   let s = pres.addSlide({ masterName: "COVER", sectionTitle: "표지 · 요약" });
   s.addImage({ path: M("image-1-1.png"), x: 0, y: 0, w: 13.333, h: 7.5, objectName: "cover-photo" });
   box(s, { x: 0, y: 0, w: 13.333, h: 7.5, fill: { color: HEX.navy, transparency: 35 }, line: { color: HEX.navy, transparency: 100 } });
-  s.addText("PROPOSAL · 2026", { placeholder: "kicker" });
+  s.addText("제안서 · 2026", { placeholder: "kicker" });
   s.addText("건축물 정보통신설비\n유지관리 · 성능점검 제안서", { placeholder: "title" });
-  s.addText("법정 점검 의무부터 전국 현장 대응까지, 왜 kt MOS북부여야 하는지 데이터로 답합니다", { placeholder: "body" });
-  const chips = [["Problem", "왜 지금 필요한가"], ["Solution", "어떻게 해결하는가"], ["Impact", "무엇이 달라지는가"]];
+  s.addText("법으로 정해진 건물 통신설비 점검, 처음부터 끝까지 kt MOS북부가 맡겠습니다", { placeholder: "body" });
+  const chips = [["필요성", "왜 점검해야 할까요"], ["해결 방법", "어떻게 관리하나요"], ["기대 효과", "무엇이 좋아지나요"]];
   chips.forEach(([a, b], i) => {
     const x = 0.9 + i * 2.75;
     box(s, { x, y: 5.35, w: 2.55, h: 0.78, round: 0.08, fill: { color: HEX.white, transparency: 88 }, line: { color: HEX.white, transparency: 50, width: 0.75 } });
@@ -151,22 +151,22 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // 2 EXECUTIVE SUMMARY
-  s = content("표지 · 요약", "EXECUTIVE SUMMARY",
-    "법정 점검 연 1,383항목, 98.3% 적합 품질로 전국 어디서나 수행합니다",
-    "출처: [고시] 과기정통부 정보통신설비 유지보수·관리 기준 · [평가] 종합평가보고서(대상 건물 1개 동) · [제안] kt MOS북부 제안서(26.10.06)");
+  s = content("표지 · 요약", "한눈에 보기",
+    "법으로 정한 점검을 빠짐없이, 검증된 품질로, 전국 어디서나 대신 해드립니다",
+    "출처: [법령] 과기정통부 정보통신설비 유지보수·관리 기준 · [실적] 종합평가보고서(대상 건물 1개 동) · [자사] kt MOS북부 제안서(26.10.06)");
   const cols = [
-    { k: "PROBLEM", t: "왜 지금 필요한가", c: HEX.bad, ct: HEX.badT, items: [
-      ["법정 의무량", "34종 설비 · 유지보수 508항목×반기 + 성능 367항목×연 1회 = 연 1,383항목", "고시"],
-      ["숨은 리스크", "S 등급 건물에서도 부적합 11건, 설비군 전반에 2.0~2.9%씩 분산", "평가"],
-      ["역량 공백", "계측장비 12종·연 1회 교정 필요, 전담 인력·보고 체계 부재", "제안"]] },
-    { k: "SOLUTION", t: "어떻게 해결하는가", c: HEX.blue, ct: HEX.navyT, items: [
-      ["법정 + α 점검", "법정 508·367항목에 자체 예방점검 +58항목 추가 측정", "제안"],
-      ["표준 수행 체계", "6단계 절차 · 점검앱 실시간 기록 · 계측장비 12종 직접 보유", "제안"],
-      ["전국 전진배치", "4개 본부 1순위 상시 관리 · 2순위 전진배치", "권역"]] },
-    { k: "IMPACT", t: "무엇이 달라지는가", c: HEX.ok, ct: HEX.okT, items: [
-      ["검증된 품질", "점검항목 647/658 적합(98.3%) · 성능 측정 306/315 적합", "평가"],
-      ["조치 우선순위", "부적합 11건을 원인 5유형으로 분류해 조치 순서 확정", "평가"],
-      ["자산 관리", "결과서 · 2D 도면 · 이력 누적 → 4대 개선 로드맵", "제안"]] },
+    { k: "필요성", t: "왜 점검해야 할까요", c: HEX.bad, ct: HEX.badT, items: [
+      ["법적 의무", "건물 통신설비 34종을 법에 따라 매년 1,383개 항목 점검해야 합니다", "법령"],
+      ["숨은 문제", "관리가 잘 된 S 등급 건물에서도 보완할 곳이 11건 나왔습니다", "실적"],
+      ["직접 하기 어려움", "전문 측정 장비 12종과 전담 인력이 있어야 제대로 점검할 수 있습니다", "자사"]] },
+    { k: "해결 방법", t: "어떻게 관리하나요", c: HEX.blue, ct: HEX.navyT, items: [
+      ["법정+추가 점검", "법에서 정한 항목은 물론, 고장 예방 항목 58개를 더 점검합니다", "자사"],
+      ["정해진 절차", "6단계 절차로 점검하고, 결과를 앱에 바로 기록해 공유합니다", "자사"],
+      ["전국 대응", "4개 본부가 가까운 지역은 상시로, 먼 지역은 인력을 보내 관리합니다", "자사"]] },
+    { k: "기대 효과", t: "무엇이 좋아지나요", c: HEX.ok, ct: HEX.okT, items: [
+      ["검증된 품질", "실제 점검한 건물에서 658개 항목 중 647개가 기준을 통과했습니다(98.3%)", "실적"],
+      ["빠른 보완", "보완이 필요한 11건을 원인별로 정리해 급한 것부터 고칩니다", "실적"],
+      ["체계적 관리", "보고서 · 도면 · 점검 기록이 쌓여 교체 · 개선 계획을 세울 수 있습니다", "자사"]] },
   ];
   for (let i = 0; i < 3; i++) {
     const c = cols[i], x = 0.6 + i * 4.1, w = 3.85;
@@ -186,16 +186,16 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // 3 LOGIC TREE
-  s = content("표지 · 요약", "LOGIC TREE · 왜 이 서비스를 써야 하는가",
-    "세 가지 질문에 모두 '예'라면, 전문 위탁이 가장 합리적인 선택입니다",
-    "출처: [고시] 과기정통부 고시 · [평가] 종합평가보고서 · [제안] kt MOS북부 제안서(26.10.06) · 연 1,383항목은 508×2 + 367×1 산출값");
+  s = content("표지 · 요약", "왜 전문 업체에 맡겨야 할까요",
+    "세 가지 질문에 모두 '예'라면, 전문 업체에 맡기는 것이 가장 효율적입니다",
+    "출처: [법령] 과기정통부 고시 · [실적] 종합평가보고서 · [자사] kt MOS북부 제안서(26.10.06) · 연 1,383항목은 508×2 + 367×1 산출값");
   // root
   box(s, { x: 0.6, y: 3.2, w: 2.5, h: 1.6, round: 0.08, fill: { color: HEX.navy }, line: { color: HEX.navy }, shadow: shadow() });
-  txt(s, "왜 정보통신설비\n유지관리를\n위탁해야 하는가?", { x: 0.75, y: 3.28, w: 2.2, h: 1.44, fontSize: 15, bold: true, color: S.white, align: "center", valign: "middle" });
+  txt(s, "건물 통신설비 관리,\n왜 전문 업체에\n맡겨야 할까요?", { x: 0.75, y: 3.28, w: 2.2, h: 1.44, fontSize: 15, bold: true, color: S.white, align: "center", valign: "middle" });
   const br = [
-    { q: "Q1. 반드시 해야 하는가?", a: "법정 의무", c: HEX.bad, leaves: [["34종 설비 · 연 1,383 점검항목", "고시"], ["유지보수 반기 1회 · 성능점검 연 1회 주기", "고시"]] },
-    { q: "Q2. 직접 하기 어려운가?", a: "관리 난이도", c: HEX.warn, leaves: [["부적합이 전 설비군에 2.0~2.9% 분산 → 전수 점검 필요", "평가"], ["측정 315건 · 계측장비 12종 · 연 1회 교정", "제안"]] },
-    { q: "Q3. 누가 가장 잘하는가?", a: "수행 역량", c: HEX.ok, leaves: [["적합률 98.3% · 종합평가 S 등급 실적", "평가"], ["4개 본부 지정권역 · 2003년부터 통신 유지관리", "제안"]] },
+    { q: "Q1. 꼭 해야 하나요?", a: "법적 의무", c: HEX.bad, leaves: [["통신설비 34종 · 매년 1,383개 항목 점검", "법령"], ["상태 점검 6개월마다 · 성능 측정 1년마다", "법령"]] },
+    { q: "Q2. 직접 하기 어렵나요?", a: "전문성 필요", c: HEX.warn, leaves: [["문제가 모든 설비에 고르게 숨어 있어 전부 점검해야 함", "실적"], ["건물 한 동에 측정만 315건 · 전문 장비 12종 필요", "자사"]] },
+    { q: "Q3. 누구에게 맡길까요?", a: "검증된 실적", c: HEX.ok, leaves: [["점검 항목 98.3% 기준 통과 · 최고 S 등급", "실적"], ["전국 4개 본부 · 2003년부터 통신 관리 경험", "자사"]] },
   ];
   const bx = 3.75, bw = 3.0, lx = 7.35, lw = 5.35;
   br.forEach((b, i) => {
@@ -205,9 +205,9 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
     s.addShape(pres.shapes.LINE, { x: 3.42, y: Math.min(4.0, by + bh / 2), w: 0, h: Math.abs(by + bh / 2 - 4.0), line: { color: HEX.line, width: 1.5 }, objectName: nm("conn") });
     s.addShape(pres.shapes.LINE, { x: 3.42, y: by + bh / 2, w: bx - 3.42, h: 0, line: { color: HEX.line, width: 1.5 }, objectName: nm("conn") });
     box(s, { x: bx, y: by, w: bw, h: bh, round: 0.06, fill: { color: HEX.white }, line: { color: b.c, width: 1.5 }, shadow: shadow() });
-    txt(s, b.q, { x: bx + 0.2, y: by + 0.2, w: bw - 1.05, h: 0.35, fontSize: 13, color: S.gray !== undefined ? C.accent6 : S.ink });
+    txt(s, b.q, { x: bx + 0.2, y: by + 0.2, w: bw - 0.75, h: 0.35, fontSize: 13, color: S.gray !== undefined ? C.accent6 : S.ink });
     txt(s, b.a, { x: bx + 0.2, y: by + 0.58, w: bw - 0.4, h: 0.5, fontSize: 22, bold: true, color: i === 0 ? S.bad : i === 1 ? S.warn : S.ok });
-    txt(s, "YES", { x: bx + bw - 0.75, y: by + 0.2, w: 0.55, h: 0.26, fontSize: 9, bold: true, color: S.white, fill: { color: b.c }, align: "center", valign: "middle" });
+    txt(s, "예", { x: bx + bw - 0.5, y: by + 0.2, w: 0.36, h: 0.26, fontSize: 9, bold: true, color: S.white, fill: { color: b.c }, align: "center", valign: "middle" });
     // leaves
     b.leaves.forEach(([t, src], j) => {
       const ly = by + j * 0.76;
@@ -223,24 +223,24 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // DIVIDER P
-  pres.addSection({ title: "Ⅰ Problem" });
-  s = pres.addSlide({ masterName: "DIVIDER", sectionTitle: "Ⅰ Problem" });
+  pres.addSection({ title: "Ⅰ 필요성" });
+  s = pres.addSlide({ masterName: "DIVIDER", sectionTitle: "Ⅰ 필요성" });
   s.addImage({ path: M("image-3-1.png"), x: 0, y: 0, w: 13.333, h: 7.5, objectName: "divider-photo" });
   s.addText("01", { placeholder: "num" });
-  s.addText("PROBLEM", { placeholder: "eng" });
-  s.addText("왜 지금 필요한가", { placeholder: "title" });
+  s.addText("필요성", { placeholder: "eng" });
+  s.addText("왜 점검해야 할까요", { placeholder: "title" });
   s.addText([
-    { text: "법정 의무량 — 연 1,383항목", options: { bullet: true, breakLine: true } },
-    { text: "숨은 리스크 — 전 설비군 2~3% 부적합", options: { bullet: true, breakLine: true } },
-    { text: "역량 공백 — 장비 · 인력 · 보고 체계", options: { bullet: true } }], { placeholder: "body", paraSpaceAfter: 8 });
+    { text: "법으로 정해진 점검 — 매년 1,383개 항목", options: { bullet: true, breakLine: true } },
+    { text: "눈에 안 보이는 문제 — 모든 설비에 조금씩", options: { bullet: true, breakLine: true } },
+    { text: "직접 하기 어려움 — 장비 · 인력 · 보고", options: { bullet: true } }], { placeholder: "body", paraSpaceAfter: 8 });
 
   // =====================================================================
   // P1 법정 의무량
-  s = content("Ⅰ Problem", "PROBLEM 1 · 법정 의무량",
-    "건물 1개 동마다 34종 설비, 연 1,383개 법정 점검항목이 발생합니다",
-    "출처: [고시] 과기정통부 「정보통신설비의 유지보수·관리 기준」 · 설비 구성은 kt MOS북부 제안서(26.10.06) · 실제 적용 항목은 건물 설비와 계약 범위에 따라 확정", "P");
+  s = content("Ⅰ 필요성", "필요성 ① 법으로 정해진 점검",
+    "건물 한 동마다 통신설비 34종을 매년 1,383개 항목 점검해야 합니다",
+    "출처: [법령] 과기정통부 「정보통신설비의 유지보수·관리 기준」 · 설비 구성은 kt MOS북부 제안서(26.10.06) · 실제 적용 항목은 건물 설비와 계약 범위에 따라 확정", "P");
   // equation
-  const eq = [["508", "유지보수 점검 항목", "× 2회 (반기)", HEX.navy], ["367", "성능점검 항목", "× 1회 (연)", HEX.blue]];
+  const eq = [["508", "상태 점검 항목", "× 1년에 2번 (6개월마다)", HEX.navy], ["367", "성능 측정 항목", "× 1년에 1번", HEX.blue]];
   eq.forEach(([n, l, m, c], i) => {
     const x = 0.6 + i * 3.25;
     box(s, { x, y: 1.75, w: 2.85, h: 2.1, round: 0.06, fill: { color: HEX.white }, line: { color: HEX.line, width: 1 }, shadow: shadow() });
@@ -252,7 +252,7 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   txt(s, "=", { x: 6.7, y: 2.4, w: 0.4, h: 0.6, fontSize: 30, bold: true, align: "center", color: C.accent6 });
   box(s, { x: 7.1, y: 1.75, w: 2.65, h: 2.1, round: 0.06, fill: { color: HEX.bad }, line: { color: HEX.bad }, shadow: shadow() });
   txt(s, "1,383", { x: 7.1, y: 1.9, w: 2.65, h: 0.95, fontSize: 50, bold: true, align: "center", color: S.white });
-  txt(s, "연간 점검항목", { x: 7.1, y: 2.85, w: 2.65, h: 0.35, fontSize: 14, bold: true, align: "center", color: S.white });
+  txt(s, "1년 점검 항목 수", { x: 7.1, y: 2.85, w: 2.65, h: 0.35, fontSize: 14, bold: true, align: "center", color: S.white });
   txt(s, "건물 1개 동 기준", { x: 7.1, y: 3.25, w: 2.65, h: 0.35, fontSize: 13, align: "center", color: S.white });
   // donut 34종
   s.addChart(pres.charts.DOUGHNUT, [{ name: "설비", labels: ["정보", "통신", "기타", "방송"], values: [23, 8, 2, 1] }], {
@@ -263,9 +263,9 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   txt(s, "정보 23 · 통신 8 · 기타 2 · 방송 1", { x: 9.95, y: 4.0, w: 2.9, h: 0.3, fontSize: 11, align: "center", color: C.accent6 });
   // MECE implications
   const imp = [
-    ["FaCalendarAlt", "주기 관리", "반기·연 단위 의무 주기를 놓치면 법정 점검 공백 발생", "수행 일정 관리 체계 필요"],
-    ["FaListOl", "항목 관리", "1,383개 항목을 설비별로 기록 · 판정 · 보관해야 함", "표준 체크리스트 · 기록 도구 필요"],
-    ["FaLayerGroup", "설비 관리", "4개 설비군 34종 — 방송·정보·통신·기타 전문 영역이 모두 다름", "다분야 전문 인력 필요"],
+    ["FaCalendarAlt", "시기 관리", "6개월 · 1년 주기를 한 번이라도 놓치면 법정 점검을 못 한 상태가 됩니다", "점검 일정을 꼼꼼히 챙겨야 합니다"],
+    ["FaListOl", "기록 관리", "1,383개 항목의 결과를 설비별로 기록하고 보관해야 합니다", "체계적인 기록 도구가 필요합니다"],
+    ["FaLayerGroup", "전문 지식", "방송 · 정보 · 통신 · 기타 설비마다 필요한 지식이 다릅니다", "분야별 전문 인력이 필요합니다"],
   ];
   for (let i = 0; i < 3; i++) {
     const [ic, h, b, so] = imp[i], x = 0.6 + i * 4.1;
@@ -279,12 +279,12 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // P2 숨은 리스크 - severity colored horizontal bars
-  s = content("Ⅰ Problem", "PROBLEM 2 · 숨은 리스크",
-    "부적합은 전 설비군에 2~3%씩 숨어 있어 전수 점검이 필요합니다",
-    "출처: [평가] 종합평가보고서 — 설비군별 부적합률 상위 6개 · 색상 구분은 본 제안서의 관리 등급(2.5% 이상 주의-상, 미만 주의)", "P");
+  s = content("Ⅰ 필요성", "필요성 ② 눈에 안 보이는 문제",
+    "문제는 특정 설비가 아니라 모든 설비에 조금씩 숨어 있습니다",
+    "출처: [실적] 종합평가보고서 — 설비군별 부적합률 상위 6개 · 색상은 자사 관리 기준(2.5% 이상 높음, 미만 보통)", "P");
   const rates = [["케이블", 2.9], ["단자함", 2.8], ["배관", 2.7], ["방송음향", 2.4], ["영상정보", 2.1], ["네트워크", 2.0]];
   const gx = 2.0, gw = 5.8, gmax = 3.5, gy = 1.95, rowH = 0.72;
-  txt(s, "설비군별 부적합률 (%)", { x: 0.6, y: 1.55, w: 5, h: 0.3, fontSize: 12, bold: true, color: C.accent6 });
+  txt(s, "설비 종류별 기준 미달 비율 (%)", { x: 0.6, y: 1.55, w: 5, h: 0.3, fontSize: 12, bold: true, color: C.accent6 });
   rates.forEach(([n, v], i) => {
     const y = gy + i * rowH, col = v >= 2.5 ? HEX.bad : HEX.warn;
     txt(s, n, { x: 0.6, y, w: 1.3, h: 0.5, fontSize: 14, bold: true, color: S.ink, align: "right", valign: "middle" });
@@ -295,35 +295,35 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   // threshold line at 2.5
   const tx = gx + gw * 2.5 / gmax;
   s.addShape(pres.shapes.LINE, { x: tx, y: gy - 0.1, w: 0, h: rowH * 6 + 0.05, line: { color: HEX.ink, width: 1, dashType: "dash" }, objectName: "threshold" });
-  txt(s, "관리 기준선 2.5%", { x: tx - 0.8, y: gy + rowH * 6 - 0.02, w: 1.6, h: 0.28, fontSize: 10, align: "center", color: S.ink });
+  txt(s, "주의 기준 2.5%", { x: tx - 0.8, y: gy + rowH * 6 - 0.02, w: 1.6, h: 0.28, fontSize: 10, align: "center", color: S.ink });
   // legend
-  [["주의-상 (≥2.5%)", HEX.bad], ["주의 (2.0~2.5%)", HEX.warn]].forEach(([l, c], i) => {
+  [["높음 (2.5% 이상)", HEX.bad], ["보통 (2.0~2.5%)", HEX.warn]].forEach(([l, c], i) => {
     box(s, { x: 2.0 + i * 2.3, y: 6.5, w: 0.2, h: 0.2, fill: { color: c }, line: { color: c } });
     txt(s, l, { x: 2.28 + i * 2.3, y: 6.46, w: 2, h: 0.28, fontSize: 11, color: S.ink, valign: "middle" });
   });
   // so-what panel
   box(s, { x: 9.0, y: 1.6, w: 3.73, h: 5.15, fill: { color: HEX.navy }, line: { color: HEX.navy } });
-  txt(s, "SO WHAT", { x: 9.3, y: 1.85, w: 3, h: 0.3, fontSize: 12, bold: true, color: C.background2, charSpacing: 2 });
+  txt(s, "이것이 뜻하는 것", { x: 9.3, y: 1.85, w: 3, h: 0.3, fontSize: 12, bold: true, color: C.background2, charSpacing: 2 });
   txt(s, "최고 2.9% ↔ 최저 2.0%", { x: 9.3, y: 2.25, w: 3.2, h: 0.45, fontSize: 18, bold: true, color: S.white });
-  txt(s, "편차 0.9%p", { x: 9.3, y: 2.72, w: 3.2, h: 0.4, fontSize: 15, color: S.white });
+  txt(s, "차이는 0.9%p뿐", { x: 9.3, y: 2.72, w: 3.2, h: 0.4, fontSize: 15, color: S.white });
   txt(s, [
-    { text: "특정 설비만 골라 점검하면 나머지 설비군의 부적합을 놓칩니다", options: { bullet: true, breakLine: true } },
-    { text: "S 등급(우수) 건물에서도 부적합 11건이 발견됐습니다", options: { bullet: true, breakLine: true } },
-    { text: "결론: 34종 전수 점검 + 측정 기반 판정이 필요합니다", options: { bullet: true, bold: true } }],
+    { text: "일부 설비만 골라 점검하면 나머지 설비의 문제를 놓칩니다", options: { bullet: true, breakLine: true } },
+    { text: "관리가 잘 된 S 등급 건물에서도 보완할 곳이 11건 나왔습니다", options: { bullet: true, breakLine: true } },
+    { text: "그래서 34종 전부를 장비로 측정해 점검해야 합니다", options: { bullet: true, bold: true } }],
     { x: 9.3, y: 3.35, w: 3.2, h: 3.1, fontSize: 13.5, color: S.white, paraSpaceAfter: 10 });
   s.addNotes("설비군별 부적합률 상위 6개: 케이블 2.9, 단자함 2.8, 배관 2.7, 방송음향 2.4, 영상정보 2.1, 네트워크 2.0 (%). 2.5% 기준선은 시각화를 위한 내부 관리 등급이며 법정 기준이 아님.");
 
   // =====================================================================
   // P3 관리 공백 matrix
-  s = content("Ⅰ Problem", "PROBLEM 3 · 역량 공백",
-    "현장의 관리 공백은 책임 · 품질 · 전문성 세 영역에서 동시에 발생합니다",
-    "출처: [제안] kt MOS북부 제안서(26.10.06) 세부 전략 · 계측장비 수량과 교정 주기는 kt MOS북부 보유 현황 기준", "P");
-  const hdr = ["관리 영역", "현상 (As-Is)", "근거", "영향", "해결 방향 (To-Be)"];
+  s = content("Ⅰ 필요성", "필요성 ③ 직접 하기 어려운 이유",
+    "직접 관리하면 담당자 · 점검 품질 · 전문성이 모두 부족해지기 쉽습니다",
+    "출처: [자사] kt MOS북부 제안서(26.10.06) 세부 전략 · 계측장비 수량과 교정 주기는 kt MOS북부 보유 현황 기준", "P");
+  const hdr = ["구분", "지금 겪는 어려움", "수치로 보면", "그대로 두면", "kt MOS북부가 바꾸는 점"];
   const cw = [2.0, 3.0, 2.3, 2.4, 2.43];
   const rows = [
-    ["FaUserSlash", "책임", "설비 현황 파악 미흡, 전담 인력 · 대응 체계 부족", "34종 설비 · 4개 설비군", "장애 대응 지연, 법정 주기 누락", "설비 전수조사 · DB화, 전담 조직 운영"],
-    ["FaClipboardCheck", "품질", "정기 성능 점검 부재, 개선 활동 관리 한계", "측정 315건 / 동", "부적합 장기 방치 (11건 사례)", "주기적 측정 · 분석, 개선 활동 실행"],
-    ["FaUserTie", "전문성", "전문 인력 한정, 보고 · 분석 체계 부재", "계측장비 12종 · 교정 연 1회", "점검 결과의 의사결정 활용 불가", "종합평가보고서 표준 보고, 디지털 트윈 확장"],
+    ["FaUserSlash", "담당자", "어떤 설비가 어디 있는지 모르고, 맡을 사람이 없습니다", "34종 설비 · 4개 분야", "고장 대응이 늦고 법정 점검을 놓칩니다", "설비를 전부 조사해 목록을 만들고 전담팀이 맡습니다"],
+    ["FaClipboardCheck", "품질", "성능을 정기적으로 측정하지 않아 개선이 안 됩니다", "건물 한 동 측정 315건", "문제가 오래 방치됩니다 (11건 사례)", "정기적으로 측정하고 고칠 곳을 찾아 개선합니다"],
+    ["FaUserTie", "전문성", "전문 인력이 부족하고, 결과를 정리할 방법이 없습니다", "측정 장비 12종 · 매년 교정", "점검 결과를 예산 · 교체 계획에 쓸 수 없습니다", "한눈에 보는 종합 보고서를 드리고, 3D 설비 지도로 확장합니다"],
   ];
   let hx0 = 0.6;
   hdr.forEach((h, i) => {
@@ -350,23 +350,23 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // DIVIDER S
-  pres.addSection({ title: "Ⅱ Solution" });
-  s = pres.addSlide({ masterName: "DIVIDER", sectionTitle: "Ⅱ Solution" });
+  pres.addSection({ title: "Ⅱ 해결 방법" });
+  s = pres.addSlide({ masterName: "DIVIDER", sectionTitle: "Ⅱ 해결 방법" });
   s.addImage({ path: M("image-11-1.png"), x: 0, y: 0, w: 13.333, h: 7.5, objectName: "divider-photo" });
   s.addText("02", { placeholder: "num" });
-  s.addText("SOLUTION", { placeholder: "eng" });
-  s.addText("어떻게 해결하는가", { placeholder: "title" });
+  s.addText("해결 방법", { placeholder: "eng" });
+  s.addText("어떻게 관리하나요", { placeholder: "title" });
   s.addText([
-    { text: "법정 + α 점검 범위", options: { bullet: true, breakLine: true } },
-    { text: "6단계 표준 수행 절차", options: { bullet: true, breakLine: true } },
-    { text: "4개 본부 지정권역 · 전진배치 체계", options: { bullet: true, breakLine: true } },
-    { text: "계측장비 12종 · 점검앱", options: { bullet: true } }], { placeholder: "body", paraSpaceAfter: 8 });
+    { text: "법정 점검 + 고장 예방 점검", options: { bullet: true, breakLine: true } },
+    { text: "6단계 정해진 점검 절차", options: { bullet: true, breakLine: true } },
+    { text: "전국 4개 본부 담당 체계", options: { bullet: true, breakLine: true } },
+    { text: "전문 측정 장비 12종 · 점검앱", options: { bullet: true } }], { placeholder: "body", paraSpaceAfter: 8 });
 
   // =====================================================================
   // S0 4대 설비군 — hub diagram (design: center + 4 petals)
-  s = content("Ⅱ Solution", "SOLUTION 1 · 점검 대상 설비",
-    "34종 설비를 방송 · 정보 · 통신 · 기타 4개 설비군으로 빠짐없이 관리합니다",
-    "출처: [고시] 과기정통부 고시(정보통신설비 34종) · [제안] kt MOS북부 제안서(26.10.06) 사업 범위 · 운영 기간 계약일로부터 1년", "S");
+  s = content("Ⅱ 해결 방법", "해결 방법 ① 점검 대상",
+    "건물 통신설비 34종을 4개 분야로 나눠 빠짐없이 관리합니다",
+    "출처: [법령] 과기정통부 고시(정보통신설비 34종) · [자사] kt MOS북부 제안서(26.10.06) 사업 범위 · 운영 기간 계약일로부터 1년", "S");
   {
     const cx = 6.67, cy = 4.15, R = 1.15, d = 1.55, off = 1.25;
     const pet = [
@@ -392,20 +392,20 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
     s.addShape(pres.shapes.OVAL, { x: cx - R, y: cy - R, w: 2 * R, h: 2 * R, fill: { color: HEX.navy }, line: { color: HEX.white, width: 4 }, shadow: shadow(), objectName: "hub-center" });
     txt(s, "34종", { x: cx - R, y: cy - 0.55, w: 2 * R, h: 0.6, fontSize: 32, bold: true, align: "center", color: S.white });
     txt(s, "정보통신설비", { x: cx - R, y: cy + 0.08, w: 2 * R, h: 0.35, fontSize: 13, bold: true, align: "center", color: S.white });
-    txt(s, "과기정통부 고시", { x: cx - R, y: cy + 0.42, w: 2 * R, h: 0.28, fontSize: 10, align: "center", color: C.background2 });
+    txt(s, "법정 점검 대상", { x: cx - R, y: cy + 0.42, w: 2 * R, h: 0.28, fontSize: 10, align: "center", color: C.background2 });
   }
   s.addNotes("점검 대상 34종 = 정보 23 · 통신 8 · 기타 2 · 방송 1. 4개 설비군은 상호배타 · 전체포괄(MECE). 기타설비 세부(CCTV · 출입통제 표현)는 기존 제안서 메모에 따라 확인 필요.");
 
   // =====================================================================
   // S1 범위: 법정 + 추가
-  s = content("Ⅱ Solution", "SOLUTION 2 · 서비스 범위",
-    "법정 점검 2종에 예방점검 58항목과 기록 · 도면 관리를 더합니다",
-    "출처: [고시] 과기정통부 고시(유지보수 508항목 · 성능점검 367항목) · [제안] kt MOS북부 제안서(26.10.06) · +58항목은 성능점검 367항목 안에서 추가 측정하는 항목으로 합산 아님", "S");
+  s = content("Ⅱ 해결 방법", "해결 방법 ② 서비스 범위",
+    "법에서 정한 점검에 고장 예방 점검과 도면 · 기록 관리까지 더해 드립니다",
+    "출처: [법령] 과기정통부 고시(유지보수 508항목 · 성능점검 367항목) · [자사] kt MOS북부 제안서(26.10.06) · +58항목은 성능점검 367항목 안에서 추가 측정하는 항목으로 합산 아님", "S");
   // left: 법정
   box(s, { x: 0.6, y: 1.65, w: 5.9, h: 5.1, fill: { color: HEX.navy }, line: { color: HEX.navy } });
-  txt(s, "법정 필수 업무", { x: 0.9, y: 1.85, w: 4, h: 0.4, fontSize: 18, bold: true, color: S.white });
-  txt(s, "과기정통부 고시 기준 · 반드시 수행", { x: 0.9, y: 2.25, w: 5, h: 0.3, fontSize: 12, color: C.background2 });
-  const legal = [["FaTools", "유지보수 점검", "508", "항목 · 반기 1회", "외관 · 기능 · 안전"], ["FaTachometerAlt", "성능점검", "367", "항목 · 연 1회", "계측장비 측정 · 기준값 판정"], ["FaFileAlt", "점검 결과서", "1", "식 · 점검 시마다", "결과 기록 · 보고"]];
+  txt(s, "법에서 정한 필수 점검", { x: 0.9, y: 1.85, w: 4, h: 0.4, fontSize: 18, bold: true, color: S.white });
+  txt(s, "과학기술정보통신부 기준 · 반드시 해야 함", { x: 0.9, y: 2.25, w: 5, h: 0.3, fontSize: 12, color: C.background2 });
+  const legal = [["FaTools", "상태 점검", "508", "항목 · 6개월마다", "겉모습 · 작동 · 안전 확인"], ["FaTachometerAlt", "성능 측정", "367", "항목 · 1년마다", "장비로 측정해 기준과 비교"], ["FaFileAlt", "결과 보고서", "1", "부 · 점검할 때마다", "결과 정리 · 보고"]];
   for (let i = 0; i < 3; i++) {
     const [ic, h, n, u, d] = legal[i], y = 2.8 + i * 1.28;
     box(s, { x: 0.9, y, w: 5.3, h: 1.1, round: 0.05, fill: { color: HEX.white, transparency: 90 }, line: { color: HEX.white, transparency: 70, width: 0.75 } });
@@ -420,9 +420,9 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   s.addImage({ data: await icon("FaPlus", HEX.blue), x: 6.47, y: 4.06, w: 0.27, h: 0.27, objectName: "plus" });
   // right: 추가
   box(s, { x: 6.75, y: 1.65, w: 5.98, h: 5.1, fill: { color: HEX.bg }, line: { color: HEX.bg } });
-  txt(s, "kt MOS북부 추가 제공", { x: 7.15, y: 1.85, w: 5, h: 0.4, fontSize: 18, bold: true, color: S.blue });
-  txt(s, "점검 결과를 관리 자료로 바꾸는 서비스", { x: 7.15, y: 2.25, w: 5, h: 0.3, fontSize: 12, color: C.accent6 });
-  const extra = [["FaThermometerHalf", "자체 예방점검 +58항목", "발열 26 · 소음 26 · 환경 3 · 조명 3"], ["FaMobileAlt", "점검앱 기록 · 결과 리뷰", "측정값 · 사진 · 위치를 담당자와 함께 검토"], ["FaDraftingCompass", "2D 도면 · 설비대장 · 이력", "점검 결과를 자산 관리 자료로 누적"], ["FaCube", "디지털 트윈 (확장)", "층별 설비 위치 · 내용연수 · 이력 3D 조회 — 구축 진행 중"]];
+  txt(s, "kt MOS북부가 더해 드리는 것", { x: 7.15, y: 1.85, w: 5, h: 0.4, fontSize: 18, bold: true, color: S.blue });
+  txt(s, "점검 결과를 건물 관리에 바로 쓰실 수 있도록", { x: 7.15, y: 2.25, w: 5, h: 0.3, fontSize: 12, color: C.accent6 });
+  const extra = [["FaThermometerHalf", "고장 예방 점검 58항목 추가", "열 26 · 소음 26 · 환경 3 · 조명 3 항목"], ["FaMobileAlt", "점검앱 기록 · 결과 설명", "측정값 · 사진 · 위치를 담당자님과 함께 확인"], ["FaDraftingCompass", "도면 · 설비 목록 · 점검 기록", "해마다 쌓여 설비 교체 계획의 근거가 됩니다"], ["FaCube", "3D 설비 지도 (준비 중)", "층별 설비 위치 · 사용 연수 · 점검 기록을 3D로 조회"]];
   for (let i = 0; i < 4; i++) {
     const [ic, h, d] = extra[i], y = 2.75 + i * 0.98;
     await iconCircle(s, ic, 7.15, y + 0.1, 0.56, HEX.white, HEX.blue);
@@ -433,10 +433,10 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // S2 6단계 절차
-  s = content("Ⅱ Solution", "SOLUTION 3 · 표준 수행 절차",
-    "6단계 표준 절차, 단계마다 고객이 받는 산출물이 정해져 있습니다",
-    "출처: [제안] kt MOS북부 제안서(26.10.06) 수행 절차 · 사업장 수가 늘어나도 점검 기준 · 기록 형식 · 보고 절차를 동일하게 유지", "S");
-  const steps = [["FaMapMarkedAlt", "사전 준비", "도면 검토\n점검 계획 수립", "점검 계획서"], ["FaClipboardCheck", "현장 점검", "도면 대조\n육안 · 기능 · 안전", "현장 사진"], ["FaRulerCombined", "측정 · 판정", "계측장비 측정\n고시 기준 판정", "측정값 · 판정"], ["FaMobileAlt", "현장 기록", "측정값 · 사진 · 위치\n점검앱 실시간 기록", "점검 데이터"], ["FaComments", "결과 리뷰", "부적합 원인 · 위치\n다음 조치 협의", "결과 리뷰 회의"], ["FaHistory", "보고 · 이력", "결과서 · 종합평가\n이력 누적 관리", "결과서 · 종합평가보고서"]];
+  s = content("Ⅱ 해결 방법", "해결 방법 ③ 점검 절차",
+    "6단계로 점검하고, 단계마다 받아보실 자료가 정해져 있습니다",
+    "출처: [자사] kt MOS북부 제안서(26.10.06) 수행 절차 · 사업장 수가 늘어나도 점검 기준 · 기록 형식 · 보고 절차를 동일하게 유지", "S");
+  const steps = [["FaMapMarkedAlt", "사전 준비", "도면 검토\n점검 계획 수립", "점검 계획서"], ["FaClipboardCheck", "현장 점검", "도면과 실제 비교\n눈 · 작동 · 안전 확인", "현장 사진"], ["FaRulerCombined", "측정 · 판정", "장비로 측정\n법정 기준과 비교", "측정 결과"], ["FaMobileAlt", "현장 기록", "측정값 · 사진 · 위치\n앱에 바로 기록", "점검 기록"], ["FaComments", "결과 설명", "문제 원인 · 위치 설명\n조치 방법 협의", "결과 설명회"], ["FaHistory", "보고 · 기록", "보고서 제출\n점검 기록 누적", "결과 보고서 · 종합 평가서"]];
   const sw = 2.0;
   for (let i = 0; i < 6; i++) {
     const [ic, h, d, o] = steps[i], x = 0.6 + i * 2.03;
@@ -449,19 +449,19 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
     txt(s, o, { x: x + 0.15, y: 5.35, w: sw - 0.3, h: 0.75, fontSize: 12.5, bold: true, align: "center", valign: "middle", color: S.navy });
   }
   s.addShape(pres.shapes.LINE, { x: 0.6, y: 4.85, w: 12.13, h: 0, line: { color: HEX.line, width: 1, dashType: "dash" }, objectName: "deliv-line" });
-  txt(s, "고객이 받는 것", { x: 0.6, y: 4.95, w: 3, h: 0.3, fontSize: 12, bold: true, color: S.blue });
-  txt(s, "모든 사업장 동일 기준 · 동일 기록 형식 · 동일 보고 절차", { x: 0.6, y: 6.3, w: 12.1, h: 0.35, fontSize: 13, bold: true, align: "center", color: C.accent6 });
+  txt(s, "받아보시는 자료", { x: 0.6, y: 4.95, w: 3, h: 0.3, fontSize: 12, bold: true, color: S.blue });
+  txt(s, "건물이 여러 곳이어도 같은 기준 · 같은 양식으로 보고합니다", { x: 0.6, y: 6.3, w: 12.1, h: 0.35, fontSize: 13, bold: true, align: "center", color: C.accent6 });
   s.addNotes("6단계 수행 절차와 단계별 산출물. 다수 사업장도 같은 기준과 절차로 운영.");
 
   // =====================================================================
   // S3 전국 거점 현황 — 본부별 지정권역 (가로 4열)
-  s = content("Ⅱ Solution", "SOLUTION 4 · 본부별 지정권역",
-    "4개 본부가 1순위 권역을 상시 관리하고, 2순위 권역으로 전진배치합니다",
+  s = content("Ⅱ 해결 방법", "해결 방법 ④ 본부별 담당 지역",
+    "4개 본부가 가까운 지역은 상시로, 먼 지역은 인력을 보내 관리합니다",
     "출처: kt MOS북부 본부별 지정권역(1순위 · 2순위) 및 본부 주소 · 지도: 통계청 시군구 경계(2013) · 경기 북부/남부는 행정 구분 기준 · 인력은 발표 전 입력", "S");
   // 본사 banner
   box(s, { x: 0.6, y: 1.58, w: 12.13, h: 0.52, round: 0.06, fill: { color: HEX.bg }, line: { color: HEX.bg } });
   txt(s, "본사", { x: 0.75, y: 1.66, w: 0.75, h: 0.36, fontSize: 12, bold: true, color: S.white, fill: { color: HEX.red }, align: "center", valign: "middle" });
-  txt(s, [{ text: "총괄 PMO · 일정 · 품질 관리", options: { bold: true, color: S.navy } }, { text: "    서울 강남구 광평로47길 28 (수서동, KT)  ·  4개 본부 권역 배정 · 진척 모니터링", options: { color: C.accent6 } }],
+  txt(s, [{ text: "전체 총괄 · 일정 · 품질 관리", options: { bold: true, color: S.navy } }, { text: "    서울 강남구 광평로47길 28 (수서동, KT)  ·  담당 본부 배정 · 진행 상황 확인", options: { color: C.accent6 } }],
     { x: 1.65, y: 1.58, w: 10.9, h: 0.52, fontSize: 12.5, valign: "middle" });
   const HQS = [
     { n: "강북본부", img: "mini_gb.png", c: HEX.navy, addr: "서울 강북구 솔매로50길 43", bld: "미아동, KT강북지사", p1: "서울 · 경기북부", p2: "충청권" },
@@ -490,8 +490,8 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // S4 전진배치 — 2순위 권역
-  s = content("Ⅱ Solution", "SOLUTION 5 · 전진배치 체계(안)",
-    "2순위 권역은 지정 본부 인력을 바로 전진배치해 수도권 밖 사업장을 커버합니다",
+  s = content("Ⅱ 해결 방법", "해결 방법 ⑤ 지방 건물 대응(안)",
+    "수도권 밖 건물도 담당 본부 인력이 직접 내려가 점검합니다",
     "출처: kt MOS북부 본부별 지정권역 · 거리는 본부 주소 기준 거점 도시까지 직선거리(km, 지도 좌표 산출 · 실제 도로 거리는 더 김) · 출동 방식은 제안(안)", "S");
   const m2H = 5.25, m2W = m2H * MAP.aspect, m2X = 0.6, m2Y = 1.55;
   const MAP2 = require("./map2.json");
@@ -504,8 +504,8 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   });
   // tiers
   const tiers = [
-    ["1순위", "상시 관리", "수도권 · 강원 — 본부 인근", "본부 출발 당일 점검 · 정기 일정 운영", HEX.navy],
-    ["2순위", "전진배치", "충청 · 전라 · 제주 · 경상", "지정 본부 인력이 현장에 바로 투입", HEX.sky],
+    ["1순위", "가까운 지역 상시 관리", "수도권 · 강원 (본부 인근)", "본부에서 출발해 당일 점검", HEX.navy],
+    ["2순위", "먼 지역 현장 파견", "충청 · 전라 · 제주 · 경상", "담당 본부 인력이 현장으로 바로 이동", HEX.sky],
   ];
   const tx0 = 4.85;
   tiers.forEach(([a, b, c, d, col], i) => {
@@ -523,9 +523,9 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
     ["경상권", "경북 · 대구 · 경남 · 울산 · 부산", [["강원본부", HEX.purple]], [["대구", 175], ["부산", 262]], "A88BD0", "강원본부 기준 · 안동 112km"],
   ];
   const ry0 = 3.1, rh = 1.2, bx0 = 9.0, bW = 2.6, kmMax = 300;
-  txt(s, "2순위 권역", { x: tx0, y: ry0, w: 1.6, h: 0.25, fontSize: 10, bold: true, color: C.accent6 });
-  txt(s, "전진배치 본부", { x: 7.1, y: ry0, w: 2, h: 0.25, fontSize: 10, bold: true, color: C.accent6 });
-  txt(s, "본부 → 거점 도시 직선거리", { x: bx0, y: ry0, w: 3.5, h: 0.25, fontSize: 10, bold: true, color: C.accent6 });
+  txt(s, "2순위 지역", { x: tx0, y: ry0, w: 1.6, h: 0.25, fontSize: 10, bold: true, color: C.accent6 });
+  txt(s, "담당 본부", { x: 7.1, y: ry0, w: 2, h: 0.25, fontSize: 10, bold: true, color: C.accent6 });
+  txt(s, "본부에서 주요 도시까지 거리(직선)", { x: bx0, y: ry0, w: 3.5, h: 0.25, fontSize: 10, bold: true, color: C.accent6 });
   regs.forEach(([r, area, hqs, kms, col, note], i) => {
     const y = ry0 + 0.35 + i * rh;
     box(s, { x: tx0, y, w: 7.88, h: rh - 0.14, fill: { color: i % 2 ? HEX.white : HEX.bg }, line: { color: HEX.line, width: 0.5 } });
@@ -548,16 +548,16 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // S5 전진배치 운영 프로세스
-  s = content("Ⅱ Solution", "SOLUTION 6 · 전진배치 운영",
-    "본사가 권역을 배정하면 지정 본부 인력이 장비를 갖춰 현장에 바로 투입됩니다",
+  s = content("Ⅱ 해결 방법", "해결 방법 ⑥ 현장 파견 절차",
+    "요청하시면 담당 본부가 정해지고, 인력이 장비를 챙겨 바로 출발합니다",
     "출처: kt MOS북부 본사 · 4개 본부 역할 기반 운영 프로세스 제안(안) · 리드타임은 사업장 규모 · 일정에 따라 협의", "S");
   const flow = [
-    ["FaHeadset", "요청 접수", "본사", "점검 일정 · 사업장 정보 접수"],
-    ["FaProjectDiagram", "권역 배정", "본사", "지정권역 기준 1순위 · 2순위 본부 결정"],
-    ["FaToolbox", "장비 준비", "지정 본부", "계측장비 · 점검 키트 점검 후 출발"],
-    ["FaTruck", "전진배치", "지정 본부", "현장 투입 · 34종 점검 · 측정"],
-    ["FaMobileAlt", "실시간 보고", "본부 → 본사", "점검앱 기록을 본사가 실시간 확인"],
-    ["FaFileSignature", "결과 보고", "지정 본부", "결과서 작성 · 고객 보고 · 이력 등록"],
+    ["FaHeadset", "요청 접수", "본사", "점검 일정 · 건물 정보 접수"],
+    ["FaProjectDiagram", "담당 본부 지정", "본사", "건물 위치에 맞는 본부 결정"],
+    ["FaToolbox", "장비 준비", "담당 본부", "측정 장비 상태 확인 후 출발"],
+    ["FaTruck", "현장 출동", "담당 본부", "건물 도착 · 34종 점검 · 측정"],
+    ["FaMobileAlt", "실시간 공유", "본부 → 본사", "점검 결과를 앱으로 바로 공유"],
+    ["FaFileSignature", "결과 보고", "담당 본부", "보고서 작성 · 결과 설명 · 기록 보관"],
   ];
   for (let i = 0; i < 6; i++) {
     const [ic, h, who, d] = flow[i], x = 0.6 + i * 2.05, col = who === "본사" ? HEX.red : HEX.blue;
@@ -569,8 +569,8 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
     txt(s, d, { x: x + 0.12, y: 3.7, w: 1.61, h: 0.65, fontSize: 11.5, align: "center", color: S.ink });
     if (i < 5) s.addImage({ data: await icon("FaChevronRight", HEX.line), x: x + 1.88, y: 2.95, w: 0.15, h: 0.15, objectName: nm("chev") });
   }
-  txt(s, "본사 · 본부 역할 (MECE)", { x: 0.6, y: 4.75, w: 4, h: 0.32, fontSize: 13, bold: true, color: S.navy });
-  const roles = [["본사", "계획 · 배정 · 모니터링", "전국 일정 통합 관리, 권역 배정, 사업장별 진척 확인", HEX.red], ["1순위 본부", "상시 관리", "본부 인근 지정권역의 정기 점검 · 장애 대응을 상시 수행", HEX.navy], ["2순위 본부", "전진배치", "충청 · 전라 · 제주 · 경상 사업장에 지정 본부 인력 투입", HEX.blue]];
+  txt(s, "누가 무엇을 하나요", { x: 0.6, y: 4.75, w: 4, h: 0.32, fontSize: 13, bold: true, color: S.navy });
+  const roles = [["본사", "계획 · 배정 · 확인", "전국 점검 일정을 관리하고, 담당 본부를 정하며, 진행 상황을 확인합니다", HEX.red], ["1순위 본부", "상시 관리", "본부 가까운 지역의 정기 점검과 고장 대응을 늘 맡습니다", HEX.navy], ["2순위 본부", "현장 파견", "충청 · 전라 · 제주 · 경상 건물에 담당 본부 인력을 보냅니다", HEX.blue]];
   roles.forEach(([a, b, c, col], i) => {
     const x = 0.6 + i * 4.1;
     box(s, { x, y: 5.15, w: 3.95, h: 1.6, fill: { color: HEX.bg }, line: { color: HEX.bg } });
@@ -582,9 +582,9 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // S6 계측장비 12종
-  s = content("Ⅱ Solution", "SOLUTION 7 · 계측장비",
-    "측정은 직접 보유한 계측장비 12종으로 하며, 모든 장비는 연 1회 교정합니다",
-    "출처: [제안] kt MOS북부 계측장비 보유 현황 · 교정 주기 1년 · 사용 전 상태 확인 · 예비품 보유", "S");
+  s = content("Ⅱ 해결 방법", "해결 방법 ⑦ 측정 장비",
+    "직접 보유한 전문 측정 장비 12종을 매년 교정해 정확하게 측정합니다",
+    "출처: [자사] kt MOS북부 계측장비 보유 현황 · 교정 주기 1년 · 사용 전 상태 확인 · 예비품 보유", "S");
   const eqn = ["디지털 다기능 계측기", "열화상 카메라", "클램프미터", "광원", "광심선 대조기", "OTDR", "케이블테스터기", "광파워 측정기", "방송 신호 측정기", "스펙트럼 아날라이저", "전계강도 측정기", "배터리 측정기"];
   const grp = ["전원", "전원", "전원", "광", "광", "광", "통신", "광", "방송", "전파", "전파", "전원"];
   for (let i = 0; i < 12; i++) {
@@ -599,16 +599,16 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // S7 점검앱
-  s = content("Ⅱ Solution", "SOLUTION 8 · 디지털 기록",
-    "측정값 · 사진 · 위치를 점검앱에 바로 기록해 대시보드로 공유합니다",
+  s = content("Ⅱ 해결 방법", "해결 방법 ⑧ 디지털 기록",
+    "점검 결과를 현장에서 앱에 바로 기록해 화면으로 함께 확인합니다",
     "출처: kt MOS북부 정보통신설비 점검 시스템 시연 화면 (고객명 제거)", "S");
   s.addImage({ path: M("image-14-1.png"), x: 0.6, y: 1.65, w: 5.55, h: 3.3, objectName: "app-home" });
   s.addImage({ path: M("image-19-4.png"), x: 6.4, y: 1.65, w: 5.28, h: 3.3, objectName: "dashboard" });
   box(s, { x: 0.6, y: 1.65, w: 5.55, h: 3.3, fill: { color: HEX.white, transparency: 100 }, line: { color: HEX.line, width: 0.75 } });
   box(s, { x: 6.4, y: 1.65, w: 5.28, h: 3.3, fill: { color: HEX.white, transparency: 100 }, line: { color: HEX.line, width: 0.75 } });
-  txt(s, "점검 유형 선택 화면 — 유지보수 · 성능 · 부적합 보고서 · 대학교", { x: 0.6, y: 5.0, w: 5.55, h: 0.28, fontSize: 10.5, color: C.accent6 });
-  txt(s, "결과 대시보드 — 적합률 · 측정 건수 · 부적합 현황", { x: 6.4, y: 5.0, w: 5.3, h: 0.28, fontSize: 10.5, color: C.accent6 });
-  const feats = [["즉시 입력", "측정값 · 판정 결과를 현장에서 바로 입력"], ["위치 · 사진", "설비 위치와 현장 사진을 함께 저장"], ["이력 누적", "설비별 점검 이력이 자동으로 쌓임"], ["멀티 디바이스", "단말기 · 태블릿 · PC 모두 지원"]];
+  txt(s, "점검 종류 선택 화면 — 상태 점검 · 성능 측정 · 보완 보고서 · 대학교", { x: 0.6, y: 5.0, w: 5.55, h: 0.28, fontSize: 10.5, color: C.accent6 });
+  txt(s, "결과 화면 — 기준 통과율 · 측정 건수 · 보완 필요 항목", { x: 6.4, y: 5.0, w: 5.3, h: 0.28, fontSize: 10.5, color: C.accent6 });
+  const feats = [["바로 입력", "측정값과 결과를 현장에서 바로 입력"], ["위치 · 사진", "설비 위치와 현장 사진을 함께 저장"], ["기록 누적", "설비별 점검 기록이 자동으로 쌓입니다"], ["어떤 기기든", "휴대폰 · 태블릿 · PC 모두 사용"]];
   for (let i = 0; i < 4; i++) {
     const x = 0.6 + i * 3.05;
     s.addImage({ data: await icon("FaCheckCircle", HEX.ok), x, y: 5.6, w: 0.32, h: 0.32, objectName: nm("check") });
@@ -619,51 +619,51 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // DIVIDER I
-  pres.addSection({ title: "Ⅲ Impact" });
-  s = pres.addSlide({ masterName: "DIVIDER", sectionTitle: "Ⅲ Impact" });
+  pres.addSection({ title: "Ⅲ 기대 효과" });
+  s = pres.addSlide({ masterName: "DIVIDER", sectionTitle: "Ⅲ 기대 효과" });
   s.addImage({ path: M("image-30-1.png"), x: 0, y: 0, w: 13.333, h: 7.5, objectName: "divider-photo" });
   s.addText("03", { placeholder: "num" });
-  s.addText("IMPACT", { placeholder: "eng" });
-  s.addText("무엇이 달라지는가", { placeholder: "title" });
+  s.addText("기대 효과", { placeholder: "eng" });
+  s.addText("무엇이 좋아지나요", { placeholder: "title" });
   s.addText([
-    { text: "적합률 98.3% · 종합 S 등급", options: { bullet: true, breakLine: true } },
-    { text: "부적합 11건 원인별 조치", options: { bullet: true, breakLine: true } },
-    { text: "4대 개선 로드맵", options: { bullet: true } }], { placeholder: "body", paraSpaceAfter: 8 });
+    { text: "기준 통과율 98.3% · 최고 S 등급", options: { bullet: true, breakLine: true } },
+    { text: "보완 필요 11건, 급한 것부터 조치", options: { bullet: true, breakLine: true } },
+    { text: "설비 교체 · 개선 계획", options: { bullet: true } }], { placeholder: "body", paraSpaceAfter: 8 });
 
   // =====================================================================
   // I1 scorecard
-  s = content("Ⅲ Impact", "IMPACT 1 · 점검 결과",
-    "점검항목 98.3% · 성능 측정 97.1% 적합, 종합 S 등급을 받았습니다",
-    "출처: [평가] 종합평가보고서(대상 건물 1개 동) · 성능 측정 적합률 97.1% = 306 ÷ 315 산출 · 외부 공개 전 고객사 공개 동의 확인 필요", "I");
+  s = content("Ⅲ 기대 효과", "기대 효과 ① 실제 점검 결과",
+    "실제 점검한 건물은 98.3%가 기준을 통과해 최고 S 등급을 받았습니다",
+    "출처: [실적] 종합평가보고서(대상 건물 1개 동) · 성능 측정 적합률 97.1% = 306 ÷ 315 산출 · 외부 공개 전 고객사 공개 동의 확인 필요", "I");
   // S badge
   s.addShape(pres.shapes.HEXAGON, { x: 0.6, y: 1.8, w: 2.9, h: 2.5, fill: { color: HEX.navy }, line: { color: HEX.navy }, shadow: shadow(), objectName: "grade-badge" });
   txt(s, "S", { x: 0.6, y: 1.95, w: 2.9, h: 1.5, fontSize: 88, bold: true, align: "center", valign: "middle", color: S.white });
   txt(s, "종합 등급 · 우수", { x: 0.6, y: 3.45, w: 2.9, h: 0.4, fontSize: 15, bold: true, align: "center", color: S.white });
   txt(s, "종합평가보고서", { x: 0.6, y: 4.42, w: 2.9, h: 0.35, fontSize: 13, align: "center", color: C.accent6 });
   // ring gauges (design: % rings)
-  const rings = [["점검항목", 647, 11, "98.3%", "658개 중 647개 적합"], ["성능 측정", 306, 9, "97.1%", "315건 중 306건 적합"]];
+  const rings = [["점검 항목", 647, 11, "98.3%", "658개 중 647개 통과"], ["장비 측정", 306, 9, "97.1%", "315건 중 306건 통과"]];
   rings.forEach(([n, ok, bad, pct, sub], i) => {
     const x = 3.95 + i * 3.05, y = 1.6, w = 2.7;
-    s.addChart(pres.charts.DOUGHNUT, [{ name: n, labels: ["적합", "부적합"], values: [ok, bad] }], {
+    s.addChart(pres.charts.DOUGHNUT, [{ name: n, labels: ["통과", "보완 필요"], values: [ok, bad] }], {
       x, y, w, h: w, holeSize: 82, showLegend: false, showValue: false, showPercent: false, showLabel: false,
       chartColors: [HEX.ok, HEX.bad], dataBorder: { pt: 0.5, color: "FFFFFF" }, firstSliceAng: 0, objectName: nm("ring"),
     });
     txt(s, pct, { x, y: y + w / 2 - 0.4, w, h: 0.5, fontSize: 22, bold: true, align: "center", color: S.ok });
     txt(s, n, { x, y: y + w / 2 + 0.12, w, h: 0.3, fontSize: 13, bold: true, align: "center", color: S.navy });
     txt(s, sub, { x, y: y + w + 0.0, w, h: 0.3, fontSize: 12, align: "center", color: C.accent6 });
-    txt(s, `부적합 ${bad}`, { x: x + 0.75, y: y + w + 0.3, w: 1.2, h: 0.26, fontSize: 11, bold: true, align: "center", valign: "middle", color: S.white, fill: { color: HEX.bad } });
+    txt(s, `보완 필요 ${bad}`, { x: x + 0.7, y: y + w + 0.3, w: 1.3, h: 0.26, fontSize: 11, bold: true, align: "center", valign: "middle", color: S.white, fill: { color: HEX.bad } });
   });
   // legend
   box(s, { x: 10.2, y: 1.85, w: 2.53, h: 2.6, fill: { color: HEX.bg }, line: { color: HEX.bg } });
-  txt(s, "판정 색상", { x: 10.4, y: 2.0, w: 2.2, h: 0.3, fontSize: 12, bold: true, color: S.navy });
-  [["적합", "기준 충족", HEX.ok], ["주의", "관리 필요", HEX.warn], ["부적합", "조치 대상", HEX.bad]].forEach(([a, b, c], j) => {
+  txt(s, "색상 보는 법", { x: 10.4, y: 2.0, w: 2.2, h: 0.3, fontSize: 12, bold: true, color: S.navy });
+  [["통과", "기준 충족", HEX.ok], ["주의", "살펴볼 것", HEX.warn], ["보완 필요", "고쳐야 함", HEX.bad]].forEach(([a, b, c], j) => {
     const yy = 2.45 + j * 0.62;
     s.addShape(pres.shapes.OVAL, { x: 10.42, y: yy + 0.06, w: 0.26, h: 0.26, fill: { color: c }, line: { color: c }, objectName: nm("legend-dot") });
-    txt(s, a, { x: 10.8, y: yy, w: 0.85, h: 0.38, fontSize: 13, bold: true, valign: "middle", color: S.ink });
-    txt(s, b, { x: 11.6, y: yy, w: 1.05, h: 0.38, fontSize: 11, valign: "middle", color: C.accent6 });
+    txt(s, a, { x: 10.78, y: yy, w: 1.0, h: 0.38, fontSize: 13, bold: true, valign: "middle", color: S.ink });
+    txt(s, b, { x: 11.8, y: yy, w: 0.9, h: 0.38, fontSize: 11, valign: "middle", color: C.accent6 });
   });
   // status legend + KPI tiles
-  const tiles = [["658", "점검항목", "34종 설비 현장 확인", HEX.navy, HEX.navyT], ["647", "적합", "기준 충족 항목", HEX.ok, HEX.okT], ["11", "부적합", "원인 5유형 조치", HEX.bad, HEX.badT], ["315", "성능 측정", "계측장비 측정 · 판정", HEX.blue, HEX.navyT]];
+  const tiles = [["658", "점검 항목", "34종 설비를 직접 확인", HEX.navy, HEX.navyT], ["647", "통과", "기준을 충족한 항목", HEX.ok, HEX.okT], ["11", "보완 필요", "원인별로 나눠 조치", HEX.bad, HEX.badT], ["315", "장비 측정", "장비로 측정한 건수", HEX.blue, HEX.navyT]];
   tiles.forEach(([n, l, d, c, t], i) => {
     const x = 0.6 + i * 3.06;
     box(s, { x, y: 5.15, w: 2.9, h: 1.6, fill: { color: t }, line: { color: t } });
@@ -675,17 +675,17 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // I2 부적합 11건 원인 → 조치
-  s = content("Ⅲ Impact", "IMPACT 2 · 부적합 조치",
-    "부적합 11건을 원인 5유형으로 묶고, 안전 영향이 큰 순서로 조치합니다",
-    "출처: [평가] 종합평가보고서 부적합 11건 · 우선순위 · 조치 방향은 점검 결과 기준 제안이며 확정은 현장 협의 후 진행 · 예시 수치는 결과 리뷰 화면 예시", "I");
+  s = content("Ⅲ 기대 효과", "기대 효과 ② 문제 보완",
+    "보완이 필요한 11건은 원인별로 정리해 위험한 것부터 고칩니다",
+    "출처: [실적] 종합평가보고서 부적합 11건 · 우선순위 · 조치 방향은 점검 결과 기준 제안이며 확정은 현장 협의 후 진행 · 예시 수치는 결과 리뷰 화면 예시", "I");
   const nc = [
-    ["접지저항 초과", 3, "긴급", HEX.bad, HEX.badT, "접지단자 정비 후 같은 자리 재측정", "감전 · 낙뢰 피해"],
-    ["조도 미달", 3, "중요", HEX.warn, HEX.warnT, "통신실 조명 보강 후 재측정", "작업 안전 · 오조작"],
-    ["단자함 고정 불량", 3, "중요", HEX.warn, HEX.warnT, "단자함 고정 보강", "접속 불량 · 탈락"],
-    ["케이블 수용공간 부족", 1, "관리", HEX.ok, HEX.okT, "트레이 · 배관 증설 검토", "증설 제약"],
-    ["저장공간 관리", 1, "관리", HEX.ok, HEX.okT, "영상 저장 용량 · 보관 주기 정비", "기록 유실"],
+    ["접지 불량 (전기 안전)", 3, "긴급", HEX.bad, HEX.badT, "접지 연결부 정비 후 다시 측정", "감전 · 낙뢰 피해"],
+    ["설비실 조명 어두움", 3, "중요", HEX.warn, HEX.warnT, "조명 보강 후 다시 측정", "작업 중 사고 · 실수"],
+    ["단자함 고정 불량", 3, "중요", HEX.warn, HEX.warnT, "단자함 단단히 고정", "선 연결 끊김"],
+    ["케이블 넣을 공간 부족", 1, "일반", HEX.ok, HEX.okT, "케이블 통로 추가 검토", "설비 추가 어려움"],
+    ["저장공간 관리 필요", 1, "일반", HEX.ok, HEX.okT, "저장 용량 · 보관 기간 정비", "기록 유실 우려"],
   ];
-  const nh = ["부적합 원인", "건수", "우선순위", "영향", "조치 방향"];
+  const nh = ["보완이 필요한 내용", "건수", "급한 정도", "그대로 두면", "조치 방법"];
   const nw = [3.0, 2.6, 1.3, 2.2, 3.03];
   let nx = 0.6;
   nh.forEach((h, i) => { txt(s, h, { x: nx, y: 1.6, w: nw[i], h: 0.32, fontSize: 11, bold: true, color: C.accent6 }); nx += nw[i]; });
@@ -708,8 +708,8 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
     const y0 = 5.62;
     box(s, { x: 0.6, y: y0, w: 12.13, h: 1.18, fill: { color: HEX.white }, line: { color: HEX.line, width: 0.75 } });
     txt(s, "예시", { x: 0.8, y: y0 + 0.15, w: 0.6, h: 0.26, fontSize: 10.5, bold: true, align: "center", valign: "middle", color: S.white, fill: { color: HEX.bad } });
-    txt(s, "B1 MDF 접지저항", { x: 1.5, y: y0 + 0.12, w: 2.0, h: 0.32, fontSize: 13, bold: true, color: S.navy });
-    txt(s, "원인: 접지단자 접촉저항 상승\n→ 보수 후 같은 자리 재측정", { x: 0.8, y: y0 + 0.5, w: 2.75, h: 0.6, fontSize: 11, color: S.ink });
+    txt(s, "지하 1층 통신실 접지", { x: 1.5, y: y0 + 0.12, w: 2.0, h: 0.32, fontSize: 13, bold: true, color: S.navy });
+    txt(s, "원인: 연결부 접촉 불량\n→ 정비 후 같은 자리 다시 측정", { x: 0.8, y: y0 + 0.5, w: 2.75, h: 0.6, fontSize: 11, color: S.ink });
     const rx0 = 3.85, rw = 8.6, per = rw / 15, by = y0 + 0.55;
     box(s, { x: rx0, y: by, w: per * 10, h: 0.2, fill: { color: HEX.ok, transparency: 55 }, line: { color: HEX.ok, transparency: 55 } });
     box(s, { x: rx0 + per * 10, y: by, w: per * 5, h: 0.2, fill: { color: HEX.bad, transparency: 55 }, line: { color: HEX.bad, transparency: 55 } });
@@ -718,8 +718,8 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
       s.addShape(pres.shapes.LINE, { x: tx, y: by + 0.2, w: 0, h: v % 5 === 0 ? 0.12 : 0.07, line: { color: HEX.mute, width: 0.75 }, objectName: nm("tick") });
       if (v % 5 === 0 || v === 10) txt(s, `${v}`, { x: tx - 0.25, y: by + 0.33, w: 0.5, h: 0.2, fontSize: 9, align: "center", color: C.accent6 });
     }
-    txt(s, "적합 · 기준 10 Ω 이하", { x: rx0, y: y0 + 0.17, w: 3, h: 0.3, fontSize: 11.5, bold: true, color: S.ok });
-    txt(s, "부적합", { x: rx0 + per * 13, y: y0 + 0.17, w: per * 2, h: 0.3, fontSize: 11.5, bold: true, color: S.bad, align: "right" });
+    txt(s, "통과 · 기준 10 Ω 이하", { x: rx0, y: y0 + 0.17, w: 3, h: 0.3, fontSize: 11.5, bold: true, color: S.ok });
+    txt(s, "보완 필요", { x: rx0 + per * 13, y: y0 + 0.17, w: per * 2, h: 0.3, fontSize: 11.5, bold: true, color: S.bad, align: "right" });
     const mx = rx0 + per * 11.4;
     s.addShape(pres.shapes.ISOSCELES_TRIANGLE, { x: mx - 0.1, y: by - 0.17, w: 0.2, h: 0.15, flipV: true, fill: { color: HEX.bad }, line: { color: HEX.bad }, objectName: "marker" });
     txt(s, "11.4 Ω", { x: mx - 0.6, y: y0 + 0.13, w: 1.2, h: 0.28, fontSize: 13, bold: true, align: "center", color: S.bad });
@@ -729,9 +729,9 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // I3 건물별 측정 분포 (image-2 style columns)
-  s = content("Ⅲ Impact", "IMPACT 3 · 측정 분포",
-    "측정 315건 중 본관이 57.5%로, 점검 인력과 시간을 본관에 우선 배치합니다",
-    "출처: [평가] 종합평가보고서 건물별 성능 측정 건수 · 비율은 315건 기준 반올림", "I");
+  s = content("Ⅲ 기대 효과", "기대 효과 ③ 건물별 측정량",
+    "측정의 57.5%가 본관에 몰려 있어, 본관에 인력을 먼저 배치합니다",
+    "출처: [실적] 종합평가보고서 건물별 성능 측정 건수 · 비율은 315건 기준 반올림", "I");
   const bars = [["본관", 181, 57.5, "FF2E5B"], ["시의회", 65, 20.6, "FFC000"], ["별관", 58, 18.4, "5FD3D4"], ["주차입출구", 11, 3.5, "8497B0"]];
   const base = 6.55, maxH = 3.9, bW2 = 1.75;
   bars.forEach(([n, v, p, c], i) => {
@@ -746,31 +746,31 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
     }
   });
   txt(s, "315", { x: 8.4, y: 1.7, w: 4.3, h: 1.0, fontSize: 64, bold: true, color: S.navy, align: "right" });
-  txt(s, "건물 4개 영역 · 성능 측정 건수", { x: 8.4, y: 2.75, w: 4.3, h: 0.35, fontSize: 14, color: C.accent6, align: "right" });
+  txt(s, "건물 4곳의 장비 측정 건수", { x: 8.4, y: 2.75, w: 4.3, h: 0.35, fontSize: 14, color: C.accent6, align: "right" });
   box(s, { x: 8.4, y: 3.45, w: 4.33, h: 3.1, fill: { color: HEX.bg }, line: { color: HEX.bg } });
-  txt(s, "시사점", { x: 8.65, y: 3.6, w: 3, h: 0.35, fontSize: 14, bold: true, color: S.blue });
+  txt(s, "이렇게 활용합니다", { x: 8.65, y: 3.6, w: 3, h: 0.35, fontSize: 14, bold: true, color: S.blue });
   txt(s, [
-    { text: "상위 1개 동(본관)이 측정의 절반 이상 — 점검 동선 · 인력 배치의 기준", options: { bullet: true, breakLine: true } },
-    { text: "본관 + 시의회 = 78.1% — 두 영역에 정밀 측정 집중", options: { bullet: true, breakLine: true } },
-    { text: "건물별 데이터가 쌓이면 다음 점검의 투입 공수 산정 근거가 됨", options: { bullet: true } }],
+    { text: "본관 한 곳이 측정의 절반 이상 — 점검 순서와 인력 배치의 기준이 됩니다", options: { bullet: true, breakLine: true } },
+    { text: "본관과 시의회가 78.1% — 두 곳을 더 꼼꼼히 측정합니다", options: { bullet: true, breakLine: true } },
+    { text: "건물별 기록이 쌓이면 다음 점검에 필요한 인원 · 기간을 정확히 정할 수 있습니다", options: { bullet: true } }],
     { x: 8.65, y: 4.0, w: 3.9, h: 2.45, fontSize: 13, color: S.ink, paraSpaceAfter: 8 });
   s.addNotes("건물별: 본관 181(57.5%), 시의회 65(20.6%), 별관 58(18.4%), 주차입출구 11(3.5%), 합계 315. 사업장명이 드러나므로 외부 제출 시 고객사 동의 확인 또는 익명화.");
 
   // =====================================================================
   // I4 개선 로드맵
-  s = content("Ⅲ Impact", "IMPACT 4 · 개선 로드맵",
-    "점검 데이터를 근거로 4개 방향의 개선을 실행합니다",
-    "출처: [제안] kt MOS북부 제안서(26.10.06) 개선 계획 4대 방향 · 제공 가치", "I");
+  s = content("Ⅲ 기대 효과", "기대 효과 ④ 개선 계획",
+    "점검 기록을 바탕으로 4가지 개선 계획을 세워 드립니다",
+    "출처: [자사] kt MOS북부 제안서(26.10.06) 개선 계획 4대 방향 · 제공 가치", "I");
   // cross 2x2 (design: tiles joined by cross lines)
   {
     const cx = 6.67, cy = 3.42, tile = 1.0, g = 0.42;
     s.addShape(pres.shapes.LINE, { x: cx, y: 1.65, w: 0, h: 3.6, line: { color: HEX.sky, width: 4 }, objectName: "cross-v" });
     s.addShape(pres.shapes.LINE, { x: cx - 1.75, y: cy, w: 3.5, h: 0, line: { color: HEX.sky, width: 4 }, objectName: "cross-h" });
     const road = [
-      ["FaSyncAlt", "자산 교체 로드맵", "내용연수 기준 교체 우선순위 · 예산 계획", "설비대장 · 이력", -1, -1],
-      ["FaShieldAlt", "업무 연속성", "단일 장애점 제거, 이중화 검토", "장애 · 부적합 이력", 1, -1],
-      ["FaLeaf", "그린 IT 전환", "고발열 · 저효율 장비 정비, 전력 · 냉방 효율", "열화상 · 발열 26항목", -1, 1],
-      ["FaWifi", "체감 품질 개선", "이동통신 · 영상 · 방송 재측정, 지표 관리", "성능 측정 315건", 1, 1],
+      ["FaSyncAlt", "설비 교체 계획", "사용 연수를 보고 교체 순서와 예산을 계획", "설비 목록 · 점검 기록", -1, -1],
+      ["FaShieldAlt", "멈추지 않는 운영", "한 곳이 고장 나도 멈추지 않도록 예비 경로 검토", "고장 · 보완 기록", 1, -1],
+      ["FaLeaf", "에너지 절감", "열이 많고 효율 낮은 장비 정비로 전기 · 냉방비 절감", "열화상 측정 · 열 26항목", -1, 1],
+      ["FaWifi", "사용 품질 개선", "휴대폰 · 영상 · 방송 품질을 다시 측정해 관리", "장비 측정 315건", 1, 1],
     ];
     for (let i = 0; i < 4; i++) {
       const [ic, h, d, src, dx, dy] = road[i];
@@ -781,12 +781,12 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
       const by = dy < 0 ? 1.7 : cy + g - 0.05;
       txt(s, [{ text: `0${i + 1}  `, options: { color: S.blue } }, { text: h, options: { color: S.navy } }], { x: bx, y: by, w: bw, h: 0.4, fontSize: 17, bold: true, align: al });
       txt(s, d, { x: bx, y: by + 0.45, w: bw, h: 0.55, fontSize: 13, color: S.ink, align: al });
-      txt(s, [{ text: "근거 데이터  ", options: { color: C.accent6, bold: false } }, { text: src, options: { color: S.blue, bold: true } }], { x: bx, y: by + 1.05, w: bw, h: 0.3, fontSize: 12, align: al });
+      txt(s, [{ text: "근거 자료  ", options: { color: C.accent6, bold: false } }, { text: src, options: { color: S.blue, bold: true } }], { x: bx, y: by + 1.05, w: bw, h: 0.3, fontSize: 12, align: al });
     }
   }
   // value strip
   box(s, { x: 0.6, y: 5.5, w: 12.13, h: 1.25, fill: { color: HEX.navy }, line: { color: HEX.navy } });
-  txt(s, "제공 가치", { x: 0.85, y: 5.5, w: 1.4, h: 1.25, fontSize: 15, bold: true, color: S.white, valign: "middle" });
+  txt(s, "고객 혜택", { x: 0.85, y: 5.5, w: 1.4, h: 1.25, fontSize: 15, bold: true, color: S.white, valign: "middle" });
   const vals = [["FaShieldAlt", "안전한 시설 운영"], ["FaChartBar", "운영 효율성 향상"], ["FaLayerGroup", "자산 가치 유지"], ["FaLeaf", "지속 가능한 관리"]];
   for (let i = 0; i < 4; i++) {
     const x = 2.45 + i * 2.55;
@@ -798,10 +798,10 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   // =====================================================================
   // WHY kt MOS북부
   pres.addSection({ title: "Ⅳ 제안사 · 도입" });
-  s = content("Ⅳ 제안사 · 도입", "WHY kt MOS북부",
-    "2003년부터 쌓은 국가 통신망 운영 경험으로 설비를 관리합니다",
-    "출처: [제안] kt MOS북부 제안서(26.10.06) 회사 주요 연혁(2003~2025) 발췌 · 발표 전 최신 연혁과 대조 확인");
-  const hist = [["2003", "회사 설립", "2003년 4월 설립"], ["2018", "kt MOS북부 출범", "통합법인 출범 · 평창 동계올림픽 5G 통신망 운영"], ["2019", "재난안전통신망", "국가 재난안전통신망 A·B사업 구축 · 유지보수"], ["2021", "전자파강도 측정", "전자파강도 측정 사업 · 5G_EYE 특허 등록"], ["2023", "노사문화 우수기업", "고용노동부 선정"], ["2025", "유지관리 대행", "건축물 정보통신설비 유지관리 대행서비스 시작"]];
+  s = content("Ⅳ 제안사 · 도입", "왜 kt MOS북부인가요",
+    "2003년부터 국가 통신망을 운영해 온 경험으로 고객님 건물을 관리합니다",
+    "출처: [자사] kt MOS북부 제안서(26.10.06) 회사 주요 연혁(2003~2025) 발췌 · 발표 전 최신 연혁과 대조 확인");
+  const hist = [["2003", "회사 설립", "2003년 4월 설립"], ["2018", "kt MOS북부 출범", "통합 회사 출범 · 평창 동계올림픽 5G 통신망 운영"], ["2019", "재난안전통신망", "국가 재난안전통신망 A·B사업 구축 · 유지보수"], ["2021", "전자파 측정", "전자파 세기 측정 사업 · 네트워크 관리 특허 등록"], ["2023", "노사문화 우수기업", "고용노동부 선정"], ["2025", "설비 관리 대행", "건물 통신설비 관리 대행 서비스 시작"]];
   s.addShape(pres.shapes.LINE, { x: 0.9, y: 2.35, w: 11.5, h: 0, line: { color: HEX.line, width: 2 }, objectName: "timeline" });
   hist.forEach(([y, h, d], i) => {
     const x = 0.6 + i * 2.03, last = i === 5;
@@ -811,7 +811,7 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
     txt(s, d, { x: x + 0.05, y: 3.02, w: 1.85, h: 0.75, fontSize: 11, align: "center", color: C.accent6 });
   });
   // hexagon · circle · hexagon (design: OUR TEAM)
-  const pill = [["FaShieldAlt", "안정적 운영", ["정기 예방 중심 유지보수", "정부 체크리스트 기반 점검", "ICT 인프라 안정성 확보"], "hex"], ["FaChartLine", "품질 · 안정성 강화", ["성능 측정 기반 품질 진단", "개선 보완 체계 운영", "서비스 품질 지속 향상"], "circle"], ["FaUsers", "전문성 기반 수행", ["병원 · 공공기관 수행 경험", "전문 PM · PL 중심 운영", "보고 · 피드백 체계 제공"], "hex"]];
+  const pill = [["FaShieldAlt", "안정적 운영", ["고장 나기 전에 미리 점검", "정부 점검표 기준으로 점검", "통신 설비 안정적 운영"], "hex"], ["FaChartLine", "품질 · 안정성 강화", ["장비로 측정해 품질 진단", "문제는 끝까지 보완", "서비스 품질 꾸준히 향상"], "circle"], ["FaUsers", "전문성 기반 수행", ["병원 · 공공기관 수행 경험", "전문 관리자가 직접 책임", "알기 쉬운 보고 · 의견 반영"], "hex"]];
   for (let i = 0; i < 3; i++) {
     const [ic, h, li, shp] = pill[i], colX = 0.6 + i * 4.1, mid = colX + 1.95;
     const sw = shp === "hex" ? 1.35 : 1.25, sh = shp === "hex" ? 1.17 : 1.25;
@@ -824,11 +824,11 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
 
   // =====================================================================
   // 도입 절차 + Next step
-  s = content("Ⅳ 제안사 · 도입", "NEXT STEPS",
-    "현장 조사로 범위를 확정하면, 계약 후 바로 첫 점검에 들어갑니다",
-    "출처: [제안] kt MOS북부 서비스 도입 절차 · 운영 기간 계약일로부터 1년(유지보수 점검 2회 · 성능점검 1회, 성능점검만 별도 계약 가능) · 일정 · 조건은 고객별 협의");
+  s = content("Ⅳ 제안사 · 도입", "다음 단계",
+    "건물을 둘러보고 범위를 정하면, 계약 후 바로 첫 점검을 시작합니다",
+    "출처: [자사] kt MOS북부 서비스 도입 절차 · 운영 기간 계약일로부터 1년(유지보수 점검 2회 · 성능점검 1회, 성능점검만 별도 계약 가능) · 일정 · 조건은 고객별 협의");
   // chevron band (design: coloured panel with chevron separators)
-  const intro = [["FaComments", "상담 · 요구 파악", "건물 현황과 요구사항 확인"], ["FaSearch", "현장 조사", "설비 현황 조사, 점검 범위 · 일정 확정"], ["FaFileAlt", "제안 · 견적", "점검 기준 · 범위 반영 맞춤 제안"], ["FaHandshake", "계약 체결", "범위 · 일정 · 조건 협의 후 계약"], ["FaTools", "서비스 수행", "정기 점검 · 결과 보고 · 개선"]];
+  const intro = [["FaComments", "상담", "건물 상황과 원하시는 점 확인"], ["FaSearch", "현장 방문", "설비를 둘러보고 점검 범위 · 일정 결정"], ["FaFileAlt", "제안 · 견적", "건물에 맞춘 제안서와 견적 제공"], ["FaHandshake", "계약", "범위 · 일정 · 조건 확정 후 계약"], ["FaTools", "점검 시작", "정기 점검 · 결과 보고 · 개선까지"]];
   box(s, { x: 0.6, y: 1.65, w: 12.13, h: 2.95, fill: { color: HEX.teal }, line: { color: HEX.teal } });
   const cwid = 12.13 / 5;
   for (let i = 0; i < 5; i++) {
@@ -843,8 +843,8 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   txt(s, "▲ 다음 단계", { x: 0.6 + cwid, y: 4.68, w: cwid, h: 0.3, fontSize: 12, bold: true, align: "center", color: S.red });
   // ask box
   box(s, { x: 0.6, y: 5.05, w: 12.13, h: 1.7, fill: { color: HEX.bg }, line: { color: HEX.bg } });
-  txt(s, "요청 사항", { x: 0.9, y: 5.2, w: 3, h: 0.35, fontSize: 15, bold: true, color: S.navy });
-  const asks = [["01", "현장 조사 일정 확정", "대상 건물 · 설비 목록 · 도면 공유"], ["02", "점검 범위 선택", "유지보수 + 성능점검 / 성능점검 단독"], ["03", "담당 거점 지정", "사업장 위치 기준 1순위 · 2순위 본부 확정"]];
+  txt(s, "함께 정할 것", { x: 0.9, y: 5.2, w: 3, h: 0.35, fontSize: 15, bold: true, color: S.navy });
+  const asks = [["01", "현장 방문 날짜", "건물 · 설비 목록 · 도면을 미리 공유해 주세요"], ["02", "점검 범위", "상태 점검 + 성능 측정 / 성능 측정만"], ["03", "담당 본부", "건물 위치에 맞는 담당 본부 확정"]];
   asks.forEach(([n, h, d], i) => {
     const x = 0.9 + i * 3.95;
     txt(s, n, { x, y: 5.65, w: 0.55, h: 0.5, fontSize: 22, bold: true, color: S.blue });
@@ -861,7 +861,7 @@ async function iconCircle(slide, name, x, y, d, fillHex, iconHex) {
   s.addText("THANK YOU", { placeholder: "kicker" });
   s.addText("점검부터 개선까지,\n전국 현장에서 끝까지 책임집니다", { placeholder: "title" });
   s.addText("kt MOS북부 · 사업혁신팀 고객지원파트 · 담당자 연락처 (발표 전 입력)", { placeholder: "body" });
-  const end = [["1,383", "연간 법정 점검항목 관리"], ["98.3%", "점검항목 적합률"], ["4", "본부 지정권역"]];
+  const end = [["34종", "통신설비 빠짐없이 점검"], ["98.3%", "점검 기준 통과율"], ["4개 본부", "전국 담당"]];
   end.forEach(([n, l], i) => {
     const x = 0.9 + i * 3.2;
     txt(s, n, { x, y: 5.2, w: 3, h: 0.75, fontSize: 36, bold: true, color: S.white });

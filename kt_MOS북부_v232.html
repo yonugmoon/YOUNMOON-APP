@@ -11934,6 +11934,17 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     ov.innerHTML = `
       <div class="sheet">
         <div class="sheet-title">${useCamera?"📸 사진 촬영":"📷 갤러리 선택"}</div>
+        ${useCamera && isMobileDevice() ? `
+        <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-radius:10px;padding:10px 14px;margin-bottom:12px;">
+          <div>
+            <div style="font-size:13.5px;font-weight:700;color:var(--ink);">휴대폰 갤러리에도 저장</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">켜면 촬영할 때마다 크롬 다운로드 알림이 뜹니다 (사진은 앱에 항상 저장됨)</div>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="pb-gallery-save" ${gallerySaveOn()?"checked":""}>
+            <span class="toggle-track"></span>
+          </label>
+        </div>` : ""}
         ${!useCamera ? `
         <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-radius:10px;padding:10px 14px;margin-bottom:12px;">
           <div>
@@ -12036,6 +12047,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     { const mk = ov.querySelector("#pb-mark"); if(mk) mk.checked = (statusVal==="부적합"); }
 
     ov.querySelector("#pb-cancel").onclick = ()=> ov.remove();
+    { const gs = ov.querySelector("#pb-gallery-save"); if(gs) gs.onchange = ()=>{ try{ localStorage.setItem("kt-gallery-save", gs.checked?"1":"0"); }catch(e){} }; }
     goBtn.onclick = ()=>{
       const location = locInput ? locInput.value.trim() : "";
       if((useCamera || useBoard) && !location) return;
@@ -12226,8 +12238,11 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   }
 
   // ── 갤러리 자동 저장 (모바일 전용) ──
+  // v232: 기본은 끔 — 사진은 앱 안에 저장되므로, 켠 경우에만 휴대폰에도 파일로 저장(크롬 다운로드 알림이 뜸)
+  function gallerySaveOn(){ try{ return localStorage.getItem("kt-gallery-save")==="1"; }catch(e){ return false; } }
   function autoSaveToGallery(dataUrl, catName){
     if(!isMobileDevice()) return; // PC/노트북에서는 저장 팝업 방지
+    if(!gallerySaveOn()) return;
     try{
       const now = new Date();
       const pad = n => String(n).padStart(2,'0');
@@ -15305,8 +15320,8 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v231";
-  const APP_VER_NUM = 231;
+  const APP_VERSION = "v232";
+  const APP_VER_NUM = 232;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;
   const APP_EPOCH = Date.UTC(2026,0,1);

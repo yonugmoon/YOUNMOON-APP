@@ -12369,10 +12369,14 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       img.src = url;
     });
   }
-  async function dcScanQr(file){
+  /* 반환: { info } = 이 앱의 위치카드 / { raw } = QR은 읽었지만 다른 QR / null = QR 없음
+     deep = 정밀 검사 (고해상도 + 부분 확대 + 대비 보정, 느림) */
+  async function dcScanQr(file, deep){
     let bmp;
     try{ bmp = await dcLoadBitmap(file); }catch(e){ return null; }
     const W = bmp.width, H = bmp.height;
+    let foreign = null;
+    const take = (text)=>{ const info = dcParse(text); if(info) return { info }; if(text && foreign===null) foreign = String(text); return null; };
     try{
       // 1) 기기 내장 인식기 (안드로이드 크롬 등) — 빠름
       if(_dcBarcodeDetector === undefined){
@@ -12380,25 +12384,54 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         try{ if("BarcodeDetector" in window){ const f = await BarcodeDetector.getSupportedFormats(); if(f.includes("qr_code")) _dcBarcodeDetector = new BarcodeDetector({ formats:["qr_code"] }); } }catch(e){}
       }
       if(_dcBarcodeDetector){
-        try{
-          const r = await _dcBarcodeDetector.detect(bmp);
-          for(const c of r){ const info = dcParse(c.rawValue); if(info) return info; }
-        }catch(e){}
+        try{ const r = await _dcBarcodeDetector.detect(bmp); for(const c of r){ const ok = take(c.rawValue); if(ok) return ok; } }catch(e){}
       }
-      // 2) 내장 jsQR — 해상도를 바꿔 가며 시도
-      if(typeof jsQR !== "function") return null;
-      for(const maxSide of [1000, 1600, 700]){
-        const s = Math.min(1, maxSide / Math.max(W, H));
-        const w = Math.max(1, Math.round(W*s)), h = Math.max(1, Math.round(H*s));
-        const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
-        const ctx = cv.getContext("2d", { willReadFrequently:true });
-        ctx.drawImage(bmp, 0, 0, w, h);
-        const r = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts:"attemptBoth" });
-        if(r){ const info = dcParse(r.data); if(info) return info; }
-        if(s === 1) break;
+      if(typeof jsQR !== "function") return foreign!==null ? { raw:foreign } : null;
+      // 2) 내장 jsQR — 영역 × 해상도 조합으로 시도
+      const cv = document.createElement("canvas");
+      const ctx = cv.getContext("2d", { willReadFrequently:true });
+      const tryRegion = (sx, sy, sw, sh, maxSide, boost)=>{
+        const s = Math.min(1, maxSide / Math.max(sw, sh));
+        const w = Math.max(1, Math.round(sw*s)), h = Math.max(1, Math.round(sh*s));
+        cv.width = w; cv.height = h;
+        ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, w, h);
+        const id = ctx.getImageData(0, 0, w, h);
+        if(boost){ // 흑백 + 대비 늘리기 (어둡거나 반사된 사진)
+          const d = id.data; let mn = 255, mx = 0;
+          for(let i=0;i<d.length;i+=4){ const g = (d[i]*3 + d[i+1]*6 + d[i+2])/10; d[i] = g; if(g<mn) mn=g; if(g>mx) mx=g; }
+          const k = 255 / Math.max(1, mx-mn);
+          for(let i=0;i<d.length;i+=4){ const g = (d[i]-mn)*k; d[i]=d[i+1]=d[i+2]=g; }
+        }
+        const r = jsQR(id.data, w, h, { inversionAttempts: deep ? "attemptBoth" : "dontInvert" });
+        return r ? take(r.data) : null;
+      };
+      const plan = [];
+      const full = (m,bst)=> plan.push([0,0,W,H,m,bst]);
+      const crop = (fx,fy,fw,fh,m,bst)=> plan.push([Math.round(W*fx),Math.round(H*fy),Math.round(W*fw),Math.round(H*fh),m,bst]);
+      full(1000); full(1600); crop(.2,.2,.6,.6,1000); full(700);
+      if(deep){
+        full(2400); full(3200); full(1400,true); full(2200,true);
+        crop(.15,.15,.7,.7,1600); crop(.25,.25,.5,.5,1400);
+        for(const fy of [0,.25,.5]) for(const fx of [0,.25,.5]) crop(fx,fy,.5,.5,1400);
+        for(const fy of [0,.25,.5]) for(const fx of [0,.25,.5]) crop(fx,fy,.5,.5,1400,true);
+      }
+      let lastFull = 0;
+      for(const [sx,sy,sw,sh,m,bst] of plan){
+        if(sw===W && sh===H && !bst){ const eff = Math.min(m, Math.max(W,H)); if(eff===lastFull) continue; lastFull = eff; }
+        const ok = tryRegion(sx,sy,sw,sh,m,bst); if(ok) return ok;
+        if(deep) await new Promise(r=>setTimeout(r,0)); // 화면 멈춤 방지
       }
     }finally{ try{ bmp.close && bmp.close(); }catch(e){} }
-    return null;
+    return foreign!==null ? { raw:foreign } : null;
+  }
+  function dcApplyScan(it, res){
+    it.foreign = null;
+    if(res && res.info){
+      it.isCard = true; it.start = true; it.exclude = true; it.bad = false; it.card = res.info; it.target = dcResolve(res.info); it.ocr = null;
+      return true;
+    }
+    if(res && res.raw) it.foreign = res.raw;
+    return false;
   }
 
   /* ── 손글씨 카드 글자 인식 → 가장 비슷한 위치 추천 ── */
@@ -12745,10 +12778,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       if(stop) break;
       msg.textContent = `위치카드 찾는 중… ${i+1} / ${items.length}`;
       bar.style.width = `${Math.round((i+1)/items.length*100)}%`;
-      const info = await dcScanQr(items[i].file);
-      if(info){
-        const it = items[i];
-        it.isCard = true; it.start = true; it.exclude = true; it.card = info; it.target = dcResolve(info);
+      if(dcApplyScan(items[i], await dcScanQr(items[i].file))){
         cardCnt++; found.textContent = `위치카드 ${cardCnt}장 발견`;
       }
     }
@@ -12820,9 +12850,18 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           <button class="primary-btn" id="dcr-go" style="width:auto;padding:12px 22px;" ${regCnt?"":"disabled"}>✅ ${regCnt}장 등록</button>
         </div>`;
       const body = ov.querySelector("#dcr-body");
+      const foreignItems = items.filter(i=>i.foreign && !i.isCard);
+      if(foreignItems.length){
+        body.insertAdjacentHTML("beforeend", `<div style="background:#FDEAEC;border:1px solid #F5B5BD;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#7A2230;margin-bottom:10px;line-height:1.55;">
+          ⚠ QR을 읽었지만 <b>이 앱의 위치카드가 아닙니다</b> (${foreignItems.length}장, ‘다른 QR’ 표시).<br>
+          읽은 내용: <span style="font-family:var(--mono);word-break:break-all;">${escapeHtml(foreignItems[0].foreign.slice(0,80))}</span><br>
+          📸 디카 → <b>현장 카드 만들기</b> 또는 <b>위치카드 인쇄</b>로 만든 카드를 찍어야 자동 배정됩니다.</div>`);
+      }
       if(!cardCnt){
         body.insertAdjacentHTML("beforeend", `<div style="background:#FBF1DD;border:1px solid #EBCB8B;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#7A5410;margin-bottom:10px;line-height:1.55;">
-          QR 위치카드를 찾지 못했습니다. 손글씨 카드라면 카드 사진을 눌러 <b>‘위치카드로 지정’</b>하세요. 또는 아래에서 위치를 직접 선택해도 됩니다.</div>`);
+          QR 위치카드를 찾지 못했습니다. 사진이 흐리거나 카드가 작게 찍혔으면 <b>정밀 재검사</b>를 해 보세요.
+          손글씨 카드라면 카드 사진을 눌러 <b>‘위치카드로 지정’</b>, 또는 아래에서 위치를 직접 선택해도 됩니다.
+          <button class="outline-btn" id="dcr-deep" style="display:block;width:100%;margin-top:8px;padding:10px;">🔍 정밀 재검사 (시간이 좀 걸립니다)</button></div>`);
       }
       groups.forEach((g, gi)=>{
         const ok = dcTargetOk(g.target);
@@ -12847,6 +12886,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           cell.style.cssText = `position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#000;cursor:pointer;${it.bad?"outline:3px solid #E5484D;outline-offset:-3px;":""}`;
           cell.innerHTML = `<img src="${it.url}" loading="lazy" style="width:100%;height:100%;object-fit:cover;${it.exclude?"opacity:.3;":""}">
             ${it.isCard?'<span style="position:absolute;left:3px;top:3px;background:#155EEF;color:#fff;font-size:10px;font-weight:800;border-radius:5px;padding:1px 5px;">🏷 카드</span>':""}
+            ${it.foreign && !it.isCard?'<span style="position:absolute;left:3px;bottom:3px;background:#E5484D;color:#fff;font-size:10px;font-weight:800;border-radius:5px;padding:1px 5px;">다른 QR</span>':""}
             ${it.exclude && !it.isCard?'<span style="position:absolute;left:3px;top:3px;background:#64708A;color:#fff;font-size:10px;font-weight:800;border-radius:5px;padding:1px 5px;">제외</span>':""}
             ${it.bad?'<span style="position:absolute;right:3px;top:3px;background:#E5484D;color:#fff;font-size:10px;font-weight:800;border-radius:5px;padding:1px 5px;">부적합</span>':""}
             <span style="position:absolute;right:3px;bottom:2px;color:#fff;font-size:9.5px;text-shadow:0 0 3px #000;">${idx+1}</span>`;
@@ -12869,6 +12909,18 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       });
 
       ov.querySelector("#dcr-x").onclick = ()=>{ if(confirm("배정 작업을 취소할까요? (등록되지 않습니다)")) cleanup(); };
+      const deepBtn = ov.querySelector("#dcr-deep");
+      if(deepBtn) deepBtn.onclick = async ()=>{
+        deepBtn.disabled = true;
+        const todo = items.filter(i=>!i.isCard);
+        let n = 0, hit = 0;
+        for(const it of todo){
+          n++; deepBtn.textContent = `🔍 정밀 검사 중… ${n} / ${todo.length}${hit?` · 카드 ${hit}장 발견`:""}`;
+          if(dcApplyScan(it, await dcScanQr(it.file, true))) hit++;
+        }
+        showToast(hit ? `위치카드 ${hit}장을 찾았습니다.` : "정밀 검사로도 위치카드를 찾지 못했습니다.");
+        render();
+      };
       ov.querySelector("#dcr-board").onchange = e=>{ state.board = e.target.checked; window._lastBoardChoice = state.board; render(); };
       ov.querySelectorAll("#dcr-status button").forEach(b=> b.onclick = ()=>{ state.status = state.status===b.dataset.val ? "" : b.dataset.val; render(); });
       ov.querySelector("#dcr-go").onclick = async ()=>{
@@ -12895,6 +12947,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         <div style="display:flex;flex-direction:column;gap:7px;margin-top:6px;">
           ${!it.isCard ? `<button class="outline-btn" data-a="ex" style="padding:12px;">${it.exclude?"✅ 등록에 포함":"🚫 등록에서 제외"}</button>` : ""}
           ${!it.isCard ? `<button class="outline-btn" data-a="bad" style="padding:12px;color:#C2142E;border-color:#E5484D;">${it.bad?"⚠️ 부적합 해제":"⚠️ 부적합 사진으로 표시"}</button>` : ""}
+          ${!it.isCard ? `<button class="outline-btn" data-a="rescan" style="padding:12px;">🔍 이 사진 QR 다시 읽기 (정밀)</button>` : ""}
           ${!it.isCard ? `<button class="outline-btn" data-a="card" style="padding:12px;">🏷 위치카드로 지정 (이 사진은 등록 안 함 · 글자 인식)</button>` : ""}
           ${!it.isCard && !it.start ? `<button class="outline-btn" data-a="split" style="padding:12px;">✂️ 이 사진부터 다른 위치로 나누기</button>` : ""}
           ${it.isCard ? `<button class="outline-btn" data-a="uncard" style="padding:12px;">↩️ 위치카드 해제 (일반 사진으로)</button>` : ""}
@@ -12911,7 +12964,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       if(a === "bad"){ it.bad = !it.bad; if(it.bad) it.exclude = false; }
       if(a === "split"){ it.start = true; it.target = null; }
       if(a === "unsplit"){ it.start = false; it.target = null; }
-      if(a === "uncard"){ it.isCard = false; it.start = false; it.exclude = false; it.card = null; it.target = null; it.ocr = null; }
+      if(a === "uncard"){ it.foreign = null; it.isCard = false; it.start = false; it.exclude = false; it.card = null; it.target = null; it.ocr = null; }
+      if(a === "rescan"){
+        b.disabled = true; b.textContent = "🔍 정밀 검사 중…";
+        const res = await dcScanQr(it.file, true);
+        if(dcApplyScan(it, res)) showToast(`위치카드 인식: ${dcTargetText(it.target)}`);
+        else showToast(res && res.raw ? "QR은 읽었지만 이 앱의 위치카드가 아닙니다." : "QR을 찾지 못했습니다 — 위치카드로 직접 지정하세요.");
+      }
       if(a === "card"){
         it.isCard = true; it.start = true; it.exclude = true; it.bad = false; it.target = null;
         b.disabled = true; b.textContent = "🔎 글자 인식 중… (최대 수십 초)";

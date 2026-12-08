@@ -80,6 +80,17 @@ table.iss tr:hover td{background:#0f1a2e}
 .sev.error{background:#3a1717;color:var(--bad)} .sev.warn{background:#3a2f12;color:var(--warn)} .sev.info{background:#1b2547;color:var(--info)}
 .fx{color:var(--good);font-weight:700;white-space:nowrap}
 .nofx{color:var(--ink-faint);white-space:nowrap}
+.can{color:var(--brand);white-space:nowrap}
+.sug{color:var(--warn);white-space:nowrap;font-weight:600}
+.fixpanel{margin-top:14px;border:1px solid #24406a;background:#0d1a2e;border-radius:12px}
+.fixpanel>summary{color:var(--brand)}
+.fixpanel h4{font-size:13px;margin:6px 0 6px;color:var(--ink-dim)}
+.sgl{display:flex;flex-direction:column;gap:6px}
+.sgl label{display:grid;grid-template-columns:20px 1fr minmax(160px,240px);gap:8px;align-items:center;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2);cursor:pointer}
+.sgl label:has(input[type=checkbox]:checked){border-color:var(--warn)}
+.sgl input[type=text]{width:100%;padding:5px 7px;font-size:12.5px}
+.sgl .lc{display:block;font-size:11.5px;color:var(--ink-faint)}
+.buildrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .loc{color:var(--ink-dim);max-width:300px}
 .pg{font-family:var(--mono);color:var(--ink-faint);text-align:right}
 .note{font-size:12.5px;color:var(--ink-dim);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
@@ -113,7 +124,7 @@ table.iss tr:hover td{background:#0f1a2e}
     <div class="card-b">
       <div class="mode">
         <label><input type="radio" name="mode" value="fix" checked> <span><b>검수 + 자동 수정</b><br><span class="faint" style="font-size:12px">수정본 .docx 와 검수결과를 함께 만듭니다</span></span></label>
-        <label><input type="radio" name="mode" value="check"> <span><b>검수만</b><br><span class="faint" style="font-size:12px">원본은 그대로, 문제 목록만 봅니다</span></span></label>
+        <label><input type="radio" name="mode" value="check"> <span><b>검수 후 골라서 수정</b><br><span class="faint" style="font-size:12px">먼저 문제 목록을 보고, 고칠 항목·수정안을 골라 수정본을 만듭니다</span></span></label>
       </div>
     </div>
     <details open>
@@ -163,7 +174,8 @@ table.iss tr:hover td{background:#0f1a2e}
       <div class="note">
         <b>자동으로 고치는 것</b> — 여백·바닥글 위치, 페이지번호, 음영(#E5E5E5), 표 가운데 정렬, 표 눈금 맞춤, 점검표 폭·선 굵기·점선,
         비고/현황사진 칸, 현황표 폰트(10)·굵기, 상세도 그림 크기, 타이틀 실선 색상, 머릿글 로고 누락, '유지보수·관리' 표기, 사전 오타, 글꼴, 목차 쪽번호(자동갱신 필드).<br>
-        <b>알려만 주는 것</b> — 연락처 누락, 점검표 사진 중복(같은 사진 파일 재사용), 고객사명 표기 차이, 목차·본문 제목 불일치, 비율 차이가 큰 그림.<br>
+        <b>수정안을 골라 고치는 것</b> — 고객사명 오타, 다른 현장명(복사 오류), 목차·본문 제목 불일치, 같은 단어 반복. 결과 카드의 <b>🛠 검수 결과로 수정본 만들기</b>에서 체크하면 함께 고칩니다.<br>
+        <b>알려만 주는 것</b> — 연락처 누락, 머릿글 고객사 로고 없음, 점검표 사진 중복(같은 사진 파일 재사용), 비율 차이가 큰 그림.<br>
         <b>목차 쪽번호</b> — 수정본을 Word에서 열면 "필드를 업데이트하시겠습니까?"가 나옵니다. <b>[예]</b>를 누르면 실제 쪽번호로 바뀝니다. 그 뒤 저장하세요.
       </div>
     </div>
@@ -261,7 +273,7 @@ table.iss tr:hover td{background:#0f1a2e}
 
   // ── 실행 ──
   $('#runBtn').onclick = async () => {
-    const fix = document.querySelector('input[name=mode]:checked').value === 'fix';
+    const fix = document.querySelector('input[name=mode]:checked').value === 'fix';  // false: 검수 후 골라서 수정
     const config = cfgForRun();
     saveCfg();
     $('#runBtn').disabled = true;
@@ -275,9 +287,10 @@ table.iss tr:hover td{background:#0f1a2e}
       const t0 = performance.now();
       try {
         const buf = await f.arrayBuffer();
-        const res = await KTQA.processDocx(buf, { fix, config, imageHasher, onProgress: (m, p) => { st.textContent = m; if (p != null) bar.style.width = p + '%'; } });
+        // 검수만 할 때도 내부적으로는 수정까지 시험해 '자동 수정 가능' 여부를 알아 둠 (파일은 만들지 않음)
+        const res = await KTQA.processDocx(buf, { fix: true, noOutput: !fix, config, imageHasher, onProgress: (m, p) => { st.textContent = m; if (p != null) bar.style.width = p + '%'; } });
         res.elapsed = ((performance.now() - t0) / 1000).toFixed(1);
-        renderResult(card, f, res, fix);
+        renderResult(card, f, res, { config, built: fix, noFix: new Set(), actions: new Map(), sugg: new Map(), fixRules: new Map() });
       } catch (e) {
         console.error(e);
         card.querySelector('.card-b').insertAdjacentHTML('beforeend', `<div class="errbox">처리 실패: ${esc(e.message)}</div>`);
@@ -288,53 +301,110 @@ table.iss tr:hover td{background:#0f1a2e}
   };
 
   const SEV = { error: '오류', warn: '경고', info: '참고' };
-  function renderResult(card, file, res, fix) {
+  /** 처리 상태 글자: built=수정본을 만든 결과인지 */
+  const statusOf = (i, built) => built
+    ? (i.fixed ? ['fx', '✔ 수정됨'] : i.suggest ? ['sug', '수정안 있음'] : ['nofx', '확인 필요'])
+    : (i.fixed ? ['can', '자동 수정 가능'] : i.suggest ? ['sug', '수정안 있음'] : ['nofx', '직접 확인']);
+
+  /**
+   * 결과 카드. st = { config, built, noFix:Set(규칙), actions:Map(id→{find,replace,scope}), sugg:Map(id→수정안), fixRules:Map(규칙→개수) }
+   * '검수 후 골라서 수정': 자동 수정할 항목과 수정안을 고른 뒤 [수정본 만들기] → 같은 파일을 다시 처리
+   */
+  function renderResult(card, file, res, st) {
     const { issues, summary, meta, output } = res;
+    const built = st.built;
     const base = file.name.replace(/\.docx$/i, '');
     const outName = base + '_검수수정.docx';
+    // 수정안·자동수정 항목은 이전 실행 것까지 기억(이미 고쳐져 목록에서 사라진 것도 다시 만들 때 유지)
+    for (const i of issues) {
+      if (i.suggest && !st.sugg.has(i.suggest.id)) st.sugg.set(i.suggest.id, Object.assign({ loc: i.loc, sev: i.sev }, i.suggest));
+      if (i.fixed && KTQA.RULES[i.rule]) st.fixRules.set(i.rule, Math.max(st.fixRules.get(i.rule) || 0, issues.filter((x) => x.rule === i.rule && x.fixed).length));
+    }
+    for (const id of st.noFix) if (!st.fixRules.has(id)) st.fixRules.set(id, 0);
     const byRule = {};
     for (const i of issues) byRule[i.ruleName] = (byRule[i.ruleName] || 0) + 1;
-    const state = { sev: new Set(['error', 'warn', 'info']), rule: null, q: '' };
+    const view = { sev: new Set(['error', 'warn', 'info']), rule: null, q: '' };
+    const nSug = st.sugg.size;
     card.innerHTML = `<div class="card-b">
       <div class="res-h"><span class="nm">📄 ${esc(file.name)}</span>
         ${output ? `<button class="btn blue sm" data-dl>⬇ 수정본 (.docx)</button>` : ''}
         <button class="btn sm" data-csv>⬇ 검수결과 (Excel)</button>
         <button class="btn sm" data-html>⬇ 검수보고서 (인쇄용)</button></div>
-      <div class="meta">고객사: <b>${esc(meta.client || '확인 불가')}</b> · 표 ${meta.tables}개 (점검표 ${meta.checklists}, 현황표 ${meta.statusTables}) · 점검표 사진 ${meta.photos ?? '-'}장 · 처리 ${res.elapsed}초
+      <div class="meta">고객사: <b>${esc(meta.client || '확인 불가')}</b> · ${meta.reportType === 'perf' ? '성능점검 결과서' : '유지보수·관리 점검결과서'} · 표 ${meta.tables}개 (점검표 ${meta.checklists}, 현황표 ${meta.statusTables}) · 점검표 사진 ${meta.photos ?? '-'}장 · 처리 ${res.elapsed}초
         ${meta.pagesReliable ? '' : ' · <span style="color:var(--warn)">Word 쪽 배치정보 없음 → 쪽번호 대조 생략</span>'}</div>
       <div class="stats">
         <div class="stat err"><span class="faint">오류</span><b>${summary.error || 0}</b></div>
         <div class="stat warn"><span class="faint">경고</span><b>${summary.warn || 0}</b></div>
         <div class="stat info"><span class="faint">참고</span><b>${summary.info || 0}</b></div>
-        ${fix ? `<div class="stat fix"><span class="faint">자동 수정</span><b>${summary.fixed}</b></div>` : ''}
+        <div class="stat fix"><span class="faint">${built ? '자동 수정' : '자동 수정 가능'}</span><b>${summary.fixed}</b></div>
+        ${nSug ? `<div class="stat warn"><span class="faint">수정안</span><b>${nSug}</b></div>` : ''}
       </div>
+      <details class="fixpanel" ${built ? '' : 'open'}><summary>🛠 ${built ? '수정 내용 바꿔서 다시 만들기' : '검수 결과로 수정본 만들기'}</summary><div class="card-b">
+        <h4>자동 수정 항목 — 고치지 않을 항목은 체크를 끄세요</h4>
+        <div class="rules" data-fixrules>${[...st.fixRules].map(([id, n]) => `<label><input type="checkbox" data-fr="${id}" ${st.noFix.has(id) ? '' : 'checked'}><span>${esc(KTQA.RULES[id])}${n ? ` <span class="faint">(${n})</span>` : ''}</span></label>`).join('') || '<span class="muted">자동으로 고칠 항목이 없습니다</span>'}</div>
+        <h4 style="margin-top:12px">수정안 — 사람이 확인해야 하는 항목입니다. 맞으면 체크하세요 (바꿀 글자는 고칠 수 있습니다)</h4>
+        <div class="sgl">${[...st.sugg.values()].map((g) => { const a = st.actions.get(g.id); return `<label><input type="checkbox" data-sg="${esc(g.id)}" ${a ? 'checked' : ''}>
+          <span>${esc(g.label)}<span class="lc">${esc(g.loc || '')}</span></span>
+          <input type="text" data-sgv="${esc(g.id)}" value="${esc(a ? a.replace : g.replace)}" title="바꿀 글자"></label>`; }).join('') || '<span class="muted">수정안이 없습니다</span>'}</div>
+        <div class="buildrow"><button class="btn pri" data-build>🛠 선택한 내용으로 수정본 만들기</button>
+          ${output ? `<button class="btn blue" data-dl2>⬇ 수정본 내려받기</button>` : ''}<span class="muted" data-bst></span></div>
+        <div class="prog" data-bprog style="display:none"><i></i></div>
+      </div></details>
       <div class="chips" data-sevchips>${['error', 'warn', 'info'].map((s) => `<span class="chip on" data-sev="${s}">${SEV[s]}</span>`).join('')}
         <input type="search" placeholder="검색 (위치·내용)" style="margin-left:auto;min-width:220px" data-q></div>
       <div class="chips" data-rulechips><span class="chip on" data-rule="">전체<span class="c">${issues.length}</span></span>${Object.entries(byRule).map(([r, n]) => `<span class="chip" data-rule="${esc(r)}">${esc(r)}<span class="c">${n}</span></span>`).join('')}</div>
-      <div class="tw"><table class="iss"><thead><tr><th>구분</th><th>항목</th><th>위치</th><th>쪽</th><th>내용</th>${fix ? '<th>수정</th>' : ''}</tr></thead><tbody></tbody></table></div>
+      <div class="tw"><table class="iss"><thead><tr><th>구분</th><th>항목</th><th>위치</th><th>쪽</th><th>내용</th><th>처리</th></tr></thead><tbody></tbody></table></div>
     </div>`;
     const tbody = card.querySelector('tbody');
     const order = { error: 0, warn: 1, info: 2 };
     const sorted = issues.slice().sort((a, b) => order[a.sev] - order[b.sev]);
     function draw() {
-      const q = state.q.toLowerCase();
-      const rows = sorted.filter((i) => state.sev.has(i.sev) && (!state.rule || i.ruleName === state.rule) && (!q || (i.loc + ' ' + i.msg).toLowerCase().includes(q)));
-      tbody.innerHTML = rows.slice(0, 2000).map((i) => `<tr><td><span class="sev ${i.sev}">${SEV[i.sev]}</span></td><td>${esc(i.ruleName)}</td>
-        <td class="loc">${esc(i.loc)}</td><td class="pg">${i.page ?? ''}</td><td>${esc(i.msg)}</td>${fix ? `<td>${i.fixed ? '<span class="fx">✔ 수정</span>' : '<span class="nofx">확인 필요</span>'}</td>` : ''}</tr>`).join('')
+      const q = view.q.toLowerCase();
+      const rows = sorted.filter((i) => view.sev.has(i.sev) && (!view.rule || i.ruleName === view.rule) && (!q || (i.loc + ' ' + i.msg).toLowerCase().includes(q)));
+      tbody.innerHTML = rows.slice(0, 2000).map((i) => { const [c, t] = statusOf(i, built); return `<tr><td><span class="sev ${i.sev}">${SEV[i.sev]}</span></td><td>${esc(i.ruleName)}</td>
+        <td class="loc">${esc(i.loc)}</td><td class="pg">${i.page ?? ''}</td><td>${esc(i.msg)}</td><td><span class="${c}">${t}</span></td></tr>`; }).join('')
         || `<tr><td colspan="6" class="muted" style="padding:16px">해당 항목이 없습니다 ✅</td></tr>`;
     }
-    card.querySelectorAll('[data-sev]').forEach((c) => (c.onclick = () => { c.classList.toggle('on'); state.sev.has(c.dataset.sev) ? state.sev.delete(c.dataset.sev) : state.sev.add(c.dataset.sev); draw(); }));
-    card.querySelectorAll('[data-rulechips] .chip').forEach((c) => (c.onclick = () => { card.querySelectorAll('[data-rulechips] .chip').forEach((x) => x.classList.remove('on')); c.classList.add('on'); state.rule = c.dataset.rule || null; draw(); }));
-    card.querySelector('[data-q]').oninput = (e) => { state.q = e.target.value; draw(); };
+    card.querySelectorAll('[data-sev]').forEach((c) => (c.onclick = () => { c.classList.toggle('on'); view.sev.has(c.dataset.sev) ? view.sev.delete(c.dataset.sev) : view.sev.add(c.dataset.sev); draw(); }));
+    card.querySelectorAll('[data-rulechips] .chip').forEach((c) => (c.onclick = () => { card.querySelectorAll('[data-rulechips] .chip').forEach((x) => x.classList.remove('on')); c.classList.add('on'); view.rule = c.dataset.rule || null; draw(); }));
+    card.querySelector('[data-q]').oninput = (e) => { view.q = e.target.value; draw(); };
     draw();
-    if (output) card.querySelector('[data-dl]').onclick = () => download(output, outName);
+    if (output) {
+      card.querySelector('[data-dl]').onclick = () => download(output, outName);
+      card.querySelector('[data-dl2]').onclick = () => download(output, outName);
+    }
+    // 수정본 만들기
+    card.querySelector('[data-build]').onclick = async (ev) => {
+      const btn = ev.currentTarget, bst = card.querySelector('[data-bst]'), prog = card.querySelector('[data-bprog]'), bar = prog.querySelector('i');
+      st.noFix = new Set([...card.querySelectorAll('[data-fr]')].filter((x) => !x.checked).map((x) => x.dataset.fr));
+      st.actions = new Map();
+      card.querySelectorAll('[data-sg]').forEach((x) => {
+        if (!x.checked) return;
+        const g = st.sugg.get(x.dataset.sg);
+        const v = [...card.querySelectorAll('[data-sgv]')].find((y) => y.dataset.sgv === x.dataset.sg).value;
+        if (g) st.actions.set(g.id, { find: g.find, replace: v, scope: g.scope });
+      });
+      btn.disabled = true; prog.style.display = '';
+      const t0 = performance.now();
+      try {
+        const config = Object.assign({}, st.config, { noFix: [...st.noFix] });
+        const res2 = await KTQA.processDocx(await file.arrayBuffer(), { fix: true, config, actions: [...st.actions.values()], imageHasher,
+          onProgress: (m, p) => { bst.textContent = m; if (p != null) bar.style.width = p + '%'; } });
+        res2.elapsed = ((performance.now() - t0) / 1000).toFixed(1);
+        st.built = true;
+        renderResult(card, file, res2, st);
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } catch (e) {
+        console.error(e); btn.disabled = false; bst.textContent = '처리 실패: ' + e.message;
+      }
+    };
     card.querySelector('[data-csv]').onclick = () => {
-      const head = ['구분', '항목', '위치', '쪽', '내용', '수정여부'];
-      const lines = [head].concat(sorted.map((i) => [SEV[i.sev], i.ruleName, i.loc, i.page ?? '', i.msg, fix ? (i.fixed ? '자동수정' : '확인필요') : '-']));
+      const head = ['구분', '항목', '위치', '쪽', '내용', '처리'];
+      const lines = [head].concat(sorted.map((i) => [SEV[i.sev], i.ruleName, i.loc, i.page ?? '', i.msg, statusOf(i, built)[1]]));
       const csv = '﻿' + lines.map((l) => l.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
       download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), base + '_검수결과.csv');
     };
-    card.querySelector('[data-html]').onclick = () => download(new Blob([reportHtml(file.name, res, fix, sorted)], { type: 'text/html;charset=utf-8' }), base + '_검수보고서.html');
+    card.querySelector('[data-html]').onclick = () => download(new Blob([reportHtml(file.name, res, built, sorted)], { type: 'text/html;charset=utf-8' }), base + '_검수보고서.html');
   }
   function reportHtml(name, res, fix, sorted) {
     const { summary, meta } = res;
@@ -345,9 +415,9 @@ table.iss tr:hover td{background:#0f1a2e}
       .s{display:flex;gap:16px;margin:8px 0}.e{color:#c0392b;font-weight:700}.w{color:#b7791f;font-weight:700}.i{color:#2b6cb0}
       @page{size:A4;margin:15mm}</style></head><body>
       <h1>점검결과서 검수보고서</h1><div>${esc(name)}</div><div style="color:#555">고객사: ${esc(meta.client)} · 검수일시 ${now}</div>
-      <div class="s"><span class="e">오류 ${summary.error || 0}</span><span class="w">경고 ${summary.warn || 0}</span><span class="i">참고 ${summary.info || 0}</span>${fix ? `<span>자동수정 ${summary.fixed}</span>` : ''}</div>
-      <table><thead><tr><th style="width:42px">구분</th><th style="width:120px">항목</th><th style="width:170px">위치</th><th style="width:28px">쪽</th><th>내용</th>${fix ? '<th style="width:56px">수정</th>' : ''}</tr></thead><tbody>
-      ${sorted.map((i) => `<tr><td class="${i.sev[0]}">${SEV[i.sev]}</td><td>${esc(i.ruleName)}</td><td>${esc(i.loc)}</td><td>${i.page ?? ''}</td><td>${esc(i.msg)}</td>${fix ? `<td>${i.fixed ? '자동수정' : '확인필요'}</td>` : ''}</tr>`).join('')}
+      <div class="s"><span class="e">오류 ${summary.error || 0}</span><span class="w">경고 ${summary.warn || 0}</span><span class="i">참고 ${summary.info || 0}</span><span>${fix ? '자동수정' : '자동수정 가능'} ${summary.fixed}</span></div>
+      <table><thead><tr><th style="width:42px">구분</th><th style="width:120px">항목</th><th style="width:170px">위치</th><th style="width:28px">쪽</th><th>내용</th><th style="width:64px">처리</th></tr></thead><tbody>
+      ${sorted.map((i) => `<tr><td class="${i.sev[0]}">${SEV[i.sev]}</td><td>${esc(i.ruleName)}</td><td>${esc(i.loc)}</td><td>${i.page ?? ''}</td><td>${esc(i.msg)}</td><td>${statusOf(i, fix)[1]}</td></tr>`).join('')}
       </tbody></table></body></html>`;
   }
   async function download(blob, name) {

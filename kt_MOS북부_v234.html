@@ -11830,10 +11830,11 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         refreshCatPhotoCount();
         rerenderTabBar(cat);
       };
-      const toggleBad = ()=>{
+      const toggleBad = async ()=>{
         if(!loc.badPhotos) loc.badPhotos = [];
         const i = loc.badPhotos.indexOf(key);
         if(i>=0) loc.badPhotos.splice(i,1); else loc.badPhotos.push(key);
+        await applyBoardStatus(loc, key, i<0);   // v234: 동산보드 판정도 함께
         scheduleSave();
         renderCatPhotoStrip(cat, loc, pstrip);
         refreshCatPhotoCount();
@@ -12089,14 +12090,15 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
             // 부적합: 불량 위치 동그라미 표시 (원본에 그려 두어 동산보드 재합성 때도 유지)
             const marked = markOn ? await markDefectFromFile(file, files.length>1?`${fi}/${files.length}`:"") : null;
             const mk = marked ? lastMark : null;
+      const bd = (board && marked) ? Object.assign({}, board, {status:"부적합"}) : board;   // v234
             try{
-              if(board){
+              if(bd){
                 try{ origData = marked || await compressImage(file, 900, 0.82); }catch(e){ origData = null; }
               } else if(marked){ origData = null; }
-              if(board && origData){
-                dataUrl = await composeBoardFromDataUrl(origData, board, 900);
-              } else if(board){
-                dataUrl = await composePhotoWithBoard(file, board, 900);
+              if(bd && origData){
+                dataUrl = await composeBoardFromDataUrl(origData, bd, 900);
+              } else if(bd){
+                dataUrl = await composePhotoWithBoard(file, bd, 900);
               } else {
                 boardApplied = false;
                 dataUrl = marked || await compressImage(file, 900, 0.6);
@@ -12114,14 +12116,14 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
             if(!saved){ failCount++; continue; }
             if(!loc.photos) loc.photos=[];
             loc.photos.push(key);
-            if(marked || (board && board.status==="부적합")){ if(!loc.badPhotos) loc.badPhotos=[]; if(!loc.badPhotos.includes(key)) loc.badPhotos.push(key); }
+            if(marked || (bd && bd.status==="부적합")){ if(!loc.badPhotos) loc.badPhotos=[]; if(!loc.badPhotos.includes(key)) loc.badPhotos.push(key); }
             // ── 원본 + 동산보드 메타 저장 (재합성용) ──
-            if(board && boardApplied && origData){
+            if(bd && boardApplied && origData){
               const origKey = "photoOrig:"+current.id+":cat:"+cat.id+":loc:"+loc.id+":"+uid();
               const origSaved = await sSet(origKey, origData);
               if(origSaved){
                 if(!loc.photoMeta) loc.photoMeta = {};
-                loc.photoMeta[key] = { origKey, board: {...board} };
+                loc.photoMeta[key] = { origKey, board: {...bd} };
               }
             }
             await saveMarkMeta(loc, key, mk);
@@ -12168,17 +12170,18 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       // 부적합: 촬영 직후 불량 위치 동그라미 표시
       const marked = mark ? await markDefectFromFile(file, files.length>1?`${fi}/${files.length}`:"") : null;
       const mk = marked ? lastMark : null;
+      const bd = (board && marked) ? Object.assign({}, board, {status:"부적합"}) : board;   // v234
       try{
         // 재합성을 위해 원본(정보표 없는 버전)을 먼저 확보
-        if(board){
+        if(bd){
           try{ origData = marked || await compressImage(file, 900, 0.82); }catch(e){ origData = null; }
         }
-        if(board && origData){
-          dataUrl = await composeBoardFromDataUrl(origData, board, 900);
-        } else if(!board && marked){
+        if(bd && origData){
+          dataUrl = await composeBoardFromDataUrl(origData, bd, 900);
+        } else if(!bd && marked){
           boardApplied = false; dataUrl = marked;
         } else {
-          dataUrl = await composePhotoWithBoard(file, board, 900);
+          dataUrl = await composePhotoWithBoard(file, bd, 900);
         }
       }catch(e){
         boardApplied = false;
@@ -12203,15 +12206,15 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
 
       if(!loc.photos) loc.photos = [];
       loc.photos.push(key);
-      if(marked || (board && board.status==="부적합")){ if(!loc.badPhotos) loc.badPhotos = []; if(!loc.badPhotos.includes(key)) loc.badPhotos.push(key); }
+      if(marked || (bd && bd.status==="부적합")){ if(!loc.badPhotos) loc.badPhotos = []; if(!loc.badPhotos.includes(key)) loc.badPhotos.push(key); }
 
       // ── 원본 + 동산보드 메타 저장 (위치 수정 시 재합성용) ──
-      if(board && boardApplied && origData){
+      if(bd && boardApplied && origData){
         const origKey = "photoOrig:"+current.id+":cat:"+cat.id+":loc:"+loc.id+":"+uid();
         const origSaved = await sSet(origKey, origData);
         if(origSaved){
           if(!loc.photoMeta) loc.photoMeta = {};
-          loc.photoMeta[key] = { origKey, board: {...board} };
+          loc.photoMeta[key] = { origKey, board: {...bd} };
         }
       }
       await saveMarkMeta(loc, key, mk);
@@ -12770,6 +12773,29 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     });
   }
 
+  /* v234: 사진의 동산보드 '적합/부적합' 줄을 부적합 여부에 맞춰 다시 그린다 */
+  async function applyBoardStatus(loc, key, bad){
+    const meta = loc.photoMeta && loc.photoMeta[key];
+    try{
+      if(meta && meta.board){
+        let st;
+        if(bad){ if(meta.board.status!=="부적합" && meta.prevStatus===undefined) meta.prevStatus = meta.board.status||""; st = "부적합"; }
+        else { st = (meta.prevStatus && meta.prevStatus!=="부적합") ? meta.prevStatus : "적합"; delete meta.prevStatus; }
+        if(meta.board.status===st) return false;
+        meta.board.status = st;
+        let orig = null; if(meta.origKey){ try{ orig = await sGet(meta.origKey); }catch(_){ orig = null; } }
+        if(orig){ const c = await composeBoardFromDataUrl(orig, meta.board, 900); if(c && await sSet(key, c)) return true; }
+        const cur = await sGet(key); if(!cur) return false;
+        const p = await repaintBoardRows(cur, meta.board, [4], true);
+        return !!(p && await sSet(key, p));
+      }
+      if(!bad) return false;                       // 보드 정보가 없는 사진은 '부적합'으로만 고친다
+      const cur = await sGet(key); if(!cur) return false;
+      const p = await repaintBoardRows(cur, {status:"부적합"}, [4], false);
+      return !!(p && await sSet(key, p));
+    }catch(e){ return false; }
+  }
+
   function openPhotoView(dataUrl, loc, key, onChange){
     const ov = document.createElement("div");
     ov.className = "overlay center photo-view-overlay";
@@ -12812,7 +12838,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           }
         }catch(err){ showToast("표시를 저장하지 못했습니다."); return; }
         meta.marks = r.shapes;
-        if(r.shapes.length){ if(!loc.badPhotos) loc.badPhotos = []; if(!loc.badPhotos.includes(key)) loc.badPhotos.push(key); }
+        if(r.shapes.length){ if(!loc.badPhotos) loc.badPhotos = []; if(!loc.badPhotos.includes(key)) loc.badPhotos.push(key);
+          await applyBoardStatus(loc, key, true); }
         scheduleSave();
         ov.remove();
         showToast(r.shapes.length ? `불량 위치 ${r.shapes.length}개를 표시했습니다.` : "동그라미를 모두 지웠습니다.");
@@ -12821,11 +12848,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     }
     const tb = ov.querySelector("#pv-bad-toggle");
     if(tb){
-      tb.onclick = (e)=>{
+      tb.onclick = async (e)=>{
         e.stopPropagation();
         if(!loc.badPhotos) loc.badPhotos = [];
         const i = loc.badPhotos.indexOf(key);
         if(i>=0) loc.badPhotos.splice(i,1); else loc.badPhotos.push(key);
+        tb.disabled = true;
+        await applyBoardStatus(loc, key, i<0);
         scheduleSave();
         ov.remove();
         if(typeof onChange==="function") onChange();
@@ -15320,8 +15349,8 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v233";
-  const APP_VER_NUM = 233;
+  const APP_VERSION = "v234";
+  const APP_VER_NUM = 234;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;
   const APP_EPOCH = Date.UTC(2026,0,1);

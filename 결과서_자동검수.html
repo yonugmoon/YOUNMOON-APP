@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
+<title>점검결과서 자동 검수·수정 · kt MOS북부</title>
+<style>
+:root{
+  --bg:#0b1220; --panel:#111a2e; --panel-2:#0e1626; --line:#1e2b45;
+  --ink:#e8edf7; --ink-dim:#9fb0cc; --ink-faint:#64748b;
+  --brand:#3bd6c6; --brand-2:#2a9df4; --warn:#f4b740; --bad:#f4685f; --good:#4ad991; --info:#8ea6ff;
+  --chip:#16233c; --shadow:0 8px 30px rgba(0,0,0,.35); --r:14px; --r-sm:10px;
+  --mono:"SF Mono",ui-monospace,"Roboto Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14.5px;line-height:1.5}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:14px;color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+textarea{width:100%;min-height:120px;font-family:var(--mono);font-size:12.5px}
+header{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,#0d1526,#0b1220);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:10px;padding:12px 18px;max-width:1180px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px}
+.logo .dot{width:11px;height:11px;border-radius:3px;background:conic-gradient(from 210deg,var(--brand),var(--brand-2));box-shadow:0 0 14px var(--brand)}
+.logo small{font-weight:600;color:var(--ink-dim);font-size:12px}
+main{max-width:1180px;margin:0 auto;padding:16px 18px 60px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px}
+.card-h{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.card-h .n{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--chip);color:var(--brand);font-family:var(--mono)}
+.card-h h2{font-size:15.5px}
+.card-h .sub{margin-left:auto;font-size:12.5px;color:var(--ink-dim)}
+.card-b{padding:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;border-radius:var(--r-sm);font-weight:600;font-size:14px;background:var(--chip);border:1px solid var(--line)}
+.btn.pri{background:linear-gradient(180deg,var(--brand),#22b3a5);color:#04201d;border-color:transparent}
+.btn.blue{background:linear-gradient(180deg,var(--brand-2),#1e83d6);color:#031627;border-color:transparent}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:8px}
+.btn:disabled{opacity:.4;pointer-events:none}
+.muted{color:var(--ink-dim)} .faint{color:var(--ink-faint)}
+.drop{border:2px dashed #2a3c60;border-radius:var(--r);padding:26px;text-align:center;cursor:pointer;transition:.15s;background:var(--panel-2)}
+.drop.on{border-color:var(--brand);background:#0f2230}
+.drop b{color:var(--brand)}
+.files{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.file{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);font-size:13.5px}
+.file .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file .sz{color:var(--ink-faint);font-family:var(--mono);font-size:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 14px}
+.rules label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;padding:4px 0;cursor:pointer}
+.rules input{margin-top:3px;accent-color:var(--brand)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 16px}
+.grid2 label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ink-dim)}
+.grid2 input,.grid2 select{width:100%}
+details{border-top:1px solid var(--line)}
+details>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none}
+details>summary::before{content:'▸ ';color:var(--brand)}
+details[open]>summary::before{content:'▾ '}
+details>.card-b{padding-top:2px}
+.mode{display:flex;gap:8px;flex-wrap:wrap}
+.mode label{display:flex;gap:8px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:var(--panel-2)}
+.mode input{accent-color:var(--brand)}
+.mode label:has(input:checked){border-color:var(--brand);background:#0f2230}
+.prog{height:6px;background:var(--chip);border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand-2));transition:width .2s}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.stat{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);min-width:92px}
+.stat b{display:block;font-size:20px;font-family:var(--mono)}
+.stat.err b{color:var(--bad)} .stat.warn b{color:var(--warn)} .stat.info b{color:var(--info)} .stat.fix b{color:var(--good)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{font-size:12px;padding:4px 10px;border-radius:20px;border:1px solid var(--line);background:var(--chip);cursor:pointer;user-select:none}
+.chip.on{border-color:var(--brand);color:var(--brand)}
+.chip .c{font-family:var(--mono);color:var(--ink-faint);margin-left:4px}
+table.iss{width:100%;border-collapse:collapse;font-size:13px}
+table.iss th{position:sticky;top:0;background:#14203a;text-align:left;padding:7px 8px;font-weight:600;color:var(--ink-dim);border-bottom:1px solid var(--line)}
+table.iss td{padding:7px 8px;border-bottom:1px solid #18233a;vertical-align:top}
+table.iss tr:hover td{background:#0f1a2e}
+.tw{max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.sev{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.sev.error{background:#3a1717;color:var(--bad)} .sev.warn{background:#3a2f12;color:var(--warn)} .sev.info{background:#1b2547;color:var(--info)}
+.fx{color:var(--good);font-weight:700;white-space:nowrap}
+.nofx{color:var(--ink-faint);white-space:nowrap}
+.loc{color:var(--ink-dim);max-width:300px}
+.pg{font-family:var(--mono);color:var(--ink-faint);text-align:right}
+.note{font-size:12.5px;color:var(--ink-dim);background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+.note b{color:var(--ink)}
+.res-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.res-h .nm{font-weight:700;font-size:14.5px;flex:1;min-width:240px;word-break:break-all}
+.meta{font-size:12px;color:var(--ink-faint)}
+.errbox{color:var(--bad);background:#2a1414;border:1px solid #4a1f1f;border-radius:10px;padding:10px 12px;margin-top:8px;font-size:13px}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="logo"><span class="dot"></span>점검결과서 자동 검수·수정 <small>유지보수·관리 / 성능점검 결과서 (.docx)</small></div>
+</div></header>
+
+<main>
+  <section class="card">
+    <div class="card-h"><span class="n">1</span><h2>결과서 파일 선택</h2><span class="sub">여러 개 동시 처리 · 파일은 PC 밖으로 전송되지 않습니다</span></div>
+    <div class="card-b">
+      <div class="drop" id="drop">
+        <div style="font-size:15px">여기에 <b>.docx 결과서</b>를 끌어다 놓거나 클릭해서 선택하세요</div>
+        <div class="faint" style="font-size:12.5px;margin-top:4px">사진이 많은 200MB 이상 파일도 처리됩니다 (PC 크롬/엣지 권장)</div>
+        <input type="file" id="fileIn" accept=".docx" multiple hidden>
+      </div>
+      <div class="files" id="fileList"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><span class="n">2</span><h2>검수 기준</h2><span class="sub">설정은 이 브라우저에 저장됩니다</span></div>
+    <div class="card-b">
+      <div class="mode">
+        <label><input type="radio" name="mode" value="fix" checked> <span><b>검수 + 자동 수정</b><br><span class="faint" style="font-size:12px">수정본 .docx 와 검수결과를 함께 만듭니다</span></span></label>
+        <label><input type="radio" name="mode" value="check"> <span><b>검수만</b><br><span class="faint" style="font-size:12px">원본은 그대로, 문제 목록만 봅니다</span></span></label>
+      </div>
+    </div>
+    <details open>
+      <summary>검수 항목 (체크한 항목만 검사·수정)</summary>
+      <div class="card-b"><div class="rules" id="rules"></div></div>
+    </details>
+    <details>
+      <summary>양식 기준값</summary>
+      <div class="card-b">
+        <div class="grid2">
+          <label>여백 위 (cm)<input type="number" step="0.01" id="mTop"></label>
+          <label>여백 아래 (cm)<input type="number" step="0.01" id="mBottom"></label>
+          <label>여백 왼쪽 (cm)<input type="number" step="0.01" id="mLeft"></label>
+          <label>여백 오른쪽 (cm)<input type="number" step="0.01" id="mRight"></label>
+          <label>바닥글 위치 (cm)<input type="number" step="0.01" id="mFooter"></label>
+          <label>표 음영 색상 (#)<input type="text" id="labelFill" maxlength="6"></label>
+          <label>표 글자 크기 (pt)<input type="number" step="0.5" id="fontPt"></label>
+          <label>표준 글꼴<input type="text" id="font"></label>
+          <label>'유지보수·관리' 가운뎃점
+            <select id="dot">
+              <option value="·">· (U+00B7, 법령 표기)</option>
+              <option value="∙">∙ (U+2219)</option>
+              <option value="•">• (U+2022)</option>
+              <option value="ㆍ">ㆍ (한글 아래아)</option>
+            </select></label>
+          <label>상세도 그림 폭 (cm)<input type="number" step="0.1" id="imgW"></label>
+          <label>상세도 그림 높이 (cm, 쉼표 구분)<input type="text" id="imgH"></label>
+        </div>
+        <div style="margin-top:14px">
+          <div class="muted" style="font-size:12.5px;margin-bottom:4px">오타 사전 — 한 줄에 하나씩 <span class="mono">틀린말 =&gt; 바른말</span></div>
+          <textarea id="typos"></textarea>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn sm" id="resetCfg">기본값으로 되돌리기</button>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><span class="n">3</span><h2>실행</h2></div>
+    <div class="card-b">
+      <div class="row">
+        <button class="btn pri" id="runBtn" disabled>검수 시작</button>
+        <span class="muted" id="runInfo">파일을 먼저 선택하세요</span>
+      </div>
+      <div class="note">
+        <b>자동으로 고치는 것</b> — 여백·바닥글 위치, 페이지번호, 음영(#E5E5E5), 표 가운데 정렬, 표 눈금 맞춤, 점검표 폭·선 굵기·점선,
+        비고/현황사진 칸, 현황표 폰트(10)·굵기, 상세도 그림 크기, 타이틀 실선 색상, 머릿글 로고 누락, '유지보수·관리' 표기, 사전 오타, 글꼴, 목차 쪽번호(자동갱신 필드).<br>
+        <b>알려만 주는 것</b> — 연락처 누락, 점검표 사진 중복(같은 사진 파일 재사용), 고객사명 표기 차이, 목차·본문 제목 불일치, 비율 차이가 큰 그림.<br>
+        <b>목차 쪽번호</b> — 수정본을 Word에서 열면 "필드를 업데이트하시겠습니까?"가 나옵니다. <b>[예]</b>를 누르면 실제 쪽번호로 바뀝니다. 그 뒤 저장하세요.
+      </div>
+    </div>
+  </section>
+
+  <div id="results"></div>
+</main>
+
+<script src="lib/jszip.min.js"></script>
+<script src="lib/ktqa-core.js"></script>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const D = KTQA.DEFAULTS;
+  const LS = 'ktqa-config-v1';
+  let files = [];
+
+  // ── 설정 ──
+  function loadCfg() { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } }
+  function saveCfg() { localStorage.setItem(LS, JSON.stringify(readCfg())); }
+  const cm = (tw) => +(tw / 567).toFixed(2), tw = (c) => Math.round(Number(c) * 567);
+  function fillForm(c) {
+    const m = Object.assign({}, D.margin, c.margin || {});
+    $('#mTop').value = cm(m.top); $('#mBottom').value = cm(m.bottom); $('#mLeft').value = cm(m.left); $('#mRight').value = cm(m.right); $('#mFooter').value = cm(m.footer);
+    $('#labelFill').value = c.labelFill || D.labelFill;
+    $('#fontPt').value = (c.tableFontSz || D.tableFontSz) / 2;
+    $('#font').value = c.font || D.font;
+    $('#dot').value = c.dot || D.dot;
+    $('#imgW').value = c.imgWidthCm || D.imgWidthCm;
+    $('#imgH').value = (c.imgHeightsCm || D.imgHeightsCm).join(', ');
+    $('#typos').value = (c.typos || D.typos).map((p) => p[0] + ' => ' + p[1]).join('\n');
+    const rules = Object.assign({}, D.rules, c.rules || {});
+    $('#rules').innerHTML = Object.entries(KTQA.RULES).map(([k, v]) =>
+      `<label><input type="checkbox" data-rule="${k}" ${rules[k] ? 'checked' : ''}><span>${v}</span></label>`).join('');
+  }
+  function readCfg() {
+    const rules = {};
+    document.querySelectorAll('[data-rule]').forEach((i) => (rules[i.dataset.rule] = i.checked));
+    return {
+      margin: { top: tw($('#mTop').value), bottom: tw($('#mBottom').value), left: tw($('#mLeft').value), right: tw($('#mRight').value), footer: tw($('#mFooter').value) },
+      tableWidth: D.page.w - tw($('#mLeft').value) - tw($('#mRight').value),
+      labelFill: ($('#labelFill').value || D.labelFill).replace('#', '').toUpperCase(),
+      tableFontSz: Math.round(Number($('#fontPt').value) * 2) || D.tableFontSz,
+      font: $('#font').value.trim() || D.font,
+      dot: $('#dot').value,
+      imgWidthCm: Number($('#imgW').value) || D.imgWidthCm,
+      imgHeightsCm: $('#imgH').value.split(/[,\s]+/).map(Number).filter((x) => x > 0),
+      typos: $('#typos').value.split('\n').map((l) => l.split('=>').map((s) => s.trim())).filter((p) => p.length === 2 && p[0]),
+      rules,
+    };
+  }
+  fillForm(loadCfg());
+  document.addEventListener('change', (e) => { if (e.target.closest('section')) saveCfg(); });
+  $('#resetCfg').onclick = () => { localStorage.removeItem(LS); fillForm({}); };
+  // 표준 글꼴은 허용 목록에도 포함
+  const cfgForRun = () => { const c = readCfg(); c.allowedFonts = D.allowedFonts.concat([c.font]); return c; };
+
+  // ── 파일 선택 ──
+  const drop = $('#drop'), inp = $('#fileIn');
+  drop.onclick = () => inp.click();
+  inp.onchange = () => addFiles(inp.files);
+  ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('on'); }));
+  ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('on'); }));
+  drop.addEventListener('drop', (e) => addFiles(e.dataTransfer.files));
+  function addFiles(list) {
+    for (const f of list) if (/\.docx$/i.test(f.name) && !files.some((x) => x.name === f.name && x.size === f.size)) files.push(f);
+    renderFiles();
+  }
+  const mb = (n) => (n / 1048576).toFixed(1) + ' MB';
+  function renderFiles() {
+    $('#fileList').innerHTML = files.map((f, i) =>
+      `<div class="file"><span>📄</span><span class="nm" title="${esc(f.name)}">${esc(f.name)}</span><span class="sz">${mb(f.size)}</span><button class="btn sm" data-rm="${i}">빼기</button></div>`).join('');
+    document.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); files.splice(+b.dataset.rm, 1); renderFiles(); }));
+    $('#runBtn').disabled = !files.length;
+    $('#runInfo').textContent = files.length ? `${files.length}개 파일 · 합계 ${mb(files.reduce((a, f) => a + f.size, 0))}` : '파일을 먼저 선택하세요';
+  }
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ── 사진 유사도 해시 (dHash 8×8) ──
+  async function imageHasher(bytes, name) {
+    if (typeof createImageBitmap !== 'function' || typeof OffscreenCanvas !== 'function') return null;
+    const type = /\.png$/i.test(name) ? 'image/png' : /\.(jpe?g)$/i.test(name) ? 'image/jpeg' : null;
+    if (!type) return null;
+    const S = 16; // 16×16 = 256비트 dHash
+    const bmp = await createImageBitmap(new Blob([bytes], { type }), { resizeWidth: S + 1, resizeHeight: S, resizeQuality: 'medium' });
+    const cv = new OffscreenCanvas(S + 1, S); const g = cv.getContext('2d'); g.drawImage(bmp, 0, 0); bmp.close && bmp.close();
+    const px = g.getImageData(0, 0, S + 1, S).data; const out = new Uint8Array(S * S / 8);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const i1 = (y * (S + 1) + x) * 4, i2 = i1 + 4;
+      const a = px[i1] * .3 + px[i1 + 1] * .59 + px[i1 + 2] * .11, b = px[i2] * .3 + px[i2 + 1] * .59 + px[i2 + 2] * .11;
+      if (a > b) { const k = y * S + x; out[k >> 3] |= 1 << (k & 7); }
+    }
+    return out;
+  }
+
+  // ── 실행 ──
+  $('#runBtn').onclick = async () => {
+    const fix = document.querySelector('input[name=mode]:checked').value === 'fix';
+    const config = cfgForRun();
+    saveCfg();
+    $('#runBtn').disabled = true;
+    const box = $('#results'); box.innerHTML = '';
+    for (const f of files) {
+      const card = document.createElement('section'); card.className = 'card'; box.appendChild(card);
+      card.innerHTML = `<div class="card-b"><div class="res-h"><span class="nm">${esc(f.name)}</span></div>
+        <div class="prog"><i></i></div><div class="meta st">대기 중…</div></div>`;
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const bar = card.querySelector('.prog i'), st = card.querySelector('.st');
+      const t0 = performance.now();
+      try {
+        const buf = await f.arrayBuffer();
+        const res = await KTQA.processDocx(buf, { fix, config, imageHasher, onProgress: (m, p) => { st.textContent = m; if (p != null) bar.style.width = p + '%'; } });
+        res.elapsed = ((performance.now() - t0) / 1000).toFixed(1);
+        renderResult(card, f, res, fix);
+      } catch (e) {
+        console.error(e);
+        card.querySelector('.card-b').insertAdjacentHTML('beforeend', `<div class="errbox">처리 실패: ${esc(e.message)}</div>`);
+      }
+      await new Promise((r) => setTimeout(r, 30));
+    }
+    $('#runBtn').disabled = false;
+  };
+
+  const SEV = { error: '오류', warn: '경고', info: '참고' };
+  function renderResult(card, file, res, fix) {
+    const { issues, summary, meta, output } = res;
+    const base = file.name.replace(/\.docx$/i, '');
+    const outName = base + '_검수수정.docx';
+    const byRule = {};
+    for (const i of issues) byRule[i.ruleName] = (byRule[i.ruleName] || 0) + 1;
+    const state = { sev: new Set(['error', 'warn', 'info']), rule: null, q: '' };
+    card.innerHTML = `<div class="card-b">
+      <div class="res-h"><span class="nm">📄 ${esc(file.name)}</span>
+        ${output ? `<button class="btn blue sm" data-dl>⬇ 수정본 (.docx)</button>` : ''}
+        <button class="btn sm" data-csv>⬇ 검수결과 (Excel)</button>
+        <button class="btn sm" data-html>⬇ 검수보고서 (인쇄용)</button></div>
+      <div class="meta">고객사: <b>${esc(meta.client || '확인 불가')}</b> · 표 ${meta.tables}개 (점검표 ${meta.checklists}, 현황표 ${meta.statusTables}) · 점검표 사진 ${meta.photos ?? '-'}장 · 처리 ${res.elapsed}초
+        ${meta.pagesReliable ? '' : ' · <span style="color:var(--warn)">Word 쪽 배치정보 없음 → 쪽번호 대조 생략</span>'}</div>
+      <div class="stats">
+        <div class="stat err"><span class="faint">오류</span><b>${summary.error || 0}</b></div>
+        <div class="stat warn"><span class="faint">경고</span><b>${summary.warn || 0}</b></div>
+        <div class="stat info"><span class="faint">참고</span><b>${summary.info || 0}</b></div>
+        ${fix ? `<div class="stat fix"><span class="faint">자동 수정</span><b>${summary.fixed}</b></div>` : ''}
+      </div>
+      <div class="chips" data-sevchips>${['error', 'warn', 'info'].map((s) => `<span class="chip on" data-sev="${s}">${SEV[s]}</span>`).join('')}
+        <input type="search" placeholder="검색 (위치·내용)" style="margin-left:auto;min-width:220px" data-q></div>
+      <div class="chips" data-rulechips><span class="chip on" data-rule="">전체<span class="c">${issues.length}</span></span>${Object.entries(byRule).map(([r, n]) => `<span class="chip" data-rule="${esc(r)}">${esc(r)}<span class="c">${n}</span></span>`).join('')}</div>
+      <div class="tw"><table class="iss"><thead><tr><th>구분</th><th>항목</th><th>위치</th><th>쪽</th><th>내용</th>${fix ? '<th>수정</th>' : ''}</tr></thead><tbody></tbody></table></div>
+    </div>`;
+    const tbody = card.querySelector('tbody');
+    const order = { error: 0, warn: 1, info: 2 };
+    const sorted = issues.slice().sort((a, b) => order[a.sev] - order[b.sev]);
+    function draw() {
+      const q = state.q.toLowerCase();
+      const rows = sorted.filter((i) => state.sev.has(i.sev) && (!state.rule || i.ruleName === state.rule) && (!q || (i.loc + ' ' + i.msg).toLowerCase().includes(q)));
+      tbody.innerHTML = rows.slice(0, 2000).map((i) => `<tr><td><span class="sev ${i.sev}">${SEV[i.sev]}</span></td><td>${esc(i.ruleName)}</td>
+        <td class="loc">${esc(i.loc)}</td><td class="pg">${i.page ?? ''}</td><td>${esc(i.msg)}</td>${fix ? `<td>${i.fixed ? '<span class="fx">✔ 수정</span>' : '<span class="nofx">확인 필요</span>'}</td>` : ''}</tr>`).join('')
+        || `<tr><td colspan="6" class="muted" style="padding:16px">해당 항목이 없습니다 ✅</td></tr>`;
+    }
+    card.querySelectorAll('[data-sev]').forEach((c) => (c.onclick = () => { c.classList.toggle('on'); state.sev.has(c.dataset.sev) ? state.sev.delete(c.dataset.sev) : state.sev.add(c.dataset.sev); draw(); }));
+    card.querySelectorAll('[data-rulechips] .chip').forEach((c) => (c.onclick = () => { card.querySelectorAll('[data-rulechips] .chip').forEach((x) => x.classList.remove('on')); c.classList.add('on'); state.rule = c.dataset.rule || null; draw(); }));
+    card.querySelector('[data-q]').oninput = (e) => { state.q = e.target.value; draw(); };
+    draw();
+    if (output) card.querySelector('[data-dl]').onclick = () => download(output, outName);
+    card.querySelector('[data-csv]').onclick = () => {
+      const head = ['구분', '항목', '위치', '쪽', '내용', '수정여부'];
+      const lines = [head].concat(sorted.map((i) => [SEV[i.sev], i.ruleName, i.loc, i.page ?? '', i.msg, fix ? (i.fixed ? '자동수정' : '확인필요') : '-']));
+      const csv = '﻿' + lines.map((l) => l.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+      download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), base + '_검수결과.csv');
+    };
+    card.querySelector('[data-html]').onclick = () => download(new Blob([reportHtml(file.name, res, fix, sorted)], { type: 'text/html;charset=utf-8' }), base + '_검수보고서.html');
+  }
+  function reportHtml(name, res, fix, sorted) {
+    const { summary, meta } = res;
+    const now = new Date().toLocaleString('ko-KR');
+    return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>검수보고서 - ${esc(name)}</title><style>
+      body{font-family:"Malgun Gothic",sans-serif;font-size:10pt;margin:20mm 15mm;color:#111}h1{font-size:16pt;margin:0 0 4px}
+      table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #999;padding:4px 6px;vertical-align:top}th{background:#E5E5E5}
+      .s{display:flex;gap:16px;margin:8px 0}.e{color:#c0392b;font-weight:700}.w{color:#b7791f;font-weight:700}.i{color:#2b6cb0}
+      @page{size:A4;margin:15mm}</style></head><body>
+      <h1>점검결과서 검수보고서</h1><div>${esc(name)}</div><div style="color:#555">고객사: ${esc(meta.client)} · 검수일시 ${now}</div>
+      <div class="s"><span class="e">오류 ${summary.error || 0}</span><span class="w">경고 ${summary.warn || 0}</span><span class="i">참고 ${summary.info || 0}</span>${fix ? `<span>자동수정 ${summary.fixed}</span>` : ''}</div>
+      <table><thead><tr><th style="width:42px">구분</th><th style="width:120px">항목</th><th style="width:170px">위치</th><th style="width:28px">쪽</th><th>내용</th>${fix ? '<th style="width:56px">수정</th>' : ''}</tr></thead><tbody>
+      ${sorted.map((i) => `<tr><td class="${i.sev[0]}">${SEV[i.sev]}</td><td>${esc(i.ruleName)}</td><td>${esc(i.loc)}</td><td>${i.page ?? ''}</td><td>${esc(i.msg)}</td>${fix ? `<td>${i.fixed ? '자동수정' : '확인필요'}</td>` : ''}</tr>`).join('')}
+      </tbody></table></body></html>`;
+  }
+  async function download(blob, name) {
+    // 크롬/엣지: 저장 위치·파일명을 고르는 창 (한글 파일명 보존)
+    if (window.showSaveFilePicker) {
+      const ext = name.slice(name.lastIndexOf('.'));
+      const mime = { '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', '.csv': 'text/csv', '.html': 'text/html' }[ext];
+      try {
+        const h = await window.showSaveFilePicker({ suggestedName: name, types: mime ? [{ description: ext.slice(1).toUpperCase() + ' 파일', accept: { [mime]: [ext] } }] : undefined });
+        const w = await h.createWritable(); await w.write(blob); await w.close();
+        return;
+      } catch (e) { if (e && e.name === 'AbortError') return; /* 실패 시 일반 다운로드 */ }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+})();
+</script>
+</body>
+</html>

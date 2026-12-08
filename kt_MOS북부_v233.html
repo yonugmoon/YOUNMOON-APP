@@ -12276,25 +12276,37 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
      · 손글씨 카드: 확인 화면에서 해당 사진을 '위치카드로 지정'하면 글자 인식(OCR)으로 위치를 추천
      · QR 인식/생성 라이브러리는 앱에 내장 → 인터넷 없이도 동작
   ══════════════════════════════════════════════════════════════════ */
-  const DC_PREFIX = "KTMOS1";
+  const DC_PREFIX = "KTMOS1";   // 초기 카드 형식 (계속 읽음)
+  const DC_PREFIX2 = "KM";      // 단순 형식 — QR 칸 수를 최소로
 
   function dcPayload(cat, loc){
-    // KTMOS1|catId|locId|설비명|위치명  (빈 카드는 locId·위치명 비움)
+    // QR이 단순할수록(칸 수가 적을수록) 화면·흐린 사진에서도 잘 읽힌다.
+    // 기존 위치: KM|설비ID|위치ID끝5자리   (사람용 이름은 카드 글자로 표시)
+    // 새 위치  : KM|설비ID||설비명|위치명
     const clean = s => String(s||"").replace(/\|/g,"/");
-    return [DC_PREFIX, cat.id, loc ? loc.id : "", clean(cat.name), loc ? clean(loc.name) : ""].join("|");
+    if(loc && loc.id) return [DC_PREFIX2, cat.id, String(loc.id).slice(-5)].join("|");
+    return [DC_PREFIX2, cat.id, "", clean(cat.name), loc ? clean(loc.name) : ""].join("|");
   }
   function dcParse(text){
     if(!text) return null;
     const p = String(text).split("|");
-    if(p[0] !== DC_PREFIX || p.length < 5) return null;
-    return { catId:p[1], locId:p[2], catName:p[3], locName:p.slice(4).join("|") };
+    if(p[0] === DC_PREFIX2 && p.length >= 3)
+      return { catId:p[1], locId:"", locTail:p[2]||"", catName:p[3]||"", locName:p.slice(4).join("|") };
+    if(p[0] === DC_PREFIX && p.length >= 5)
+      return { catId:p[1], locId:p[2], locTail:"", catName:p[3], locName:p.slice(4).join("|") };
+    return null;
   }
   function dcQrSvg(text){
     if(typeof qrcode !== "function") return "";
     // 한글 위치명이 깨지지 않도록 UTF-8로 인코딩 (라이브러리 기본값은 1바이트로 잘라 넣음)
     if(qrcode.stringToBytesFuncs && qrcode.stringToBytesFuncs["UTF-8"]) qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
-    const qr = qrcode(0, "M"); qr.addData(text, "Byte"); qr.make();
-    return qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    // 시험 결과: 버전1(21칸)은 기울기 보정 기준점(정렬 패턴)이 없어 비스듬한 화면 사진에 약하고,
+    // 칸이 많을수록 흐린 사진에 약하다 → 버전2(25칸)부터, 같은 크기에서 복원력 높은 순(H>Q>M)으로 고른다.
+    const tryMake = (tn, ecc)=>{ try{ const q = qrcode(tn, ecc); q.addData(text, "Byte"); q.make(); return q; }catch(e){ return null; } };
+    let qr = null;
+    for(let tn=2; tn<=6 && !qr; tn++) for(const ecc of ["H","Q","M"]){ qr = tryMake(tn, ecc); if(qr) break; }
+    if(!qr) qr = tryMake(0, "M");
+    return qr.createSvgTag({ cellSize: 4, margin: 4, scalable: true });
   }
   function dcLocLabel(loc){ return (loc && loc.name && String(loc.name).trim()) ? loc.name : "(위치명 없음)"; }
 
@@ -12302,11 +12314,12 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   function dcResolve(info){
     if(!info || !current) return null;
     const cats = current.categories || [];
-    let cat = cats.find(c=>c.id===info.catId) || cats.find(c=>c.name===info.catName)
-           || cats.find(c=>locKey(c.name)===locKey(info.catName));
-    if(!cat) return { unresolved:true, info };
-    if(!info.locId && !info.locName) return { catId:cat.id, newLocName:"", blank:true };
-    let loc = (cat.locations||[]).find(l=>l.id===info.locId)
+    let cat = cats.find(c=>c.id===info.catId)
+           || (info.catName ? (cats.find(c=>c.name===info.catName) || cats.find(c=>locKey(c.name)===locKey(info.catName))) : null);
+    if(!cat) return { unresolved:true, info: Object.assign({}, info, { catName: info.catName || "다른 점검의 카드", locName: info.locName || "" }) };
+    if(!info.locId && !info.locTail && !info.locName) return { catId:cat.id, newLocName:"", blank:true };
+    let loc = (info.locId && (cat.locations||[]).find(l=>l.id===info.locId))
+           || (info.locTail && (cat.locations||[]).find(l=>String(l.id).endsWith(info.locTail)))
            || (cat.locations||[]).find(l=>locKey(l.name) && locKey(l.name)===locKey(info.locName));
     if(loc) return { catId:cat.id, locId:loc.id };
     return { catId:cat.id, newLocName: info.locName || "" };
@@ -12390,11 +12403,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       // 2) 내장 jsQR — 영역 × 해상도 조합으로 시도
       const cv = document.createElement("canvas");
       const ctx = cv.getContext("2d", { willReadFrequently:true });
-      const tryRegion = (sx, sy, sw, sh, maxSide, boost)=>{
+      const tryRegion = (sx, sy, sw, sh, maxSide, boost, blurPx)=>{
         const s = Math.min(1, maxSide / Math.max(sw, sh));
         const w = Math.max(1, Math.round(sw*s)), h = Math.max(1, Math.round(sh*s));
         cv.width = w; cv.height = h;
+        ctx.filter = blurPx ? `blur(${blurPx}px)` : "none"; // 모니터·휴대폰 화면 촬영 시 물결무늬 줄이기
         ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, w, h);
+        ctx.filter = "none";
         const id = ctx.getImageData(0, 0, w, h);
         if(boost){ // 흑백 + 대비 늘리기 (어둡거나 반사된 사진)
           const d = id.data; let mn = 255, mx = 0;
@@ -12406,19 +12421,20 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         return r ? take(r.data) : null;
       };
       const plan = [];
-      const full = (m,bst)=> plan.push([0,0,W,H,m,bst]);
+      const full = (m,bst,bl)=> plan.push([0,0,W,H,m,bst,bl]);
       const crop = (fx,fy,fw,fh,m,bst)=> plan.push([Math.round(W*fx),Math.round(H*fy),Math.round(W*fw),Math.round(H*fh),m,bst]);
       full(1000); full(1600); crop(.2,.2,.6,.6,1000); full(700);
       if(deep){
         full(2400); full(3200); full(1400,true); full(2200,true);
+        full(1000,true,1.2); full(1600,true,2); full(2400,true,3); full(500,true);
         crop(.15,.15,.7,.7,1600); crop(.25,.25,.5,.5,1400);
         for(const fy of [0,.25,.5]) for(const fx of [0,.25,.5]) crop(fx,fy,.5,.5,1400);
         for(const fy of [0,.25,.5]) for(const fx of [0,.25,.5]) crop(fx,fy,.5,.5,1400,true);
       }
       let lastFull = 0;
-      for(const [sx,sy,sw,sh,m,bst] of plan){
-        if(sw===W && sh===H && !bst){ const eff = Math.min(m, Math.max(W,H)); if(eff===lastFull) continue; lastFull = eff; }
-        const ok = tryRegion(sx,sy,sw,sh,m,bst); if(ok) return ok;
+      for(const [sx,sy,sw,sh,m,bst,bl] of plan){
+        if(sw===W && sh===H && !bst && !bl){ const eff = Math.min(m, Math.max(W,H)); if(eff===lastFull) continue; lastFull = eff; }
+        const ok = tryRegion(sx,sy,sw,sh,m,bst,bl); if(ok) return ok;
         if(deep) await new Promise(r=>setTimeout(r,0)); // 화면 멈춤 방지
       }
     }finally{ try{ bmp.close && bmp.close(); }catch(e){} }
@@ -12586,16 +12602,23 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     };
 
     const drawQr = (cat)=>{
-      const loc = findLoc(cat, room);
-      const payload = loc ? dcPayload(cat, loc) : dcPayload(cat, { id:"", name:room });
+      // 점검에 없는 실위치면 지금 그 설비에 위치를 만든다 → QR에 이름 대신 짧은 ID만 담겨 잘 읽힌다
+      let loc = findLoc(cat, room), isNew = false;
+      if(!loc){
+        loc = (cat.locations||[]).find(l=> !locKey(l.name) && !locHasData(l));
+        if(loc) loc.name = room;
+        else { loc = makeLocationFrom(cat, room); (cat.locations = cat.locations||[]).push(loc); }
+        isNew = true; scheduleSave();
+      }
+      const payload = dcPayload(cat, loc);
       const d = new Date(), pad = n=>String(n).padStart(2,"0");
       log.push({ room, catId:cat.id, catName:cat.name, at:`${pad(d.getHours())}:${pad(d.getMinutes())}` });
       ov.innerHTML = `
         <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 16px 0;">
-          <div style="width:min(80vw,58vh);aspect-ratio:1;">${dcQrSvg(payload).replace("<svg", '<svg style="width:100%;height:100%"')}</div>
+          <div style="width:min(72vw,52vh);aspect-ratio:1;">${dcQrSvg(payload).replace("<svg", '<svg style="width:100%;height:100%"')}</div>
           <div style="font-size:24px;font-weight:900;margin-top:14px;color:#10172A;text-align:center;">${escapeHtml(cat.name)}</div>
           <div style="font-size:28px;font-weight:900;margin-top:2px;color:#10172A;text-align:center;word-break:keep-all;">${escapeHtml(room)}</div>
-          <div style="font-size:12px;color:#64708A;margin-top:6px;">${loc?"기존 위치":"새 위치 — 등록할 때 추가됩니다"} · 화면 밝기 최대로</div>
+          <div style="font-size:12px;color:#64708A;margin-top:6px;">${isNew?"새 위치로 추가했습니다":"기존 위치"} · 화면 밝기 최대로</div>
         </div>
         <div style="display:flex;gap:8px;padding:12px 14px calc(14px + env(safe-area-inset-bottom));">
           <button id="dcf-cat" style="flex:1;font-size:15.5px;font-weight:800;padding:15px 6px;border-radius:12px;border:1px solid #155EEF;background:#fff;color:#155EEF;">‹ 같은 실 다른 설비</button>
@@ -12729,7 +12752,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           <span style="font-size:13px;font-weight:700;color:#64708A;">${i+1} / ${cards.length}</span>
           <button id="dcs-x" style="font-size:15px;font-weight:700;border:1px solid #E3E6EC;background:#fff;border-radius:8px;padding:7px 14px;">닫기</button>
         </div>
-        <div style="width:min(78vw,62vh);aspect-ratio:1;">${dcQrSvg(dcPayload(c.cat, c.loc)).replace("<svg", '<svg style="width:100%;height:100%"')}</div>
+        <div style="width:min(72vw,52vh);aspect-ratio:1;">${dcQrSvg(dcPayload(c.cat, c.loc)).replace("<svg", '<svg style="width:100%;height:100%"')}</div>
         <div style="font-size:22px;font-weight:800;margin-top:14px;color:#10172A;text-align:center;">${escapeHtml(c.cat.name)}</div>
         <div style="font-size:28px;font-weight:900;margin-top:4px;color:#10172A;text-align:center;word-break:keep-all;">${c.loc?escapeHtml(dcLocLabel(c.loc)):"✍️ 새 위치 (빈 카드)"}</div>
         <div style="position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;display:flex;gap:10px;padding:0 16px;">

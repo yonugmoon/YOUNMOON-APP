@@ -23,6 +23,7 @@ jobs={
  'a4h':('r_roof.jpg',1000,1080,'l','F26B1F',0.45,0.5,0.4),
 }
 sz={}
-for k,(src,W,H,side,col,f,fx,fy) in jobs.items():
+if __name__=="__main__":
+  for k,(src,W,H,side,col,f,fx,fy) in jobs.items():
     im=make(src,W,H,side,col,f,fx,fy); im.save(O+k+'.jpg',quality=93); sz[k]=[W,H]
-json.dump(sz,open(O+'sizes.json','w')); print('ok')
+  json.dump(sz,open(O+'sizes.json','w')); print('ok')

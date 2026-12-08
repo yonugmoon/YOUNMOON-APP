@@ -200,8 +200,8 @@ if (dg("03")) {
   headline(s, [["점검부터 기록 · 결과서 · 도면 · 이력까지,\n"], ["건물 하나를 끝까지 관리", 1], ["해 드립니다."]], 0.6, 0.9, 9, 1.25, 28, true);
   s.addShape(pres.shapes.OVAL, { x: 3.55, y: 2.15, w: 6.23, h: 4.3, fill: { type: "none" }, line: { color: ACC[1], width: 1.5, transparency: 20, dashType: SH === "S2" ? "dash" : "solid" } });
   const ov = [
-    ["01", "현장 점검", "도면과 현장을 대조해\n34종 설비를 직접 확인", "r_panel", "LuClipboardList"],
-    ["02", "측정 · 판정", "전문 계측장비로\n기준값과 비교해 판정", "r_rack", "LuGauge"],
+    ["01", "현장 점검", "도면과 현장을 대조해\n34종 설비를 직접 확인", "ov6", "LuClipboardList"],
+    ["02", "측정 · 판정", "전문 계측장비로\n기준값과 비교해 판정", "meter", "LuGauge"],
     ["03", "현장 기록", "측정값 · 판정 · 사진을\n점검앱에 실시간 기록", "r_app", "LuSmartphone"],
     ["04", "결과 리뷰", "점검 결과를 화면으로\n담당자와 함께 확인", "r_dash", "LuMonitor"],
     ["05", "결과서", "개선 사항까지 정리한\n점검 · 종합평가보고서", "ov5", "LuFileText"],
@@ -357,9 +357,9 @@ if (dg("05")) {
   header(s, "07", "현장 점검과 판정", false);
   headline(s, [["설비마다 다른 기준, "], ["측정값으로 판단", 1], ["하는 설비의 상태."]], 0.6, 0.95, 11, 0.7, 28, false);
   t(s, "주요 설비를 전문 계측장비로 측정하고, 기준값과 비교해 적합 여부를 판정합니다.", 0.6, 1.68, 11, 0.4, { fontSize: 14, color: C.gray });
-  const jd = [["LuZap", "접지저항 측정", "접지설비의 유효성 및 안전성 확인", "r_j1", "≤ 10 Ω", "2.7 Ω"],
-    ["LuShare2", "광 수신 레벨 측정", "광통신 신호의 세기 및 품질 확인", "r_j2", "-10 ~ -3 dBm", "-6.8 dBm"],
-    ["LuRadioTower", "방송 공동수신 측정", "TV 방송 신호의 수신 레벨 확인", "r_j3", "57 ~ 80 dBμV", "72.5 dBμV"]];
+  const jd = [["LuZap", "접지저항 측정", "접지설비의 유효성 및 안전성 확인", "j1", "≤ 10 Ω", "2.7 Ω"],
+    ["LuShare2", "광 수신 레벨 측정", "광통신 신호의 세기 및 품질 확인", "j2", "-10 ~ -3 dBm", "-6.8 dBm"],
+    ["LuRadioTower", "방송 공동수신 측정", "TV 방송 신호의 수신 레벨 확인", "j3", "57 ~ 80 dBμV", "72.5 dBμV"]];
   for (let i = 0; i < 3; i++) {
     const x = 0.4 + i * 4.22, y = 2.3, w = 4.08;
     rect(s, x, y, w, 3.7, C.white, { round: 0.08, shadow: 1 });
@@ -408,7 +408,7 @@ if (dg("07")) {
   headline(s, [["측정값으로\n설비의 상태를\n"], ["객관적으로 판단", 1], ["합니다."]], 0.6, 1.2, 6.1, 2.1, 32, true);
   t(s, "전기설비의 안전성을 확인하기 위해 정해진 기준에 따라\n정밀 계측을 수행하고, 측정값을 근거로 적합 여부를 판정합니다.", 0.6, 3.45, 6.2, 0.75, { fontSize: 13, color: "D3D7DD", lineSpacingMultiple: 1.25 });
   photo(s, "meter", 6.95, 1.0, 2.85, 3.25);
-  photo(s, "r_j1", 9.95, 1.0, 2.98, 3.25);
+  photo(s, "ground", 9.95, 1.0, 2.98, 3.25);
   t(s, "접지저항계 정밀 계측", 6.95, 4.28, 2.85, 0.25, { fontSize: 9.5, color: "AEB7C4" });
   t(s, "현장 접지저항 측정 (당사 직원)", 9.95, 4.28, 2.98, 0.25, { fontSize: 9.5, color: "AEB7C4" });
   rect(s, 0.4, 4.7, 12.53, 2.3, C.cream, { round: 0.1 });
@@ -434,8 +434,8 @@ if (dg("07")) {
   header(s, "08", "자체 예방점검", false);
   headline(s, [["법정 점검을 넘어,\n"], ["이상 징후를 미리 발견", 1], ["합니다."]], 0.6, 0.95, 6.4, 1.45, 30, false);
   t(s, "자체 예방점검(58항목)으로 잠재적인 이상을 조기에 확인해\n장애와 운영 중단을 예방합니다.", 0.6, 2.42, 6.3, 0.75, { fontSize: 13.5, color: C.gray, lineSpacingMultiple: 1.2 });
-  photo(s, "r_st5", 0, 3.2, 6.7, 2.75);
-  pill(s, "kt MOS북부 전담 엔지니어 현장 점검", 0.3, 3.35, 3.3, 0.36, C.navy, C.white, 10.5);
+  photo(s, "thermo_eng", 0, 3.2, 6.7, 2.75);
+  pill(s, "열화상 카메라 예방점검", 0.3, 3.35, 2.5, 0.36, C.navy, C.white, 10.5);
   rect(s, 7.0, 1.0, 5.93, 4.35, C.white, { round: 0.1, shadow: 1 });
   pill(s, "점검 사례 (예시)", 7.2, 1.18, 1.75, 0.4, C.orange, C.white, 12);
   t(s, "분전반 접속부 온도 점검", 9.1, 1.18, 3.6, 0.4, { fontSize: 16, bold: true, valign: "middle" });
@@ -609,7 +609,7 @@ if (dg("10")) {
   rect(s, 7.55, 2.45, 5.38, 0.5, C.navy, { round: 0.1 });
   rect(s, 7.55, 2.7, 5.38, 0.25, C.navy);
   t(s, "분석 사례   |   접지설비 보완 (예시)", 7.75, 2.45, 5, 0.5, { fontSize: 13, bold: true, color: C.white, valign: "middle" });
-  photo(s, "r_st2", 7.72, 3.1, 2.45, 1.65);
+  photo(s, "ov3", 7.72, 3.1, 2.45, 1.65);
   const cs = [["LuMapPin", "위치", "지하 1층 통신실"], ["LuSettings", "설비", "접지설비"], ["LuSearch", "측정값", "11.4 Ω"], ["LuFileText", "기준값", "≤ 10 Ω"], ["LuCircleAlert", "판정", "보완 필요"]];
   for (let i = 0; i < 5; i++) {
     const y = 3.1 + i * 0.33;
@@ -630,6 +630,76 @@ if (dg("10")) {
   t(s, "설비 안정성 확보 및 장애 예방\n장기적 유지관리 비용 절감", 9.25, 6.25, 3.5, 0.75, { fontSize: 10.5, bold: true, valign: "middle", lineSpacingMultiple: 1.15 });
   foot(s, "출처: 종합평가보고서(건물 1개 동) 보완 필요 11건 · 분석 사례의 위치 · 수치는 예시", false);
   note(s, "실제 데이터: 점검 658항목 중 647 통과(98.3%), 보완 11건. Top5 = 접지저항 초과 3, 조도 미달 3, 단자함 고정 불량 3, 케이블 수용공간 부족 1, 저장공간 관리 1. 오른쪽 분석 사례(12.4Ω)는 예시.");
+
+  // ---------- NEW: RESULT ANALYSIS & IMPROVEMENT (종합평가보고서 실측 분석)
+  s = pres.addSlide(); s.background = { path: BG("light") };
+  header(s, "xx", "점검 결과 분석 및 개선 제안", false);
+  headline(s, [["실측 데이터로 확인한 "], ["종합 결과와 개선 우선순위", 1]], 0.6, 0.95, 10, 0.6, 26, false);
+  t(s, "종합평가보고서 실측 분석 예시  ·  건물 1개 동  ·  점검 658항목 · 장비 측정 315건 · 보완 11건", 0.6, 1.62, 9.6, 0.4, { fontSize: 13, color: C.gray });
+  // grade badge
+  rect(s, 10.75, 0.9, 2.18, 1.45, C.navy, { round: 0.1, shadow: 1 });
+  t(s, "종합 등급", 10.75, 0.98, 2.18, 0.3, { fontSize: 11, bold: true, color: "C9D2E0", align: "center" });
+  t(s, "S", 10.75, 1.2, 2.18, 0.85, { fontSize: 46, bold: true, color: C.orange, align: "center", valign: "middle" });
+  t(s, "(예시)", 10.75, 2.02, 2.18, 0.26, { fontSize: 9, color: "C9D2E0", align: "center" });
+  // row1: donuts
+  rect(s, 0.4, 2.5, 6.15, 2.0, C.white, { round: 0.08, shadow: 1 });
+  t(s, "통과율", 0.6, 2.58, 3, 0.32, { fontSize: 12.5, bold: true, valign: "middle" });
+  const dnR = [["98.3%", "점검 항목 통과", "647 / 658 항목", 647, 11], ["97.1%", "장비 측정 통과", "306 / 315 건", 306, 9]];
+  for (let i = 0; i < 2; i++) {
+    const x = 0.6 + i * 3.0;
+    s.addChart(pres.charts.DOUGHNUT, [{ name: "r", labels: ["통과", "보완"], values: [dnR[i][3], dnR[i][4]] }], { x, y: 2.9, w: 1.5, h: 1.5, holeSize: 68, chartColors: [i ? C.navy2 : C.orange, "E6E9EE"], showLegend: false, showValue: false, showLabel: false, dataBorder: { pt: 0.5, color: "FFFFFF" } });
+    t(s, "통과", x, 3.4, 1.5, 0.5, { fontSize: 12, bold: true, color: C.gray, align: "center", valign: "middle" });
+    t(s, [{ text: dnR[i][0], options: { fontSize: 20, bold: true, color: i ? C.navy2 : C.orange, breakLine: true } }, { text: dnR[i][1], options: { fontSize: 11, bold: true, breakLine: true } }, { text: dnR[i][2], options: { fontSize: 9.5, color: C.gray } }], x + 1.55, 3.1, 1.4, 1.1, { valign: "middle", lineSpacingMultiple: 1.1 });
+  }
+  vline(s, 3.48, 2.95, 1.4, C.line);
+  // row1: KPIs
+  rect(s, 6.7, 2.5, 6.23, 2.0, C.white, { round: 0.08, shadow: 1 });
+  t(s, "점검 결과 요약", 6.9, 2.58, 3, 0.32, { fontSize: 12.5, bold: true, valign: "middle" });
+  const kpR = [["LuClipboardList", "점검 항목", "658", "개", C.ink], ["LuCircleCheck", "통과", "647", "개", C.green], ["LuTriangleAlert", "보완 필요", "11", "건", C.orange], ["LuGauge", "장비 측정", "315", "건", C.navy2]];
+  for (let i = 0; i < 4; i++) {
+    const x = 6.88 + i * 1.5;
+    rect(s, x, 2.98, 1.4, 1.38, "F4F6F9", { round: 0.06 });
+    await ic(s, LU(kpR[i][0]), x + 0.12, 3.08, 0.3, kpR[i][4]);
+    t(s, kpR[i][1], x + 0.48, 3.06, 0.9, 0.34, { fontSize: 10, bold: true, color: C.gray, valign: "middle" });
+    t(s, [{ text: kpR[i][2], options: { fontSize: 26, bold: true } }, { text: " " + kpR[i][3], options: { fontSize: 11, bold: true } }], x + 0.1, 3.5, 1.25, 0.7, { color: kpR[i][4], valign: "middle" });
+  }
+  // row2: priority list
+  rect(s, 0.4, 4.62, 6.15, 1.76, C.white, { round: 0.08, shadow: 1 });
+  t(s, [{ text: "보완 11건 우선순위  ", options: { bold: true } }, { text: "위험한 것부터 정비", options: { fontSize: 9.5, color: C.gray } }], 0.6, 4.68, 5, 0.32, { fontSize: 12.5, valign: "middle" });
+  const prR = [["접지 불량 (전기 안전)", 3, "긴급", C.red], ["설비실 조명 어두움", 3, "중요", "E0A100"], ["단자함 고정 불량", 3, "중요", "E0A100"], ["케이블 넣을 공간 부족", 1, "일반", C.green], ["저장공간 관리 필요", 1, "일반", C.green]];
+  prR.forEach(([nm, n, lv, col], r) => {
+    const ry = 5.03 + r * 0.265;
+    if (r % 2 === 0) rect(s, 0.55, ry, 5.85, 0.25, "F4F6F9");
+    t(s, (r + 1) + ".  " + nm, 0.65, ry, 2.9, 0.25, { fontSize: 10, bold: true, valign: "middle" });
+    for (let q = 0; q < 3; q++) rect(s, 3.7 + q * 0.24, ry + 0.04, 0.2, 0.17, q < n ? col : "FFFFFF", { line: q < n ? undefined : "CFD6DE", lw: 0.5 });
+    t(s, n + "건", 4.5, ry, 0.6, 0.25, { fontSize: 10, bold: true, color: col, valign: "middle" });
+    pill(s, lv, 5.55, ry + 0.02, 0.72, 0.21, col, C.white, 9);
+  });
+  // row2: measured case bar
+  rect(s, 6.7, 4.62, 6.23, 1.76, C.white, { round: 0.08, shadow: 1 });
+  t(s, [{ text: "실측 보완 사례  ", options: { bold: true } }, { text: "지하 1층 통신실 · 접지저항", options: { fontSize: 10, color: C.gray } }], 6.9, 4.68, 5.8, 0.32, { fontSize: 12.5, valign: "middle" });
+  const bxR = 6.95, bwR = 5.7, maxR = 14, byR = 5.45;
+  rect(s, bxR, byR, bwR, 0.34, "EEF1F5", { round: 0.05 });
+  rect(s, bxR, byR, bwR * 11.4 / maxR, 0.34, C.orange, { round: 0.05 });
+  t(s, "실측 11.4 Ω", bxR + 0.1, byR, 2, 0.34, { fontSize: 11, bold: true, color: C.white, valign: "middle" });
+  const txR = bxR + bwR * 10 / maxR;
+  dln(s, txR, byR - 0.12, 0, 0.58, C.navy, 1.75);
+  t(s, "기준 ≤ 10 Ω", txR - 1.3, byR - 0.33, 1.25, 0.26, { fontSize: 10, bold: true, color: C.navy, align: "right", valign: "middle" });
+  [0, 5].forEach(v => t(s, String(v), bxR + bwR * v / maxR - 0.2, byR + 0.38, 0.4, 0.2, { fontSize: 8, color: C.lgray, align: "center" }));
+  await ic(s, LU("LuCircleCheck"), 6.95, 6.0, 0.28, C.green);
+  t(s, [{ text: "접지 연결부 정비 → ", options: { bold: true } }, { text: "같은 자리 재측정 완료", options: { bold: true, color: C.green } }], 7.3, 5.98, 5.5, 0.32, { fontSize: 11, valign: "middle" });
+  // row3 strip
+  rect(s, 0.4, 6.48, 12.53, 0.58, C.white, { round: 0.08, shadow: 1 });
+  tagPent(s, "분석 결과 예시", 0.4, 6.52, 1.95, 0.5, C.orange, 12);
+  const stR = [["LuClipboardCheck", "설비 상태 평가", "정상 · 주의 · 불량"], ["LuListOrdered", "개선 우선순위", "긴급 · 단기 · 중장기"], ["LuWrench", "개선 권고안", "보수 · 교체 · 보강"], ["LuCalendarClock", "후속 관리 계획", "일정 · 비용 · 효과"]];
+  for (let i = 0; i < 4; i++) {
+    const x = 2.55 + i * 2.6;
+    await ic(s, LU(stR[i][0]), x, 6.6, 0.32, C.ink);
+    t(s, [{ text: stR[i][1], options: { bold: true, breakLine: true } }, { text: stR[i][2], options: { fontSize: 9, color: C.gray } }], x + 0.42, 6.5, 2.0, 0.54, { fontSize: 10.5, valign: "middle", lineSpacingMultiple: 1.0 });
+    if (i < 3) vline(s, x + 2.5, 6.6, 0.34, C.line);
+  }
+  foot(s, "출처: 종합평가보고서(건물 1개 동) 실측 분석 · 종합 등급 및 사례 수치는 예시이며 건물별로 달라질 수 있음", false);
+  note(s, "종합평가보고서 실측 분석 예시. 점검 658항목 중 647 통과(98.3%), 장비 측정 315건 중 306 통과(97.1%), 보완 11건(접지 3 긴급, 조도 3 중요, 단자함 3 중요, 케이블 공간 1, 저장공간 1). 사례: 지하 1층 통신실 접지저항 기준 ≤10Ω, 실측 11.4Ω → 정비 후 재측정 완료. S 등급은 예시.");
 
   // ---------- 11 TWIN
   s = pres.addSlide(); s.background = { path: BG("light") };
@@ -853,7 +923,7 @@ if (dg("15")) {
   s = pres.addSlide(); s.background = { path: BG("light") };
   header(s, "16", "서비스 도입 절차", false);
   headline(s, [["간단하고 체계적인 절차로\n"], ["신속하게 서비스", 1], ["를 시작합니다."]], 0.6, 0.95, 9, 1.25, 28, false);
-  const ps = [["LuMessagesSquare", "상담 및 요구 파악", "건물 현황과\n요구사항을 확인하여\n최적의 방안 검토", "st1"], ["LuSearch", "현장조사 및 범위 확정", "설비 현황을 조사하고\n점검 범위와 일정을\n협의 · 확정", "r_st2"], ["LuFileText", "제안 및 견적", "점검 기준과\n운영 방안을 반영한\n맞춤형 제안 제공", "st3"], ["LuHandshake", "계약 체결", "서비스 범위 · 일정 ·\n운영 조건을 합의하고\n계약 체결", "st4"], ["LuSettings", "서비스 수행", "정기 점검, 결과 보고,\n개선 관리까지\n지속 운영", "r_st5"]];
+  const ps = [["LuMessagesSquare", "상담 및 요구 파악", "건물 현황과\n요구사항을 확인하여\n최적의 방안 검토", "st1"], ["LuSearch", "현장조사 및 범위 확정", "설비 현황을 조사하고\n점검 범위와 일정을\n협의 · 확정", "st2"], ["LuFileText", "제안 및 견적", "점검 기준과\n운영 방안을 반영한\n맞춤형 제안 제공", "st3"], ["LuHandshake", "계약 체결", "서비스 범위 · 일정 ·\n운영 조건을 합의하고\n계약 체결", "st4"], ["LuSettings", "서비스 수행", "정기 점검, 결과 보고,\n개선 관리까지\n지속 운영", "st5"]];
   for (let i = 0; i < 5; i++) {
     const x = 0.4 + i * 2.53, y = 2.45, w = 2.4;
     rect(s, x, y, w, 4.3, C.white, { round: 0.1, shadow: 1 });

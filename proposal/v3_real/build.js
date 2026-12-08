@@ -201,7 +201,7 @@ if (dg("03")) {
   s.addShape(pres.shapes.OVAL, { x: 3.55, y: 2.15, w: 6.23, h: 4.3, fill: { type: "none" }, line: { color: ACC[1], width: 1.5, transparency: 20, dashType: SH === "S2" ? "dash" : "solid" } });
   const ov = [
     ["01", "현장 점검", "도면과 현장을 대조해\n34종 설비를 직접 확인", "ov6", "LuClipboardList"],
-    ["02", "측정 · 판정", "전문 계측장비로\n기준값과 비교해 판정", "meter", "LuGauge"],
+    ["02", "측정 · 판정", "전문 계측장비로\n기준값과 비교해 판정", "equip_c", "LuGauge"],
     ["03", "현장 기록", "측정값 · 판정 · 사진을\n점검앱에 실시간 기록", "r_app", "LuSmartphone"],
     ["04", "결과 리뷰", "점검 결과를 화면으로\n담당자와 함께 확인", "r_dash", "LuMonitor"],
     ["05", "결과서", "개선 사항까지 정리한\n점검 · 종합평가보고서", "ov5", "LuFileText"],
@@ -267,7 +267,7 @@ if (dg("05")) {
   const sc = [
     ["LuServer", "34", "종", "정보통신설비", "통신 8종 · 방송 1종 · 정보 23종 · 기타 2종", "servers"],
     ["LuShieldCheck", "58", "항목", "자체 예방점검", "발열 26 · 소음 26 · 환경 3 · 조명 3\n(성능점검 367항목에 포함)", "thermo_s"],
-    ["LuSettings", "12", "종", "계측장비 직접 보유", "전원 4 · 광 4 · 전파 2 · 통신방송 2\n(연 1회 교정 · 예비품 보유)", "equip"],
+    ["LuSettings", "12", "종", "계측장비 직접 보유", "전원 4 · 광 4 · 전파 2 · 통신방송 2\n(연 1회 교정 · 예비품 보유)", "meter_pro"],
   ];
   for (let i = 0; i < 3; i++) {
     const x = 0.4 + i * 4.22, y = 5.35, w = 4.08, h = 1.7;
@@ -313,20 +313,17 @@ if (dg("05")) {
   rect(s, 0.4, 2.35, 8.65, 4.05, C.panel, { round: 0.1, line: "3A4A66" });
   await ic(s, "LuLayers", 0.62, 2.48, 0.38, C.orange);
   t(s, [{ text: "정보통신설비 2D 평면도 ", options: { bold: true, fontSize: 15 } }, { text: "(예시)", options: { fontSize: 11 } }], 1.08, 2.45, 5, 0.42, { color: C.white, valign: "middle" });
-  rect(s, 0.58, 2.98, 8.3, 3.25, C.white, { round: 0.08 });
-  photo(s, "plan", 0.68, 3.08, 6.25, 3.05);
-  const lg = [["LuServer", "2563EB", "통신랙 (MDF/IDF)"], ["LuCctv", "16A34A", "CCTV"], ["LuVolume2", "EA580C", "방송 (스피커)"], ["LuWifi", "7C3AED", "무선 AP"]];
-  for (let i = 0; i < lg.length; i++) {
-    const y = 3.18 + i * 0.5;
-    if (!lu[lg[i][0]]) lg[i][0] = "LuSpeaker";
-    await ic(s, lg[i][0], 7.05, y, 0.32, lg[i][1]);
-    t(s, lg[i][2], 7.45, y - 0.02, 1.4, 0.36, { fontSize: 10, valign: "middle" });
-  }
-  const ln = [["2563EB", "통신 배선", 0], ["7C3AED", "방송 배선", 0], ["EA580C", "전원 배선", 1]];
-  for (let i = 0; i < 3; i++) {
-    const y = 5.32 + i * 0.28;
-    s.addShape(pres.shapes.LINE, { x: 7.05, y: y + 0.12, w: 0.32, h: 0, line: { color: ln[i][0], width: 2, dashType: ln[i][2] ? "dash" : "solid" } });
-    t(s, ln[i][1], 7.45, y, 1.4, 0.26, { fontSize: 10, valign: "middle" });
+  const pw = 3.3 * 2295 / 1500;
+  photo(s, "r_plan", 0.58, 2.98, pw, 3.3, { rounding: false });
+  rect(s, 0.58, 2.98, pw, 3.3, "000000", { tr: 100, line: "3A4A66" });
+  const gx = 0.58 + pw + 0.22;
+  t(s, "도면 표기 항목", gx, 3.0, 3.0, 0.34, { fontSize: 12, bold: true, color: C.orange, valign: "middle" });
+  const pi = [["LuServer", "통신랙 · 서버랙 · 전원(UPS)"], ["LuZap", "분전반 · EPS/TPS 라이저"], ["LuCable", "케이블 트레이 · 배선 경로"], ["LuThermometer", "실별 환경 · 상태 등급"], ["LuTag", "설비 ID · 측정값 표기"]];
+  for (let i = 0; i < pi.length; i++) {
+    const y = 3.45 + i * 0.55;
+    await ic(s, LU(pi[i][0]), gx, y + 0.04, 0.3, C.white);
+    t(s, pi[i][1], gx + 0.4, y, 2.6, 0.38, { fontSize: 10.5, color: C.white, valign: "middle" });
+    if (i < pi.length - 1) hline(s, gx, y + 0.47, 2.9, "3A4A66");
   }
   rect(s, 9.25, 2.35, 3.68, 4.05, C.panel, { round: 0.1, line: "3A4A66" });
   await ic(s, "LuClipboardList", 9.45, 2.48, 0.38, C.orange);

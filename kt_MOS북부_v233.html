@@ -15320,8 +15320,8 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v232";
-  const APP_VER_NUM = 232;
+  const APP_VERSION = "v233";
+  const APP_VER_NUM = 233;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;
   const APP_EPOCH = Date.UTC(2026,0,1);
@@ -15392,7 +15392,7 @@ ${m.notes || "-"}`;
       <div style="${box}">
         <div style="font-weight:800;font-size:14px;margin-bottom:8px;">① 승인 요청</div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span style="color:#94A3B8;font-size:12.5px;width:58px;">기기 코드</span><b id="ap-dev" style="font-size:22px;letter-spacing:2px;font-family:ui-monospace,Menlo,monospace;color:#5EEAD4;">${appFmtDev(st.dev)}</b></div>
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><span style="color:#94A3B8;font-size:12.5px;width:58px;">이름</span><input id="ap-name" placeholder="이름 · 소속 (관리자 확인용)" style="flex:1;min-width:0;background:#0F172A;border:1px solid #475569;color:#fff;border-radius:9px;padding:9px;font-size:14px;"></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;"><span style="color:#94A3B8;font-size:12.5px;width:58px;">이름/기기</span><input id="ap-name" placeholder="예: 홍길동/${/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)?"휴대폰":"PC"}" style="flex:1;min-width:0;background:#0F172A;border:1px solid #475569;color:#fff;border-radius:9px;padding:9px;font-size:14px;"></div>
         <button id="ap-req" style="${btn("#0D9488")}width:100%;">📝 승인 요청 만들기</button>
         <div id="ap-req-box" style="display:none;margin-top:10px;">
           <div id="ap-req-text" style="white-space:pre-wrap;user-select:all;-webkit-user-select:all;background:#0F172A;border:1px dashed #475569;border-radius:9px;padding:10px;font-size:13px;line-height:1.55;"></div>
@@ -15418,9 +15418,12 @@ ${m.notes || "-"}`;
     const reqMsg=t=>{ ov.querySelector("#ap-req-msg").textContent=t; };
     let reqText="";
     ov.querySelector("#ap-req").onclick=()=>{
-      const nm=nameIn.value.trim(); if(!nm){ nameIn.focus(); reqMsg("이름을 넣어 주세요 (관리자가 누구 요청인지 알 수 있게)."); return; }
+      let nm=nameIn.value.trim(); if(!nm){ nameIn.focus(); reqMsg("이름/기기명을 넣어 주세요 (예: 홍길동/PC)."); return; }
+      // v233: 기기명이 없으면 자동으로 붙인다 (휴대폰/PC)
+      if(!/[\/／]/.test(nm)) nm = nm + "/" + (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ? "휴대폰" : "PC");
+      nm = nm.replace(/\s*[\/／]\s*/, "/"); nameIn.value = nm;
       _ls.set("kt-device-name", nm);
-      reqText=`[점검앱 승인 요청]\n이름: ${nm}\n기기 코드: ${appFmtDev(st.dev)}\n앱: ${APP_VERSION}\n요청: ${st.reason==="ok"||st.reason==="expired"?"사용 기간 연장":"사용 승인"}`;
+      reqText=`[점검앱 승인 요청]\n이름 / 기기명(예:휴대폰&PC): ${nm}\n기기 코드: ${appFmtDev(st.dev)}\n앱: ${APP_VERSION}\n요청: ${st.reason==="ok"||st.reason==="expired"?"사용 기간 연장":"사용 승인"}`;
       ov.querySelector("#ap-req-text").textContent=reqText; ov.querySelector("#ap-req-box").style.display="block";
       ov.querySelector("#ap-share").style.display = navigator.share ? "" : "none";
       reqMsg("[📋 복사]를 누른 뒤 카톡·문자 대화창에 붙여 넣어 관리자에게 보내세요. 휴대폰에서는 [📤 다른 앱으로 보내기]로 카톡을 바로 고를 수도 있습니다.");

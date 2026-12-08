@@ -1760,7 +1760,24 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         {name:"(추가) 이상 발열 상태 확인(열화상 카메라)", std:"주위온도 대비 ΔT 20℃ 이내, 이상 발열 없음", hasValue:V, unit:"℃", fields:[{k:"최고온도",u:"℃"},{k:"주위온도",u:"℃"}], delta:["최고온도","주위온도"]},
         {name:"(추가) 이상 소음 상태 확인(소음측정기)", std:"이상 소음 없음, 65dB(A) 이하", hasValue:V, unit:"dB(A)"},
       ]},
-      {id:"c18", name:"홈네트워크 설비", items:[]},
+      {id:"c18", name:"홈네트워크 설비", items:[
+        {name:"유지보수·관리 및 성능점검 대상 현황표 확인", std:"현황표 비치", hasValue:X},
+        {name:"VLAN, VPN 등 보안 기능 사용 시 설정 확인", std:"보안 설정 적용", hasValue:X},
+        {name:"단지서버와 세대단말기(월패드) 간 네트워크 연동 상태 확인", std:"연동 정상", hasValue:X},
+        {name:"세대단말기에서 연동 기기(조명, 가스, 난방, 환기 등) 원격제어 동작 확인", std:"제어 정상", hasValue:X},
+        {name:"경비실기, 로비폰, 세대단말기 간 호출·통화 음향 상태 확인", std:"통화·음향 양호", hasValue:X},
+        {name:"공동현관 출입 및 방범·방재 감지기 연동 동작 확인", std:"연동 정상", hasValue:X},
+        {name:"예비전원(UPS 또는 발전기) 배선 및 연결 상태 확인", std:"연결 이상 없음", hasValue:X},
+        {name:"사용자 인증(비밀번호) 설정 여부 확인", std:"비밀번호 설정", hasValue:X},
+        {name:"최신 보안 패치 설치 여부 확인", std:"최신 패치 적용", hasValue:X},
+        {name:"최신 펌웨어 설치 여부 확인", std:"최신 펌웨어 적용", hasValue:X},
+        {name:"백신 설치 여부 및 정상작동 상태 확인", std:"백신 설치·작동", hasValue:X},
+        {name:"바이러스 및 악성코드 경고 이벤트 확인", std:"이벤트 없음", hasValue:X},
+        {name:"AC 및 DC 입력 전원 측정", std:"AC 220V±10%, DC 정격±1%", hasValue:V, unit:"V"},
+        {name:"접지저항 측정", std:"10Ω 이하", hasValue:V, unit:"Ω"},
+        {name:"(추가) 이상 발열 상태 확인(열화상 카메라)", std:"주위온도 대비 ΔT 20℃ 이내, 이상 발열 없음", hasValue:V, unit:"℃", fields:[{k:"최고온도",u:"℃"},{k:"주위온도",u:"℃"}], delta:["최고온도","주위온도"]},
+        {name:"(추가) 이상 소음 상태 확인(소음측정기)", std:"이상 소음 없음, 65dB(A) 이하", hasValue:V, unit:"dB(A)"},
+      ]},
       {id:"c19", name:"빌딩 안내 시스템(BIS)", items:[
         {name:"유지보수·관리 및 성능점검 대상 현황표 확인", std:"현황표 비치", hasValue:X},
         {name:"VLAN, VPN 등 보안 기능 사용 시 설정 확인", std:"보안 설정 적용", hasValue:X},
@@ -2263,16 +2280,20 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         {name:"설비 설치 공간의 조명설비 동작 여부 확인", std:"동작 정상, 300lx 이상", hasValue:V, unit:"lx"},
       ]},
       {id:"c18", name:"홈네트워크 설비", items:[
-        {name:"외관 상태 점검(오염, 부식, 손상, 파손 등)", std:"이상 없음", hasValue:X},
-        {name:"기기 연결 케이블 및 커넥터 상태 확인", std:"연결 이상 없음", hasValue:X},
-        {name:"고정 및 취부 상태 확인", std:"고정 이상 없음", hasValue:X},
-        {name:"작동 표시부 확인(LCD, LED 등)", std:"표시 정상", hasValue:X},
-        {name:"FDF 내 광케이블 꼬임, 꺾임 등 장애요인 확인", std:"장애요인 없음", hasValue:X},
-        {name:"랙(함체) 전면 및 후면 도어 시건장치 정상 동작 확인(시건장치가 있는 경우)", std:"동작 정상", hasValue:X},
-        {name:"랙(함체) 내부 환기 계통 점검(FAN 등)", std:"동작 정상", hasValue:X},
-        {name:"네트워크 연동상태 확인", std:"연동 정상", hasValue:X},
-        {name:"경비실기, 로비폰 음향상태 확인", std:"음향 정상", hasValue:X},
-        {name:"홈네트워크 단말기기 원격제어 정상 작동 여부 확인", std:"작동 정상", hasValue:X},
+        {name:"(공용) 외관 상태 점검(오염, 부식, 손상, 파손 등)", std:"이상 없음", hasValue:X},
+        {name:"(공용) 기기 연결 케이블 및 커넥터 상태 확인", std:"연결 이상 없음", hasValue:X},
+        {name:"(공용) 고정 및 취부 상태 확인", std:"고정 이상 없음", hasValue:X},
+        {name:"(공용) 작동 표시부 확인(LCD, LED 등)", std:"표시 정상", hasValue:X},
+        {name:"(공용) FDF 내 광케이블 꼬임, 꺾임 등 장애요인 확인", std:"장애요인 없음", hasValue:X},
+        {name:"(전유) 외관 상태 점검(오염, 부식, 손상, 파손 등)", std:"이상 없음", hasValue:X},
+        {name:"(전유) 기기 연결 케이블 및 커넥터 상태 확인", std:"연결 이상 없음", hasValue:X},
+        {name:"(전유) 고정 및 취부 상태 확인", std:"고정 이상 없음", hasValue:X},
+        {name:"(전유) 작동 표시부 확인(LCD, LED 등)", std:"표시 정상", hasValue:X},
+        {name:"(공용) 랙(함체) 전면 및 후면 도어 시건장치 정상 동작 확인(시건장치가 있는 경우)", std:"동작 정상", hasValue:X},
+        {name:"(공용) 랙(함체) 내부 환기 계통 점검(FAN 등)", std:"동작 정상", hasValue:X},
+        {name:"(공용) 네트워크 연동상태 확인", std:"연동 정상", hasValue:X},
+        {name:"(공용) 경비실기, 로비폰 음향상태 확인", std:"음향 정상", hasValue:X},
+        {name:"(전유) 홈네트워크 단말기기 원격제어 정상 작동 여부 확인", std:"작동 정상", hasValue:X},
         {name:"설치 환경 확인(먼지, 습도, 온도 등)", std:"환경 양호", hasValue:V, unit:"", fields:[{k:"온도",u:"℃"},{k:"습도",u:"%RH"}]},
         {name:"전원 단자 및 연결 상태 확인", std:"연결 이상 없음", hasValue:X},
         {name:"이상 발열 및 소음 상태 확인", std:"이상 없음", hasValue:V, unit:"", fields:[{k:"최고온도",u:"℃"},{k:"소음",u:"dB(A)"}]},
@@ -5944,6 +5965,17 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         if(it.hasValue || /^\(추가\)/.test(it.name||"") || /FAN/.test(it.name||"")) return;
         const r=RULES.find(([re])=>re.test(it.name||"")); if(!r) return;
         it.hasValue=true; r[1](it); }))); }
+    /* v240: 홈네트워크 설비 점검내용이 비어 있던 기존 점검 — 빈 위치에 템플릿 항목을 채운다 (내용이 있으면 그대로) */
+    try{
+      const _t18 = (tplByType(insp.inspType||"성능").find(c=>c.id==="c18")||{}).items || [];
+      if(_t18.length) insp.categories.forEach(cat=>{
+        if(!(cat.id==="c18" || /홈네트워크/.test(cat.name||""))) return;
+        (cat.locations||[]).forEach(loc=>{
+          if(Array.isArray(loc.items) && loc.items.length) return;
+          loc.items = _t18.map(t=>Object.assign({}, JSON.parse(JSON.stringify(t)), { id:uid(), unit:t.unit||"", result:"", value:"", vals:{}, note:"", photos:[] }));
+        });
+      });
+    }catch(e){}
     if(typeof insp.buildingName === "undefined") insp.buildingName = "";
     if(typeof insp.lastDetailLocation === "undefined") insp.lastDetailLocation = "";
     if(!insp.inspType) insp.inspType = "성능";
@@ -14685,14 +14717,18 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
 
     // ── 항목 자동 그룹화 (외관/기능/안전) ──
     function autoGroup(items){
-      const 외관KW = ['외관 상태','케이블 및 커넥터','고정 및 취부','작동 표시부','주변기기','배터리 보호','배터리 누액','FDF 내','배관·트레이','안테나 수직','렌즈 오염','카메라부','방진/방수','선번장','케이블 명찰','케이블 연결 상태','케이블 정리','케이블 결선','광케이블 곡률','동축케이블','볼트 및 너트','내화 충전재','맨홀 내 시설물','맨홀 뚜껑','배터리 충전'];
-      const 안전KW = ['설치 환경 확인','전원 단자 및 연결','이상 발열','접지저항 측정','조명설비 동작','예비전원','항온·항습','가스 발생','맨홀 내 사다리','맨홀·수공','이격거리','잠금 장치','재해','환기 상태','트레이 접지','접지 상태 확인','장비 전원공급','냉각팬'];
+      /* v240: 공식 유지보수·관리 점검표(점검항목 외관/기능/안전) 기준으로 위치 보정
+         - 냉각팬 동작 → 기능 / 배관·트레이 상태, 단자함 내 기구 고정 → 외관
+         - 주전원 차단 시 예비전원장치 작동 → 기능 / 안테나-피뢰침 거리 → 안전 / 배터리 충전량 → 기능 */
+      const 기능FIX = ['냉각팬','주전원 차단 시 예비전원','배터리 충전량'];
+      const 외관KW = ['외관 상태','케이블 및 커넥터','고정 및 취부','작동 표시부','주변기기','배터리 보호','배터리 누액','FDF 내','배관·트레이','배관 및 트레이 상태','단자함 내 기구','안테나 수직','렌즈 오염','카메라부','방진/방수','선번장','케이블 명찰','케이블 연결 상태','케이블 정리','케이블 결선','광케이블 곡률','동축케이블','볼트 및 너트','내화 충전재','맨홀 내 시설물','맨홀 뚜껑'];
+      const 안전KW = ['설치 환경 확인','전원 단자 및 연결','이상 발열','접지저항 측정','조명설비 동작','예비전원','항온·항습','가스 발생','맨홀 내 사다리','맨홀·수공','이격거리','잠금 장치','재해','환기 상태','트레이 접지','접지 상태 확인','장비 전원공급','피뢰침'];
       const g = { 외관:[], 기능:[], 안전:[] };
-      items.forEach(it=>{
-        if(외관KW.some(k=> it.name.includes(k))) g.외관.push(it);
-        else if(안전KW.some(k=> it.name.includes(k))) g.안전.push(it);
-        else g.기능.push(it);
-      });
+      items.forEach(it=>{ const n=String(it.name||"");
+        if(기능FIX.some(k=> n.includes(k))) g.기능.push(it);
+        else if(외관KW.some(k=> n.includes(k))) g.외관.push(it);
+        else if(안전KW.some(k=> n.includes(k))) g.안전.push(it);
+        else g.기능.push(it); });
       return g;
     }
 
@@ -16564,7 +16600,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v239";
+  const APP_VERSION = "v240";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

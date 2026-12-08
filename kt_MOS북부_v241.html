@@ -15490,8 +15490,12 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         // 한 항목이 차지하는 실제 줄 수 추정 (점검내용 ≈26자/줄, 비고 ≈9자/줄)
         const noteOf = (it)=> it.result==="불량" ? (it.note||"")
                         : ((it.hasValue && it.value) ? `${it.value}${it.unit||""}` : "");
-        const estLines = (it, sz)=> linesOf(it.name||"", noteOf(it), sz||20);
-        const MAX_UNITS = 23;                       // 한 페이지 총 행 단위 (워드 실측 24 - 결과서 합칠 때 여유 1)
+        /* v241: 줄바꿈된 항목은 행 높이가 2배가 아니라 약 1.4배(워드 실측) — 2배로 잡아 빈 행을 모두 지우던 문제 수정 */
+        const estLines = (it, sz)=> { const z = sz||20;
+          // 워드 실측: 맑은 고딕 한글은 추정 폭의 약 84% — 한 줄에 들어가는 항목을 줄바꿈으로 세던 문제 수정
+          const l = Math.max(Math.max(1, Math.ceil(textEm(it.name||"")*0.84 / emFit(CN, z))), Math.max(1, Math.ceil(textEm(noteOf(it)) / emFit(CB, 18))));
+          return 1 + (l-1)*0.45; };
+        const MAX_UNITS = window.__wordReturnBlob ? 23 : 24;   // 한 페이지 총 행 단위 (워드 실측 24, 결과서 앞장과 합칠 때 여유 1)
         const MIN_G = { 외관: 8, 기능: 9, 안전: 7 };  // 첨부 자료 기준 기본 빈 행 포함 행수
         const gRows = {
           외관: Math.max(grp.외관.length, MIN_G.외관),
@@ -15503,20 +15507,17 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           const emptyRows = gRows[k] - grp[k].length;
           return s + itemUnits + emptyRows;
         }, 0);
-        // 1단계 — 넘치면 빈 행이 많은 그룹부터 1행씩 제거 (실제 항목은 유지)
+        /* v241: ① 글자 크기는 이전과 같은 보수적 추정(줄바꿈 1줄=1행, 빈 행 없이)으로 정한다 — 쪽 넘침 방지
+                 ② 빈 행은 실측에 가까운 추정으로, 남는 공간만큼 채운다(첨부 점검표처럼 한 페이지 레이아웃) */
+        const oldUnits = (sz)=> ["외관","기능","안전"].reduce((s,k)=> s + grp[k].reduce((a,it)=> a + linesOf(it.name||"", noteOf(it), sz), 0), 0);
+        let mtSz = 20;
+        for(const sz of MT_SIZES){ mtSz = sz; if(oldUnits(sz) <= MAX_UNITS) break; }
         let guard = 0;
-        while(usedUnits(20) > MAX_UNITS && guard++ < 100){
+        while(usedUnits(mtSz) > MAX_UNITS && guard++ < 100){
           const cand = ["기능","안전","외관"].filter(k=> gRows[k] > grp[k].length);
           if(!cand.length) break;
           cand.sort((a,b)=> (gRows[b]-grp[b].length) - (gRows[a]-grp[a].length));
           gRows[cand[0]]--;
-        }
-        // 2단계 — 빈 행을 다 없애도 넘치면, 이 설비만 글꼴을 낮춰 줄바꿈을 없앤다.
-        //   줄바꿈이 사라지면 모든 행이 정확히 RH_ITEM 이 되어 높이 계산이 확정된다.
-        let mtSz = 20;
-        for(const sz of MT_SIZES){
-          mtSz = sz;
-          if(usedUnits(sz) <= MAX_UNITS) break;
         }
         body += groupRows("외관", grp.외관, gRows.외관, mtSz);
         body += groupRows("기능", grp.기능, gRows.기능, mtSz);
@@ -16600,7 +16601,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v240";
+  const APP_VERSION = "v241";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

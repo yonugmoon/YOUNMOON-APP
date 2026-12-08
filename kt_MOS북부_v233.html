@@ -12443,13 +12443,15 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         <div class="sheet-title">📸 디지털카메라 사진 일괄등록</div>
         <div style="background:#EEF3FF;border:1px solid #C9D8FF;border-radius:10px;padding:11px 13px;font-size:12.5px;line-height:1.65;color:#1A2540;">
           <b>보안시설 등 휴대폰 카메라를 쓸 수 없는 현장용</b><br>
-          ① <b>위치카드</b>를 인쇄하거나 휴대폰 화면에 띄웁니다<br>
+          ① 현장에서 <b>실위치 입력 → 설비 선택</b> → 휴대폰 화면에 뜬 QR을 디지털카메라로 촬영<br>
           ② 현장에서 위치가 바뀔 때마다 <b>카드를 먼저 한 장 촬영</b> → 이어서 설비 사진 촬영<br>
           ③ 나와서 카메라 사진을 <b>한꺼번에 선택</b> → 카드 다음 사진들이 해당 위치에 자동 배정<br>
           <span style="color:#64708A;">손글씨 카드도 됩니다: 확인 화면에서 카드 사진을 눌러 ‘위치카드로 지정’하세요.</span>
         </div>
-        <button class="primary-btn" id="dc-import" style="margin-top:14px;">📥 카메라 사진 불러오기 (여러 장 선택)</button>
-        <div style="display:flex;gap:8px;margin-top:8px;">
+        <button class="primary-btn" id="dc-field" style="margin-top:14px;background:#10172A;">✍️ 현장 카드 만들기 (실위치 → 설비 → 화면 촬영)</button>
+        <button class="primary-btn" id="dc-import" style="margin-top:8px;">📥 카메라 사진 불러오기 (여러 장 선택)</button>
+        <div style="font-size:11.5px;color:var(--muted);margin:12px 0 0;">미리 준비하려면</div>
+        <div style="display:flex;gap:8px;margin-top:6px;">
           <button class="outline-btn" id="dc-print" style="flex:1;padding:12px 8px;">🖨 위치카드 인쇄</button>
           <button class="outline-btn" id="dc-screen" style="flex:1;padding:12px 8px;">📱 화면에 카드 띄우기</button>
         </div>
@@ -12464,6 +12466,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     ov.addEventListener("click", e=>{ if(e.target===ov) ov.remove(); });
     ov.querySelector("#dc-close").onclick = ()=> ov.remove();
     ov.querySelector("#dc-print").onclick = ()=>{ ov.remove(); openDigiCamCardPicker("print"); };
+    ov.querySelector("#dc-field").onclick = ()=>{ ov.remove(); dcFieldCards(); };
     ov.querySelector("#dc-screen").onclick = ()=>{ ov.remove(); openDigiCamCardPicker("screen"); };
     ov.querySelector("#dc-import").onclick = ()=>{
       const inp = document.createElement("input");
@@ -12479,6 +12482,98 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     };
   }
   window.openDigiCamSheet = openDigiCamSheet;
+
+  /* ══════════ ✍️ 현장 카드: 실위치 입력 → 설비 선택 → 화면 QR → 디지털카메라로 촬영 ══════════
+     미리 인쇄할 필요 없음. 점검에 없는 실위치면 등록할 때 그 설비에 새 위치로 만들어진다. */
+  function dcFieldCards(){
+    if(!current) return;
+    const log = [];                       // 이번에 띄운 카드 기록
+    let room = (()=>{ try{ return localStorage.getItem("kt-dc-room:"+current.id) || ""; }catch(e){ return ""; } })();
+    let wake = null;
+    const keepAwake = async ()=>{ try{ if(navigator.wakeLock && !wake){ wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", ()=>{ wake = null; }); } }catch(e){} };
+    const onVis = ()=>{ if(document.visibilityState === "visible") keepAwake(); };
+    document.addEventListener("visibilitychange", onVis);
+    keepAwake();
+
+    const ov = document.createElement("div");
+    ov.style.cssText = "position:fixed;inset:0;z-index:300;background:#fff;display:flex;flex-direction:column;";
+    document.body.appendChild(ov);
+    const close = ()=>{ document.removeEventListener("visibilitychange", onVis); try{ wake && wake.release(); }catch(e){} ov.remove(); };
+    const saveRoom = ()=>{ try{ localStorage.setItem("kt-dc-room:"+current.id, room); }catch(e){} };
+
+    // 실위치 이름이 같은 기존 위치 (설비별)
+    const findLoc = (cat, r)=> locKey(r) ? (cat.locations||[]).find(l=> locKey(l.name) && locKey(l.name)===locKey(r)) : null;
+    const allRooms = ()=>{
+      const m = new Map();
+      (current.categories||[]).forEach(c=> (c.locations||[]).forEach(l=>{ const k = locKey(l.name); if(k && !m.has(k)) m.set(k, l.name); }));
+      return Array.from(m.values());
+    };
+
+    const drawInput = ()=>{
+      const cats = (current.categories||[]).slice();
+      const has = c=> !!findLoc(c, room);
+      cats.sort((a,b)=> (has(b)?1:0) - (has(a)?1:0));
+      const shown = new Set(log.filter(x=> locKey(x.room)===locKey(room)).map(x=>x.catId));
+      ov.innerHTML = `
+        <div style="background:#10172A;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px;">
+          <button id="dcf-x" style="background:none;border:none;color:#fff;font-size:24px;line-height:1;padding:0 4px;">‹</button>
+          <div style="flex:1;"><div style="font-weight:800;font-size:15px;">✍️ 현장 카드 만들기</div>
+          <div style="font-size:11.5px;color:rgba(255,255,255,.7);">실위치 입력 → 설비 선택 → 화면 QR을 디지털카메라로 촬영</div></div>
+        </div>
+        <div style="flex:1;overflow-y:auto;padding:14px;">
+          <div class="field-label" style="margin-top:0;">① 실위치</div>
+          <input class="text-input" id="dcf-room" list="dcf-rooms" value="${escapeHtml(room)}" placeholder="예: 지하1층 발전기실" style="font-size:17px;font-weight:700;">
+          <datalist id="dcf-rooms">${allRooms().map(n=>`<option value="${escapeHtml(n)}">`).join("")}</datalist>
+          <div class="field-label">② 설비 선택 <span style="font-weight:500;font-size:11px;">— 누르면 QR이 크게 뜹니다</span></div>
+          <div id="dcf-cats" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+            ${cats.map(c=>{
+              const ex = has(c), done = shown.has(c.id);
+              return `<button data-cat="${c.id}" style="text-align:left;padding:12px 11px;border-radius:10px;font-size:14px;font-weight:800;
+                border:1.5px solid ${done?"#1A8754":ex?"#155EEF":"var(--border)"};background:${done?"#E7F6EE":ex?"#EEF3FF":"#fff"};color:var(--ink);">
+                ${done?"✅ ":""}${escapeHtml(c.name)}
+                <div style="font-size:10.5px;font-weight:600;color:${ex?"#155EEF":"var(--muted)"};margin-top:2px;">${ex?"기존 위치 있음":locKey(room)?"새 위치로 추가됨":""}</div>
+              </button>`;
+            }).join("")}
+          </div>
+          ${log.length ? `<div class="field-label">이번에 띄운 카드 ${log.length}장</div>
+            <div style="font-size:12.5px;line-height:1.7;color:var(--ink);">${log.slice().reverse().slice(0,12).map(x=>`· ${escapeHtml(x.room)} › ${escapeHtml(x.catName)} <span style="color:var(--muted);font-size:11px;">${x.at}</span>`).join("<br>")}</div>` : ""}
+        </div>`;
+      const inp = ov.querySelector("#dcf-room");
+      inp.oninput = ()=>{ room = inp.value; };
+      inp.onchange = ()=>{ room = inp.value.trim(); saveRoom(); drawInput(); };
+      ov.querySelector("#dcf-x").onclick = close;
+      ov.querySelectorAll("[data-cat]").forEach(b=> b.onclick = ()=>{
+        room = normLocName(ov.querySelector("#dcf-room").value);
+        if(!room){ showToast("실위치를 먼저 입력하세요."); ov.querySelector("#dcf-room").focus(); return; }
+        saveRoom();
+        const cat = current.categories.find(c=>c.id===b.dataset.cat);
+        if(cat) drawQr(cat);
+      });
+      if(!room) setTimeout(()=>inp.focus(), 50);
+    };
+
+    const drawQr = (cat)=>{
+      const loc = findLoc(cat, room);
+      const payload = loc ? dcPayload(cat, loc) : dcPayload(cat, { id:"", name:room });
+      const d = new Date(), pad = n=>String(n).padStart(2,"0");
+      log.push({ room, catId:cat.id, catName:cat.name, at:`${pad(d.getHours())}:${pad(d.getMinutes())}` });
+      ov.innerHTML = `
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 16px 0;">
+          <div style="width:min(80vw,58vh);aspect-ratio:1;">${dcQrSvg(payload).replace("<svg", '<svg style="width:100%;height:100%"')}</div>
+          <div style="font-size:24px;font-weight:900;margin-top:14px;color:#10172A;text-align:center;">${escapeHtml(cat.name)}</div>
+          <div style="font-size:28px;font-weight:900;margin-top:2px;color:#10172A;text-align:center;word-break:keep-all;">${escapeHtml(room)}</div>
+          <div style="font-size:12px;color:#64708A;margin-top:6px;">${loc?"기존 위치":"새 위치 — 등록할 때 추가됩니다"} · 화면 밝기 최대로</div>
+        </div>
+        <div style="display:flex;gap:8px;padding:12px 14px calc(14px + env(safe-area-inset-bottom));">
+          <button id="dcf-cat" style="flex:1;font-size:15.5px;font-weight:800;padding:15px 6px;border-radius:12px;border:1px solid #155EEF;background:#fff;color:#155EEF;">‹ 같은 실 다른 설비</button>
+          <button id="dcf-room2" style="flex:1;font-size:15.5px;font-weight:800;padding:15px 6px;border-radius:12px;border:none;background:#155EEF;color:#fff;">다음 실위치 ›</button>
+        </div>`;
+      ov.querySelector("#dcf-cat").onclick = drawInput;
+      ov.querySelector("#dcf-room2").onclick = ()=>{ room = ""; saveRoom(); drawInput(); };
+    };
+    drawInput();
+  }
+
 
   /* ══════════ 위치카드 선택 (인쇄 / 화면) ══════════ */
   function openDigiCamCardPicker(mode){

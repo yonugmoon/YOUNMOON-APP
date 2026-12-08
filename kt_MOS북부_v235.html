@@ -12796,6 +12796,53 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     }catch(e){ return false; }
   }
 
+  /* v235: 동산보드 '비고' 입력창 — 저장하면 문자열, 취소하면 null */
+  function askBoardNote(cur){
+    return new Promise((resolve)=>{
+      const ov = document.createElement("div");
+      ov.className = "overlay center";
+      ov.style.zIndex = "260";
+      ov.innerHTML = `<div style="background:#fff;border-radius:16px;padding:18px;width:min(92vw,420px);box-shadow:0 10px 30px rgba(0,0,0,.35);">
+          <div style="font-size:16px;font-weight:800;margin-bottom:4px;">📝 비고 수정</div>
+          <div style="font-size:12.5px;color:#667;margin-bottom:10px;">사진 속 동산보드의 '비고' 칸에 들어갈 내용입니다.</div>
+          <textarea id="bn-txt" rows="3" maxlength="80" style="width:100%;box-sizing:border-box;border:1.5px solid #C9D3E0;border-radius:10px;padding:10px;font-size:15px;resize:vertical;font-family:inherit;"></textarea>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin-top:12px;">
+            <button id="bn-cancel" style="border:1px solid #C9D3E0;background:#fff;border-radius:10px;padding:11px 4px;font-size:14px;font-weight:700;">취소</button>
+            <button id="bn-clear" style="border:1px solid #C9D3E0;background:#fff;border-radius:10px;padding:11px 4px;font-size:14px;font-weight:700;">지우기</button>
+            <button id="bn-ok" style="border:none;background:#2563EB;color:#fff;border-radius:10px;padding:11px 4px;font-size:15px;font-weight:800;">저장</button>
+          </div></div>`;
+      document.body.appendChild(ov);
+      const ta = ov.querySelector("#bn-txt"); ta.value = cur || ""; setTimeout(()=>{ try{ ta.focus(); }catch(_){} }, 50);
+      const done = (v)=>{ ov.remove(); resolve(v); };
+      ov.onclick = (e)=>{ e.stopPropagation(); if(e.target===ov) done(null); };
+      ov.querySelector("#bn-cancel").onclick = ()=> done(null);
+      ov.querySelector("#bn-clear").onclick = ()=>{ ta.value = ""; ta.focus(); };
+      ov.querySelector("#bn-ok").onclick = ()=> done(ta.value.replace(/\s*\n\s*/g, " ").trim());
+    });
+  }
+  /* v235: 사진의 동산보드 '비고' 줄을 새 내용으로 다시 그린다 */
+  async function applyBoardNote(loc, key, note){
+    const meta = loc.photoMeta && loc.photoMeta[key];
+    try{
+      if(meta && meta.board){
+        const prev = meta.board.note;
+        meta.board.note = note;
+        let orig = null; if(meta.origKey){ try{ orig = await sGet(meta.origKey); }catch(_){ orig = null; } }
+        if(orig){ const c = await composeBoardFromDataUrl(orig, meta.board, 900); if(c && await sSet(key, c)) return true; }
+        const cur = await sGet(key);
+        const p = cur ? await repaintBoardRows(cur, meta.board, [5], true) : null;
+        if(p && await sSet(key, p)) return true;
+        meta.board.note = prev; return false;
+      }
+      const cur = await sGet(key); if(!cur) return false;
+      const p = await repaintBoardRows(cur, {note}, [5], false);
+      if(!(p && await sSet(key, p))) return false;
+      if(!loc.photoMeta) loc.photoMeta = {};
+      (loc.photoMeta[key] || (loc.photoMeta[key] = {})).boardNote = note;
+      return true;
+    }catch(e){ return false; }
+  }
+
   function openPhotoView(dataUrl, loc, key, onChange){
     const ov = document.createElement("div");
     ov.className = "overlay center photo-view-overlay";
@@ -12811,9 +12858,31 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         background:rgba(255,255,255,.92);color:#C2142E;border:2px solid #E5484D;border-radius:999px;padding:10px 20px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);">
         ⭕ 불량 위치 동그라미 표시
       </button>` : '';
-    ov.innerHTML = `<img class="photo-view" src="${dataUrl}">${markBtn}${toggleBtn}`;
+    const noteBtn = (loc && key) ? `
+      <button id="pv-note" style="position:fixed;left:50%;transform:translateX(-50%);bottom:138px;z-index:2;
+        background:rgba(255,255,255,.92);color:#1F3A5F;border:2px solid #3B6FB6;border-radius:999px;padding:10px 20px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);">
+        📝 비고 수정
+      </button>` : '';
+    ov.innerHTML = `<img class="photo-view" src="${dataUrl}">${noteBtn}${markBtn}${toggleBtn}`;
     ov.onclick = (e)=>{ if(e.target===ov || e.target.classList.contains('photo-view')) ov.remove(); };
     document.body.appendChild(ov);
+    const nb = ov.querySelector("#pv-note");
+    if(nb){
+      nb.onclick = async (e)=>{
+        e.stopPropagation();
+        const meta = loc.photoMeta && loc.photoMeta[key];
+        const cur = (meta && meta.board) ? (meta.board.note || "") : ((meta && meta.boardNote) || "");
+        const txt = await askBoardNote(cur);
+        if(txt === null || txt === cur) return;
+        nb.disabled = true;
+        const ok = await applyBoardNote(loc, key, txt);
+        if(!ok){ nb.disabled = false; showToast("이 사진에서는 동산보드를 찾지 못해 비고를 고칠 수 없습니다."); return; }
+        scheduleSave();
+        ov.remove();
+        showToast(txt ? "비고를 수정했습니다." : "비고를 지웠습니다.");
+        if(typeof onChange==="function") onChange();
+      };
+    }
     const mb = ov.querySelector("#pv-mark");
     if(mb){
       mb.onclick = async (e)=>{
@@ -15349,8 +15418,8 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v234";
-  const APP_VER_NUM = 234;
+  const APP_VERSION = "v235";
+  const APP_VER_NUM = 235;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;
   const APP_EPOCH = Date.UTC(2026,0,1);

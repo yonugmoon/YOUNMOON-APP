@@ -12572,12 +12572,12 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         <div class="sheet-title">📸 디지털카메라 사진 일괄등록</div>
         <div style="background:#EEF3FF;border:1px solid #C9D8FF;border-radius:10px;padding:11px 13px;font-size:12.5px;line-height:1.65;color:#1A2540;">
           <b>보안시설 등 휴대폰 카메라를 쓸 수 없는 현장용</b><br>
-          ① 현장에서 <b>실위치 입력 → 설비 선택</b> → 휴대폰 화면에 뜬 QR을 디지털카메라로 촬영<br>
+          ① 현장에서 <b>사업장 확인 → 위치 또는 설비 선택</b> → 휴대폰 화면에 뜬 QR을 디지털카메라로 촬영<br>
           ② 현장에서 위치가 바뀔 때마다 <b>카드를 먼저 한 장 촬영</b> → 이어서 설비 사진 촬영<br>
           ③ 나와서 카메라 사진을 <b>한꺼번에 선택</b> → 카드 다음 사진들이 해당 위치에 자동 배정<br>
           <span style="color:#64708A;">손글씨 카드도 됩니다: 확인 화면에서 카드 사진을 눌러 ‘위치카드로 지정’하세요.</span>
         </div>
-        <button class="primary-btn" id="dc-field" style="margin-top:14px;background:#10172A;">✍️ 현장 카드 만들기 (실위치 → 설비 → 화면 촬영)</button>
+        <button class="primary-btn" id="dc-field" style="margin-top:14px;background:#10172A;">✍️ 현장 카드 만들기 (사업장 → 위치·설비 → 화면 촬영)</button>
         <button class="primary-btn" id="dc-import" style="margin-top:8px;">📥 카메라 사진 불러오기 (여러 장 선택)</button>
         <div style="font-size:11.5px;color:var(--muted);margin:12px 0 0;">미리 준비하려면</div>
         <div style="display:flex;gap:8px;margin-top:6px;">
@@ -12616,8 +12616,14 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
      미리 인쇄할 필요 없음. 점검에 없는 실위치면 등록할 때 그 설비에 새 위치로 만들어진다. */
   function dcFieldCards(){
     if(!current) return;
-    const log = [];                       // 이번에 띄운 카드 기록
+    /* v239: ① 사업장 확인(바꾸기·새로 만들기) → ② 위치 먼저 / 설비 먼저 선택 → QR
+             만든 카드는 목록에 남고(점검별 저장) 다시 띄우기·수정·삭제 가능 */
+    const LK = "kt-dc-log:"+current.id;
+    let log = (()=>{ try{ return JSON.parse(localStorage.getItem(LK)||"[]") || []; }catch(e){ return []; } })();
+    const saveLog = ()=>{ try{ localStorage.setItem(LK, JSON.stringify(log.slice(0,300))); }catch(e){} };
     let room = (()=>{ try{ return localStorage.getItem("kt-dc-room:"+current.id) || ""; }catch(e){ return ""; } })();
+    let mode = (()=>{ try{ return localStorage.getItem("kt-dc-mode") || "loc"; }catch(e){ return "loc"; } })();
+    let pickCat = null;                  // 설비 먼저: 고른 설비 id
     let wake = null;
     const keepAwake = async ()=>{ try{ if(navigator.wakeLock && !wake){ wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", ()=>{ wake = null; }); } }catch(e){} };
     const onVis = ()=>{ if(document.visibilityState === "visible") keepAwake(); };
@@ -12629,6 +12635,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     document.body.appendChild(ov);
     const close = ()=>{ document.removeEventListener("visibilitychange", onVis); try{ wake && wake.release(); }catch(e){} ov.remove(); };
     const saveRoom = ()=>{ try{ localStorage.setItem("kt-dc-room:"+current.id, room); }catch(e){} };
+    const pad = n=>String(n).padStart(2,"0");
+    const nowHM = ()=>{ const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 
     // 실위치 이름이 같은 기존 위치 (설비별)
     const findLoc = (cat, r)=> locKey(r) ? (cat.locations||[]).find(l=> locKey(l.name) && locKey(l.name)===locKey(r)) : null;
@@ -12637,75 +12645,228 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       (current.categories||[]).forEach(c=> (c.locations||[]).forEach(l=>{ const k = locKey(l.name); if(k && !m.has(k)) m.set(k, l.name); }));
       return Array.from(m.values());
     };
+    const catOf = id=> (current.categories||[]).find(c=>c.id===id);
+    const locOf = (cat, id)=> cat ? (cat.locations||[]).find(l=>l.id===id) : null;
+    // 목록에서 지워진 위치·설비는 정리
+    const pruneLog = ()=>{ const n = log.length; log = log.filter(e=> locOf(catOf(e.catId), e.locId)); if(log.length!==n) saveLog(); };
+
+    // 위치 확보: 있으면 그 위치, 없으면 빈 기본위치를 쓰거나 새로 만든다
+    const ensureLoc = (cat, r)=>{
+      let loc = findLoc(cat, r), isNew = false, reused = false;
+      if(!loc){
+        loc = (cat.locations||[]).find(l=> !locKey(l.name) && !locHasData(l));
+        if(loc){ loc.name = r; reused = true; }
+        else { loc = makeLocationFrom(cat, r); (cat.locations = cat.locations||[]).push(loc); }
+        isNew = true; scheduleSave();
+      }
+      return {loc, isNew, reused};
+    };
+
+    const siteLine = ()=> `${escapeHtml(current.siteName||"(사업장명 없음)")}${current.buildingName && current.buildingName!==current.siteName?` · ${escapeHtml(current.buildingName)}`:""}`;
 
     const drawInput = ()=>{
+      pruneLog();
       const cats = (current.categories||[]).slice();
       const has = c=> !!findLoc(c, room);
-      cats.sort((a,b)=> (has(b)?1:0) - (has(a)?1:0));
       const shown = new Set(log.filter(x=> locKey(x.room)===locKey(room)).map(x=>x.catId));
+      const tab = (k, t)=> `<button data-mode="${k}" style="flex:1;padding:10px 6px;border-radius:9px;font-size:14px;font-weight:800;border:1.5px solid ${mode===k?"#155EEF":"var(--border)"};background:${mode===k?"#155EEF":"#fff"};color:${mode===k?"#fff":"var(--ink)"};">${t}</button>`;
+      const catBtn = (c, sub, on, done)=> `<button data-cat="${c.id}" style="text-align:left;padding:12px 11px;border-radius:10px;font-size:14px;font-weight:800;
+                border:1.5px solid ${on?"#155EEF":done?"#1A8754":"var(--border)"};background:${on?"#EEF3FF":done?"#E7F6EE":"#fff"};color:var(--ink);">
+                ${done?"✅ ":""}${escapeHtml(c.name)}
+                <div style="font-size:10.5px;font-weight:600;color:${on?"#155EEF":"var(--muted)"};margin-top:2px;">${sub}</div></button>`;
+      let step2 = "";
+      if(mode === "loc"){
+        const ordered = cats.slice().sort((a,b)=> (has(b)?1:0) - (has(a)?1:0));
+        const rooms = allRooms();
+        step2 = `
+          <div class="field-label">③ 실위치 <span style="font-weight:500;font-size:11px;">— 입력하거나 아래에서 고르세요</span></div>
+          <input class="text-input" id="dcf-room" list="dcf-rooms" value="${escapeHtml(room)}" placeholder="예: 지하1층 발전기실" style="font-size:17px;font-weight:700;">
+          <datalist id="dcf-rooms">${rooms.map(n=>`<option value="${escapeHtml(n)}">`).join("")}</datalist>
+          ${rooms.length ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:96px;overflow:auto;">${rooms.map(n=>`<button data-room="${escapeHtml(n)}" style="padding:6px 10px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid ${locKey(n)===locKey(room)?"#155EEF":"var(--border)"};background:${locKey(n)===locKey(room)?"#EEF3FF":"#fff"};color:var(--ink);">${escapeHtml(n)}</button>`).join("")}</div>` : ""}
+          <div class="field-label">④ 설비 선택 <span style="font-weight:500;font-size:11px;">— 누르면 QR이 크게 뜹니다</span></div>
+          <div id="dcf-cats" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+            ${ordered.map(c=> catBtn(c, has(c)?"기존 위치 있음":locKey(room)?"새 위치로 추가됨":"", has(c), shown.has(c.id))).join("")}
+          </div>`;
+      } else {
+        const pc = catOf(pickCat);
+        step2 = `
+          <div class="field-label">③ 설비 선택</div>
+          <div id="dcf-cats" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+            ${cats.map(c=> catBtn(c, `${(c.locations||[]).filter(l=>locKey(l.name)).length}개 위치`, c.id===pickCat, false)).join("")}
+          </div>
+          ${pc ? `<div class="field-label">④ ${escapeHtml(pc.name)} — 위치 선택 <span style="font-weight:500;font-size:11px;">— 누르면 QR이 크게 뜹니다</span></div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              ${(pc.locations||[]).filter(l=>locKey(l.name)).map(l=>`<button data-loc="${l.id}" style="text-align:left;padding:11px 12px;border-radius:10px;font-size:14.5px;font-weight:800;border:1.5px solid var(--border);background:#fff;color:var(--ink);">📍 ${escapeHtml(l.name)}${log.some(e=>e.locId===l.id)?' <span style="font-size:11px;color:#1A8754;">✅ 카드 있음</span>':""}</button>`).join("") || `<div style="font-size:12.5px;color:var(--muted);">아직 위치가 없습니다. 아래에 새 위치를 입력하세요.</div>`}
+            </div>
+            <div style="display:flex;gap:6px;margin-top:8px;">
+              <input class="text-input" id="dcf-newloc" list="dcf-rooms" placeholder="새 위치 (예: 3층 TPS실)" style="flex:1;font-size:15px;font-weight:700;">
+              <datalist id="dcf-rooms">${allRooms().map(n=>`<option value="${escapeHtml(n)}">`).join("")}</datalist>
+              <button id="dcf-newgo" class="primary-btn" style="flex:none;width:auto;padding:0 14px;margin:0;">QR 띄우기</button>
+            </div>` : `<div style="font-size:12.5px;color:var(--muted);margin-top:8px;">설비를 고르면 그 설비의 위치 목록이 나옵니다.</div>`}`;
+      }
+      const list = log.map((x,i)=>`
+        <div style="display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--border);">
+          <div style="flex:1;min-width:0;font-size:13px;line-height:1.4;"><b>${escapeHtml(x.room)}</b> › ${escapeHtml((catOf(x.catId)||{}).name||x.catName)}
+            <span style="color:var(--muted);font-size:11px;">${escapeHtml(x.at||"")}</span></div>
+          <button data-show="${i}" style="border:1px solid #155EEF;background:#fff;color:#155EEF;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:800;">QR</button>
+          <button data-edit="${i}" style="border:1px solid var(--border);background:#fff;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:700;">✏️ 수정</button>
+          <button data-del="${i}" style="border:1px solid #F3B4B7;background:#fff;color:#C2142E;border-radius:8px;padding:6px 8px;font-size:12px;font-weight:700;">🗑 삭제</button>
+        </div>`).join("");
       ov.innerHTML = `
         <div style="background:#10172A;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:10px;">
           <button id="dcf-x" style="background:none;border:none;color:#fff;font-size:24px;line-height:1;padding:0 4px;">‹</button>
           <div style="flex:1;"><div style="font-weight:800;font-size:15px;">✍️ 현장 카드 만들기</div>
-          <div style="font-size:11.5px;color:rgba(255,255,255,.7);">실위치 입력 → 설비 선택 → 화면 QR을 디지털카메라로 촬영</div></div>
+          <div style="font-size:11.5px;color:rgba(255,255,255,.7);">사업장 → 위치·설비 선택 → 화면 QR을 디지털카메라로 촬영</div></div>
         </div>
         <div style="flex:1;overflow-y:auto;padding:14px;">
-          <div class="field-label" style="margin-top:0;">① 실위치</div>
-          <input class="text-input" id="dcf-room" list="dcf-rooms" value="${escapeHtml(room)}" placeholder="예: 지하1층 발전기실" style="font-size:17px;font-weight:700;">
-          <datalist id="dcf-rooms">${allRooms().map(n=>`<option value="${escapeHtml(n)}">`).join("")}</datalist>
-          <div class="field-label">② 설비 선택 <span style="font-weight:500;font-size:11px;">— 누르면 QR이 크게 뜹니다</span></div>
-          <div id="dcf-cats" style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
-            ${cats.map(c=>{
-              const ex = has(c), done = shown.has(c.id);
-              return `<button data-cat="${c.id}" style="text-align:left;padding:12px 11px;border-radius:10px;font-size:14px;font-weight:800;
-                border:1.5px solid ${done?"#1A8754":ex?"#155EEF":"var(--border)"};background:${done?"#E7F6EE":ex?"#EEF3FF":"#fff"};color:var(--ink);">
-                ${done?"✅ ":""}${escapeHtml(c.name)}
-                <div style="font-size:10.5px;font-weight:600;color:${ex?"#155EEF":"var(--muted)"};margin-top:2px;">${ex?"기존 위치 있음":locKey(room)?"새 위치로 추가됨":""}</div>
-              </button>`;
-            }).join("")}
+          <div class="field-label" style="margin-top:0;">① 사업장</div>
+          <div style="display:flex;align-items:center;gap:8px;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;">
+            <div style="flex:1;min-width:0;"><div style="font-size:15.5px;font-weight:800;">🏢 ${siteLine()}</div>
+              <div style="font-size:11.5px;color:var(--muted);">${escapeHtml(current.inspType||"")} · ${escapeHtml(current.date||"")} · 설비 ${(current.categories||[]).length}종</div></div>
+            <button id="dcf-site" style="border:1px solid var(--border);background:#fff;border-radius:8px;padding:7px 9px;font-size:12px;font-weight:700;">바꾸기</button>
+            <button id="dcf-newsite" style="border:1px solid #155EEF;background:#fff;color:#155EEF;border-radius:8px;padding:7px 9px;font-size:12px;font-weight:800;">+ 새 사업장</button>
           </div>
-          ${log.length ? `<div class="field-label">이번에 띄운 카드 ${log.length}장</div>
-            <div style="font-size:12.5px;line-height:1.7;color:var(--ink);">${log.slice().reverse().slice(0,12).map(x=>`· ${escapeHtml(x.room)} › ${escapeHtml(x.catName)} <span style="color:var(--muted);font-size:11px;">${x.at}</span>`).join("<br>")}</div>` : ""}
+          <div class="field-label">② 무엇부터 고를까요?</div>
+          <div style="display:flex;gap:7px;">${tab("loc","📍 위치 먼저")}${tab("cat","🔧 설비 먼저")}</div>
+          ${step2}
+          <div class="field-label">만든 카드 ${log.length}장 <span style="font-weight:500;font-size:11px;">— 다시 띄우기·수정·삭제</span></div>
+          ${list || `<div style="font-size:12.5px;color:var(--muted);">아직 만든 카드가 없습니다.</div>`}
         </div>`;
-      const inp = ov.querySelector("#dcf-room");
-      inp.oninput = ()=>{ room = inp.value; };
-      inp.onchange = ()=>{ room = inp.value.trim(); saveRoom(); drawInput(); };
       ov.querySelector("#dcf-x").onclick = close;
-      ov.querySelectorAll("[data-cat]").forEach(b=> b.onclick = ()=>{
-        room = normLocName(ov.querySelector("#dcf-room").value);
-        if(!room){ showToast("실위치를 먼저 입력하세요."); ov.querySelector("#dcf-room").focus(); return; }
-        saveRoom();
-        const cat = current.categories.find(c=>c.id===b.dataset.cat);
-        if(cat) drawQr(cat);
-      });
-      if(!room) setTimeout(()=>inp.focus(), 50);
+      ov.querySelector("#dcf-site").onclick = pickSite;
+      ov.querySelector("#dcf-newsite").onclick = newSite;
+      ov.querySelectorAll("[data-mode]").forEach(b=> b.onclick = ()=>{ mode = b.dataset.mode; try{ localStorage.setItem("kt-dc-mode", mode); }catch(e){} drawInput(); });
+      if(mode === "loc"){
+        const inp = ov.querySelector("#dcf-room");
+        inp.oninput = ()=>{ room = inp.value; };
+        inp.onchange = ()=>{ room = inp.value.trim(); saveRoom(); drawInput(); };
+        ov.querySelectorAll("[data-room]").forEach(b=> b.onclick = ()=>{ room = b.dataset.room; saveRoom(); drawInput(); });
+        ov.querySelectorAll("[data-cat]").forEach(b=> b.onclick = ()=>{
+          room = normLocName(ov.querySelector("#dcf-room").value);
+          if(!room){ showToast("실위치를 먼저 입력하세요."); ov.querySelector("#dcf-room").focus(); return; }
+          saveRoom();
+          const cat = catOf(b.dataset.cat);
+          if(cat){ const r = ensureLoc(cat, room); drawQr(cat, r.loc, r); }
+        });
+        if(!room) setTimeout(()=>{ try{ inp.focus(); }catch(e){} }, 50);
+      } else {
+        ov.querySelectorAll("[data-cat]").forEach(b=> b.onclick = ()=>{ pickCat = b.dataset.cat; drawInput(); });
+        ov.querySelectorAll("[data-loc]").forEach(b=> b.onclick = ()=>{ const cat = catOf(pickCat), loc = locOf(cat, b.dataset.loc); if(cat && loc){ room = loc.name; saveRoom(); drawQr(cat, loc, {isNew:false}); } });
+        const ng = ov.querySelector("#dcf-newgo");
+        if(ng) ng.onclick = ()=>{ const v = normLocName(ov.querySelector("#dcf-newloc").value); if(!v){ showToast("새 위치명을 입력하세요."); return; }
+          const cat = catOf(pickCat); if(!cat) return; room = v; saveRoom(); const r = ensureLoc(cat, v); drawQr(cat, r.loc, r); };
+      }
+      ov.querySelectorAll("[data-show]").forEach(b=> b.onclick = ()=>{ const e = log[+b.dataset.show]; const cat = catOf(e.catId), loc = locOf(cat, e.locId); if(cat && loc) drawQr(cat, loc, {isNew:false, again:true}); });
+      ov.querySelectorAll("[data-edit]").forEach(b=> b.onclick = ()=> editCard(log[+b.dataset.edit]));
+      ov.querySelectorAll("[data-del]").forEach(b=> b.onclick = ()=> delCard(log[+b.dataset.del]));
     };
 
-    const drawQr = (cat)=>{
-      // 점검에 없는 실위치면 지금 그 설비에 위치를 만든다 → QR에 이름 대신 짧은 ID만 담겨 잘 읽힌다
-      let loc = findLoc(cat, room), isNew = false;
-      if(!loc){
-        loc = (cat.locations||[]).find(l=> !locKey(l.name) && !locHasData(l));
-        if(loc) loc.name = room;
-        else { loc = makeLocationFrom(cat, room); (cat.locations = cat.locations||[]).push(loc); }
-        isNew = true; scheduleSave();
-      }
+    const addLog = (cat, loc, r)=>{
+      const old = log.find(e=> e.catId===cat.id && e.locId===loc.id);
+      if(old){ old.at = nowHM(); old.room = loc.name; log = [old].concat(log.filter(e=>e!==old)); }
+      else log.unshift({ catId:cat.id, locId:loc.id, room:loc.name, catName:cat.name, at:nowHM(), isNew:!!r.isNew, reused:!!r.reused });
+      saveLog();
+    };
+
+    const drawQr = (cat, loc, r)=>{
+      if(!r.again) addLog(cat, loc, r);
       const payload = dcPayload(cat, loc);
-      const d = new Date(), pad = n=>String(n).padStart(2,"0");
-      log.push({ room, catId:cat.id, catName:cat.name, at:`${pad(d.getHours())}:${pad(d.getMinutes())}` });
       ov.innerHTML = `
         <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 16px 0;">
-          <div style="width:min(72vw,52vh);aspect-ratio:1;">${dcQrSvg(payload).replace("<svg", '<svg style="width:100%;height:100%"')}</div>
+          <div style="font-size:13px;color:#64708A;margin-bottom:8px;text-align:center;">🏢 ${siteLine()}</div>
+          <div style="width:min(72vw,50vh);aspect-ratio:1;">${dcQrSvg(payload).replace("<svg", '<svg style="width:100%;height:100%"')}</div>
           <div style="font-size:24px;font-weight:900;margin-top:14px;color:#10172A;text-align:center;">${escapeHtml(cat.name)}</div>
-          <div style="font-size:28px;font-weight:900;margin-top:2px;color:#10172A;text-align:center;word-break:keep-all;">${escapeHtml(room)}</div>
-          <div style="font-size:12px;color:#64708A;margin-top:6px;">${isNew?"새 위치로 추가했습니다":"기존 위치"} · 화면 밝기 최대로</div>
+          <div style="font-size:28px;font-weight:900;margin-top:2px;color:#10172A;text-align:center;word-break:keep-all;">${escapeHtml(loc.name)}</div>
+          <div style="font-size:12px;color:#64708A;margin-top:6px;">${r.isNew?"새 위치로 추가했습니다":"기존 위치"} · 화면 밝기 최대로</div>
         </div>
         <div style="display:flex;gap:8px;padding:12px 14px calc(14px + env(safe-area-inset-bottom));">
-          <button id="dcf-cat" style="flex:1;font-size:15.5px;font-weight:800;padding:15px 6px;border-radius:12px;border:1px solid #155EEF;background:#fff;color:#155EEF;">‹ 같은 실 다른 설비</button>
-          <button id="dcf-room2" style="flex:1;font-size:15.5px;font-weight:800;padding:15px 6px;border-radius:12px;border:none;background:#155EEF;color:#fff;">다음 실위치 ›</button>
+          <button id="dcf-cat" style="flex:1;font-size:15.5px;font-weight:800;padding:15px 6px;border-radius:12px;border:1px solid #155EEF;background:#fff;color:#155EEF;">‹ ${mode==="cat"?"같은 설비 다른 위치":"같은 실 다른 설비"}</button>
+          <button id="dcf-room2" style="flex:1;font-size:15.5px;font-weight:800;padding:15px 6px;border-radius:12px;border:none;background:#155EEF;color:#fff;">${mode==="cat"?"다른 설비 ›":"다음 실위치 ›"}</button>
         </div>`;
       ov.querySelector("#dcf-cat").onclick = drawInput;
-      ov.querySelector("#dcf-room2").onclick = ()=>{ room = ""; saveRoom(); drawInput(); };
+      ov.querySelector("#dcf-room2").onclick = ()=>{ if(mode==="cat") pickCat = null; else { room = ""; saveRoom(); } drawInput(); };
+    };
+
+    // ── 카드 수정: 위치명 바꾸기 / 설비 바꾸기 ──
+    const editCard = (e)=>{
+      const cat = catOf(e.catId), loc = locOf(cat, e.locId);
+      if(!cat || !loc){ pruneLog(); drawInput(); return; }
+      const box = document.createElement("div");
+      box.style.cssText = "position:fixed;inset:0;z-index:320;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;";
+      box.innerHTML = `<div style="background:#fff;border-radius:16px;padding:16px;width:min(94vw,440px);">
+        <div style="font-size:16px;font-weight:800;margin-bottom:10px;">✏️ 카드 수정</div>
+        <div class="field-label" style="margin-top:0;">위치명</div>
+        <input class="text-input" id="dce-room" value="${escapeHtml(loc.name)}" style="font-size:16px;font-weight:700;">
+        <div class="field-label">설비</div>
+        <select class="text-input" id="dce-cat" style="font-size:15px;">${(current.categories||[]).map(c=>`<option value="${c.id}" ${c.id===cat.id?"selected":""}>${escapeHtml(c.name)}</option>`).join("")}</select>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.5;">위치명만 바꾸면 이미 찍은 카드도 그대로 인식됩니다. 설비를 바꾸면 QR이 바뀌므로 카드를 다시 촬영해야 합니다.</div>
+        <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:14px;">
+          <button id="dce-no" class="outline-btn" style="margin:0;">취소</button>
+          <button id="dce-ok" class="primary-btn" style="margin:0;">저장</button>
+        </div></div>`;
+      document.body.appendChild(box);
+      box.onclick = ev=>{ if(ev.target===box) box.remove(); };
+      box.querySelector("#dce-no").onclick = ()=> box.remove();
+      box.querySelector("#dce-ok").onclick = ()=>{
+        const nr = normLocName(box.querySelector("#dce-room").value);
+        const nc = catOf(box.querySelector("#dce-cat").value);
+        if(!nr){ showToast("위치명을 입력하세요."); return; }
+        if(!nc) return;
+        if(nc.id === cat.id){
+          const dup = (cat.locations||[]).find(l=> l!==loc && locKey(l.name)===locKey(nr));
+          if(dup){ alert(`「${cat.name}」에 이미 「${dup.name}」 위치가 있습니다.\n다른 이름을 쓰거나, 그 위치의 카드를 띄우세요.`); return; }
+          loc.name = nr; e.room = nr;
+          showToast("위치명을 바꿨습니다.");
+        } else {
+          if(locHasData(loc)){ alert("사진이나 점검 내용이 들어간 위치는 설비를 바꿀 수 없습니다.\n위치명만 바꾸거나, 새 카드를 만드세요."); return; }
+          // 이 카드로 만든 빈 위치는 옛 설비에서 정리하고, 새 설비에 위치를 만든다
+          if(e.isNew){ if(e.reused) loc.name = ""; else cat.locations = cat.locations.filter(l=>l!==loc); }
+          const r = ensureLoc(nc, nr);
+          Object.assign(e, { catId:nc.id, locId:r.loc.id, room:r.loc.name, catName:nc.name, isNew:r.isNew, reused:r.reused });
+          showToast("설비를 바꿨습니다 — 카드를 다시 촬영하세요.");
+        }
+        saveLog(); scheduleSave(); box.remove(); drawInput();
+      };
+    };
+
+    // ── 카드 삭제: 이 카드로 새로 만든 빈 위치는 함께 정리 ──
+    const delCard = (e)=>{
+      const cat = catOf(e.catId), loc = locOf(cat, e.locId);
+      const canDrop = !!(cat && loc && e.isNew && !locHasData(loc));
+      const msg = `「${e.room} › ${(cat||{}).name||e.catName}」 카드를 삭제할까요?` + (canDrop ? "\n\n이 카드로 새로 만든 위치(사진·점검 내용 없음)도 함께 지웁니다." : (loc ? "\n\n점검 위치는 그대로 남고, 카드 목록에서만 지웁니다." : ""));
+      if(!confirm(msg)) return;
+      if(canDrop){ if(e.reused) loc.name = ""; else cat.locations = cat.locations.filter(l=>l!==loc); scheduleSave(); }
+      log = log.filter(x=>x!==e); saveLog(); drawInput();
+    };
+
+    // ── 사업장 바꾸기 / 새 사업장 ──
+    const pickSite = ()=>{
+      const list = (indexList||[]).filter(x=> x.id!==current.id && !x.dxReport).slice(0,60);
+      const box = document.createElement("div");
+      box.style.cssText = "position:fixed;inset:0;z-index:320;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;";
+      box.innerHTML = `<div style="background:#fff;border-radius:16px;padding:16px;width:min(94vw,460px);max-height:84vh;display:flex;flex-direction:column;">
+        <div style="font-size:16px;font-weight:800;margin-bottom:8px;">🏢 사업장 바꾸기</div>
+        <div style="overflow:auto;flex:1;min-height:0;">${list.length ? list.map(x=>`<button data-id="${x.id}" style="display:block;width:100%;text-align:left;padding:10px 12px;margin-bottom:6px;border:1px solid var(--border);border-radius:10px;background:#fff;">
+          <div style="font-size:14.5px;font-weight:800;">${escapeHtml(x.siteName||"")}${x.univBldg?` · ${escapeHtml(x.univBldg)}`:""}</div>
+          <div style="font-size:11.5px;color:var(--muted);">${escapeHtml(x.inspType||"")} · ${escapeHtml(x.date||"")}</div></button>`).join("") : `<div style="font-size:13px;color:var(--muted);padding:10px 0;">다른 점검(사업장)이 없습니다. ‘+ 새 사업장’으로 만드세요.</div>`}</div>
+        <button id="dcs-no" class="outline-btn" style="margin-top:10px;">닫기</button></div>`;
+      document.body.appendChild(box);
+      box.onclick = ev=>{ if(ev.target===box) box.remove(); };
+      box.querySelector("#dcs-no").onclick = ()=> box.remove();
+      box.querySelectorAll("[data-id]").forEach(b=> b.onclick = async ()=>{
+        box.remove(); close();
+        await openInspection(b.dataset.id);
+        if(current) dcFieldCards();
+      });
+    };
+    const newSite = ()=>{
+      if(!confirm("새 사업장(점검)을 만듭니다.\n기본정보·설비를 고른 뒤 점검 화면 아래 📸 디카 → 현장 카드 만들기로 다시 들어오세요.")) return;
+      const t = current.inspType && current.inspType!=="유지보수2" ? current.inspType : "유지보수";
+      close();
+      if(current.univ){ const u = current.univ; current = null; cmpBase = null; currentMode = null; showNewForm = false; univCtx = { univ:u, type:t, q:"" }; renderUniv(); return; }
+      current = null; cmpBase = null;
+      currentMode = t; showNewForm = true; newFormStep = 1; newFormData = { inspType:t };
+      renderList();
     };
     drawInput();
   }
@@ -16403,8 +16564,8 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v238";
-  const APP_VER_NUM = 238;
+  const APP_VERSION = "v239";
+  const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;
   const APP_EPOCH = Date.UTC(2026,0,1);

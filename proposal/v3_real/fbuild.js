@@ -1,4 +1,4 @@
-// 16:9 시네마틱 형식 기술제안서 20p (업로드 '최종개선본' 디자인을 편집 가능한 슬라이드로 재구성)
+// 16:9 시네마틱 형식 기술제안서 19p (업로드 '최종개선본' 디자인을 편집 가능한 슬라이드로 재구성)
 const pptxgen = require("pptxgenjs");
 const React = require("react");
 const RDS = require("react-dom/server");
@@ -17,7 +17,7 @@ const SZ = JSON.parse(fs.readFileSync(D + "/img/sizes.json"));
 const IMG = (k) => D + "/img/" + k + ".jpg";
 const BG = (k) => D + "/fimg/" + k + ".jpg";
 const LOGO_W = D + "/img/logo_w.png", LOGO_N = D + "/img/logo_n.png";
-const TOTAL = 20;
+const TOTAL = 19;
 
 const cache = {};
 async function icon(name, color) {
@@ -128,7 +128,6 @@ function card(s, x, y, w, h, dark) { rect(s, x, y, w, h, dark ? C.navy2 : C.whit
     const s = frame("관리 체계 및 법적 기준", false, "f03");
     head(s, [["법정 기준에 따른\n체계적인 ", 0], ["유지관리.", 1]], false, { y: 1.05, h: 1.3, fs: 32 });
     sub(s, "정보통신설비의 안정적 운영과 성능 유지를 위해,\n법령에 따른 점검 · 관리 체계를 제공합니다.", false, { y: 2.6 });
-    t(s, [{ text: "연간 ", options: {} }, { text: "1,383", options: { color: C.orange, bold: true, fontSize: 26 } }, { text: " 항목  =  508 × 연 2회 + 367 × 연 1회", options: {} }], M, 3.65, 7.5, 0.5, { fontSize: 13, bold: true, color: C.navy, valign: "middle" });
     await bar(s, [["LuClipboardList", "유지보수 · 관리점검", "설비 상태 점검 · 연 2회 · 508항목"], ["LuActivity", "성능점검", "법정 기준 정기 측정 · 연 1회 · 367항목"], ["LuDatabase", "기록관리", "점검 결과 · 이력 체계적 보관"], ["LuUsers", "관리자 선임 · 신고", "관리자 선임 및 관할청 신고"]], { chev: 1, y: 4.75, h: 1.6 });
     note(s, "근거: 과학기술정보통신부 「정보통신설비의 유지보수 · 관리 기준」", false, 6.6);
   }
@@ -157,8 +156,8 @@ function card(s, x, y, w, h, dark) { rect(s, x, y, w, h, dark ? C.navy2 : C.whit
       photo(s, ov[i][2], x + 2.2, y + 0.1, 1.85, 0.88);
     }
     rect(s, M, 6.0, W - 2 * M, 0.8, C.white, { round: 0.1, tr: 90, line: "3A4A66" });
-    pill(s, "제공 가치", M + 0.15, 6.2, 1.3, 0.4, C.orange, C.white, 11);
-    const vv = [["LuShieldCheck", "안전한 시설 운영"], ["LuChartColumn", "운영 효율 향상"], ["LuLayers", "자산 가치 유지"], ["LuLeaf", "지속 가능한 관리"]];
+    pill(s, "제공 산출물", M + 0.15, 6.2, 1.3, 0.4, C.orange, C.white, 11);
+    const vv = [["LuFileText", "점검 결과 리포트"], ["LuFileCheck", "종합평가보고서"], ["LuMap", "2D 도면 · 설비대장"], ["LuDatabase", "점검 이력 데이터"]];
     for (let i = 0; i < 4; i++) {
       const x = M + 1.8 + i * 2.6;
       await ic(s, vv[i][0], x, 6.22, 0.36, C.white);
@@ -176,7 +175,7 @@ function card(s, x, y, w, h, dark) { rect(s, x, y, w, h, dark ? C.navy2 : C.whit
     t(s, [{ text: "표준 점검항목", options: { bold: true, color: C.orange, fontSize: 15, breakLine: true } }, { text: "(점검앱 기준)", options: { color: C.sub, fontSize: 10 } }], M + 1.0, 3.2, 1.7, 1.2, { valign: "middle" });
     t(s, [{ text: "875", options: { fontSize: 44, bold: true, color: C.orange } }, { text: "개", options: { fontSize: 16, bold: true, color: C.white } }], M + 2.7, 3.2, 2.1, 1.2, { valign: "middle" });
     t(s, [{ text: "✓ 유지보수 · 관리 508개", options: { breakLine: true } }, { text: "✓ 성능점검 367개", options: { breakLine: true } }, { text: "연간 1,383항목", options: { color: C.orange, bold: true } }], M + 4.75, 3.2, 2.0, 1.2, { fontSize: 11, color: C.white, valign: "middle", lineSpacingMultiple: 1.2 });
-    const sc = [["LuServer", "34종", "정보통신설비", "통신 8 · 방송 1 · 정보 23 · 기타 2", "servers"], ["LuThermometer", "58항목", "자체 예방점검", "발열 26 · 소음 26 · 환경 3 · 조명 3\n(성능점검 367항목에 포함)", "thermo_s"], ["LuGauge", "12종", "전문 계측장비 직접 보유", "전원 4 · 광 4 · 전파 2 · 통신방송 2\n(연 1회 교정 · 예비품 보유)", "meter_pro"]];
+    const sc = [["LuServer", "34종", "정보통신설비", "통신 8 · 방송 1 · 정보 23 · 기타 2", "servers"], ["LuThermometer", "58항목", "자체 예방점검", "법정 점검 외 이상 징후 사전 확인\n(성능점검 367항목에 포함)", "thermo_s"], ["LuGauge", "12종", "전문 계측장비 직접 보유", "전원 4 · 광 4 · 전파 2 · 통신방송 2\n(연 1회 교정 · 예비품 보유)", "meter_pro"]];
     const cw = (W - 2 * M - 0.4) / 3;
     for (let i = 0; i < 3; i++) {
       const x = M + i * (cw + 0.2), y = 4.7;
@@ -238,18 +237,7 @@ function card(s, x, y, w, h, dark) { rect(s, x, y, w, h, dark ? C.navy2 : C.whit
       t(s, [{ text: "측정값(예시)", options: { fontSize: 9, color: C.gray, breakLine: true } }, { text: jd[i][5], options: { fontSize: 15, bold: true } }], x + 2.1, y + 2.85, cw - 2.2, 0.65, { valign: "middle" });
     }
     await bar(s, [["LuClipboardCheck", "기준값 확인", ""], ["LuGauge", "현장 계측", ""], ["LuCircleCheck", "적합 여부 판정", ""], ["LuSmartphone", "앱 기록", ""]], { label: "점검 · 판정\n절차", chev: 1, row: 1, y: 5.9, h: 0.85 });
-    note(s, "※ 판정 기준은 설비 · 규격별 적용 기준에 따르며, 측정값은 예시입니다.", false);
-  }
-
-  // 09 정밀 계측 (dark photo meter)
-  {
-    const s = frame("정밀 계측 및 상태 판정", true, "f09");
-    head(s, [["측정값으로\n설비의 상태를\n", 0], ["객관적으로 판단", 1], ["합니다.", 0]], true, { y: 1.0, h: 2.0, fs: 32 });
-    sub(s, "전기설비의 안전성을 확인하기 위해 정해진 기준에 따라\n정밀 계측을 수행하고, 측정값을 근거로 적합 여부를\n판정합니다.", true, { y: 3.2, h: 1.0 });
-    await bar(s, [["LuClipboardList", "판정 기준", "10 Ω 이하"], ["LuGauge", "실측 결과", "2.7 Ω (예시)"], ["LuShieldCheck", "판정", "적합"]], { label: "접지저항\n측정 사례", w: 8.1 });
-    rect(s, M + 8.25, 5.75, W - 2 * M - 8.25, 1.25, C.white, { round: 0.12, shadow: 1 });
-    t(s, [{ text: "측정 개요", options: { bold: true, fontSize: 12, breakLine: true } }, { text: "· 측정 장비 : 접지저항계 (정밀 계측)", options: { breakLine: true } }, { text: "· 측정 위치 : 본관 접지단자 (PE)", options: { breakLine: true } }, { text: "· 측정 방법 : 3극법 (보조접지봉 사용)" }], M + 8.45, 5.8, W - 2 * M - 8.6, 1.15, { fontSize: 9.5, color: C.ink, valign: "middle", lineSpacingMultiple: 1.15 });
-    note(s, "※ 판정 기준은 설비 · 규격별 적용 기준에 따르며, 측정 사례의 수치는 예시입니다.", true);
+    note(s, "※ 접지저항은 접지저항계 3극법(보조접지봉 사용)으로 측정 · 판정 기준은 설비 · 규격별 적용 기준에 따르며, 측정값은 예시입니다.", false);
   }
 
   // 10 디지털 현장기록 (dark)
@@ -374,7 +362,7 @@ function card(s, x, y, w, h, dark) { rect(s, x, y, w, h, dark ? C.navy2 : C.whit
       t(s, b, px + 3.0, y, 1.05, 0.28, { fontSize: 8.5, color: C.white, valign: "middle" });
     });
     t(s, "가까운 지역은 상시 관리,\n먼 지역은 담당 본부 인력 파견", px + 0.15, 4.0, pw - 0.3, 0.6, { fontSize: 10, color: C.sub, lineSpacingMultiple: 1.2 });
-    t(s, "전국 50곳 수행 · 4개 본부 대응", px + 0.15, 4.75, pw - 0.3, 0.4, { fontSize: 12, bold: true, color: C.orange, valign: "middle" });
+    t(s, "권역별 담당 본부 1 · 2순위 대응", px + 0.15, 4.75, pw - 0.3, 0.4, { fontSize: 12, bold: true, color: C.orange, valign: "middle" });
     const ck = ["점검 일정 통합 관리", "점검 이력 · 자료 저장", "보고서 자동 생성", "안내 · 협의 창구 일원화", "계약 · 청구 관리 연계"];
     ck.forEach((v, i) => {
       const y = 1.0 + i * 0.88;
@@ -424,8 +412,6 @@ function card(s, x, y, w, h, dark) { rect(s, x, y, w, h, dark ? C.navy2 : C.whit
     const s = frame("운영 효과 및 기대 가치", true, "f19");
     head(s, [["체계적인 관리로\n건물 운영의 ", 0], ["안정성", 1], ["과\n", 0], ["효율성", 1], ["을 높입니다.", 0]], true, { y: 1.0, w: 5.6, h: 1.95, fs: 30 });
     sub(s, "정기적인 점검과 데이터 기반 관리로\n설비의 안정적 운영과 지속 가능한\n자산 가치를 지원합니다.", true, { y: 3.1, w: 5.0, h: 1.1, fs: 12 });
-    t(s, [{ text: "98.3%", options: { fontSize: 26, bold: true, color: C.orange } }, { text: "  점검 항목 기준 통과    ", options: { fontSize: 11, color: C.white } }, { text: "11건", options: { fontSize: 26, bold: true, color: C.orange } }, { text: "  숨은 보완 사항 발견", options: { fontSize: 11, color: C.white } }], M, 4.55, 6.2, 0.6, { valign: "middle" });
-    t(s, "출처: 종합평가보고서(건물 1개 동)", M, 5.15, 5, 0.25, { fontSize: 8.5, color: "8E9AAE", valign: "middle" });
     const ef = [["LuShieldCheck", "안전한 운영", "설비 이상 예방과\n사고 위험 최소화", "r_hand"], ["LuSettings", "운영 효율 향상", "체계적 점검과 데이터 관리로\n업무 효율 제고", "r_dash"], ["LuDatabase", "자산 가치 유지", "설비의 성능 유지와\n수명 관리를 통한 가치 보존", "card_bld"], ["LuLeaf", "지속 가능한 관리", "개선 · 보수 제안과\n생애주기 기반 장기 운영 지원", "card_leaf"]];
     const cw = 3.05, ch = 2.85;
     for (let i = 0; i < 4; i++) {
@@ -456,7 +442,7 @@ function card(s, x, y, w, h, dark) { rect(s, x, y, w, h, dark ? C.navy2 : C.whit
       t(s, ps[i][2], x + 0.1, y + 2.85, cw - 0.2, 1.1, { fontSize: 10, color: C.gray, align: "center", lineSpacingMultiple: 1.25 });
       if (i < 4) t(s, "›", x + cw - 0.05, y + 1.3, 0.25, 0.6, { fontSize: 22, bold: true, color: C.orange, align: "center", valign: "middle" });
     }
-    note(s, "운영 기간: 계약일로부터 1년 · 유지보수 · 관리점검 연 2회, 성능점검 연 1회 (성능점검만 별도 계약 가능) · 일정 · 조건은 고객별 협의", false);
+    note(s, "운영 기간: 계약일로부터 1년 · 유지보수 · 관리점검 연 2회, 성능점검 연 1회 · 일정 · 조건은 고객별 협의", false);
   }
 
   // 20 CLOSING (dark)
@@ -474,7 +460,6 @@ function card(s, x, y, w, h, dark) { rect(s, x, y, w, h, dark ? C.navy2 : C.whit
     rect(s, M + 6.75, 5.75, 1.45, 0.95, C.orange, { round: 0.1 });
     t(s, "문의 및\n상담", M + 6.75, 5.75, 1.45, 0.95, { fontSize: 13, bold: true, color: C.white, align: "center", valign: "middle" });
     t(s, [{ text: "대표번호   ", options: { color: C.gray } }, { text: "[대표번호]", options: { bold: true, breakLine: true } }, { text: "이 메 일   ", options: { color: C.gray } }, { text: "[이메일]", options: { bold: true, breakLine: true } }, { text: "담 당 자   ", options: { color: C.gray } }, { text: "[담당자 / 연락처]", options: { bold: true } }], M + 8.4, 5.65, 3.6, 1.15, { fontSize: 11, valign: "middle", lineSpacingMultiple: 1.2 });
-    t(s, "제안 대상 : [고객사명]", M, 4.85, 5, 0.3, { fontSize: 11, color: "9AA3B2", valign: "middle" });
   }
 
   await pres.writeFile({ fileName: process.argv[2] });

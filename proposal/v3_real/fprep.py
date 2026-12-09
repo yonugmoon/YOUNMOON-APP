@@ -13,7 +13,7 @@ def make(src,col,fx=0.5,fy=0.5,solid=0.40,end=0.78,W=1920,H=1080):
 jobs={'f01':('cover.jpg','15181D',0.5,0.45),'f02':('glass.jpg','F5F1EB',0.5,0.4),'f03':('cctv.jpg','F3F0EB',0.5,0.4),
 'f05':('eng_up.jpg','F4F6F9',0.5,0.4),'f06':('r_rack.jpg','16233A',0.5,0.4),'f09':('meter_pro.jpg','15181D',0.5,0.5),
 'f10':('servers.jpg','16233A',0.5,0.5),'f12':('report.jpg','16233A',0.5,0.5),'f14':('card_bld.jpg','F4F6F9',0.5,0.5),
-'f15':('r_roof.jpg','F4F6F9',0.5,0.45),'f16':('rack.jpg','16233A',0.5,0.5),'f17':('hospital.jpg','16233A',0.5,0.45),
+'f16':('rack.jpg','16233A',0.5,0.5),'f17':('hospital.jpg','16233A',0.5,0.45),
 'f18':('r_panel.jpg','F4F6F9',0.5,0.4),'f19':('card_bld.jpg','15181D',0.5,0.5),'f20':('sunset.jpg','15181D',0.5,0.6)}
 for k,(src,col,fx,fy) in jobs.items(): make(src,col,fx,fy).save('fimg/'+k+'.jpg',quality=92)
 print('ok')

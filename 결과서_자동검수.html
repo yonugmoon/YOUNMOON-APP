@@ -145,6 +145,7 @@ table.iss tr:hover td{background:#0f1a2e}
           <label>표준 글꼴<input type="text" id="font"></label>
           <label>'유지보수·관리' 가운뎃점
             <select id="dot">
+              <option value="auto">자동 (문서에서 가장 많이 쓴 점으로 통일)</option>
               <option value="·">· (U+00B7, 법령 표기)</option>
               <option value="∙">∙ (U+2219)</option>
               <option value="•">• (U+2022)</option>
@@ -190,7 +191,7 @@ table.iss tr:hover td{background:#0f1a2e}
 (() => {
   const $ = (s) => document.querySelector(s);
   const D = KTQA.DEFAULTS;
-  const LS = 'ktqa-config-v1';
+  const LS = 'ktqa-config-v2';   // 기준이 바뀌면 올림 (예전 저장값이 새 기본값을 덮지 않도록)
   let files = [];
 
   // ── 설정 ──

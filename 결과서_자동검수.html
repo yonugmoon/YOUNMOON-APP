@@ -25,8 +25,16 @@ header{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,#0d152
 .logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px}
 .logo .dot{width:11px;height:11px;border-radius:3px;background:conic-gradient(from 210deg,var(--brand),var(--brand-2));box-shadow:0 0 14px var(--brand)}
 .logo small{font-weight:600;color:var(--ink-dim);font-size:12px}
+.ver{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);border:1px solid var(--line);border-radius:6px;padding:2px 7px}
+.batch .tw{max-height:560px}
+table.iss td.n{text-align:right;font-family:var(--mono)}
+table.iss th.n{text-align:right}
+table.iss td.z{color:#33415a}
+.tag{font-size:11px;padding:1px 6px;border-radius:5px;margin-left:6px;white-space:nowrap}
+.tag.h{background:#3a2f12;color:var(--warn)} .tag.a{background:#12332a;color:var(--good)}
 main{max-width:1180px;margin:0 auto;padding:16px 18px 60px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px;scroll-margin-top:64px}
+@media (max-width:600px){.card{scroll-margin-top:92px}}  /* 자동 스크롤 시 위쪽 고정 제목줄에 가리지 않게 */
 .card-h{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
 .card-h .n{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--chip);color:var(--brand);font-family:var(--mono)}
 .card-h h2{font-size:15.5px}
@@ -104,6 +112,7 @@ table.iss tr:hover td{background:#0f1a2e}
 <body>
 <header><div class="bar">
   <div class="logo"><span class="dot"></span>점검결과서 자동 검수·수정 <small>유지보수·관리 / 성능점검 결과서 (.docx)</small></div>
+  <span class="ver" id="ver"></span>
 </div></header>
 
 <main>
@@ -142,6 +151,7 @@ table.iss tr:hover td{background:#0f1a2e}
           <label>바닥글 위치 (cm)<input type="number" step="0.01" id="mFooter"></label>
           <label>표 음영 색상 (#)<input type="text" id="labelFill" maxlength="6"></label>
           <label>표 글자 크기 (pt)<input type="number" step="0.5" id="fontPt"></label>
+          <label>현황표 내용 글자 크기 (pt)<input type="number" step="0.5" id="statusPt" title="요청 기준 10pt. 최종 제출본 10건 중 8건은 9pt"></label>
           <label>표준 글꼴<input type="text" id="font"></label>
           <label>'유지보수·관리' 가운뎃점
             <select id="dot">
@@ -174,9 +184,11 @@ table.iss tr:hover td{background:#0f1a2e}
       </div>
       <div class="note">
         <b>자동으로 고치는 것</b> — 여백·바닥글 위치, 페이지번호, 음영(#E5E5E5), 표 가운데 정렬, 표 눈금 맞춤, 점검표 폭·선 굵기·점선,
-        비고/현황사진 칸, 현황표 폰트(10)·굵기, 상세도 그림 크기, 타이틀 실선 색상, 머릿글 로고 누락, '유지보수·관리' 표기, 사전 오타, 글꼴, 목차 쪽번호(자동갱신 필드).<br>
-        <b>수정안을 골라 고치는 것</b> — 고객사명 오타, 다른 현장명(복사 오류), 목차·본문 제목 불일치, 같은 단어 반복. 결과 카드의 <b>🛠 검수 결과로 수정본 만들기</b>에서 체크하면 함께 고칩니다.<br>
-        <b>알려만 주는 것</b> — 연락처 누락, 머릿글 고객사 로고 없음, 점검표 사진 중복(같은 사진 파일 재사용), 비율 차이가 큰 그림.<br>
+        비고 칸, 현황표 폰트·굵기, 상세도 그림 크기, 점검표 사진 크기(7.2×9.3), 점검결과 표시(○) 통일, 타이틀 실선 색상, '유지보수·관리' 표기, 사전 오타, 글꼴,
+        머릿글(로고가 갖춰진 다른 머릿글이 문서 안에 있을 때), 목차 쪽번호(자동갱신 필드).<br>
+        <b>수정안을 골라 고치는 것</b> — 고객사명 오타·띄어쓰기, 다른 현장명(복사 오류), 목차·본문 제목 불일치, 같은 단어 반복, 주소 줄임 표기('서울시'→'서울특별시'), 같은 주소의 다른 동 이름. 결과 카드의 <b>🛠 검수 결과로 수정본 만들기</b>에서 체크하면 함께 고칩니다.<br>
+        <b>알려만 주는 것</b> — 연락처 누락, 머릿글 고객사 로고 없음, 점검표 사진 중복(같은 사진 파일 재사용), 현황표 한 칸에 그림 2개.<br>
+        <b>여러 파일</b> — 2개 이상을 함께 검수하면 맨 위에 <b>종합 결과</b>(자주 틀리는 항목, 결과서별 요약)가 나옵니다. 여러 결과서에 반복되는 항목은 양식 원본을 고치면 없어집니다.<br>
         <b>목차 쪽번호</b> — 수정본을 Word에서 열면 "필드를 업데이트하시겠습니까?"가 나옵니다. <b>[예]</b>를 누르면 실제 쪽번호로 바뀝니다. 그 뒤 저장하세요.
       </div>
     </div>
@@ -191,7 +203,8 @@ table.iss tr:hover td{background:#0f1a2e}
 (() => {
   const $ = (s) => document.querySelector(s);
   const D = KTQA.DEFAULTS;
-  const LS = 'ktqa-config-v2';   // 기준이 바뀌면 올림 (예전 저장값이 새 기본값을 덮지 않도록)
+  const LS = 'ktqa-config-v3';   // 기준이 바뀌면 올림 (예전 저장값이 새 기본값을 덮지 않도록)
+  $('#ver').textContent = 'v' + (KTQA.VERSION || '');
   let files = [];
 
   // ── 설정 ──
@@ -203,6 +216,7 @@ table.iss tr:hover td{background:#0f1a2e}
     $('#mTop').value = cm(m.top); $('#mBottom').value = cm(m.bottom); $('#mLeft').value = cm(m.left); $('#mRight').value = cm(m.right); $('#mFooter').value = cm(m.footer);
     $('#labelFill').value = c.labelFill || D.labelFill;
     $('#fontPt').value = (c.tableFontSz || D.tableFontSz) / 2;
+    $('#statusPt').value = (c.statusContentSz || D.statusContentSz) / 2;
     $('#font').value = c.font || D.font;
     $('#dot').value = c.dot || D.dot;
     $('#imgW').value = c.imgWidthCm || D.imgWidthCm;
@@ -220,6 +234,7 @@ table.iss tr:hover td{background:#0f1a2e}
       tableWidth: D.page.w - tw($('#mLeft').value) - tw($('#mRight').value),
       labelFill: ($('#labelFill').value || D.labelFill).replace('#', '').toUpperCase(),
       tableFontSz: Math.round(Number($('#fontPt').value) * 2) || D.tableFontSz,
+      statusContentSz: Math.round(Number($('#statusPt').value) * 2) || D.statusContentSz,
       font: $('#font').value.trim() || D.font,
       dot: $('#dot').value,
       imgWidthCm: Number($('#imgW').value) || D.imgWidthCm,
@@ -279,6 +294,7 @@ table.iss tr:hover td{background:#0f1a2e}
     saveCfg();
     $('#runBtn').disabled = true;
     const box = $('#results'); box.innerHTML = '';
+    const batch = [];   // 종합 결과용 (첫 검수 결과)
     for (const f of files) {
       const card = document.createElement('section'); card.className = 'card'; box.appendChild(card);
       card.innerHTML = `<div class="card-b"><div class="res-h"><span class="nm">${esc(f.name)}</span></div>
@@ -291,6 +307,7 @@ table.iss tr:hover td{background:#0f1a2e}
         // 검수만 할 때도 내부적으로는 수정까지 시험해 '자동 수정 가능' 여부를 알아 둠 (파일은 만들지 않음)
         const res = await KTQA.processDocx(buf, { fix: true, noOutput: !fix, config, imageHasher, onProgress: (m, p) => { st.textContent = m; if (p != null) bar.style.width = p + '%'; } });
         res.elapsed = ((performance.now() - t0) / 1000).toFixed(1);
+        batch.push({ file: f, res });
         renderResult(card, f, res, { config, built: fix, noFix: new Set(), actions: new Map(), sugg: new Map(), fixRules: new Map() });
       } catch (e) {
         console.error(e);
@@ -298,8 +315,100 @@ table.iss tr:hover td{background:#0f1a2e}
       }
       await new Promise((r) => setTimeout(r, 30));
     }
+    if (batch.length >= 2) renderBatch(box, batch);
     $('#runBtn').disabled = false;
   };
+
+  // ── 종합 결과 (여러 결과서를 한 번에 검수했을 때) ──
+  /** 문제 하나를 종합표의 항목으로: 같은 규칙이라도 성격이 다른 것은 나눔 */
+  function catOf(i) {
+    if (i.sev === 'info') return null;
+    const m = i.msg;
+    if (i.rule === 'typo') {
+      const d = m.match(/^오타 '([^']+)' → '([^']+)'/);
+      if (d) return `사전 오타 '${d[1]}' → '${d[2]}'`;
+      if (/^다른 현장명/.test(m)) return '다른 현장명 (복사 오류)';
+      if (/^고객사명 띄어쓰기/.test(m)) return '고객사명 띄어쓰기 혼용';
+      if (/^고객사명/.test(m)) return '고객사명 오타·표기 다름';
+      if (/반복/.test(m)) return '같은 단어 반복';
+    }
+    if (i.rule === 'toc') return i.sev === 'error' ? '목차·본문 제목 불일치' : '목차 쪽번호';
+    if (i.rule === 'address') return /동 이름/.test(m) ? '주소 동 이름 불일치' : '주소 줄임 표기';
+    if (i.rule === 'checklist') return /폭/.test(m) ? '점검표·현황표 폭' : '점검표 선 굵기·색';
+    return i.ruleName;
+  }
+  const shortName = (b) => (b.res.meta.client || b.file.name.replace(/\.docx$/i, '')).replace(/\s+/g, ' ').slice(0, 14);
+  function batchData(batch) {
+    const cats = new Map();
+    const per = batch.map((b) => {
+      const iss = b.res.issues.filter((i) => i.sev !== 'info');
+      const n = (i) => i.count || 1;
+      const locs = iss.reduce((a, i) => a + n(i), 0), fx = iss.filter((i) => i.fixed).reduce((a, i) => a + n(i), 0);
+      for (const i of iss) {
+        const c = catOf(i); if (!c) continue;
+        if (!cats.has(c)) cats.set(c, { name: c, by: new Map(), total: 0, fixed: 0, human: false });
+        const e = cats.get(c); e.by.set(b, (e.by.get(b) || 0) + n(i)); e.total += n(i);
+        if (i.fixed) e.fixed += n(i); else e.human = true;
+      }
+      return { b, locs, fx, human: locs - fx, err: b.res.summary.error || 0, warn: b.res.summary.warn || 0 };
+    });
+    const list = [...cats.values()].sort((a, b) => b.by.size - a.by.size || b.total - a.total);
+    return { per, list };
+  }
+  function renderBatch(box, batch) {
+    const { per, list } = batchData(batch);
+    const nM = batch.filter((b) => b.res.meta.reportType !== 'perf').length, nP = batch.length - nM;
+    const sumL = per.reduce((a, p) => a + p.locs, 0), sumF = per.reduce((a, p) => a + p.fx, 0);
+    const card = document.createElement('section'); card.className = 'card batch';
+    const head = batch.map((b) => `<th class="n" title="${esc(b.file.name)}">${esc(shortName(b))}</th>`).join('');
+    card.innerHTML = `<div class="card-h"><span class="n">∑</span><h2>종합 결과 — 결과서 ${batch.length}건</h2><span class="sub">유지보수·관리 ${nM}건 · 성능점검 ${nP}건</span></div>
+      <div class="card-b">
+        <div class="res-h"><span class="nm">자주 틀리는 항목</span>
+          <button class="btn sm" data-bcsv>⬇ 종합 결과 (Excel)</button><button class="btn sm" data-bhtml>⬇ 종합 보고서 (인쇄용)</button></div>
+        <div class="stats">
+          <div class="stat err"><span class="faint">기준과 다른 곳</span><b>${sumL}</b></div>
+          <div class="stat fix"><span class="faint">자동 수정 가능</span><b>${sumF}</b></div>
+          <div class="stat warn"><span class="faint">사람 확인</span><b>${sumL - sumF}</b></div>
+          <div class="stat info"><span class="faint">항목 종류</span><b>${list.length}</b></div>
+        </div>
+        <div class="note" style="margin-top:0">여러 결과서에서 같은 항목이 반복되면 <b>양식 원본</b>에 있는 오류일 가능성이 큽니다. 양식 원본을 한 번 고치면 다음 결과서부터 없어집니다. 숫자는 표·문단 단위 개수입니다.</div>
+        <h3 style="font-size:14px;margin:14px 0 6px">결과서별 요약</h3>
+        <div class="tw"><table class="iss"><thead><tr><th>결과서</th><th>고객사</th><th>종류</th><th class="n">오류</th><th class="n">경고</th><th class="n">기준과 다른 곳</th><th class="n">자동 수정 가능</th><th class="n">사람 확인</th></tr></thead><tbody>
+        ${per.map((p) => `<tr><td class="loc">${esc(p.b.file.name)}</td><td>${esc(p.b.res.meta.client || '')}</td><td>${p.b.res.meta.reportType === 'perf' ? '성능점검' : '유지보수·관리'}</td>
+          <td class="n">${p.err}</td><td class="n">${p.warn}</td><td class="n">${p.locs}</td><td class="n">${p.fx} (${p.locs ? Math.floor(p.fx * 100 / p.locs) : 100}%)</td><td class="n">${p.human}</td></tr>`).join('')}
+        </tbody></table></div>
+        <h3 style="font-size:14px;margin:14px 0 6px">항목 × 결과서</h3>
+        <div class="tw"><table class="iss"><thead><tr><th>항목</th><th class="n">결과서 수</th><th class="n">합계</th>${head}</tr></thead><tbody>
+        ${list.map((c) => `<tr><td>${esc(c.name)}<span class="tag ${c.human ? 'h' : 'a'}">${c.human ? '사람 확인' : '자동 수정'}</span></td><td class="n">${c.by.size}/${batch.length}</td><td class="n">${c.total}</td>
+          ${batch.map((b) => { const v = c.by.get(b); return `<td class="n${v ? '' : ' z'}">${v || '·'}</td>`; }).join('')}</tr>`).join('')}
+        </tbody></table></div>
+      </div>`;
+    box.prepend(card);
+    const stamp = new Date().toISOString().slice(0, 10);
+    card.querySelector('[data-bcsv]').onclick = () => {
+      const q = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+      const lines = [['결과서', '고객사', '종류', '오류', '경고', '기준과 다른 곳', '자동 수정 가능', '사람 확인']]
+        .concat(per.map((p) => [p.b.file.name, p.b.res.meta.client || '', p.b.res.meta.reportType === 'perf' ? '성능점검' : '유지보수·관리', p.err, p.warn, p.locs, p.fx, p.human]))
+        .concat([[], ['항목', '처리', '결과서 수', '합계'].concat(batch.map(shortName))])
+        .concat(list.map((c) => [c.name, c.human ? '사람 확인' : '자동 수정', c.by.size, c.total].concat(batch.map((b) => c.by.get(b) || 0))));
+      download(new Blob(['\ufeff' + lines.map((l) => l.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), `종합결과_${stamp}.csv`);
+    };
+    card.querySelector('[data-bhtml]').onclick = () => download(new Blob([batchHtml(batch, per, list)], { type: 'text/html;charset=utf-8' }), `종합보고서_${stamp}.html`);
+  }
+  function batchHtml(batch, per, list) {
+    const now = new Date().toLocaleString('ko-KR');
+    return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>점검결과서 종합 검수보고서</title><style>
+      body{font-family:"Malgun Gothic",sans-serif;font-size:9.5pt;margin:15mm;color:#111}h1{font-size:15pt;margin:0 0 4px}h2{font-size:11.5pt;margin:16px 0 6px}
+      table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:3px 5px;vertical-align:top}th{background:#E5E5E5}td.n,th.n{text-align:right}
+      .h{color:#b7791f;font-weight:700}.a{color:#2f855a}@page{size:A4 landscape;margin:12mm}</style></head><body>
+      <h1>점검결과서 종합 검수보고서</h1><div style="color:#555">결과서 ${batch.length}건 · 검수일시 ${now} · 프로그램 v${esc(KTQA.VERSION || '')}</div>
+      <h2>결과서별 요약</h2><table><thead><tr><th>결과서</th><th>고객사</th><th>종류</th><th class="n">기준과 다른 곳</th><th class="n">자동 수정 가능</th><th class="n">사람 확인</th></tr></thead><tbody>
+      ${per.map((p) => `<tr><td>${esc(p.b.file.name)}</td><td>${esc(p.b.res.meta.client || '')}</td><td>${p.b.res.meta.reportType === 'perf' ? '성능점검' : '유지보수·관리'}</td><td class="n">${p.locs}</td><td class="n">${p.fx}</td><td class="n">${p.human}</td></tr>`).join('')}
+      </tbody></table>
+      <h2>항목 × 결과서 (여러 건에 반복되면 양식 원본 확인)</h2><table><thead><tr><th>항목</th><th>처리</th><th class="n">결과서 수</th><th class="n">합계</th>${batch.map((b) => `<th class="n">${esc(shortName(b))}</th>`).join('')}</tr></thead><tbody>
+      ${list.map((c) => `<tr><td>${esc(c.name)}</td><td class="${c.human ? 'h' : 'a'}">${c.human ? '사람 확인' : '자동 수정'}</td><td class="n">${c.by.size}/${batch.length}</td><td class="n">${c.total}</td>${batch.map((b) => `<td class="n">${c.by.get(b) || ''}</td>`).join('')}</tr>`).join('')}
+      </tbody></table></body></html>`;
+  }
 
   const SEV = { error: '오류', warn: '경고', info: '참고' };
   /** 처리 상태 글자: built=수정본을 만든 결과인지 */
@@ -415,7 +524,7 @@ table.iss tr:hover td{background:#0f1a2e}
       table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #999;padding:4px 6px;vertical-align:top}th{background:#E5E5E5}
       .s{display:flex;gap:16px;margin:8px 0}.e{color:#c0392b;font-weight:700}.w{color:#b7791f;font-weight:700}.i{color:#2b6cb0}
       @page{size:A4;margin:15mm}</style></head><body>
-      <h1>점검결과서 검수보고서</h1><div>${esc(name)}</div><div style="color:#555">고객사: ${esc(meta.client)} · 검수일시 ${now}</div>
+      <h1>점검결과서 검수보고서</h1><div>${esc(name)}</div><div style="color:#555">고객사: ${esc(meta.client)} · 검수일시 ${now} · 프로그램 v${esc(KTQA.VERSION || '')}</div>
       <div class="s"><span class="e">오류 ${summary.error || 0}</span><span class="w">경고 ${summary.warn || 0}</span><span class="i">참고 ${summary.info || 0}</span><span>${fix ? '자동수정' : '자동수정 가능'} ${summary.fixed}</span></div>
       <table><thead><tr><th style="width:42px">구분</th><th style="width:120px">항목</th><th style="width:170px">위치</th><th style="width:28px">쪽</th><th>내용</th><th style="width:64px">처리</th></tr></thead><tbody>
       ${sorted.map((i) => `<tr><td class="${i.sev[0]}">${SEV[i.sev]}</td><td>${esc(i.ruleName)}</td><td>${esc(i.loc)}</td><td>${i.page ?? ''}</td><td>${esc(i.msg)}</td><td>${statusOf(i, fix)[1]}</td></tr>`).join('')}

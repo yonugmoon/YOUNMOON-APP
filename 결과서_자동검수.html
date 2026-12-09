@@ -152,6 +152,16 @@ table.iss tr:hover td{background:#0f1a2e}
           <label>표 음영 색상 (#)<input type="text" id="labelFill" maxlength="6"></label>
           <label>표 글자 크기 (pt)<input type="number" step="0.5" id="fontPt"></label>
           <label>현황표 내용 글자 크기 (pt)<input type="number" step="0.5" id="statusPt" title="요청 기준 10pt. 최종 제출본 10건 중 8건은 9pt"></label>
+          <label>성능점검표 머리줄·비고 글자 크기 (pt)
+            <select id="perfRemarkPt">
+              <option value="0">표 글자 크기와 같게 (10pt)</option>
+              <option value="11">11pt (성능점검 양식 그대로)</option>
+            </select></label>
+          <label>표지 '성능점검 결과서' 띄어쓰기
+            <select id="perfTitle">
+              <option value="fix">'성능점검결과서'로 붙여 씀</option>
+              <option value="keep">'성능점검 결과서' 그대로 둠</option>
+            </select></label>
           <label>표준 글꼴<input type="text" id="font"></label>
           <label>'유지보수·관리' 가운뎃점
             <select id="dot">
@@ -219,6 +229,8 @@ table.iss tr:hover td{background:#0f1a2e}
     $('#statusPt').value = (c.statusContentSz || D.statusContentSz) / 2;
     $('#font').value = c.font || D.font;
     $('#dot').value = c.dot || D.dot;
+    $('#perfRemarkPt').value = String(c.perfRemarkPt || 0);
+    $('#perfTitle').value = c.perfTitleKeep ? 'keep' : 'fix';
     $('#imgW').value = c.imgWidthCm || D.imgWidthCm;
     $('#imgH').value = (c.imgHeightsCm || D.imgHeightsCm).join(', ');
     $('#typos').value = (c.typos || D.typos).map((p) => p[0] + ' => ' + p[1]).join('\n');
@@ -237,6 +249,8 @@ table.iss tr:hover td{background:#0f1a2e}
       statusContentSz: Math.round(Number($('#statusPt').value) * 2) || D.statusContentSz,
       font: $('#font').value.trim() || D.font,
       dot: $('#dot').value,
+      perfRemarkPt: Number($('#perfRemarkPt').value) || 0,
+      perfTitleKeep: $('#perfTitle').value === 'keep',
       imgWidthCm: Number($('#imgW').value) || D.imgWidthCm,
       imgHeightsCm: $('#imgH').value.split(/[,\s]+/).map(Number).filter((x) => x > 0),
       typos: $('#typos').value.split('\n').map((l) => l.split('=>').map((s) => s.trim())).filter((p) => p.length === 2 && p[0]),
@@ -247,7 +261,11 @@ table.iss tr:hover td{background:#0f1a2e}
   document.addEventListener('change', (e) => { if (e.target.closest('section')) saveCfg(); });
   $('#resetCfg').onclick = () => { localStorage.removeItem(LS); fillForm({}); };
   // 표준 글꼴은 허용 목록에도 포함
-  const cfgForRun = () => { const c = readCfg(); c.allowedFonts = D.allowedFonts.concat([c.font]); return c; };
+  const cfgForRun = () => {
+    const c = readCfg(); c.allowedFonts = D.allowedFonts.concat([c.font]);
+    if (c.perfTitleKeep) c.typos = c.typos.filter((p) => p[0].replace(/\s/g, '') !== '점검결과서');
+    return c;
+  };
 
   // ── 파일 선택 ──
   const drop = $('#drop'), inp = $('#fileIn');

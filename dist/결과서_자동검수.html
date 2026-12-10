@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b1220">
-<!-- 단일 파일 배포판 v2026.12.10 — tools/build_single.py 로 생성 -->
+<!-- 단일 파일 배포판 v2026.12.10b — tools/build_single.py 로 생성 -->
 <title>점검결과서 자동 검수·수정 · kt MOS북부</title>
 <style>
 :root{
@@ -242,7 +242,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   };
   const W = NS.w;
   const CM = 360000; // EMU per cm
-  const VERSION = '2026.12.10';   // 화면·보고서에 표시 (규칙이 바뀌면 올림)
+  const VERSION = '2026.12.10b';   // 화면·보고서에 표시 (규칙이 바뀌면 올림)
 
   // ───────────────────────── 기준값(설정) ─────────────────────────
   const DEFAULTS = {
@@ -283,7 +283,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     rules: {
       layout: true, pageNumber: true, headerLogo: true, titleLine: true, titleTable: true,
       toc: true, tocFields: true, dot: true, typo: true, fill: true, tableCenter: true,
-      grid: true, statusFont: true, checklist: true, dotted: true, remark: true, image: true,
+      grid: true, statusFont: true, checklist: true, dotted: true, remark: true, remarkValue: true, image: true,
       contact: true, photoDup: true, photoSimilar: false, font: true, photoSize: true, address: true, mark: true,
     },
   };
@@ -304,8 +304,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     statusFont: '현황표 폰트(10)·굵기 해제',
     checklist: '점검표 크기·선',
     dotted: '점검표 실선→점선',
-    mark: '점검결과 표시 통일(○)',
+    mark: '점검결과 표시 통일(○, X 검정·보통)',
     remark: '비고 칸(폰트 10, 머리칸 #E5E5E5)',
+    remarkValue: '점검표 비고 칸 수치값 지우기(접지저항·조도 등)',
     image: '상세도 그림 크기(17×10 / 17×22.3)',
     photoSize: '점검표 사진 크기(7.2×9.3)',
     address: '주소 표기(광역시·특별시)',
@@ -583,7 +584,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const steps = [
       ['layout', ruleLayout], ['pageNumber', rulePageNumber], ['headerLogo', ruleHeaderLogo], ['titleLine', ruleTitleLine],
       ['titleTable', ruleTitleTable], ['fill', ruleFill], ['tableCenter', ruleTableCenter], ['grid', ruleGrid],
-      ['checklist', ruleChecklist], ['dotted', ruleDotted], ['mark', ruleMark], ['remark', ruleRemark], ['statusFont', ruleStatusFont],
+      ['checklist', ruleChecklist], ['dotted', ruleDotted], ['mark', ruleMark], ['remark', ruleRemark], ['remarkValue', ruleRemarkValue], ['statusFont', ruleStatusFont],
       ['image', ruleImage], ['photoSize', rulePhotoSize], ['address', ruleAddress], ['contact', ruleContact], ['typo', ruleTypo], ['dot', ruleDot], ['font', ruleFont],
       ['toc', ruleToc], ['photoDup', rulePhotoDup],
     ];
@@ -756,6 +757,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         if (n.localName === 'lastRenderedPageBreak') pre++;
         else if (n.localName === 't' && n.textContent.trim()) break;
       }
+      // 표: 첫 행 어느 칸에든 쪽 경계 표시가 있으면 표 전체가 새 쪽에서 시작
+      if (!pre && name === 'tbl') { const tr0 = kids(el, 'tr')[0]; if (tr0 && all(tr0, 'lastRenderedPageBreak').length) pre = 1; }
       if (secBreakPending && name !== 'sectPr') {
         // 섹션 나누기(다음 페이지)에는 Word가 쪽 경계 표시를 남기지 않음
         if (pre === 0 && secTypes[secNo] !== 'continuous') phys++;
@@ -787,7 +790,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           if (firstTitleSection < 0) firstTitleSection = sections.length;
           inToc = false;
         } else if (/^목\s*차$/.test(t)) { tocStarted = true; inToc = true; }
-        else if (inToc && (all(el, 'ptab').length || all(el, 'tab').length) && /\d+\s*$/.test(t)) {
+        else if (inToc && ((all(el, 'ptab').length || all(el, 'tab').length) && /\d+\s*$/.test(t) ||
+          /^\s*(?:[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]|\d+)\s*\.\s*\S/.test(t) && t.length <= 80)) {
           b.toc = true; toc.push(b);
         } else if (!inToc && t && t.length <= 70 && /^(\d+(?:-\d+)?\.|\d+(?:-\d+)?\)|\(\d+-\d+\))\s*\S/.test(t)) {
           heading = t; b.heading = t; b.isHeading = /^\d+(?:-\d+)?\./.test(t);
@@ -802,7 +806,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     ctx.firstBodySection = firstTitleSection < 0 ? 0 : firstTitleSection;
     ctx.markers = markers;
     // 쪽번호 추정: Word가 마지막 저장 때 남긴 쪽 경계(lastRenderedPageBreak) + 목차 숫자로 보정
-    const diffs = [];
+    const diffs = [], calDbg = [];
     for (const L of toc) {
       const m = L.text.match(/^\s*([ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]|\d+)\s*\.\s*(.*?)\s*(\d+)\s*$/);
       if (!m) continue;
@@ -810,15 +814,27 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const h = blocks.find((x) => (x.kind === 'title' && x.chapter === m[1] && norm(textOf(kids(kids(x.el, 'tr')[0], 'tc')[1])) === key) ||
         (x.kind === 'titlePara' && x.chapter === m[1]) ||
         (x.isHeading && norm(x.text.replace(/^\d+\.\s*/, '')) === key && x.text.startsWith(m[1] + '.')));
-      if (h) diffs.push(Number(m[3]) - h.phys);
+      if (h) { diffs.push(Number(m[3]) - h.phys); calDbg.push([m[1], Number(m[3]), h.phys, h.sec, h]); }
     }
     const freq = {}; let off = null;
     for (const d of diffs) freq[d] = (freq[d] || 0) + 1;
     for (const d in freq) if (off === null || freq[d] > freq[off]) off = d;
     const calibrated = off !== null && freq[off] >= Math.max(3, diffs.length * 0.5);
     ctx.pageOffset = calibrated ? Number(off) : null;
-    for (const b of blocks) b.page = calibrated && b.sec >= ctx.firstBodySection ? b.phys + ctx.pageOffset : null;
-    ctx.pagesReliable = markers >= 20 && calibrated;
+    // 1순위: 바닥글 쪽번호 시작값(pgNumType start) + Word 배치 표시 → 목차 숫자와 무관하게 실제 쪽 계산
+    const starts = sections.map((x) => { const g = kid(x.sectPr, 'pgNumType'); const st = g && wa(g, 'start');
+      const f = blocks.find((b) => b.sec === x.idx); return st != null && st !== '' && f ? { sec: x.idx, start: Number(st), phys: f.phys } : null; }).filter(Boolean);
+    const direct = (b) => { let s0 = null; for (const x of starts) if (x.sec <= b.sec) s0 = x; return s0 ? b.phys - s0.phys + s0.start : null; };
+    let directOk = markers >= 20 && starts.length > 0;
+    if (directOk && calDbg.length >= 3) {
+      // 목차 숫자가 있으면 대부분(70%)이 ±1 범위에서 맞아야 배치 정보를 믿음
+      const dd = calDbg.map((c) => direct(c[4]) - c[1]);
+      const best = Math.max(...dd.map((d) => dd.filter((e) => e === d || e === d + 1).length));
+      directOk = best >= dd.length * 0.7 && dd.some((d) => d === 0);
+    }
+    ctx.pageMethod = directOk ? 'direct' : calibrated ? 'toc' : null;
+    for (const b of blocks) b.page = b.sec < ctx.firstBodySection ? null : directOk ? direct(b) : calibrated ? b.phys + ctx.pageOffset : null;
+    ctx.pagesReliable = markers >= 20 && (directOk || calibrated);
     // 고객사명
     let client = '';
     const firstTbl = blocks.find((b) => b.name === 'tbl');
@@ -871,7 +887,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     ctx.meta = {
       client, reportType: ctx.reportType, sections: sections.length, tables: blocks.filter((b) => b.name === 'tbl').length,
       checklists: blocks.filter((b) => b.kind === 'checklist').length, statusTables: blocks.filter((b) => b.kind === 'status').length,
-      tocLines: toc.length, pagesReliable: ctx.pagesReliable, renderedPages: phys,
+      tocLines: toc.length, pagesReliable: ctx.pagesReliable, pageMethod: ctx.pageMethod, renderedPages: phys, markers,
     };
   }
   const at = (ctx, b) => { ctx.loc = b.heading || ''; ctx.page = ctx.pagesReliable ? b.page : null; };
@@ -1356,6 +1372,38 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         else if (ALT.test(t)) alts.push({ tc, t, b });
       }
     }
+    // 부적합 'X' 표시: 빨간색·굵게 → ○와 같이 검정·보통
+    const xs = [];
+    for (const b of ctx.blocks) {
+      if (b.name !== 'tbl') continue;
+      for (const tc of all(b.el, 'tc')) {
+        if (!/^\[?\s*[Xx×✕✗Ｘ]\s*\]?$/.test(textOf(tc).trim())) continue;
+        const bad = all(tc, 'r').filter((r) => {
+          if (!kid(r, 't')) return false;
+          const rp = kid(r, 'rPr'); if (!rp) return false;
+          const c = kid(rp, 'color'); const col = c ? (wa(c, 'val') || '').toUpperCase() : '';
+          const bo = kid(rp, 'b'); const bold = bo && !/^(0|false|off)$/.test(wa(bo, 'val') || '');
+          const th = c ? wa(c, 'themeColor') || '' : '';
+          return (col && col !== '000000' && col !== 'AUTO') || (th && !/^(text1|dark1)$/i.test(th)) || bold;
+        });
+        if (bad.length) xs.push({ b, bad });
+      }
+    }
+    if (xs.length) {
+      at(ctx, xs[0].b);
+      const heads = [...new Set(xs.map((a) => a.b.heading || ''))];
+      ctx.loc = heads.slice(0, 3).join(' / ') + (heads.length > 3 ? ` 외 ${heads.length - 3}곳` : '');
+      add('mark', 'error', `부적합 'X' 표시 ${xs.length}칸이 빨간색·굵게 되어 있습니다 → ○와 같이 검정·보통`);
+      if (fix) {
+        for (const a of xs) for (const r of a.bad) {
+          const rp = kid(r, 'rPr');
+          for (const n of ['b', 'bCs']) { const e = kid(rp, n); if (e) rp.removeChild(e); }
+          const c = kid(rp, 'color');
+          if (c) { for (const at0 of ['themeColor', 'themeShade', 'themeTint']) c.removeAttributeNS(W, at0); setWa(c, 'val', '000000'); }
+        }
+        markFixed(ctx);
+      }
+    }
     if (!alts.length) return;
     const forms = {}; for (const a of alts) forms[a.t] = (forms[a.t] || 0) + 1;
     const heads = [...new Set(alts.map((a) => a.b.heading || ''))];
@@ -1410,6 +1458,39 @@ https://github.com/nodeca/pako/blob/main/LICENSE
           if (badSz.length) for (const c of cells) setRunSize(c, wantSz);
           markFixed(ctx);
         }
+      }
+    }
+  }
+
+  // ───────────────────────── 규칙: 점검표 비고 칸 수치값 ─────────────────────────
+  // 비고 칸에는 측정값(접지저항 Ω·조도 lx·습도 %·온도 등)을 적지 않음 → 숫자(+단위)만 있는 칸을 비움
+  const MEASURE_RE = /^[~≒약\s]*[\d][\d.,\s]*(?:[~\-／/]\s*[\d.,\s]+)?\s*(?:Ω|㏀|kΩ|MΩ|ohm|%|％|lx|lux|㏓|℃|°C|°|dB|㏈|V|mV|A|mA|W|ppm|m|㎜|mm|cm)?\s*$/i;
+  function gridCols(tr) {
+    let c = 0; return kids(tr, 'tc').map((tc) => { const at0 = c; c += Number(wa(kid(kid(tc, 'tcPr'), 'gridSpan'), 'val') || 1); return [at0, tc]; });
+  }
+  function ruleRemarkValue(ctx) {
+    const { fix, add } = ctx;
+    for (const b of ctx.blocks) {
+      if (b.name !== 'tbl') continue;
+      let col = -1; const hits = [];
+      for (const tr of kids(b.el, 'tr')) {
+        const cells = gridCols(tr);
+        const txt = cells.map(([, c]) => textOf(c).replace(/\s/g, ''));
+        const i = txt.indexOf('비고');
+        if (i > 0 && txt.some((t) => /^(점검내용|점검결과|점검항목)$/.test(t))) { col = cells[i][0]; continue; }
+        if (col < 0) continue;
+        const hit = cells.find(([g]) => g === col);
+        if (!hit) continue;
+        const v = textOf(hit[1]).trim();
+        if (v && MEASURE_RE.test(v)) hits.push([hit[1], v]);
+      }
+      if (!hits.length) continue;
+      at(ctx, b);
+      add('remarkValue', 'error', `점검표 비고 칸에 수치값 ${hits.length}개 (${hits.slice(0, 6).map((h) => h[1]).join(', ')}${hits.length > 6 ? ' …' : ''})` +
+        (fix ? ' → 지웠습니다' : ' → 비고 칸에는 수치값을 적지 않습니다'));
+      if (fix) {
+        for (const [tc] of hits) for (const r of all(tc, 'r')) if (kid(r, 't')) r.parentNode.removeChild(r);
+        markFixed(ctx);
       }
     }
   }
@@ -1831,16 +1912,17 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const used = new Set();
     let bmId = 900000;
     let anyField = false;
+    const blanks = [], changes = [];
     if (!ctx.pagesReliable) {
       ctx.loc = '목차';
       add('toc', 'info', '이 파일에는 Word 쪽 배치 정보가 부족해 목차 쪽번호를 대조할 수 없습니다' + (cfg.rules.tocFields ? ' — 수정본은 Word에서 열 때 목차 쪽번호가 자동 갱신됩니다' : ''));
     }
     for (const L of ctx.tocLines) {
       const t = L.text;
-      const m = t.match(/^\s*([ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]|\d+)\s*\.\s*(.*?)\s*(\d+)\s*$/);
+      const m = t.match(/^\s*([ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]|\d+)\s*\.\s*(.*?)\s*(\d+)?\s*$/);
       ctx.loc = '목차: ' + t.replace(/\d+\s*$/, '').trim(); ctx.page = null;
       if (!m) continue;
-      const [, num, title, pg] = m;
+      const [, num, title, pg = ''] = m;
       let h;
       if (/[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]/.test(num)) { chapter = num; h = heads.find((x) => x.level === 1 && x.chapter === num); }
       else h = heads.find((x) => x.level === 2 && x.chapter === chapter && x.num === num && !used.has(x));
@@ -1856,12 +1938,26 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       const okTitle = (h.alts || [h.text]).some((x) => norm(x) === norm(title) || norm(x) === norm(ownTextLive(L.el)));
       if (!okTitle) add('toc', 'error', `목차 제목과 본문 제목이 다릅니다 — 목차 '${title}' / 본문 '${h.text}'`,
         { suggest: suggestion(title, (h.alts && h.alts[0]) || h.text, 'toc:' + ctx.tocLines.indexOf(L), `목차 '${title}' → '${(h.alts && h.alts[0]) || h.text}' (본문 제목에 맞춤)`) });
-      if (ctx.pagesReliable && Math.abs(Number(pg) - h.b.page) >= 2) add('toc', 'warn', `목차 쪽번호 ${pg} — 본문 위치로 추정한 쪽은 ${h.b.page}쪽 (Word 마지막 저장 기준 추정` +
-        (fix && cfg.rules.tocFields ? ') — 수정본은 Word에서 열 때 쪽번호를 다시 계산합니다' : ', 확인 필요)'), { fixed: fix && cfg.rules.tocFields });
-      if (fix && cfg.rules.tocFields) {
+      const est = ctx.pagesReliable && h.b.page ? h.b.page : null;
+      const doFix = fix && cfg.rules.tocFields;
+      const label = `${num}. ${title}`.slice(0, 24);
+      if (!pg) blanks.push(est ? `${label} → ${est}` : label);
+      else if (est && Number(pg) !== est) changes.push(`${label} ${pg}→${est}`);
+      if (doFix) {
         const name = '_KtqaToc' + (bmId - 899999);
-        if (insertPageRef(ctx, L.el, h.b.el, name, bmId++, Number(pg))) anyField = true;
+        if (insertPageRef(ctx, L.el, h.b.el, name, bmId++, est || pg)) anyField = true;
       }
+    }
+    {
+      const doFix = fix && cfg.rules.tocFields;
+      const basis = ctx.pageMethod === 'direct' ? 'Word 마지막 저장 때의 쪽 배치와 바닥글 쪽번호 기준' : '본문 위치로 계산';
+      const list = (a) => a.slice(0, 8).join(', ') + (a.length > 8 ? ` 외 ${a.length - 8}곳` : '');
+      ctx.loc = '목차'; ctx.page = null;
+      if (blanks.length) add('toc', 'error', `목차 쪽번호가 비어 있는 항목 ${blanks.length}곳` +
+        (ctx.pagesReliable ? ` (${basis}): ${list(blanks)}` : `: ${list(blanks)}`) +
+        (doFix ? (ctx.pagesReliable ? ' → 써 넣었습니다' : ' → 수정본은 Word에서 열 때 쪽번호가 채워집니다') : ''), { fixed: doFix });
+      if (changes.length) add('toc', 'warn', `목차 쪽번호가 실제 쪽과 다른 항목 ${changes.length}곳 (${basis}): ${list(changes)}` +
+        (doFix ? ' → 고쳐 넣었습니다' : ' → 확인 필요'), { fixed: doFix });
     }
     // 본문에 있으나 목차에 없는 장/절
     const tocHasSub = ctx.tocLines.some((L) => /^\s*\d+\s*\./.test(L.text));
@@ -1877,7 +1973,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       setWa(uf, 'val', 'true');
       ctx.dirty.settings = true; ctx.dirty.doc = true;
       ctx.loc = '목차';
-      add('tocFields', 'info', '목차 쪽번호를 자동 갱신 필드(PAGEREF)로 바꿨습니다 — Word에서 열 때 "필드 업데이트" 질문에 [예]를 누르세요', { fixed: true });
+      add('tocFields', 'info', '목차 쪽번호를 계산해 써 넣고, 자동 갱신 필드(PAGEREF)로 바꿨습니다' +
+        (ctx.pagesReliable ? '' : ' — 이 파일은 쪽 배치 정보가 부족해 기존 숫자를 두었습니다') +
+        '. Word에서 열 때 "필드 업데이트" 질문에 [예]를 누르면 실제 쪽으로 다시 맞춰집니다', { fixed: true });
     }
   }
   function ownTextLive(p) {
@@ -1890,17 +1988,18 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const runs = kids(tocP, 'r');
     let tabIdx = -1;
     runs.forEach((r, i) => { if (kid(r, 'ptab') || kid(r, 'tab')) tabIdx = i; });
-    if (tabIdx < 0) return false;
     if (all(tocP, 'instrText').some((t) => /PAGEREF/.test(t.textContent))) return false;
-    const numRuns = runs.slice(tabIdx + 1).filter((r) => /^\s*\d*\s*$/.test(textOf(r)) && kid(r, 't'));
-    if (!numRuns.length) return false;
-    const rPr = kid(numRuns[0], 'rPr');
+    const numRuns = tabIdx < 0 ? [] : runs.slice(tabIdx + 1).filter((r) => /^\s*\d*\s*$/.test(textOf(r)) && kid(r, 't'));
+    const lastText = [...runs].reverse().find((r) => kid(r, 't'));
+    const rPr = kid(numRuns[0] || lastText || runs[0] || tocP, 'rPr');
     const mkRun = (child) => { const r = mk(doc, 'r'); if (rPr) r.appendChild(rPr.cloneNode(true)); r.appendChild(child); return r; };
     const fc = (type) => { const e = mk(doc, 'fldChar', { fldCharType: type }); if (type === 'begin') setWa(e, 'dirty', 'true'); return e; };
     const instr = mk(doc, 'instrText'); instr.setAttributeNS(NS.xml, 'xml:space', 'preserve'); instr.textContent = ` PAGEREF ${name} \\h `;
     const tx = mk(doc, 't'); tx.textContent = String(cached);
     const frag = [mkRun(fc('begin')), mkRun(instr), mkRun(fc('separate')), mkRun(tx), mkRun(fc('end'))];
-    for (const r of frag) tocP.insertBefore(r, numRuns[0]);
+    if (tabIdx < 0) frag.unshift(mkRun(mk(doc, 'tab')));     // 쪽번호 자리(탭)가 없으면 만듦
+    const anchor = numRuns[0] || (tabIdx >= 0 ? runs[tabIdx].nextSibling : null);
+    for (const r of frag) tocP.insertBefore(r, anchor);
     for (const r of numRuns) tocP.removeChild(r);
     // 본문 제목에 책갈피
     let hp = target;

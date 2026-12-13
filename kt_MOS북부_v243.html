@@ -248,6 +248,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   #mdash-modal .mdv-sel{border:1px solid #CBD5E1;border-radius:9px;padding:8px 10px;font-size:12.5px;font-weight:700;background:#fff;color:#1E293B;}
   #mdash-modal .mdv-btn{background:#fff;border:1px solid #CBD5E1;color:#334155;border-radius:9px;padding:8px 11px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;}
   #mdash-modal .mdv-btn.view{background:linear-gradient(135deg,#7C3AED,#2563EB);border-color:transparent;color:#fff;}
+  #mdash-modal .mdv-btn.fm{background:#ECFDF5;border-color:#6EE7B7;color:#065F46;}
   #mdash-modal .mdv-btn.vq{background:#FFF7ED;border-color:#FDBA74;color:#9A3412;}
   #mdash-modal .mdv-btn.ev{background:#EEF2FF;border-color:#A5B4FC;color:#3730A3;}
   #mdash-modal .vq-add{width:100%;background:#0F172A;color:#fff;border:none;border-radius:12px;padding:13px;font-size:14px;font-weight:800;cursor:pointer;}
@@ -380,6 +381,80 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   #mdash-modal .mdd-st.ok{background:#ECFDF3;color:#067647;} #mdash-modal .mdd-st.mid{background:#F0FDF4;color:#15803D;} #mdash-modal .mdd-st.near{background:#FFFAEB;color:#B54708;} #mdash-modal .mdd-st.bad{background:#FEE4E2;color:#B42318;} #mdash-modal .mdd-st.none{background:#F1F5F9;color:#64748B;}
   #mdash-modal .mdd-f{display:flex;gap:8px;padding:10px 14px;border-top:1px solid #EEF2F6;}
   #mdash-modal .mdd-close{flex:1;background:#0F172A;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;}
+  /* v243 도면 측정 지도 */
+  #fm-modal{position:fixed;inset:0;z-index:300;background:#F1F5F9;overflow-y:auto;color:#1B2333;font-family:inherit;-webkit-overflow-scrolling:touch}
+  #fm-modal *{box-sizing:border-box}
+  #fm-modal .fm-top{position:sticky;top:0;z-index:20;background:#0F2A4A;color:#fff;padding:10px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #fm-modal .fm-top .fm-t{flex:1;min-width:150px}#fm-modal .fm-top .fm-t b{font-size:16px;display:block}#fm-modal .fm-top .fm-t small{font-size:11.5px;opacity:.75}
+  #fm-modal .fm-x{background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:8px;padding:7px 12px;font-size:14px;font-weight:700;cursor:pointer}
+  #fm-modal .fm-wrap{max-width:1100px;margin:0 auto;padding:12px}
+  #fm-modal .fm-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  #fm-modal .fm-tab{border:1px solid #DFE5EE;background:#fff;color:#1B2333;padding:8px 12px;border-radius:10px;font-size:13.5px;font-weight:700;cursor:pointer}
+  #fm-modal .fm-tab.on{background:#1F6FEB;color:#fff;border-color:#1F6FEB}
+  #fm-modal .fm-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+  #fm-modal .fm-chip{border:1px solid #DFE5EE;background:#fff;color:#1B2333;padding:5px 11px;border-radius:99px;font-size:12.5px;cursor:pointer}
+  #fm-modal .fm-chip.on{border-color:#1F6FEB;color:#1F6FEB;font-weight:800}
+  #fm-modal .fm-sp{flex:1}
+  #fm-modal .fm-seg{display:inline-flex;border:1px solid #DFE5EE;border-radius:9px;overflow:hidden;background:#fff}
+  #fm-modal .fm-seg button{border:0;background:#fff;color:#1B2333;padding:6px 11px;font-size:12.5px;font-weight:700;cursor:pointer}
+  #fm-modal .fm-seg button.on{background:#1B2333;color:#fff}
+  #fm-modal .fm-flr button.on{background:#1F6FEB}
+  #fm-modal .fm-card{background:#fff;border:1px solid #DFE5EE;border-radius:14px;padding:12px}
+  #fm-modal .fm-say{background:#fff;border:1px solid #DFE5EE;border-left:4px solid #1F6FEB;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13.5px;line-height:1.6}
+  #fm-modal .fm-say b{color:#1F6FEB}
+  #fm-modal .fm-edit{background:#FFF7ED;border:1px solid #FDBA74;border-radius:12px;padding:8px;margin-bottom:8px}
+  #fm-modal .fm-edit .fm-tools{display:flex;gap:5px;flex-wrap:wrap}
+  #fm-modal .fm-tool{border:1px solid #FDBA74;background:#fff;color:#7C2D12;border-radius:8px;padding:6px 9px;font-size:12.5px;font-weight:700;cursor:pointer}
+  #fm-modal .fm-tool.on{background:#EA580C;color:#fff;border-color:#EA580C}
+  #fm-modal .fm-edit .fm-hint{font-size:12.5px;color:#9A3412;margin-top:6px;line-height:1.5}
+  #fm-modal .fm-map{position:relative;width:100%;background:#fff;border-radius:8px;overflow:hidden}
+  #fm-modal .fm-map img,#fm-modal .fm-map canvas{display:block;width:100%;height:auto}
+  #fm-modal .fm-map canvas{position:absolute;inset:0;height:100%}
+  #fm-modal .fm-map.edit canvas{cursor:crosshair;outline:3px dashed #EA580C;outline-offset:-3px}
+  #fm-modal .fm-pins{position:absolute;inset:0;pointer-events:none}
+  #fm-modal .fm-pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:auto;cursor:pointer}
+  #fm-modal .fm-map.edit .fm-pin{pointer-events:none}
+  #fm-modal .fm-pin .b{background:rgba(20,28,40,.9);color:#fff;font-weight:700;font-size:12px;padding:2px 7px;border-radius:6px;white-space:nowrap;border-bottom:3px solid var(--c)}
+  #fm-modal .fm-pin .s{width:4px;height:10px;background:var(--c);border-radius:2px}
+  #fm-modal .fm-pin.v .b{background:rgba(76,29,149,.94)}
+  #fm-modal .fm-pin.sel .b{box-shadow:0 0 0 3px var(--c)}
+  #fm-modal #fm-c3{display:none;width:100%;height:auto;border-radius:10px;background:#0B1626;touch-action:pan-y;cursor:grab}
+  #fm-modal .fm-c3ctl{display:none;gap:5px;flex-wrap:wrap;margin-top:8px}
+  #fm-modal .fm-btn{border:1px solid #DFE5EE;background:#fff;color:#1B2333;padding:7px 11px;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer}
+  #fm-modal .fm-btn.dark{background:#0F2A4A;color:#fff;border-color:#0F2A4A}
+  #fm-modal .fm-btn.org{background:#EA580C;color:#fff;border-color:#EA580C}
+  #fm-modal .fm-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:12.5px}
+  #fm-modal .fm-row input[type=range]{width:100px}
+  #fm-modal .fm-legend{display:flex;align-items:center;gap:7px;font-size:12px;color:#5D6880;margin-top:10px;flex-wrap:wrap}
+  #fm-modal .fm-lbar{flex:1;min-width:150px;height:10px;border-radius:5px}
+  #fm-modal .fm-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+  #fm-modal .fm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px}
+  #fm-modal .fm-kpi{background:#fff;border:1px solid #DFE5EE;border-radius:12px;padding:9px 12px}
+  #fm-modal .fm-kpi b{display:block;font-size:19px;margin-top:2px}#fm-modal .fm-kpi span{font-size:12px;color:#5D6880}
+  #fm-modal .fm-info{margin-top:10px;font-size:13px;line-height:1.6;background:#F1F5F9;border-radius:10px;padding:10px 12px;display:none}
+  #fm-modal .fm-info.show{display:block}
+  #fm-modal .fm-note{font-size:12px;color:#5D6880;margin-top:10px;line-height:1.55}
+  #fm-modal table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  #fm-modal th,#fm-modal td{border-bottom:1px solid #E3E7EF;padding:6px 4px;text-align:left}#fm-modal th{color:#5D6880;font-weight:700}
+  #fm-modal tr.clk{cursor:pointer}#fm-modal tr.clk:hover td{background:#F1F5F9}
+  #fm-modal .fm-tw{overflow-x:auto}
+  #fm-modal .fm-stackw{display:none;gap:12px}#fm-modal .fm-stackw.show{display:flex;flex-wrap:wrap}
+  #fm-modal .fm-stack{position:relative;flex:1 1 560px;aspect-ratio:1/.86;perspective:2200px;background:#DFE5EE;border-radius:10px;overflow:hidden}
+  #fm-modal .fm-plate{position:absolute;left:50%;top:49%;width:62%;transform-style:preserve-3d;transition:transform .7s ease;cursor:pointer}
+  #fm-modal .fm-plate canvas{display:block;width:100%;height:auto;background:#fff;box-shadow:-10px 14px 0 #8D99AB,-16px 24px 26px rgba(0,0,0,.28)}
+  #fm-modal .fm-plate.dim canvas{opacity:.6}
+  #fm-modal .fm-plate.on canvas{outline:5px solid #1F6FEB}
+  #fm-modal .fm-vp{position:absolute;width:12px;transform-origin:50% 100%;transform:translate(-50%,-100%) rotateZ(36deg) rotateX(-90deg);background:linear-gradient(to top,rgba(124,58,237,.9),rgba(124,58,237,.35));border-radius:3px;pointer-events:none}
+  #fm-modal .fm-vb{position:absolute;transform-origin:50% 100%;transform:translate(-50%,-100%) rotateZ(36deg) rotateX(-58deg);background:rgba(76,29,149,.94);color:#fff;font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px;white-space:nowrap;border-bottom:3px solid var(--c);pointer-events:none}
+  #fm-modal .fm-sect{flex:0 1 270px;min-width:230px;display:flex;flex-direction:column;gap:8px}
+  #fm-modal .fm-sec{border:1px solid #DFE5EE;border-radius:12px;padding:9px 11px;cursor:pointer;background:#fff}
+  #fm-modal .fm-sec.on{border-color:#1F6FEB;box-shadow:0 0 0 2px #1F6FEB inset}
+  #fm-modal .fm-sec .h{display:flex;justify-content:space-between;font-size:12.5px}#fm-modal .fm-sec .h b{font-size:16px}
+  #fm-modal .fm-sec .tr{height:12px;background:#F1F5F9;border-radius:6px;margin:6px 0 4px;overflow:hidden}#fm-modal .fm-sec .tr i{display:block;height:100%;border-radius:6px}
+  #fm-modal .fm-sec small{color:#5D6880;font-size:12px}
+  #fm-modal .fm-empty{background:#fff;border:2px dashed #CBD5E1;border-radius:16px;padding:26px 18px;text-align:center;line-height:1.7;font-size:14px;color:#334155}
+  #fm-modal .fm-empty ol{text-align:left;display:inline-block;margin:10px 0 14px;font-size:13px;color:#475569}
+  @media (max-width:600px){ #fm-modal .fm-pin .b{font-size:10.5px;padding:1px 4px} #fm-modal .fm-stack{aspect-ratio:1/1.12} #fm-modal .fm-plate{width:80%} #fm-modal .fm-stack .fm-vb{font-size:9px;padding:1px 4px} #fm-modal .fm-sect{flex:1 1 100%} }
   @media (max-width:640px){ #mdash-modal .mdv-acts{width:100%;} #mdash-modal .mdv-btn{flex:1;padding:8px 4px;font-size:11.5px;} #mdash-modal .mdv-title{font-size:17px;} }
   /* 📈 한눈에 보기 */
   /* v242 2.5D 측정 장면 */
@@ -8302,6 +8377,436 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     });
   }
   let mdData = null, mdBld = '전체', mdDetail = null;
+  /* ── v243 도면 측정 지도: 층별 도면 위 측정점·장비·장애물 → 색 지도 / 3D 장면 / 층 쌓기 / 겹쳐 보기 / 한 장 요약 ── */
+  const FloorMap = (()=>{
+    const MET={
+      mobile:{name:'📶 이동통신',fix:'중계기(안테나) 추가 또는 위치 조정',m:{
+        RSRP:{unit:'dBm',lo:-115,hi:-75,bad:'음영지역',lab:['음영','미흡','보통','양호'],tip:'단말이 받는 신호 세기'},
+        RSRQ:{unit:'dB',lo:-20,hi:-5,bad:'품질 불량',lab:['불량','미흡','보통','양호'],tip:'신호 품질(혼잡·간섭 포함)'},
+        SINR:{unit:'dB',lo:-5,hi:25,bad:'간섭 심함',lab:['불량','미흡','보통','양호'],tip:'잡음·간섭 대비 신호 비율'}}},
+      sound:{name:'🔊 방송 음압',fix:'스피커 추가 또는 출력 탭 조정',m:{'음압':{unit:'dB',lo:55,hi:95,bad:'음압 부족',lab:['부족','미흡','적정','충분'],tip:'비상방송이 들리는 크기'}}},
+      cctv:{name:'📹 CCTV 감시범위'}, overlap:{name:'⚠️ 겹쳐 보기'}};
+    const DEF_STD={RSRP:[-105,-95,-85],RSRQ:[-15,-12,-9],SINR:[0,10,20],'음압':[65,75,85]};
+    const S={cur:'mobile',met:'RSRP',view:'flat',fi:0,sel:-1,opac:.6,edit:false,tool:'pt',showPts:true,pend:null,ver:0};
+    const V3={rot:-28,tilt:.56,zoom:1};
+    let root=null,W=1000,H=700,FL=null,OUT=[],outPath=null,ctx=null,cv=null;
+    const hit=document.createElement('canvas').getContext('2d'), IMG={};
+    const q=s=>root.querySelector(s);
+    const DATA=()=>{ if(!current.floorMap) current.floorMap={floors:[],std:{}}; if(!current.floorMap.std) current.floorMap.std={}; return current.floorMap; };
+    const FLS=()=>DATA().floors;
+    const cutOf=k=>(DATA().std[k])||DEF_STD[k];
+    const keysOf=k=>Object.keys(MET[k].m);
+    const M=(k=S.cur,met=S.met)=>Object.assign({cut:cutOf(met)},MET[k].m[met]);
+    const STOPS=[[0,[214,40,40]],[.33,[245,140,30]],[.6,[245,215,40]],[1,[40,170,90]]];
+    const col=t=>{t=Math.max(0,Math.min(1,t));for(let i=1;i<STOPS.length;i++){if(t<=STOPS[i][0]){const[a,ca]=STOPS[i-1],[b,cb]=STOPS[i],k=(t-a)/(b-a);return ca.map((c,j)=>Math.round(c+(cb[j]-c)*k));}}return STOPS[STOPS.length-1][1];};
+    const grade=(m,v)=>m.cut.reduce((g,c)=>g+(v>=c?1:0),0);
+    const fmt=v=>v==null?'-':Number.isInteger(+v)?String(v):(+v).toFixed(1);
+    const pct=x=>Math.round((x||0)*100)+'%';
+    const esc=s=>escapeHtml(String(s==null?'':s));
+    const blankFloor=(name,img,w,h)=>({id:uid(),name,img,w,h,outline:null,pxPerM:null,walls:[],pills:[],mobile:[],sound:[],cams:[],ants:[],spk:[],vert:[]});
+    function bind(f){ FL=f; W=f.w; H=f.h; OUT=(f.outline&&f.outline.length>=3)?f.outline:[[0,0],[W,0],[W,H],[0,H]];
+      outPath=new Path2D(); OUT.forEach((p,i)=>i?outPath.lineTo(p[0],p[1]):outPath.moveTo(p[0],p[1])); outPath.closePath();
+      ['walls','pills','mobile','sound','cams','ants','spk','vert'].forEach(k=>{ if(!Array.isArray(f[k])) f[k]=[]; }); }
+    const pxPerM=()=>FL.pxPerM||W/60;
+    const inB=(x,y)=>hit.isPointInPath(outPath,x,y);
+    const touch=()=>{ S.ver++; scheduleSave(); };
+    function loadImg(f){ return IMG[f.id]&&IMG[f.id].src===f.img ? Promise.resolve(IMG[f.id]) : new Promise(res=>{ const im=new Image(); im.onload=()=>{ IMG[f.id]=im; res(im); }; im.onerror=()=>res(im); im.src=f.img; }); }
+    const plan=()=>IMG[FL.id];
+    function vals(k=S.cur,met=S.met){ if(!MET[k].m) return []; const ks=keysOf(k),i=ks.indexOf(met);
+      return (FL[k]||[]).map((p,j)=>({k:j,x:p.x,y:p.y,v:(p.v||[])[i],all:ks.map((m,z)=>[m,(p.v||[])[z]]),w:p.w||('측정점 '+(j+1))})).filter(p=>p.v!=null&&p.v!==''&&!isNaN(p.v)).map(p=>Object.assign(p,{v:+p.v})); }
+    const step=()=>Math.max(5,Math.round(Math.max(W,H)/160));
+    /* 색 지도(거리 가중 보간) + 기준 미달 구역 빗금·경계선 */
+    function heat(P,m){ if(!P.length) return 0; const Sx=step(),gw=Math.ceil(W/Sx),gh=Math.ceil(H/Sx);
+      const off=document.createElement('canvas');off.width=gw;off.height=gh;const o=off.getContext('2d'),id=o.createImageData(gw,gh),bad=new Uint8Array(gw*gh);let inC=0,bc=0;
+      for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){const x=gx*Sx+Sx/2,y=gy*Sx+Sx/2;let sw=0,sv=0,h=null;
+        for(const p of P){const d2=(p.x-x)**2+(p.y-y)**2;if(d2<1){h=p.v;break;}const w=1/(d2*d2);sw+=w;sv+=w*p.v;}
+        const v=h??sv/sw,c=col((v-m.lo)/(m.hi-m.lo)),k=gy*gw+gx;id.data.set([c[0],c[1],c[2],255*S.opac],k*4);
+        if(inB(x,y)){inC++;if(v<m.cut[0]){bad[k]=1;bc++;}}}
+      o.putImageData(id,0,0);ctx.save();ctx.clip(outPath);ctx.imageSmoothingEnabled=true;ctx.drawImage(off,0,0,W,H);
+      const pat=document.createElement('canvas');pat.width=pat.height=14;const pc=pat.getContext('2d');pc.strokeStyle='rgba(150,0,20,.55)';pc.lineWidth=2;pc.beginPath();pc.moveTo(0,14);pc.lineTo(14,0);pc.stroke();
+      ctx.fillStyle=ctx.createPattern(pat,'repeat');for(let k=0;k<bad.length;k++)if(bad[k])ctx.fillRect((k%gw)*Sx,Math.floor(k/gw)*Sx,Sx,Sx);
+      ctx.strokeStyle='#B00020';ctx.lineWidth=Math.max(3,W/320);ctx.beginPath();
+      for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){if(!bad[gy*gw+gx])continue;const x=gx*Sx,y=gy*Sx;
+        if(gx==0||!bad[gy*gw+gx-1]){ctx.moveTo(x,y);ctx.lineTo(x,y+Sx);}if(gx==gw-1||!bad[gy*gw+gx+1]){ctx.moveTo(x+Sx,y);ctx.lineTo(x+Sx,y+Sx);}
+        if(gy==0||!bad[(gy-1)*gw+gx]){ctx.moveTo(x,y);ctx.lineTo(x+Sx,y);}if(gy==gh-1||!bad[(gy+1)*gw+gx]){ctx.moveTo(x,y+Sx);ctx.lineTo(x+Sx,y+Sx);}}
+      ctx.stroke();ctx.restore();return inC?bc/inC:0; }
+    const R0=()=>Math.max(9,W/110);
+    function dots(){ if(!MET[S.cur].m) return; const m=M(); vals().forEach(p=>{const c=col(grade(m,p.v)/3);ctx.beginPath();ctx.arc(p.x,p.y,p.k==S.sel?R0()*1.4:R0(),0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=R0()*.5;ctx.strokeStyle=`rgb(${c})`;ctx.stroke();}); }
+    function srcMarks(){ const r=R0()*1.4; const draw=(arr,fill,txt)=>arr.forEach((s,i)=>{ctx.beginPath();ctx.arc(s.x,s.y,r,0,7);ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.stroke();ctx.fillStyle='#fff';ctx.font=`bold ${r}px sans-serif`;ctx.textAlign='center';ctx.fillText(txt(i),s.x,s.y+r*.35);});
+      if(S.cur=='sound'||S.edit) draw(FL.spk,'#1F6FEB',i=>'S'+(i+1)); if(S.cur=='mobile'||S.edit) draw(FL.ants,'#0891B2',()=>'A'); }
+    function vertMarks(){ const r=R0()*1.3; FL.vert.forEach(v=>{ctx.save();ctx.translate(v.x,v.y);ctx.rotate(Math.PI/4);ctx.fillStyle='#7C3AED';ctx.fillRect(-r,-r,2*r,2*r);ctx.lineWidth=3;ctx.strokeStyle='#fff';ctx.strokeRect(-r,-r,2*r,2*r);ctx.restore();
+      ctx.fillStyle='#fff';ctx.font=`bold ${r*1.2}px sans-serif`;ctx.textAlign='center';ctx.fillText('⇅',v.x,v.y+r*.45);}); }
+    function obstMarks(dark){ const s=.35*pxPerM();ctx.fillStyle=dark?'#222':'rgba(40,48,64,.75)';FL.pills.forEach(([x,y])=>ctx.fillRect(x-s,y-s,2*s,2*s));
+      ctx.strokeStyle=dark?'#222':'rgba(40,48,64,.75)';ctx.lineWidth=Math.max(4,W/250);ctx.lineCap='round';FL.walls.forEach(w=>{ctx.beginPath();ctx.moveTo(w[0][0],w[0][1]);ctx.lineTo(w[1][0],w[1][1]);ctx.stroke();}); }
+    /* CCTV: 설치 높이·숙임 → 바로 아래 사각(near)·최대 거리(far), 벽·기둥 가림 */
+    function camNF(c){const h=+c.h||2.8,tl=+c.tilt||30,v=(+c.fov||90)*.28,r=Math.PI/180;const near=h/Math.tan((tl+v)*r),far=tl-v>.5?h/Math.tan((tl-v)*r):1e9;return[near,Math.min(far,+c.rng||15)];}
+    let obC={k:''};
+    function OBST(){const pm=pxPerM(),k=FL.id+'|'+pm+'|'+S.ver;if(obC.k===k)return obC.v;const s=.35*pm,v=FL.walls.map(w=>[w[0],w[1]]);
+      FL.pills.forEach(([x,y])=>{const c=[[x-s,y-s],[x+s,y-s],[x+s,y+s],[x-s,y+s]];for(let i=0;i<4;i++)v.push([c[i],c[(i+1)%4]]);});obC={k,v};return v;}
+    function segX(a,b,c,d){const r=(p,q2,s)=>(q2[0]-p[0])*(s[1]-p[1])-(q2[1]-p[1])*(s[0]-p[0]);return r(a,b,c)*r(a,b,d)<0&&r(c,d,a)*r(c,d,b)<0;}
+    function sees(c,x,y){const pm=pxPerM(),dx=x-c.x,dy=y-c.y,d=Math.hypot(dx,dy)/pm,nf=camNF(c);if(d>nf[1]||d<nf[0])return false;
+      let a=Math.atan2(dy,dx)*180/Math.PI-(+c.dir||0);a=((a+540)%360)-180;if(Math.abs(a)>(+c.fov||90)/2)return false;
+      const x0=Math.min(c.x,x),x1=Math.max(c.x,x),y0=Math.min(c.y,y),y1=Math.max(c.y,y);
+      for(const w of OBST()){const p=w[0],r=w[1];if((p[0]<x0&&r[0]<x0)||(p[0]>x1&&r[0]>x1)||(p[1]<y0&&r[1]<y0)||(p[1]>y1&&r[1]>y1))continue;if(segX([c.x,c.y],[x,y],p,r))return false;}return true;}
+    function cctvFlat(){const C=FL.cams,Sx=Math.max(6,step()),per=C.map(()=>0);let inC=0,cov=0,multi=0;const cv1=[],bl=[],ml=[];
+      for(let y=Sx/2;y<H;y+=Sx)for(let x=Sx/2;x<W;x+=Sx){if(!inB(x,y))continue;inC++;let n=0;C.forEach((c,i)=>{if(sees(c,x,y)){n++;per[i]++;}});if(n){cov++;(n>1?ml:cv1).push([x,y]);if(n>1)multi++;}else bl.push([x,y]);}
+      ctx.save();ctx.clip(outPath);const f=(arr,s)=>{ctx.fillStyle=s;arr.forEach(b=>ctx.fillRect(b[0]-Sx/2,b[1]-Sx/2,Sx,Sx));};
+      f(bl,`rgba(214,40,40,${S.opac*.75})`);f(cv1,`rgba(40,170,90,${S.opac*.6})`);f(ml,`rgba(20,130,70,${S.opac*.85})`);ctx.restore();obstMarks(true);
+      const pm=pxPerM();C.forEach((c,i)=>{const a=(+c.dir||0)*Math.PI/180,h=(+c.fov||90)*Math.PI/360,Rr=camNF(c)[1]*pm,r=R0()*1.3;ctx.save();ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.arc(c.x,c.y,Rr,a-h,a+h);ctx.closePath();
+        ctx.lineWidth=i==S.sel?5:2;ctx.strokeStyle=i==S.sel?'#1F6FEB':'rgba(20,90,50,.7)';ctx.stroke();ctx.restore();
+        ctx.beginPath();ctx.arc(c.x,c.y,r,0,7);ctx.fillStyle='#1B2333';ctx.fill();ctx.save();ctx.translate(c.x,c.y);ctx.rotate(a);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(r*.75,0);ctx.lineTo(-r*.5,-r*.55);ctx.lineTo(-r*.2,0);ctx.lineTo(-r*.5,r*.55);ctx.fill();ctx.restore();});
+      return{cov:inC?cov/inC:0,multi:inC?multi/inC:0,blind:inC?1-cov/inC:0,per:per.map(n=>inC?n/inC:0)};}
+    const idw=(P,x,y)=>{let sw=0,sv=0;for(const p of P){const d2=(p.x-x)**2+(p.y-y)**2;if(d2<1)return p.v;const w=1/(d2*d2);sw+=w;sv+=w*p.v;}return sv/sw;};
+    function overlap(){const Sx=Math.max(6,step()),mP=vals('mobile','RSRP'),sP=vals('sound','음압'),C=FL.cams,mc=cutOf('RSRP')[0],sc=cutOf('음압')[0],hm=mP.length>0,hs=sP.length>0,hc=C.length>0;
+      let inC=0,a=0,b=0,c=0,two=0;const cells=[];
+      for(let y=Sx/2;y<H;y+=Sx)for(let x=Sx/2;x<W;x+=Sx){if(!inB(x,y))continue;inC++;const fm=hm&&idw(mP,x,y)<mc,fs=hs&&idw(sP,x,y)<sc,fc=hc&&!C.some(k=>sees(k,x,y)),n=fm+fs+fc;
+        a+=fm;b+=fs;c+=fc;if(n>=2)two++;if(n)cells.push([x,y,fm,fs,fc,n]);}
+      ctx.save();ctx.clip(outPath);
+      for(const [x,y,fm,fs,,n] of cells){ctx.fillStyle=n>=2?`rgba(200,20,40,${Math.min(.95,.45+.2*(n-2)+S.opac*.3)})`:fm?`rgba(140,70,210,${S.opac*.65})`:fs?`rgba(30,110,230,${S.opac*.65})`:`rgba(245,150,30,${S.opac*.65})`;ctx.fillRect(x-Sx/2,y-Sx/2,Sx,Sx);}
+      const set=new Set(cells.filter(z=>z[5]>=2).map(z=>z[0]+','+z[1]));ctx.strokeStyle='#5C000C';ctx.lineWidth=Math.max(3,W/320);ctx.beginPath();
+      for(const key of set){const[x,y]=key.split(',').map(Number),X=x-Sx/2,Y=y-Sx/2;
+        if(!set.has((x-Sx)+','+y)){ctx.moveTo(X,Y);ctx.lineTo(X,Y+Sx);}if(!set.has((x+Sx)+','+y)){ctx.moveTo(X+Sx,Y);ctx.lineTo(X+Sx,Y+Sx);}
+        if(!set.has(x+','+(y-Sx))){ctx.moveTo(X,Y);ctx.lineTo(X+Sx,Y);}if(!set.has(x+','+(y+Sx))){ctx.moveTo(X,Y+Sx);ctx.lineTo(X+Sx,Y+Sx);}}
+      ctx.stroke();ctx.restore();const t2=cells.filter(z=>z[5]>=2);let rep=null,bn=-1;for(let i=0;i<t2.length;i+=5){const[x,y]=t2[i];let n=0;for(const z of t2)if(Math.abs(z[0]-x)<W/16&&Math.abs(z[1]-y)<W/16)n++;if(n>bn){bn=n;rep=[x,y];}}
+      return{m:inC?a/inC:0,s:inC?b/inC:0,c:inC?c/inC:0,two:inC?two/inC:0,rep,hm,hs,hc};}
+    function vval(v,k=S.cur){ if(k!='mobile'&&k!='sound') return {t:'',c:'#A78BFA',x:null}; const i=keysOf(k).indexOf(S.met), arr=v[k]; const x=arr&&arr[i]!=null&&arr[i]!==''?+arr[i]:null;
+      return x==null?{t:'',c:'#A78BFA',x:null}:{t:fmt(x),c:`rgb(${col(grade(M(k),x)/3)})`,x}; }
+    /* ── 한 층을 그림 한 장으로(층 쌓기·요약용) ── */
+    function floorDraw(f){ const keep=FL; bind(f); const c=document.createElement('canvas'); c.width=W; c.height=H; const kc=ctx, ks=S.sel; ctx=c.getContext('2d'); S.sel=-1;
+      if(plan()) ctx.drawImage(plan(),0,0,W,H); let st;
+      if(S.cur=='overlap'){const r=overlap();obstMarks(false);st={main:r.two,bad:r.two,r};}
+      else if(S.cur=='cctv'){const r=cctvFlat();st={main:r.cov,bad:r.blind,n:FL.cams.length};}
+      else {const m=M(),P=vals(),bad=heat(P,m);obstMarks(false);srcMarks();dots();st=P.length?{main:P.reduce((s,p)=>s+p.v,0)/P.length,min:Math.min(...P.map(p=>p.v)),bad,n:P.length,nb:P.filter(p=>p.v<m.cut[0]).length}:{main:null,min:null,bad:0,n:0,nb:0};}
+      vertMarks();
+      const lab=S.cur=='overlap'?`겹침 ${pct(st.main)}`:S.cur=='cctv'?`감시 ${pct(st.main)}`:st.main==null?'측정 없음':`평균 ${st.main.toFixed(1)}`;
+      const cc=S.cur=='overlap'?col(1-st.main*3):S.cur=='cctv'?col(st.main*1.3-.2):st.main==null?[150,160,175]:col(grade(M(),st.main)/3);
+      const u=W/1250; ctx.fillStyle='rgba(20,28,40,.92)';ctx.beginPath();ctx.roundRect(20*u,20*u,440*u,200*u,22*u);ctx.fill();ctx.fillStyle=`rgb(${cc})`;ctx.fillRect(20*u,196*u,440*u,24*u);
+      ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font=`bold ${110*u}px Malgun Gothic,sans-serif`;ctx.fillText(f.name,44*u,128*u,400*u);ctx.font=`bold ${42*u}px Malgun Gothic,sans-serif`;ctx.fillText(lab,44*u,182*u,400*u);
+      ctx=kc; S.sel=ks; if(keep) bind(keep); return {c,st,f}; }
+    /* ── 화면 틀 ── */
+    function shell(){
+      root.innerHTML=`<div class="fm-top"><div class="fm-t"><b>🗺️ 도면 측정 지도</b><small>${esc(current.siteName||'')} · 층별 도면 위 측정값·장비·사각지역</small></div>
+        <button class="fm-x" id="fm-close">✕ 닫기</button></div>
+        <div class="fm-wrap"><div id="fm-main"></div></div>
+        <input type="file" id="fm-file" accept="image/*" style="display:none">`;
+      q('#fm-close').onclick=close;
+      q('#fm-file').onchange=onFile;
+    }
+    let fileMode='add';
+    async function onFile(e){ const f=e.target.files[0]; e.target.value=''; if(!f) return;
+      try{ const url=await compressImage(f,1600,.82); const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url;});
+        if(fileMode==='replace' && FL){ FL.img=url; FL.w=im.naturalWidth; FL.h=im.naturalHeight; touch(); showToast('도면을 바꿨습니다. 점 위치가 어긋나면 다시 찍어 주세요.'); }
+        else { const n=FLS().length; const name=(prompt('층 이름을 입력하세요 (예: B1, 지하1층)', n?('B'+(n+1)):'B1')||'').trim()||('층'+(n+1));
+          FLS().push(blankFloor(name,url,im.naturalWidth,im.naturalHeight)); S.fi=FLS().length-1; S.edit=true; S.tool='scale'; S.view='flat'; touch();
+          showToast('도면을 올렸습니다. 먼저 축척(두 점 사이 거리)을 잡아 주세요.'); }
+        render(); }catch(err){ alert('도면 사진을 읽지 못했습니다: '+err.message); } }
+    function pickFile(mode){ fileMode=mode; q('#fm-file').click(); }
+    function close(){ root.remove(); root=null; if(document.getElementById('mdash-modal') && current) showMeasureDashboard(mdRowsFromInspection(current)); }
+    /* ── 편집 도구 ── */
+    const TOOLS=()=>{ const t=[]; if(S.cur=='mobile'||S.cur=='sound') t.push(['pt','📍 측정점']); if(S.cur=='mobile') t.push(['ant','📡 안테나']); if(S.cur=='sound') t.push(['spk','🔈 스피커']); if(S.cur=='cctv') t.push(['cam','📹 카메라']);
+      t.push(['wall','🧱 벽'],['pill','▮ 기둥'],['vert','⇅ EV·계단'],['outline','⬠ 건물 윤곽'],['scale','📏 축척'],['del','🗑 지우기']); return t; };
+    const HINT={pt:'도면을 누르면 그 자리에 측정값을 넣습니다. 이미 있는 점을 누르면 값을 고치거나 지웁니다.',ant:'중계기 안테나 위치를 누르세요(3D 장면에 표시).',spk:'스피커 위치를 누르세요.',
+      cam:'카메라 위치를 누르면 방향·화각·감시 거리·설치 높이·숙임 각도를 넣습니다. 이미 있는 카메라를 누르면 고칩니다.',wall:'벽의 시작점과 끝점을 차례로 누르세요. CCTV 시야를 가립니다.',pill:'기둥 위치를 누르세요(0.7m 각). CCTV 시야를 가립니다.',
+      vert:'엘리베이터·계단 위치를 누르면 이름과 이 층에서 잰 값을 넣습니다. 층 쌓기에서 같은 이름끼리 이어집니다.',outline:'건물 바깥 벽 모서리를 차례로 누르고 「윤곽 완료」를 누르세요. 윤곽 밖은 칠하지 않습니다.',
+      scale:'거리를 아는 두 점(예: 기둥과 기둥)을 차례로 누르면 실제 거리(m)를 묻습니다.',del:'지울 점·카메라·벽·기둥을 누르세요.'};
+    function cvXY(e){ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]; }
+    function nearest(x,y){ const rr=Math.max(18,26*W/(cv.getBoundingClientRect().width||W)); let best=null;
+      const tryP=(kind,i,px,py,label)=>{const d=Math.hypot(px-x,py-y);if(d<rr&&(!best||d<best.d))best={kind,i,d,label};};
+      ['mobile','sound'].forEach(k=>FL[k].forEach((p,i)=>tryP(k,i,p.x,p.y,(k=='mobile'?'이동통신':'방송')+' 측정점 '+(p.w||''))));
+      FL.cams.forEach((c,i)=>tryP('cams',i,c.x,c.y,'카메라 '+c.name)); FL.ants.forEach((c,i)=>tryP('ants',i,c.x,c.y,'안테나')); FL.spk.forEach((c,i)=>tryP('spk',i,c.x,c.y,'스피커 S'+(i+1)));
+      FL.pills.forEach((c,i)=>tryP('pills',i,c[0],c[1],'기둥')); FL.vert.forEach((c,i)=>tryP('vert',i,c.x,c.y,c.n));
+      FL.walls.forEach((w,i)=>{const[a,b]=w,dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/L));tryP('walls',i,a[0]+t*dx,a[1]+t*dy,'벽');});
+      return best; }
+    const num=s=>{ if(s==null) return undefined; s=String(s).trim(); if(s==='') return null; const v=+s.replace(/,/g,''); return isNaN(v)?undefined:v; };
+    function askVals(k,old){ const ks=keysOf(k); const s=prompt(`${ks.join(', ')} 값을 쉼표로 입력하세요${ks.length>1?' (RSRQ·SINR은 비워도 됩니다)':''}\n모두 지우면 이 점을 삭제합니다.`, old?old.map(v=>v==null?'':v).join(','):'');
+      if(s==null) return undefined; if(!s.trim()) return null; const p=s.split(/[,\s]+/).map(num); if(p[0]==null||p.some(v=>v===undefined)){ alert('숫자로 입력해 주세요.'); return undefined; }
+      return ks.map((_,i)=>p[i]==null?null:p[i]); }
+    function askCam(c){ const s=prompt('방향(오른쪽 0, 아래 90), 화각(도), 감시 거리(m), 설치 높이(m), 숙임(도)\n예) 0,90,15,2.8,30 · 모두 지우면 삭제', c?[c.dir,c.fov,c.rng,c.h,c.tilt].join(','):'0,90,15,2.8,30');
+      if(s==null) return undefined; if(!s.trim()) return null; const p=s.split(/[,\s]+/).map(Number); if(p.some(isNaN)){ alert('숫자로 입력해 주세요.'); return undefined; }
+      return {dir:p[0]||0,fov:p[1]||90,rng:p[2]||15,h:p[3]||2.8,tilt:p[4]||30}; }
+    function onCanvas(e){ if(!S.edit||S.view!=='flat') return; const [x,y]=cvXY(e), T=S.tool;
+      if(T!=='outline'&&T!=='scale'&&T!=='del'&&!inB(x,y)){ alert('건물 윤곽 안쪽을 눌러 주세요.'); return; }
+      if(T==='pt'){ const k=S.cur, hitp=FL[k].findIndex(p=>Math.hypot(p.x-x,p.y-y)<Math.max(18,26*W/cv.getBoundingClientRect().width));
+        if(hitp>=0){ const p=FL[k][hitp], v=askVals(k,p.v); if(v===undefined) return; if(v===null){ if(confirm('이 측정점을 지울까요?')) FL[k].splice(hitp,1); } else { p.v=v; const w=prompt('위치 이름',p.w||''); if(w!=null) p.w=w.trim(); } touch(); render(); return; }
+        const v=askVals(k,null); if(!v) return; const w=prompt('위치 이름 (예: 비상 EV 앞)','')||''; FL[k].push({x:Math.round(x),y:Math.round(y),v,w:w.trim()}); S.sel=FL[k].length-1; touch(); render(); return; }
+      if(T==='cam'){ const hc=FL.cams.findIndex(c=>Math.hypot(c.x-x,c.y-y)<Math.max(18,26*W/cv.getBoundingClientRect().width));
+        if(hc>=0){ const r=askCam(FL.cams[hc]); if(r===undefined) return; if(r===null){ if(confirm('이 카메라를 지울까요?')) FL.cams.splice(hc,1); } else Object.assign(FL.cams[hc],r); touch(); render(); return; }
+        const r=askCam(null); if(!r) return; const nm=(prompt('카메라 이름','CAM-'+String(FL.cams.length+1).padStart(2,'0'))||'').trim()||('CAM-'+(FL.cams.length+1)); FL.cams.push(Object.assign({x:Math.round(x),y:Math.round(y),name:nm},r)); S.sel=FL.cams.length-1; touch(); render(); return; }
+      if(T==='ant'){ FL.ants.push({x:Math.round(x),y:Math.round(y)}); touch(); render(); return; }
+      if(T==='spk'){ FL.spk.push({x:Math.round(x),y:Math.round(y)}); touch(); render(); return; }
+      if(T==='pill'){ FL.pills.push([Math.round(x),Math.round(y)]); touch(); render(); return; }
+      if(T==='wall'){ if(!S.pend){ S.pend=[[x,y]]; render(); return; } FL.walls.push([S.pend[0].map(Math.round),[Math.round(x),Math.round(y)]]); S.pend=null; touch(); render(); return; }
+      if(T==='vert'){ const ex=FL.vert.findIndex(v=>Math.hypot(v.x-x,v.y-y)<Math.max(18,26*W/cv.getBoundingClientRect().width)); const v=ex>=0?FL.vert[ex]:null;
+        const nm=prompt('이름 (예: 비상 EV, 계단실) · 지우면 삭제', v?v.n:'비상 EV'); if(nm==null) return; if(!nm.trim()){ if(v&&confirm('지울까요?')) FL.vert.splice(ex,1); touch(); render(); return; }
+        const o=v||{x:Math.round(x),y:Math.round(y)}; o.n=nm.trim();
+        if(S.cur=='mobile'||S.cur=='sound'){ const r=askVals(S.cur,o[S.cur]); if(r!==undefined) o[S.cur]=r; }
+        if(!v) FL.vert.push(o); touch(); render(); return; }
+      if(T==='outline'){ S.pend=S.pend||[]; S.pend.push([Math.round(x),Math.round(y)]); render(); return; }
+      if(T==='scale'){ if(!S.pend){ S.pend=[[x,y]]; render(); return; } const [a]=S.pend, px=Math.hypot(a[0]-x,a[1]-y); S.pend=null;
+        const m=num(prompt('두 점 사이 실제 거리(m)를 입력하세요 (예: 기둥 간격 8.1)','8.1')); if(m&&m>0&&px>5){ FL.pxPerM=px/m; touch(); showToast(`축척: 1m = ${(px/m).toFixed(1)}px`); } render(); return; }
+      if(T==='del'){ const n=nearest(x,y); if(!n){ showToast('가까운 항목이 없습니다.'); return; } if(!confirm(n.label+' 을(를) 지울까요?')) return; FL[n.kind].splice(n.i,1); S.sel=-1; touch(); render(); return; } }
+    /* ── 그리기 ── */
+    function legendHTML(m){ const ss=[0,1/3,.6,1].map(t=>`rgb(${col(t)})`).join(',');
+      return `<span>${m.lo}${m.unit}</span><div class="fm-lbar" style="background:linear-gradient(90deg,${ss})"></div><span>${m.hi}${m.unit}</span><span style="width:100%">색 구분 기준: ${m.lab[0]} &lt; ${m.cut[0]} ≤ ${m.lab[1]} &lt; ${m.cut[1]} ≤ ${m.lab[2]} &lt; ${m.cut[2]} ≤ ${m.lab[3]} · 빗금+빨간 선 = ${m.bad} <button class="fm-btn" id="fm-std" style="padding:3px 8px;margin-left:4px">기준 바꾸기</button></span>`; }
+    async function render(){
+      if(!root) return; const main=q('#fm-main'); const F=FLS();
+      if(!F.length){ main.innerHTML=`<div class="fm-empty"><b style="font-size:17px">층별 도면 사진을 올려 시작하세요</b><br>
+        <ol><li>도면 사진(대피소 안내도·평면도 캡처)을 올리고 층 이름을 정합니다.</li><li>📏 축척: 거리를 아는 두 점(기둥 간격 등)을 찍어 실제 거리를 넣습니다.</li><li>측정점·안테나·스피커·카메라·벽·기둥을 도면에 찍습니다.</li><li>평면·3D·층 쌓기·겹쳐 보기로 보고, 한 장 요약을 저장합니다.</li></ol><br>
+        <button class="fm-btn org" id="fm-add0" style="font-size:14px;padding:10px 16px">🖼 도면 사진 올리기</button></div>`; q('#fm-add0').onclick=()=>pickFile('add'); return; }
+      if(S.fi>=F.length) S.fi=F.length-1; await Promise.all(F.map(loadImg)); bind(F[S.fi]);
+      if(!MET[S.cur].m) S.met=null; else if(!keysOf(S.cur).includes(S.met)) S.met=keysOf(S.cur)[0];
+      if(S.view!=='flat') S.edit=false;
+      const tools=TOOLS(); if(S.edit&&!tools.some(t=>t[0]===S.tool)) S.tool=tools[0][0];
+      main.innerHTML=`<div class="fm-tabs">${Object.entries(MET).map(([k,l])=>`<button class="fm-tab ${k==S.cur?'on':''}" data-k="${k}">${l.name}</button>`).join('')}</div>
+        <div class="fm-bar">${MET[S.cur].m&&keysOf(S.cur).length>1?keysOf(S.cur).map(k=>`<button class="fm-chip ${k==S.met?'on':''}" data-m="${k}">${k}</button>`).join(''):''}<span class="fm-sp"></span>
+          <span class="fm-seg fm-flr">${F.map((f,i)=>`<button data-f="${i}" class="${i==S.fi?'on':''}">${esc(f.name)}</button>`).join('')}</span>
+          <span class="fm-seg">${[['flat','평면'],['iso','3D'],['stack','층 쌓기']].map(([k,l])=>`<button data-v="${k}" class="${S.view==k?'on':''}">${l}</button>`).join('')}</span></div>
+        <div class="fm-say" id="fm-say"></div>
+        ${S.edit?`<div class="fm-edit"><div class="fm-tools">${tools.map(([k,l])=>`<button class="fm-tool ${S.tool==k?'on':''}" data-t="${k}">${l}</button>`).join('')}
+          ${S.tool==='outline'?`<button class="fm-tool" id="fm-ol-done">✔ 윤곽 완료</button><button class="fm-tool" id="fm-ol-reset">윤곽 없애기</button>`:''}</div>
+          <div class="fm-hint">${HINT[S.tool]||''}${S.pend&&S.tool!=='outline'?' <b>· 두 번째 점을 누르세요</b>':''}${S.tool==='scale'?` <b>(현재 1m = ${FL.pxPerM?FL.pxPerM.toFixed(1)+'px':'미설정, 도면 가로 60m로 가정'})</b>`:''}</div>
+          <div class="fm-tools" style="margin-top:6px"><button class="fm-tool" id="fm-add">＋ 층 추가</button><button class="fm-tool" id="fm-ren">층 이름</button><button class="fm-tool" id="fm-rep">도면 교체</button><button class="fm-tool" id="fm-delf">층 삭제</button>${S.fi>0?'<button class="fm-tool" id="fm-up">▲ 순서</button>':''}</div></div>`:''}
+        <div class="fm-card">
+          <div class="fm-stackw ${S.view=='stack'?'show':''}"><div class="fm-stack" id="fm-stack"></div><div class="fm-sect" id="fm-sect"></div></div>
+          <canvas id="fm-c3" style="${S.view=='iso'?'display:block':''}"></canvas>
+          <div class="fm-c3ctl" style="${S.view=='iso'?'display:flex':''}">${[['l','⟲ 왼쪽'],['r','⟳ 오른쪽'],['up','▲ 위에서'],['dn','▼ 옆에서'],['zi','＋'],['zo','－'],['0','처음 보기']].map(([a,l])=>`<button class="fm-btn" data-a="${a}">${l}</button>`).join('')}</div>
+          <div class="fm-map ${S.edit?'edit':''}" id="fm-mapbox" style="${S.view=='flat'?'':'display:none'}"><img src="${FL.img}" alt="도면"><canvas id="fm-cv"></canvas><div class="fm-pins" id="fm-pins"></div></div>
+          <div class="fm-legend" id="fm-legend"></div><div class="fm-info" id="fm-info"></div>
+          <div class="fm-row"><button class="fm-btn ${S.edit?'org':''}" id="fm-edit">${S.edit?'✔ 편집 끝내기':'✏️ 도면 편집'}</button>
+            <button class="fm-btn" id="fm-pts">${S.showPts?'값 표시 끄기':'값 표시 켜기'}</button>
+            <button class="fm-btn" id="fm-png">🖼 그림 저장</button><button class="fm-btn dark" id="fm-rpt">📄 고객 보고용 한 장 요약</button>
+            <label>색 진하기 <input type="range" id="fm-op" min="20" max="90" value="${Math.round(S.opac*100)}"></label></div>
+        </div>
+        <div class="fm-kpis" id="fm-kpis"></div>
+        <div class="fm-card" style="margin-top:10px"><div class="fm-tw"><table id="fm-tbl"></table></div><div class="fm-note" id="fm-note"></div></div>`;
+      bindUI();
+      cv=q('#fm-cv'); cv.width=W; cv.height=H; ctx=cv.getContext('2d'); cv.onclick=onCanvas;
+      drawMain();
+      if(S.view==='iso') scene3D(); if(S.view==='stack') renderStack();
+    }
+    function bindUI(){
+      q('.fm-tabs').onclick=e=>{const k=e.target.dataset.k;if(!k)return;S.cur=k;S.sel=-1;S.pend=null;S.met=MET[k].m?keysOf(k)[0]:null;render();};
+      q('.fm-bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m){S.met=b.dataset.m;render();}else if(b.dataset.f){S.fi=+b.dataset.f;S.sel=-1;S.pend=null;render();}else if(b.dataset.v){S.view=b.dataset.v;S.pend=null;render();}};
+      const ed=q('.fm-edit'); if(ed){ ed.onclick=e=>{const b=e.target.closest('[data-t]');if(b){S.tool=b.dataset.t;S.pend=null;render();}};
+        const ok=q('#fm-ol-done'); if(ok) ok.onclick=e=>{e.stopPropagation(); if(!S.pend||S.pend.length<3){alert('모서리를 3개 이상 눌러 주세요.');return;} FL.outline=S.pend; S.pend=null; touch(); render();};
+        const rs=q('#fm-ol-reset'); if(rs) rs.onclick=e=>{e.stopPropagation(); FL.outline=null; S.pend=null; touch(); render();};
+        q('#fm-add').onclick=()=>pickFile('add'); q('#fm-rep').onclick=()=>pickFile('replace');
+        q('#fm-ren').onclick=()=>{const n=prompt('층 이름',FL.name);if(n&&n.trim()){FL.name=n.trim();touch();render();}};
+        q('#fm-delf').onclick=()=>{if(!confirm(`「${FL.name}」 층과 그 층의 측정점·장비를 모두 지울까요?`))return;FLS().splice(S.fi,1);S.fi=0;touch();render();};
+        const up=q('#fm-up'); if(up) up.onclick=()=>{const F=FLS();[F[S.fi-1],F[S.fi]]=[F[S.fi],F[S.fi-1]];S.fi--;touch();render();}; }
+      q('#fm-edit').onclick=()=>{S.edit=!S.edit;S.pend=null;if(S.edit)S.view='flat';render();};
+      q('#fm-pts').onclick=()=>{S.showPts=!S.showPts;render();};
+      q('#fm-op').oninput=e=>{S.opac=e.target.value/100;fo.key='';drawMain();if(S.view==='iso')scene3D();if(S.view==='stack')renderStack();};
+      q('#fm-png').onclick=savePNG; q('#fm-rpt').onclick=report;
+      const pick=e=>{const t=e.target.closest('[data-i],[data-fl]');if(!t)return;if(t.dataset.fl!=null){S.fi=+t.dataset.fl;S.sel=-1;render();return;}const i=+t.dataset.i;S.sel=S.sel==i?-1:i;render();};
+      q('#fm-pins').onclick=pick; q('#fm-tbl').onclick=pick;
+      const st=q('#fm-stack'),sc=q('#fm-sect'),stp=e=>{const t=e.target.closest('[data-fl]');if(!t)return;const i=+t.dataset.fl;if(i===S.fi)S.view='flat';S.fi=i;S.sel=-1;render();}; st.onclick=stp; sc.onclick=stp;
+      bind3D(); }
+    function drawMain(){
+      ctx.clearRect(0,0,W,H); const kp=q('#fm-kpis'),tb=q('#fm-tbl'),lg=q('#fm-legend'),nt=q('#fm-note'),say=q('#fm-say'),K=(a,b,red)=>`<div class="fm-kpi"><span>${a}</span><b${red?' style="color:#D62828"':''}>${b}</b></div>`;
+      const fn=`<b>${esc(FL.name)}</b> · `;
+      if(S.cur==='overlap'){ const r=overlap(); obstMarks(false); vertMarks();
+        lg.innerHTML=`${r.hm?'<span class="fm-dot" style="background:rgba(140,70,210,.85)"></span>이동통신 음영':''} ${r.hs?'<span class="fm-dot" style="background:rgba(30,110,230,.85);margin-left:6px"></span>방송 음압 부족':''} ${r.hc?'<span class="fm-dot" style="background:rgba(245,150,30,.85);margin-left:6px"></span>CCTV 사각':''} <span class="fm-dot" style="background:#C81428;margin-left:6px"></span><b>2가지 이상 겹침 = 우선 개선 구역</b>`;
+        kp.innerHTML=K('이동통신 음영',r.hm?pct(r.m):'측정 없음')+K('방송 음압 부족',r.hs?pct(r.s):'측정 없음')+K('CCTV 사각',r.hc?pct(r.c):'카메라 없음')+K('우선 개선 구역',pct(r.two),1);
+        say.innerHTML=fn+((r.hm+r.hs+r.hc)<2?'겹쳐 보려면 이동통신·방송·CCTV 중 2가지 이상을 이 층에 입력해 주세요.':`바닥의 <b style="color:#D62828">${pct(r.two)}</b>에서 문제가 두 가지 이상 겹칩니다. 진한 빨간 구역을 먼저 개선하면 효과가 가장 큽니다.`);
+        const all=FLS().map((f,i)=>({i,f,st:floorDraw(f).st}));
+        tb.innerHTML='<tr><th>층</th><th>이동통신 음영</th><th>음압 부족</th><th>CCTV 사각</th><th>우선 개선 구역</th></tr>'+all.map(x=>`<tr class="clk" data-fl="${x.i}"><td><b>${esc(x.f.name)}</b></td><td>${x.st.r.hm?pct(x.st.r.m):'-'}</td><td>${x.st.r.hs?pct(x.st.r.s):'-'}</td><td>${x.st.r.hc?pct(x.st.r.c):'-'}</td><td style="color:#D62828;font-weight:800">${pct(x.st.r.two)}</td></tr>`).join('');
+        nt.innerHTML=`· 이동통신 음영(RSRP ${cutOf('RSRP')[0]}dBm 미만), 방송 음압 부족(${cutOf('음압')[0]}dB 미만), CCTV 사각지역을 한 도면에 겹쳤습니다. 표의 층을 누르면 그 층으로 바뀝니다.`; }
+      else if(S.cur==='cctv'){ const r=cctvFlat(); vertMarks(); const C=FL.cams; cctvFlat.last=r;
+        lg.innerHTML=`<span class="fm-dot" style="background:rgba(40,170,90,.7)"></span>감시 <span class="fm-dot" style="background:rgba(20,130,70,.95);margin-left:6px"></span>2대 이상 중복 <span class="fm-dot" style="background:rgba(214,40,40,.7);margin-left:6px"></span>사각지역 <span style="display:inline-block;width:16px;height:4px;background:#222;margin:0 4px 0 6px;vertical-align:2px"></span>벽·기둥`;
+        kp.innerHTML=K('감시 범위',pct(r.cov))+K('사각지역',pct(r.blind),1)+K('2대 이상 중복',pct(r.multi))+K('카메라',C.length+'대');
+        say.innerHTML=fn+(C.length?`카메라 ${C.length}대가 바닥의 <b>${pct(r.cov)}</b>를 비추고, <b style="color:#D62828">${pct(r.blind)}</b>는 어느 카메라에도 보이지 않습니다.`:'카메라가 없습니다. ✏️ 도면 편집 → 📹 카메라로 위치를 찍어 주세요.');
+        tb.innerHTML='<tr><th>카메라</th><th>방향</th><th>화각</th><th>높이</th><th>숙임</th><th>바로 아래 사각</th><th>감시 거리</th><th>담당 면적</th></tr>'+C.map((c,i)=>{const nf=camNF(c);return `<tr class="clk" data-i="${i}"><td>${esc(c.name)}</td><td>${c.dir}°</td><td>${c.fov}°</td><td>${c.h}m</td><td>${c.tilt}°</td><td>${nf[0].toFixed(1)}m</td><td>${nf[1].toFixed(0)}m</td><td>${pct(r.per[i])}</td></tr>`;}).join('');
+        nt.innerHTML='· 벽·기둥(검은 선·네모)이 시야를 가리도록 계산합니다. 카메라 바로 아래는 설치 높이와 숙임 각도 때문에 보이지 않는 구간이 생깁니다.<br>· 거리는 📏 축척 기준입니다'+(FL.pxPerM?'.':' (아직 축척을 잡지 않아 도면 가로 60m로 가정).'); }
+      else { const m=M(),P=vals(),bad=heat(P,m); obstMarks(false); srcMarks(); dots(); vertMarks(); const L=MET[S.cur];
+        lg.innerHTML=legendHTML(m); const sb=q('#fm-std'); if(sb) sb.onclick=editStd;
+        if(!P.length){ kp.innerHTML=''; say.innerHTML=fn+`${S.met} 측정점이 없습니다. ✏️ 도면 편집 → 📍 측정점으로 도면을 눌러 값을 넣어 주세요.`; tb.innerHTML=''; nt.innerHTML=''; }
+        else { const avg=P.reduce((s,p)=>s+p.v,0)/P.length,mn=P.reduce((a,p)=>p.v<a.v?p:a),badP=P.filter(p=>p.v<m.cut[0]);
+          kp.innerHTML=K('측정점',P.length+'곳')+K('평균',avg.toFixed(1)+' '+m.unit)+K(`최저 (${esc(mn.w)})`,fmt(mn.v)+' '+m.unit,1)+K(m.bad+' 면적(추정)',pct(bad),1);
+          say.innerHTML=fn+(badP.length?`${S.met} 측정 ${P.length}곳 중 <b style="color:#D62828">${badP.length}곳</b>이 ${m.bad}입니다(<b>${badP.map(p=>esc(p.w)).join(', ')}</b>). 지도로 추정한 ${m.bad} 면적은 바닥의 약 <b>${pct(bad)}</b>이며, 검토 의견은 <b>${L.fix}</b>입니다.`:`${S.met} 측정 ${P.length}곳 모두 ${m.bad} 기준 이상입니다. 평균 ${avg.toFixed(1)} ${m.unit}.`);
+          tb.innerHTML=`<tr><th>위치</th><th>${S.met}</th><th>등급</th></tr>`+P.slice().sort((a,b)=>a.v-b.v).map(p=>{const g=grade(m,p.v);return `<tr class="clk" data-i="${p.k}"><td>${esc(p.w)}</td><td>${fmt(p.v)} ${m.unit}</td><td><span class="fm-dot" style="background:rgb(${col(g/3)})"></span>${m.lab[g]}</td></tr>`;}).join('')
+            +FL.vert.map(v=>{const vv=vval(v);if(vv.x==null)return '';const g=grade(m,vv.x);return `<tr><td>${esc(v.n)} 안 <small style="color:#7C3AED;font-weight:800">⇅ 수직 동선</small></td><td>${vv.t} ${m.unit}</td><td><span class="fm-dot" style="background:rgb(${col(g/3)})"></span>${m.lab[g]}</td></tr>`;}).join('');
+          nt.innerHTML='· 측정점 사이 값은 가까운 측정점일수록 크게 반영해 추정했습니다(거리 가중 보간). 측정점이 촘촘할수록 정확합니다.<br>· 보라색 ⇅는 엘리베이터·계단 안에서 잰 값으로, 색 지도 계산에는 넣지 않습니다.'; } }
+      if(S.edit&&S.pend){ ctx.fillStyle='#EA580C';ctx.strokeStyle='#EA580C';ctx.lineWidth=3;ctx.beginPath();S.pend.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();S.pend.forEach(p=>{ctx.beginPath();ctx.arc(p[0],p[1],R0()*.8,0,7);ctx.fill();}); }
+      if(S.edit&&FL.outline){ ctx.save();ctx.setLineDash([12,8]);ctx.strokeStyle='#EA580C';ctx.lineWidth=3;ctx.stroke(outPath);ctx.restore(); }
+      pins(); info(); }
+    function pins(){ const el=q('#fm-pins'); if(!S.showPts||S.cur==='overlap'){ el.innerHTML=''; return; } let h='';
+      if(S.cur==='cctv') h=FL.cams.map((c,i)=>`<div class="fm-pin ${i==S.sel?'sel':''}" data-i="${i}" style="left:${c.x/W*100}%;top:${(c.y-R0()*1.4)/H*100}%;--c:#1B2333"><div class="b">${esc(c.name)}</div><div class="s"></div></div>`).join('');
+      else { const m=M(); h=vals().map(p=>`<div class="fm-pin ${p.k==S.sel?'sel':''}" data-i="${p.k}" style="left:${p.x/W*100}%;top:${(p.y-R0())/H*100}%;--c:rgb(${col(grade(m,p.v)/3)})"><div class="b">${fmt(p.v)}</div><div class="s"></div></div>`).join('')
+        +FL.vert.map(v=>{const vv=vval(v);return vv.t?`<div class="fm-pin v" style="left:${v.x/W*100}%;top:${(v.y-R0()*1.4)/H*100}%;--c:${vv.c}"><div class="b">⇅ ${esc(v.n)} ${vv.t}</div><div class="s"></div></div>`:'';}).join(''); }
+      el.innerHTML=h; }
+    function info(){ const box=q('#fm-info'); if(S.sel<0){ box.className='fm-info'; return; } let h='';
+      if(S.cur==='cctv'){ const c=FL.cams[S.sel]; if(!c){S.sel=-1;return info();} const nf=camNF(c),r=cctvFlat.last; h=`<b>${esc(c.name)}</b> · 방향 ${c.dir}° · 화각 ${c.fov}° · 높이 ${c.h}m · 숙임 ${c.tilt}°<br>바로 아래 ${nf[0].toFixed(1)}m는 보이지 않고, ${nf[1].toFixed(0)}m까지 봅니다. 이 카메라가 보는 면적: 바닥의 약 ${pct(r&&r.per[S.sel])}`; }
+      else if(MET[S.cur].m){ const p=(FL[S.cur]||[])[S.sel]; if(!p){S.sel=-1;return info();} h=`<b>${esc(p.w||'측정점')}</b><br>`+keysOf(S.cur).map((k,i)=>{const v=(p.v||[])[i];if(v==null||v==='')return '';const m=M(S.cur,k),g=grade(m,+v);return `${k} <b>${fmt(v)} ${m.unit}</b> <span class="fm-dot" style="background:rgb(${col(g/3)});margin-left:4px"></span>${m.lab[g]} <span style="color:#5D6880">(${m.tip})</span>`;}).filter(Boolean).join('<br>');
+        const m=M(),v=(p.v||[])[keysOf(S.cur).indexOf(S.met)]; if(v!=null&&+v<m.cut[0]) h+=`<br>➜ ${m.bad} 위치입니다. 검토 의견: ${MET[S.cur].fix}`; }
+      box.innerHTML=h; box.className='fm-info show'; }
+    function editStd(){ const ks=keysOf(S.cur); for(const k of ks){ const m=M(S.cur,k); const s=prompt(`${k} 색 구분 기준 3개 (낮은 값부터)\n${m.lab[0]} < ① ≤ ${m.lab[1]} < ② ≤ ${m.lab[2]} < ③ ≤ ${m.lab[3]}`, m.cut.join(','));
+        if(s==null) return; const p=s.split(/[,\s]+/).map(Number); if(p.length!==3||p.some(isNaN)||!(p[0]<p[1]&&p[1]<p[2])){ alert('낮은 값부터 숫자 3개를 넣어 주세요.'); return; } DATA().std[k]=p; }
+      touch(); fo.key=''; render(); }
+    /* ── 층 쌓기 ── */
+    function renderStack(){ const box=q('#fm-stack'),w=box.clientWidth||600,gap=w*0.21,F=FLS(),m=(S.cur==='cctv'||S.cur==='overlap')?null:M();
+      const res=F.map((f,i)=>Object.assign({i},floorDraw(f)));
+      const colOf=r=>S.cur==='overlap'?`rgb(${col(1-r.st.main*3)})`:S.cur==='cctv'?`rgb(${col(r.st.main*1.3-.2)})`:r.st.main==null?'#94A3B8':`rgb(${col(grade(m,r.st.main)/3)})`;
+      const txt=r=>S.cur==='overlap'?`우선 개선 ${pct(r.st.main)}`:S.cur==='cctv'?`감시 ${pct(r.st.main)} · 사각 ${pct(r.st.bad)}`:r.st.main==null?'측정 없음':`평균 ${r.st.main.toFixed(1)}${m.unit} · ${m.bad} ${pct(r.st.bad)}`;
+      box.innerHTML=''; const n=res.length, mid=(n-1)/2;
+      res.forEach((r,i)=>{ const z=gap*(mid-i), d=document.createElement('div'); d.className='fm-plate '+(i==S.fi?'on':'dim'); d.dataset.fl=i;
+        d.style.transform=`translate(-50%,-50%) rotateX(58deg) rotateZ(-36deg) translateZ(${z+(i==S.fi?gap*.12:0)}px)`; d.style.zIndex=10-i; d.appendChild(r.c);
+        const f=r.f, prev=F[i-1]; let h='';
+        f.vert.forEach(v=>{ const vv=vval(v), x=v.x/f.w*100, y=v.y/f.h*100;
+          if(prev&&prev.vert.some(u=>u.n===v.n)){ const hh=gap+(i-1==S.fi?gap*.12:0)-(i==S.fi?gap*.12:0); h+=`<div class="fm-vp" style="left:${x}%;top:${y}%;height:${hh}px"></div>`; }
+          h+=`<div class="fm-vb" style="left:${x}%;top:${y}%;--c:${vv.c}">${esc(v.n)}${vv.t?' '+vv.t:''}</div>`; });
+        d.insertAdjacentHTML('beforeend',h); box.appendChild(d); });
+      const worst=res.reduce((a,r)=>r.st.bad>a.st.bad?r:a,res[0]);
+      q('#fm-sect').innerHTML=`<div style="font-size:12.5px;color:#5D6880">층별 요약 (위가 첫 번째 층) · 층을 누르면 선택, 한 번 더 누르면 평면으로 펼칩니다</div>`+res.map(r=>{
+        const t=S.cur==='overlap'?Math.min(1,r.st.main*2.5):S.cur==='cctv'?r.st.main:r.st.main==null?0:Math.max(.04,Math.min(1,(r.st.main-m.lo)/(m.hi-m.lo)));
+        return `<div class="fm-sec ${r.i==S.fi?'on':''}" data-fl="${r.i}"><div class="h"><b>${esc(r.f.name)}</b><span>${S.cur==='overlap'?'우선 개선 구역':S.cur==='cctv'?`카메라 ${r.st.n}대`:`측정 ${r.st.n}곳 · 미달 ${r.st.nb}곳`}</span></div>
+          <div class="tr"><i style="width:${t*100}%;background:${colOf(r)}"></i></div><small>${txt(r)}${m&&r.st.min!=null?` · 최저 ${fmt(r.st.min)}${m.unit}`:''}</small></div>`;}).join('');
+      const seq=k=>res.map(r=>`${esc(r.f.name)} ${k(r)}`).join(' → ');
+      if(n>1) q('#fm-say').innerHTML=S.cur==='overlap'?`문제가 두 가지 이상 겹치는 <b>우선 개선 구역</b>은 ${seq(r=>pct(r.st.main))}입니다. 가장 시급한 층은 <b style="color:#D62828">${esc(worst.f.name)}</b>입니다.`
+        :S.cur==='cctv'?`감시 범위는 ${seq(r=>pct(r.st.main))}입니다. 사각지역이 가장 큰 층은 <b style="color:#D62828">${esc(worst.f.name)}(${pct(worst.st.bad)})</b>입니다.`
+        :`${S.met} 평균은 ${seq(r=>r.st.main==null?'-':r.st.main.toFixed(1)+m.unit)}이고, ${m.bad} 면적은 ${seq(r=>pct(r.st.bad))}입니다. 개선 우선 층은 <b style="color:#D62828">${esc(worst.f.name)}</b>입니다(검토 의견: ${MET[S.cur].fix}).`; }
+    /* ── 3D 장면 ── */
+    function rayHit(ox,oy,dx,dy,p,r){const ex=r[0]-p[0],ey=r[1]-p[1],den=dx*ey-dy*ex;if(Math.abs(den)<1e-9)return null;const t=((p[0]-ox)*ey-(p[1]-oy)*ex)/den,u=((p[0]-ox)*dy-(p[1]-oy)*dx)/den;return(t>.5&&u>=0&&u<=1)?t:null;}
+    function visPoly(c){const pm=pxPerM(),nf=camNF(c),Rr=nf[1]*pm,N=nf[0]*pm,fov=+c.fov||90,a0=(+c.dir||0)-fov/2,segs=[...OBST(),...OUT.map((p,i)=>[p,OUT[(i+1)%OUT.length]])],outer=[],inner=[];
+      for(let a=a0;a<=a0+fov+1e-6;a+=1){const r=a*Math.PI/180,dx=Math.cos(r),dy=Math.sin(r);let tt=Rr;for(const[p,e]of segs){const h=rayHit(c.x,c.y,dx,dy,p,e);if(h!=null&&h<tt)tt=h;}
+        outer.push([c.x+dx*tt,c.y+dy*tt]);const ti=Math.min(N,tt);inner.push([c.x+dx*ti,c.y+dy*ti]);}
+      const ring=[...outer,...inner.slice().reverse()];ring.outer=outer;return ring;}
+    function cctvFloor(){const C=FL.cams,pm=pxPerM(),Sx=Math.max(6,step()),blind=[];
+      for(let y=Sx/2;y<H;y+=Sx)for(let x=Sx/2;x<W;x+=Sx){if(!inB(x,y))continue;if(!C.some(c=>sees(c,x,y)))blind.push([x,y]);}
+      ctx.save();ctx.clip(outPath);ctx.fillStyle=`rgba(230,40,55,${.25+S.opac*.4})`;blind.forEach(([x,y])=>ctx.fillRect(x-Sx/2,y-Sx/2,Sx,Sx));
+      if(blind.length){ctx.save();ctx.clip(new Path2D(blind.map(([x,y])=>`M${x-Sx/2} ${y-Sx/2}h${Sx}v${Sx}h-${Sx}z`).join('')));ctx.strokeStyle='rgba(255,90,100,.6)';ctx.lineWidth=2;ctx.beginPath();for(let i=-80;i<160;i++){ctx.moveTo(i*22,0);ctx.lineTo(i*22+H,H);}ctx.stroke();ctx.restore();}
+      const polys=C.map(visPoly);
+      polys.forEach((pl,i)=>{const c=C[i],nf=camNF(c),gr=ctx.createRadialGradient(c.x,c.y,0,c.x,c.y,Math.max(1,nf[1]*pm));gr.addColorStop(0,'rgba(70,240,210,.62)');gr.addColorStop(1,'rgba(60,190,240,.22)');
+        const path=new Path2D();pl.forEach((p,j)=>j?path.lineTo(p[0],p[1]):path.moveTo(p[0],p[1]));path.closePath();ctx.fillStyle=gr;ctx.fill(path);
+        ctx.setLineDash([12,9]);ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2.2;[5,10,15,20,30].forEach(dm=>{if(dm<nf[1]&&dm>nf[0]){ctx.beginPath();ctx.arc(c.x,c.y,dm*pm,((+c.dir||0)-(+c.fov||90)/2)*Math.PI/180,((+c.dir||0)+(+c.fov||90)/2)*Math.PI/180);ctx.stroke();}});ctx.setLineDash([]);
+        ctx.strokeStyle=i==S.sel?'#fff':'rgba(130,255,230,.95)';ctx.lineWidth=i==S.sel?5:2.6;ctx.stroke(path);});
+      ctx.restore();return{blind,polys};}
+    let fo={key:''};
+    function floorOverlay(){const key=[S.cur,S.met,FL.id,S.opac,S.sel,S.ver].join('|');if(fo.key===key)return fo;
+      const c=document.createElement('canvas');c.width=W;c.height=H;const kc=ctx;ctx=c.getContext('2d');
+      ctx.save();ctx.clip(outPath);ctx.fillStyle='#E4EBF4';ctx.fillRect(0,0,W,H);ctx.globalAlpha=.8;if(plan())ctx.drawImage(plan(),0,0,W,H);ctx.globalAlpha=1;ctx.fillStyle='rgba(30,60,110,.10)';ctx.fillRect(0,0,W,H);ctx.restore();
+      const st=S.cur==='overlap'?overlap():S.cur==='cctv'?cctvFloor():{bad:heat(vals(),M())};
+      ctx=kc;fo={key,c,st};return fo;}
+    function scene3D(){ const c3=q('#fm-c3'); if(!c3) return; const cw=1400,ch=1000; if(c3.width!==cw){c3.width=cw;c3.height=ch;}
+      const g=c3.getContext('2d'),pm=pxPerM(),HC=2.8,HW=2.6,F=floorOverlay(),isC=S.cur==='cctv';
+      const rr=V3.rot*Math.PI/180,co=Math.cos(rr),si=Math.sin(rr),ts=V3.tilt,zf=Math.sqrt(1-ts*ts),VX=2;let a=1e9,b=-1e9,c=1e9,d=-1e9;
+      OUT.forEach(([x,y])=>{const X=x*co-y*si,Y=(x*si+y*co)*ts;a=Math.min(a,X);b=Math.max(b,X);c=Math.min(c,Y);d=Math.max(d,Y);});
+      const zp=HC*pm*zf*VX,k=Math.min(cw*.86/(b-a),ch*.8/(d-c+zp))*V3.zoom,ox=cw/2-k*(a+b)/2,oy=ch/2-k*(c+d)/2+zp*k/2;
+      const P=(x,y,z=0)=>[(x*co-y*si)*k+ox,(x*si+y*co)*ts*k+oy-z*pm*k*zf*VX],dep=(x,y)=>x*si+y*co;
+      const FT=()=>g.setTransform(co*k,si*ts*k,-si*k,co*ts*k,ox,oy),RS=()=>g.setTransform(1,0,0,1,0,0);
+      const fsz=Math.max(1,cw/(c3.getBoundingClientRect().width||cw)*.55),small=fsz>=1.6;
+      const lbl=(x,y,s,fs,cl)=>{g.font=`bold ${fs*fsz}px Malgun Gothic,sans-serif`;g.textAlign='center';g.lineWidth=4*fsz;g.strokeStyle='rgba(8,18,32,.85)';g.strokeText(s,x,y);g.fillStyle=cl;g.fillText(s,x,y);};
+      g.fillStyle='#0B1626';g.fillRect(0,0,cw,ch);FT();g.lineWidth=1.2/k;const s5=5*pm,ext=Math.max(W,H)*3;
+      for(let i=-Math.ceil(ext/s5);i<Math.ceil(ext/s5);i++){g.strokeStyle=i%2?'rgba(90,150,220,.10)':'rgba(90,150,220,.22)';g.beginPath();g.moveTo(i*s5,-ext);g.lineTo(i*s5,ext);g.stroke();g.beginPath();g.moveTo(-ext,i*s5);g.lineTo(ext,i*s5);g.stroke();}
+      g.drawImage(F.c,0,0);
+      const srcs=S.cur==='mobile'?FL.ants:S.cur==='sound'?FL.spk:[];
+      g.save();g.clip(outPath);srcs.forEach(s=>{[1,2,3].forEach(i=>{g.beginPath();g.arc(s.x,s.y,i*(S.cur==='mobile'?5:3)*pm,0,7);g.setLineDash([10,8]);g.strokeStyle=`rgba(${S.cur==='mobile'?'120,230,255':'150,180,255'},${.75-.2*i})`;g.lineWidth=3/k*1.6;g.stroke();});});g.setLineDash([]);g.restore();
+      RS();
+      const quad=(p,r,h,f,s)=>{const A=P(p[0],p[1]),B=P(r[0],r[1]),Cq=P(r[0],r[1],h),Dq=P(p[0],p[1],h);g.beginPath();g.moveTo(...A);g.lineTo(...B);g.lineTo(...Cq);g.lineTo(...Dq);g.closePath();g.fillStyle=f;g.fill();if(s){g.strokeStyle=s;g.lineWidth=1.4;g.stroke();}};
+      const byD=arr=>arr.slice().sort((u,v)=>u.d-v.d);
+      byD(OUT.map((p,i)=>{const r=OUT[(i+1)%OUT.length];return{p,r,d:dep((p[0]+r[0])/2,(p[1]+r[1])/2)};})).forEach(o=>quad(o.p,o.r,1.1,'rgba(185,205,230,.24)','rgba(220,235,255,.55)'));
+      const objs=[];
+      FL.walls.forEach(w=>objs.push({d:dep((w[0][0]+w[1][0])/2,(w[0][1]+w[1][1])/2),f:()=>{quad(w[0],w[1],HW,isC?'rgba(225,55,70,.62)':'rgba(150,165,190,.75)',isC?'rgba(255,150,150,.95)':'rgba(220,230,245,.8)');
+        if(isC){const A=P(...w[0]),Ah=P(w[0][0],w[0][1],HW),Bh=P(w[1][0],w[1][1],HW),B=P(...w[1]);g.save();g.beginPath();g.moveTo(...A);g.lineTo(...B);g.lineTo(...Bh);g.lineTo(...Ah);g.closePath();g.clip();g.strokeStyle='rgba(255,210,210,.5)';g.lineWidth=2;for(let i=-40;i<40;i++){g.beginPath();g.moveTo(A[0]+i*14,A[1]+80);g.lineTo(A[0]+i*14+140,A[1]-160);g.stroke();}g.restore();}}}));
+      const box=(x,y,hs,h,top,s1,s2,stroke)=>{const cq=[[x-hs,y-hs],[x+hs,y-hs],[x+hs,y+hs],[x-hs,y+hs]],cd=dep(x,y);
+        cq.map((p,i)=>({p,r:cq[(i+1)%4],i,dd:dep((p[0]+cq[(i+1)%4][0])/2,(p[1]+cq[(i+1)%4][1])/2)})).filter(o=>o.dd>cd-1e-6).sort((u,v)=>u.dd-v.dd).forEach(o=>quad(o.p,o.r,h,o.i%2?s1:s2,stroke));
+        g.beginPath();cq.forEach((p,i)=>{const T=P(p[0],p[1],h);i?g.lineTo(...T):g.moveTo(...T);});g.closePath();g.fillStyle=top;g.fill();if(stroke){g.strokeStyle=stroke;g.stroke();}};
+      FL.pills.forEach(([x,y])=>objs.push({d:dep(x,y),f:()=>box(x,y,.35*pm,2.7,'#C9D3E2','#7D8AA0','#9AA6BB','rgba(240,245,255,.6)')}));
+      let worst=null,best=null;
+      if(MET[S.cur].m){const m=M();vals().forEach(p=>{const tt=Math.max(.05,Math.min(1,(p.v-m.lo)/(m.hi-m.lo))),cc=col(grade(m,p.v)/3),h=.3+tt*2.4;if(!worst||p.v<worst.v)worst=p;if(!best||p.v>best.v)best=p;
+        const sh=f=>`rgb(${cc.map(v=>Math.round(Math.min(255,v*f)))})`;objs.push({d:dep(p.x,p.y),f:()=>{box(p.x,p.y,.3*pm,h,sh(1.12),sh(.7),sh(.86),'rgba(255,255,255,.35)');if(S.showPts&&(!small||p===worst||p===best)){const T=P(p.x,p.y,h);lbl(T[0],T[1]-8*fsz,fmt(p.v)+(small?'':' '+m.unit),15,'#fff');}}});});}
+      if(!isC) FL.vert.forEach(v=>{const vv=vval(v);objs.push({d:dep(v.x,v.y),f:()=>{box(v.x,v.y,.6*pm,HC,'rgba(167,139,250,.55)','rgba(109,40,217,.55)','rgba(124,58,237,.55)','rgba(221,214,254,.8)');const T=P(v.x,v.y,HC);lbl(T[0],T[1]-10*fsz,'⇅ '+v.n+(vv.t?' '+vv.t:''),14,'#E9D5FF');}});});
+      byD(objs).forEach(o=>o.f());
+      if(isC) F.st.polys.forEach((pl,i)=>{const cm=FL.cams[i],hc=+cm.h||HC,Ap=P(cm.x,cm.y,hc),O=pl.outer;g.fillStyle='rgba(90,235,215,.10)';g.beginPath();g.moveTo(...Ap);O.forEach(p=>g.lineTo(...P(p[0],p[1])));g.closePath();g.fill();
+        g.strokeStyle='rgba(150,255,235,.9)';g.lineWidth=2.2;[O[0],O[O.length-1]].forEach(p=>{g.beginPath();g.moveTo(...Ap);g.lineTo(...P(p[0],p[1]));g.stroke();});
+        g.strokeStyle='rgba(150,255,235,.28)';g.lineWidth=1.4;[.25,.5,.75].forEach(f=>{const p=O[Math.round(f*(O.length-1))];g.beginPath();g.moveTo(...Ap);g.lineTo(...P(p[0],p[1]));g.stroke();});
+        const B0=P(cm.x,cm.y);g.setLineDash([5,5]);g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=2;g.beginPath();g.moveTo(...B0);g.lineTo(...Ap);g.stroke();g.setLineDash([]);
+        g.beginPath();g.arc(...Ap,11*fsz,0,7);g.fillStyle='#EEF4FF';g.fill();g.lineWidth=3;g.strokeStyle=i==S.sel?'#FACC15':'#38BDF8';g.stroke();g.beginPath();g.arc(...Ap,4.5*fsz,0,7);g.fillStyle='#0B1626';g.fill();
+        const r0=(+cm.dir||0)*Math.PI/180,nf=camNF(cm);if(!small){const ap=P(cm.x+Math.cos(r0)*(nf[0]+1.8)*pm,cm.y+Math.sin(r0)*(nf[0]+1.8)*pm);lbl(ap[0],ap[1]+6,(+cm.fov||90)+'°',17,'#fff');
+          [10,15,20,30].forEach(dm=>{if(dm<nf[1]&&dm>nf[0]){const qq=P(cm.x+Math.cos(r0)*dm*pm,cm.y+Math.sin(r0)*dm*pm);lbl(qq[0],qq[1]-4,dm+'m',15,'#D7F9FF');}});}
+        if(S.showPts) lbl(Ap[0],Ap[1]-18*fsz,cm.name+(small?'':` · ${hc}m`),15,'#9FE8FF');});
+      srcs.forEach((s,i)=>{const T=P(s.x,s.y,HC),B0=P(s.x,s.y);g.setLineDash([5,5]);g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=2;g.beginPath();g.moveTo(...B0);g.lineTo(...T);g.stroke();g.setLineDash([]);
+        g.beginPath();g.arc(...T,12*fsz,0,7);g.fillStyle=S.cur==='mobile'?'#22D3EE':'#3B82F6';g.fill();g.lineWidth=3;g.strokeStyle='#fff';g.stroke();lbl(T[0],T[1]+5*fsz,S.cur==='mobile'?'A':'S'+(i+1),13,'#fff');});
+      const call=(pt,t,ic,dx,dy,bc)=>{g.font=`bold ${19*fsz}px Malgun Gothic,sans-serif`;const tw=g.measureText(ic+' '+t).width+28*fsz,bh=38*fsz;
+        const bx=Math.max(8,Math.min(cw-tw-8,pt[0]+dx*fsz)),by=Math.max(8,Math.min(ch-bh-44,pt[1]+dy*fsz));
+        g.strokeStyle='rgba(230,240,255,.85)';g.lineWidth=2;g.beginPath();g.moveTo(...pt);g.lineTo(bx+tw/2,by+bh/2);g.stroke();g.beginPath();g.arc(...pt,5*fsz,0,7);g.fillStyle='#fff';g.fill();
+        g.fillStyle='rgba(14,26,44,.92)';g.beginPath();g.roundRect(bx,by,tw,bh,10*fsz);g.fill();g.strokeStyle=bc;g.lineWidth=2.5;g.stroke();g.fillStyle='#fff';g.textAlign='left';g.fillText(ic+' '+t,bx+14*fsz,by+bh/2+7*fsz);};
+      if(isC){const C=FL.cams,pl=F.st.polys;if(C.length){call(P(C[0].x,C[0].y,+C[0].h||HC),'CCTV 위치','📹',-200,-90,'#38BDF8');
+          if(!small){const big=pl.reduce((mm,p,i)=>p.outer.length>pl[mm].outer.length?i:mm,0),O=pl[big].outer;let sx=0,sy=0;O.forEach(p=>{sx+=p[0];sy+=p[1];});call(P((sx/O.length+C[big].x)/2,(sy/O.length+C[big].y)/2),'감시 범위','◎',70,-130,'#5EEAD4');}}
+        if(FL.walls.length){const w0=FL.walls[0];call(P((w0[0][0]+w0[1][0])/2,(w0[0][1]+w0[1][1])/2,HW),'장애물','🧱',80,-110,'#FCA5A5');}
+        if(!small&&FL.pills.length){const p0=FL.pills[Math.floor(FL.pills.length/2)];call(P(p0[0],p0[1],2.7),'기둥','▮',110,-60,'#CBD5E1');}
+        const bl=F.st.blind;if(C.length&&bl.length){let bb=bl[0],bn=-1;for(let i=0;i<bl.length;i+=6){const[x,y]=bl[i];let n=0;for(const z of bl)if(Math.abs(z[0]-x)<W/16&&Math.abs(z[1]-y)<W/16)n++;if(n>bn){bn=n;bb=bl[i];}}call(P(...bb),'사각지역','⚠️',-230,70,'#F87171');}}
+      else if(S.cur==='overlap'){if(F.st.rep)call(P(...F.st.rep),'우선 개선 구역','⚠️',-240,60,'#F87171');if(FL.vert[0])call(P(FL.vert[0].x,FL.vert[0].y,HC),FL.vert[0].n,'⇅',60,-120,'#C4B5FD');}
+      else{const m=M();if(srcs.length)call(P(srcs[0].x,srcs[0].y,HC),S.cur==='mobile'?'중계기 안테나':'스피커','',-330,-30,S.cur==='mobile'?'#22D3EE':'#93C5FD');
+        if(worst&&worst.v<m.cut[0])call(P(worst.x,worst.y),`${m.bad} ${fmt(worst.v)}${m.unit}`,'⚠️',-250,80,'#F87171');if(best&&best!==worst)call(P(best.x,best.y),`${m.lab[grade(m,best.v)]} ${fmt(best.v)}${m.unit}`,'✅',130,-70,'#86EFAC');}
+      g.font=`${14*fsz}px Malgun Gothic,sans-serif`;g.fillStyle='rgba(200,220,245,.8)';g.textAlign='left';
+      g.fillText(`${FL.name} · 격자 5m · 높이는 보기 쉽게 2배 · ${small?'좌우로 밀어 돌리기':'끌어서 돌리기 · 휠로 확대 · 두 번 눌러 처음으로'}`,16,ch-16); }
+    function bind3D(){ const c3=q('#fm-c3'),pts=new Map();let d0=1,z0=1,raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(root&&S.view==='iso')scene3D();});};
+      c3.addEventListener('pointerdown',e=>{c3.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size==2){const[p,r]=[...pts.values()];d0=Math.hypot(p[0]-r[0],p[1]-r[1])||1;z0=V3.zoom;}});
+      c3.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const pr=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+        if(pts.size==1){V3.rot+=(e.clientX-pr[0])*.4;if(e.pointerType=='mouse')V3.tilt=Math.max(.3,Math.min(.95,V3.tilt-(e.clientY-pr[1])*.004));}
+        else{const[p,r]=[...pts.values()];V3.zoom=Math.max(.6,Math.min(3,z0*Math.hypot(p[0]-r[0],p[1]-r[1])/d0));}req();});
+      const up=e=>pts.delete(e.pointerId);c3.addEventListener('pointerup',up);c3.addEventListener('pointercancel',up);
+      c3.addEventListener('wheel',e=>{e.preventDefault();V3.zoom=Math.max(.6,Math.min(3,V3.zoom*(e.deltaY<0?1.1:.91)));req();},{passive:false});
+      c3.addEventListener('dblclick',()=>{Object.assign(V3,{rot:-28,tilt:.56,zoom:1});req();});
+      q('.fm-c3ctl').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+        if(a=='l')V3.rot-=30;if(a=='r')V3.rot+=30;if(a=='up')V3.tilt=Math.min(.95,V3.tilt+.1);if(a=='dn')V3.tilt=Math.max(.3,V3.tilt-.1);if(a=='zi')V3.zoom=Math.min(3,V3.zoom*1.2);if(a=='zo')V3.zoom=Math.max(.6,V3.zoom/1.2);if(a=='0')Object.assign(V3,{rot:-28,tilt:.56,zoom:1});req();}; }
+    /* ── 저장 ── */
+    function dl(canvas,name){ canvas.toBlob(bl=>{ const a=document.createElement('a'); a.download=name; a.href=URL.createObjectURL(bl); document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); },'image/png'); }
+    const safe=s=>String(s||'').replace(/[\\/:*?"<>|\s]+/g,'_');
+    function savePNG(){ const tag=`${safe(current.siteName)}_${safe(FL.name)}_${S.cur}${S.met&&S.cur!=='cctv'&&S.cur!=='overlap'?'_'+S.met:''}`;
+      if(S.view==='iso'){ dl(q('#fm-c3'),`도면지도_${tag}_3D.png`); return; }
+      const o=document.createElement('canvas'),u=W/1250;o.width=W;o.height=H+Math.round(110*u);const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,o.width,o.height);if(plan())g.drawImage(plan(),0,0,W,H);g.drawImage(cv,0,0);
+      if(S.showPts&&S.cur!=='overlap'){const items=S.cur==='cctv'?FL.cams.map(c=>({x:c.x,y:c.y,t:c.name,c:'#1B2333'})):vals().map(p=>({x:p.x,y:p.y,t:fmt(p.v)+' '+M().unit,c:`rgb(${col(grade(M(),p.v)/3)})`}));
+        g.font=`bold ${20*u}px Malgun Gothic,sans-serif`;g.textAlign='center';items.forEach(it=>{const tw=g.measureText(it.t).width;g.fillStyle='rgba(20,28,40,.9)';g.beginPath();g.roundRect(it.x-tw/2-8*u,it.y-46*u,tw+16*u,28*u,6*u);g.fill();g.fillStyle=it.c;g.fillRect(it.x-tw/2-8*u,it.y-21*u,tw+16*u,3*u);g.fillStyle='#fff';g.fillText(it.t,it.x,it.y-26*u);});}
+      g.fillStyle='#1B2333';g.font=`bold ${22*u}px Malgun Gothic,sans-serif`;g.textAlign='left';g.fillText(`${current.siteName||''} · ${FL.name} · ${MET[S.cur].name.replace(/^\S+\s/,'')}${S.met&&MET[S.cur].m?' · '+S.met:''}`,20*u,H+32*u);
+      g.font=`${16*u}px Malgun Gothic,sans-serif`;g.fillStyle='#5D6880';{let line='',yy=H+60*u;for(const chh of q('#fm-say').textContent){if(g.measureText(line+chh).width>W-40*u){g.fillText(line,20*u,yy);yy+=22*u;line='';}line+=chh;}g.fillText(line,20*u,yy);}
+      dl(o,`도면지도_${tag}.png`); }
+    function report(){ const F=FLS(); if(!F.length) return; const Wd=1600,Hd=2300,o=document.createElement('canvas');o.width=Wd;o.height=Hd;const g=o.getContext('2d'),keep={cur:S.cur,met:S.met};
+      const Sx={};[['mobile','RSRP'],['sound','음압'],['cctv',null],['overlap',null]].forEach(([k,m])=>{S.cur=k;S.met=m;Sx[k]=F.map(f=>floorDraw(f));});
+      S.cur=keep.cur;S.met=keep.met;bind(F[S.fi]);
+      const T=(s,x,y,sz,c2,b,al,mw)=>{g.font=`${b?'bold ':''}${sz}px Malgun Gothic,sans-serif`;g.fillStyle=c2;g.textAlign=al||'left';g.fillText(s,x,y,mw);};
+      g.fillStyle='#F4F6FA';g.fillRect(0,0,Wd,Hd);g.fillStyle='#0F2A4A';g.fillRect(0,0,Wd,160);
+      T(`${current.siteName||''} 측정 요약 — 이동통신 · 방송 · CCTV`,60,92,48,'#fff',1,'left',1480);T(`${F.map(f=>f.name).join(' · ')} · ${(current.date||new Date().toLocaleDateString('ko-KR'))}`,60,138,26,'#BCD3EE');
+      const card=(x,y,w,h,t)=>{g.fillStyle='#fff';g.beginPath();g.roundRect(x,y,w,h,22);g.fill();g.strokeStyle='#DFE5EE';g.lineWidth=2;g.stroke();T(t,x+28,y+52,30,'#1B2333',1);};
+      card(40,190,960,960,'① 층별 우선 개선 구역 (문제 2가지 이상 겹침)');
+      { const rr=-30*Math.PI/180,co=Math.cos(rr),si=Math.sin(rr),ts=.5,n=F.length,gap=Math.min(220,620/Math.max(1,n));
+        const mW=Math.max(...F.map(f=>f.w)),k=Math.min(.62*1247/mW,1.4)*(n>3?.8:1);
+        g.save();g.beginPath();g.rect(40,250,960,890);g.clip();
+        Sx.overlap.slice().reverse().forEach((r,j)=>{const i=n-1-j,f=r.f,cx=f.w/2,cy=f.h/2,ox=520-k*(cx*co-cy*si),oy=700-k*(cx*si+cy*co)*ts+(i-(n-1)/2)*gap;
+          g.setTransform(co*k,si*ts*k,-si*k,co*ts*k,ox-12,oy+16);g.fillStyle='rgba(60,72,95,.45)';g.fillRect(0,0,f.w,f.h);
+          g.setTransform(co*k,si*ts*k,-si*k,co*ts*k,ox,oy);g.drawImage(r.c,0,0);g.strokeStyle='#8D99AB';g.lineWidth=4/k;g.strokeRect(0,0,f.w,f.h);});
+        g.restore();g.setTransform(1,0,0,1,0,0); }
+      card(1030,190,530,960,'층별 수치');
+      const has=k=>Sx[k].some(r=>r.st.n>0||(k==='cctv'&&r.st.n>0));
+      ['층','음영','음압↓','사각','우선'].forEach((h,j)=>T(h,1070+j*96,300,24,'#5D6880',1));
+      F.slice(0,6).forEach((f,i)=>{const y=370+i*110;g.fillStyle=i%2?'#F7F9FC':'#fff';g.fillRect(1050,y-52,490,104);T(f.name,1070,y+12,32,'#1B2333',1,'left',84);
+        const r=Sx.overlap[i].st.r;[[r.hm,r.m,.4],[r.hs,r.s,.3],[r.hc,r.c,.5],[true,r.two,.35]].forEach(([ok,v,mx],j)=>{const cc=ok?col(1-v/mx):[203,213,225];g.fillStyle=`rgb(${cc})`;g.beginPath();g.roundRect(1160+j*96,y-26,84,52,10);g.fill();T(ok?pct(v):'-',1202+j*96,y+10,24,'#10151F',1,'center');});});
+      [`음영 = 이동통신 RSRP ${cutOf('RSRP')[0]}dBm 미만`,`음압↓ = 방송 음압 ${cutOf('음압')[0]}dB 미만`,'사각 = CCTV가 비추지 않는 바닥','우선 = 위 문제가 2가지 이상 겹침','비율은 층 바닥 면적 기준, - 는 측정 없음'].forEach((s,i)=>T(s,1060,1010+i*28,19,'#5D6880'));
+      const panel=(x,title,arr,txt,mx,ok)=>{card(x,1180,490,480,title);if(!ok){T('측정 없음',x+30,1300,26,'#94A3B8');return;}arr.slice(0,3).forEach((r,i)=>{const y=1290+i*110,v=r.st.main;T(r.f.name,x+30,y+30,30,'#1B2333',1,'left',66);g.fillStyle='#EEF2F7';g.beginPath();g.roundRect(x+100,y,360,40,20);g.fill();
+          if(v==null){T('측정 없음',x+110,y+82,22,'#94A3B8');return;}const t2=Math.max(.05,Math.min(1,mx(v)));g.fillStyle=`rgb(${col(t2)})`;g.beginPath();g.roundRect(x+100,y,360*t2,40,20);g.fill();T(txt(v),x+110,y+82,23,'#5D6880');});};
+      const mm=M('mobile','RSRP'),sm=M('sound','음압');
+      panel(40,'② 이동통신 RSRP 평균',Sx.mobile,v=>`${v.toFixed(1)} dBm`,v=>(v-mm.lo)/(mm.hi-mm.lo),has('mobile'));
+      panel(555,'③ 방송 음압 평균',Sx.sound,v=>`${v.toFixed(1)} dB`,v=>(v-sm.lo)/(sm.hi-sm.lo),has('sound'));
+      panel(1070,'④ CCTV 감시 범위',Sx.cctv,v=>`바닥의 ${pct(v)} 감시`,v=>v*1.3-.2,has('cctv'));
+      card(40,1690,1520,520,'⑤ 개선 의견');
+      const wf=arr=>arr.reduce((a,r)=>r.st.bad>a.st.bad?r:a,arr[0]),lines=[];
+      if(has('mobile')){const w=wf(Sx.mobile);lines.push([`이동통신: ${w.f.name} 음영지역이 바닥의 ${pct(w.st.bad)} (최저 ${fmt(w.st.min)}dBm)`,'→ '+MET.mobile.fix]);}
+      if(has('sound')){const w=wf(Sx.sound);lines.push([`방송: ${w.f.name} 음압 부족이 바닥의 ${pct(w.st.bad)} (최저 ${fmt(w.st.min)}dB)`,'→ '+MET.sound.fix]);}
+      if(has('cctv')){const w=wf(Sx.cctv);lines.push([`CCTV: ${w.f.name} 사각지역이 바닥의 ${pct(w.st.bad)} (카메라 ${w.st.n}대, 벽·기둥 뒤와 카메라 바로 아래 포함)`,'→ 카메라 추가 또는 방향·숙임 각도 조정']);}
+      const wo=Sx.overlap.reduce((a,r)=>r.st.main>a.st.main?r:a,Sx.overlap[0]);if(wo.st.main>0)lines.push([`우선 개선: ${wo.f.name} 바닥의 ${pct(wo.st.main)}에서 문제가 2가지 이상 겹칩니다`,'→ 이 구역부터 개선하면 효과가 가장 큽니다']);
+      if(!lines.length) lines.push(['입력된 측정값이 없습니다.','']);
+      lines.forEach(([a,b],i)=>{const y=1790+i*100;g.fillStyle=/^우선/.test(a)?'#D62828':'#1F6FEB';g.beginPath();g.arc(80,y-10,9,0,7);g.fill();T(a,105,y,27,'#1B2333',1,'left',1430);T(b,105,y+40,24,'#5D6880');});
+      T('※ 색 구분 기준은 앱에서 바꿀 수 있으며, 측정값 사이 구역은 보간 추정입니다.',40,Hd-40,21,'#8A94A8');
+      dl(o,`측정요약_${safe(current.siteName)}_${new Date().toISOString().slice(0,10)}.png`); window.__fmLastReport=o; }
+    async function open(){ if(!current){ alert('점검을 먼저 열어 주세요.'); return; }
+      let ov=document.getElementById('fm-modal'); if(ov) ov.remove(); root=document.createElement('div'); root.id='fm-modal'; document.body.appendChild(root);
+      S.sel=-1; S.pend=null; S.edit=false; shell(); await render(); }
+    function summary(insp){ const F=(insp&&insp.floorMap&&insp.floorMap.floors)||[]; if(!F.length) return null;
+      const n=k=>F.reduce((s,f)=>s+((f[k]||[]).length),0); return {floors:F.length,names:F.map(f=>f.name),mobile:n('mobile'),sound:n('sound'),cams:n('cams')}; }
+    return {open, summary};
+  })();
+
   function showMeasureDashboard(data){
     if(data) { mdData=data; mdBld='전체'; mdDetail=null; }
     if(!mdData) mdData = current ? mdRowsFromInspection(current) : { rows:[], catStat:[], title:'', date:'', source:'' };
@@ -8346,6 +8851,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           ${bldAll.length>1?`<select class="mdv-sel" id="md-bld">${['전체',...bldAll].map(b=>`<option ${b===mdBld?'selected':''}>${escapeHtml(b)}</option>`).join('')}</select>`:''}
           ${names.length?`<div class="mdv-seg">${[['all','📊 통합'],['items','🗂 항목별']].map(([k,l])=>`<button data-view="${k}" class="${mdView===k?'on':''}">${l}</button>`).join('')}</div>`:''}
           ${current?`<button class="mdv-btn ${D.source==='현재 점검'?'on':''}" id="md-cur">📋 현재 점검</button>`:''}
+          ${current?`<button class="mdv-btn fm" id="md-fm" title="층별 도면 위 측정 지도">🗺️ 도면 지도${((current.floorMap||{}).floors||[]).length?' '+current.floorMap.floors.length+'층':''}</button>`:''}
           ${current?`<button class="mdv-btn vq" id="md-vq">🎥 영상 품질${(current.videoQuality||[]).length?' '+(current.videoQuality||[]).length:''}</button>`:''}
           ${names.length?`<button class="mdv-btn ev" id="md-eval" title="측정값으로 종합평가 보고서(인쇄·PDF·엑셀·PPT) 만들기">📑 종합평가</button>`:''}
           <button class="mdv-btn" id="md-xlsx" title="지난 점검 엑셀 불러오기">📂 불러오기</button>
@@ -8369,6 +8875,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     ov.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>mdOpenDetail(b.dataset.open, items[b.dataset.open], A[b.dataset.open]));
     const bs=ov.querySelector('#md-bld'); if(bs) bs.onchange=()=>{ mdBld=bs.value; showMeasureDashboard(); };
     const vqb=ov.querySelector('#md-vq'); if(vqb) vqb.onclick=vqOpenPanel;
+    const fmb=ov.querySelector('#md-fm'); if(fmb) fmb.onclick=()=>FloorMap.open();
     const bal=ov.querySelector('#md-badall'); if(bal) bal.onclick=()=>{ if(!current||typeof showAllDefectsModal!=='function') return; ov.remove(); showAllDefectsModal(); };
     ov.querySelectorAll('.mdv-body img[data-imgkey]').forEach(async im=>{ try{ const u=await sGet(im.dataset.imgkey,false); if(u){ im.src=u; im.onclick=()=>vqViewImage(u); } }catch(e){} });
     const curBtn=ov.querySelector('#md-cur'); if(curBtn) curBtn.onclick=()=>{ showMeasureDashboard(mdRowsFromInspection(current)); };
@@ -16726,7 +17233,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v242";
+  const APP_VERSION = "v243";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

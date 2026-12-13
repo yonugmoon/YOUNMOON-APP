@@ -7879,6 +7879,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const site=(current&&current.siteName)||D.title||'', dt=(current&&current.date)||D.date||todayStr();
     if(o.style==='viz'){ const svgs=mdVizPages(D,bld); let vb='';
       for(let i=0;i<svgs.length;i++){ if(o.onProgress) o.onProgress(`데이터 시각화 페이지 만드는 중… ${i+1}/${svgs.length}`); const c=await mdSvgToCanvas(svgs[i],VZ.W,VZ.H,2); if(c) vb+=pp(pic(c,16.9),{jc:'center',pbb:i>0||!!o.pageBreak}); }
+      // v243: 도면 측정 지도 한 장 요약 (통합 표와 함께 붙일 때는 표 쪽에만)
+      if(!o.noFm && current && D.source==='현재 점검'){ try{ const fw=await FloorMap.forWord(); if(fw){ const s=fw.canvas, k=Math.min(1,1100/s.width), c2=document.createElement('canvas'); c2.width=Math.round(s.width*k); c2.height=Math.round(s.height*k); c2.getContext('2d').drawImage(s,0,0,c2.width,c2.height); vb+=pp(pic(c2,15.5),{jc:'center',pbb:true}); } }catch(e){ console.warn('도면 지도 워드',e); } }
       return { body:vb, media }; }
     let body='';
     // 제목
@@ -7949,9 +7951,24 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           const ok=cvs.filter(Boolean); if(ok.length) body+=tbl([half,TW-half], tr(ok.map((c,i)=>tc(pp(pic(c, Math.min(7.5, 7.5*Math.min(1,(c.width/c.height)/0.75))),{jc:'center'}),i?TW-half:half,{nb:true})).join('')+(ok.length===1?tc(pp(rn('')),TW-half,{nb:true}):''),300)); }
       }
     }
+    // v243: 도면 측정 지도 (층별 도면 위 이동통신·방송·CCTV)
+    let fmW=null; if(current && D.source==='현재 점검'){ try{ fmW=await FloorMap.forWord(); }catch(e){ console.warn('도면 지도 워드',e); } }
+    const secN=(vqList.length?5:4);
+    if(fmW){
+      body+=sec(`${secN}. 도면 측정 지도`,{pbb:true});
+      body+=pp(rn('층별 도면 위에 찍은 측정점으로 바닥 전체를 보간해 기준 미달 면적을 계산했습니다. 「우선 개선」은 이동통신 음영·방송 음압 부족·CCTV 사각 중 2가지 이상이 겹치는 바닥입니다.',{sz:17,color:'444444'}),{after:80});
+      const PC=v=>v==null?'-':Math.round(v*100)+'%', N1=v=>v==null?'-':(+v).toFixed(1);
+      const W6=[1500,1150,1150,1150,1150,1150,1150,TW-1500-1150*6];
+      let r6=tr(['층','RSRP 평균(dBm)',`음영(<${fmW.cut.rsrp})`,'음압 평균(dB)',`음압 부족(<${fmW.cut.db})`,'CCTV 감시','CCTV 사각','우선 개선'].map((x,i)=>cell(x,W6[i],{bg:'D9D9D9',b:true})).join(''),420,true);
+      fmW.rows.forEach(r=>{ const hot=r.two>=.3; r6+=tr([r.name,N1(r.rsrp),PC(r.shade),N1(r.db),PC(r.low),PC(r.see),PC(r.blind),PC(r.two)].map((x,k)=>cell(x,W6[k],{jc:k?'center':'left',b:k===7&&hot,color:k===7&&hot?'C00000':undefined})).join(''),340); });
+      body+=tbl(W6,r6);
+      body+=pp(rn('※ 비율은 층 바닥 면적 기준 · 측정값 사이 구역은 보간 추정 · 색 구분 기준은 앱에서 바꿀 수 있습니다.',{sz:15,color:'777777'}),{before:40,after:80});
+      const src=fmW.canvas, sc=Math.min(1,1100/src.width), c2=document.createElement('canvas'); c2.width=Math.round(src.width*sc); c2.height=Math.round(src.height*sc); c2.getContext('2d').drawImage(src,0,0,c2.width,c2.height);
+      body+=pp(pic(c2,12.2),{jc:'center'});
+    }
     // 5. 설비별 점검 결과
     if(judgedCats.length){
-      body+=sec(`${vqList.length?'5':'4'}. 설비별 점검 결과`);
+      body+=sec(`${secN+(fmW?1:0)}. 설비별 점검 결과`);
       const W5=[4400,1700,1700,TW-4400-1700*2];
       let r5=tr(['설비','적합','부적합','적합율'].map((t,i)=>cell(t,W5[i],{bg:'D9D9D9',b:true})).join(''),380,true);
       judgedCats.forEach(r=>{ const p=Math.round(r.good/(r.good+r.bad)*100); r5+=tr([r.label,r.good,r.bad,p+'%'].map((t,k)=>cell(String(t),W5[k],{jc:k===0?'left':'center',color:(k===2&&r.bad)||(k===3&&p<100)?'C00000':undefined})).join(''),340); });
@@ -8762,9 +8779,9 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       g.fillStyle='#1B2333';g.font=`bold ${22*u}px Malgun Gothic,sans-serif`;g.textAlign='left';g.fillText(`${current.siteName||''} · ${FL.name} · ${MET[S.cur].name.replace(/^\S+\s/,'')}${S.met&&MET[S.cur].m?' · '+S.met:''}`,20*u,H+32*u);
       g.font=`${16*u}px Malgun Gothic,sans-serif`;g.fillStyle='#5D6880';{let line='',yy=H+60*u;for(const chh of q('#fm-say').textContent){if(g.measureText(line+chh).width>W-40*u){g.fillText(line,20*u,yy);yy+=22*u;line='';}line+=chh;}g.fillText(line,20*u,yy);}
       dl(o,`도면지도_${tag}.png`); }
-    function report(){ const F=FLS(); if(!F.length) return; const Wd=1600,Hd=2300,o=document.createElement('canvas');o.width=Wd;o.height=Hd;const g=o.getContext('2d'),keep={cur:S.cur,met:S.met};
+    function buildReport(){ const F=FLS(); if(!F.length) return null; const Wd=1600,Hd=2300,o=document.createElement('canvas');o.width=Wd;o.height=Hd;const g=o.getContext('2d'),keep={cur:S.cur,met:S.met};
       const Sx={};[['mobile','RSRP'],['sound','음압'],['cctv',null],['overlap',null]].forEach(([k,m])=>{S.cur=k;S.met=m;Sx[k]=F.map(f=>floorDraw(f));});
-      S.cur=keep.cur;S.met=keep.met;bind(F[S.fi]);
+      S.cur=keep.cur;S.met=keep.met;buildReport.sx=Sx;bind(F[Math.min(S.fi,F.length-1)]);
       const T=(s,x,y,sz,c2,b,al,mw)=>{g.font=`${b?'bold ':''}${sz}px Malgun Gothic,sans-serif`;g.fillStyle=c2;g.textAlign=al||'left';g.fillText(s,x,y,mw);};
       g.fillStyle='#F4F6FA';g.fillRect(0,0,Wd,Hd);g.fillStyle='#0F2A4A';g.fillRect(0,0,Wd,160);
       T(`${current.siteName||''} 측정 요약 — 이동통신 · 방송 · CCTV`,60,92,48,'#fff',1,'left',1480);T(`${F.map(f=>f.name).join(' · ')} · ${(current.date||new Date().toLocaleDateString('ko-KR'))}`,60,138,26,'#BCD3EE');
@@ -8798,13 +8815,23 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       if(!lines.length) lines.push(['입력된 측정값이 없습니다.','']);
       lines.forEach(([a,b],i)=>{const y=1790+i*100;g.fillStyle=/^우선/.test(a)?'#D62828':'#1F6FEB';g.beginPath();g.arc(80,y-10,9,0,7);g.fill();T(a,105,y,27,'#1B2333',1,'left',1430);T(b,105,y+40,24,'#5D6880');});
       T('※ 색 구분 기준은 앱에서 바꿀 수 있으며, 측정값 사이 구역은 보간 추정입니다.',40,Hd-40,21,'#8A94A8');
-      dl(o,`측정요약_${safe(current.siteName)}_${new Date().toISOString().slice(0,10)}.png`); window.__fmLastReport=o; }
+      return o; }
+    function report(){ const o=buildReport(); if(!o) return; dl(o,`측정요약_${safe(current.siteName)}_${new Date().toISOString().slice(0,10)}.png`); window.__fmLastReport=o; }
+    /* 워드 결과서용: 한 장 요약 그림 + 층별 수치 (도면 지도 창을 열지 않아도 됨) */
+    async function forWord(){ if(!current||!current.floorMap||!(current.floorMap.floors||[]).length) return null;
+      const F=FLS(); await Promise.all(F.map(loadImg)); if(S.fi>=F.length) S.fi=0;
+      const o=buildReport(); if(!o) return null; const Sx=buildReport.sx;
+      const rows=F.map((f,i)=>({name:f.name, nM:(f.mobile||[]).length, nS:(f.sound||[]).length, nC:(f.cams||[]).length,
+        rsrp:Sx.mobile[i].st.n?Sx.mobile[i].st.main:null, shade:Sx.mobile[i].st.n?Sx.mobile[i].st.bad:null,
+        db:Sx.sound[i].st.n?Sx.sound[i].st.main:null, low:Sx.sound[i].st.n?Sx.sound[i].st.bad:null,
+        see:Sx.cctv[i].st.n?Sx.cctv[i].st.main:null, blind:Sx.cctv[i].st.n?Sx.cctv[i].st.bad:null, two:Sx.overlap[i].st.main||0}));
+      return {canvas:o, rows, cut:{rsrp:cutOf('RSRP')[0], db:cutOf('음압')[0]}}; }
     async function open(){ if(!current){ alert('점검을 먼저 열어 주세요.'); return; }
       let ov=document.getElementById('fm-modal'); if(ov) ov.remove(); root=document.createElement('div'); root.id='fm-modal'; document.body.appendChild(root);
       S.sel=-1; S.pend=null; S.edit=false; shell(); await render(); }
     function summary(insp){ const F=(insp&&insp.floorMap&&insp.floorMap.floors)||[]; if(!F.length) return null;
       const n=k=>F.reduce((s,f)=>s+((f[k]||[]).length),0); return {floors:F.length,names:F.map(f=>f.name),mobile:n('mobile'),sound:n('sound'),cams:n('cams')}; }
-    return {open, summary};
+    return {open, summary, forWord};
   })();
 
   function showMeasureDashboard(data){
@@ -16223,7 +16250,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         onProgress("측정 결과 분석 페이지 생성 중…");
         const st=window.__mdStyle||'table'; let add='';
         for(const [k,sty] of (st==='both'?['table','viz']:[st]).entries()){
-          const dash = await mdWordBody(mdRowsFromInspection(current), '전체', {pageBreak:true, idBase:5000+k*1000, style:sty, onProgress});
+          const dash = await mdWordBody(mdRowsFromInspection(current), '전체', {pageBreak:true, idBase:5000+k*1000, style:sty, noFm:st==='both'&&sty==='viz', onProgress});
           add += dash.body;
           dash.media.forEach(m=>{ mediaFiles[m.f]=m.bytes; mediaFiles['__r'+m.rid]={rid:m.rid, fname:m.f}; });
           if(dash.media.length) usedImgExt.png = true; }
@@ -17233,7 +17260,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v243";
+  const APP_VERSION = "v244";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

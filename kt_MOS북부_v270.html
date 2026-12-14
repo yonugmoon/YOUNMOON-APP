@@ -1433,7 +1433,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .st-b-p{background:#2563EB;border:1px solid #2563EB;color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.45);}
   .st-upd{flex-shrink:0;font-size:11.5px;color:#C9D6E6;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:7px;padding:6px 10px;white-space:nowrap;}
   .st-body{padding:14px;max-width:1500px;margin:0 auto;width:100%;box-sizing:border-box;}
-  .st-top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;margin-bottom:12px;}
+  .st-top{display:block;margin-bottom:12px;}
   .st-left{display:flex;flex-direction:column;gap:10px;min-width:0;}
   .st-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
   .st-k{background:#fff;border-radius:10px;padding:12px 14px 12px;border:1px solid #E2E8F0;border-top:4px solid var(--kc);box-shadow:0 1px 3px rgba(15,23,42,.06);min-width:0;}
@@ -7600,51 +7600,6 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const pc1 = n => totalLocs ? (n/totalLocs*100).toFixed(1) : '0.0';
     const updAgo = (()=>{ const ms=current.updatedAt||current.createdAt; if(!ms) return '-'; const t=Math.max(0,(Date.now()-ms)/1000); if(t<60) return '방금 전'; if(t<3600) return Math.floor(t/60)+'분 전'; if(t<86400) return Math.floor(t/3600)+'시간 전'; return Math.floor(t/86400)+'일 전'; })();
     const flLabel = f => f===999?'옥상':f>0?`${f}층`:`B${Math.abs(f)}층`;
-    // 층별 미니 지도: 위치가 가장 많은 층을 도면 형태로 표시
-    function buildMiniMap(){
-      const byF = {};
-      allLocs.forEach(e=>{ if(e.floor===null) return; (byF[e.floor]=byF[e.floor]||[]).push(e); });
-      const fks = Object.keys(byF).map(Number);
-      if(!fks.length){
-        return `<div class="stm-empty">층 정보가 있는 위치가 없습니다<br><small>위치명에 "1층", "B1층" 등을 넣으면 자동 표시됩니다</small></div>`;
-      }
-      fks.sort((a,b)=>byF[b].length-byF[a].length || a-b);
-      const mf = fks[0], ents = byF[mf];
-      const grp = {};
-      ents.forEach(e=>{ const k = extractBuilding(e.loc.name) || e.cat.name || '기타'; (grp[k]=grp[k]||[]).push(e); });
-      let gks = Object.keys(grp).sort((a,b)=>grp[b].length-grp[a].length);
-      if(gks.length>4){ const rest=gks.slice(3); grp['기타']=(grp['기타']||[]).concat(...rest.filter(k=>k!=='기타').map(k=>grp[k])); gks=gks.slice(0,3).filter(k=>k!=='기타').concat('기타'); }
-      const W=420, H=170, pad=14, gap=12, bw=(W-pad*2-gap*(gks.length-1))/gks.length, top=22, bh=H-top-12;
-      const col = st => st==='완료'?'#34D399':st==='불량포함'?'#F87171':st==='진행중'?'#60A5FA':'#FBBF24';
-      let svg = `<svg viewBox="0 0 ${W} ${H}" class="stm-svg" preserveAspectRatio="xMidYMid meet">
-        <defs><pattern id="stmGrid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#1E3A5F" stroke-width=".5"/></pattern></defs>
-        <rect x="0" y="0" width="${W}" height="${H}" fill="url(#stmGrid)"/>
-        <rect x="6" y="6" width="${W-12}" height="${H-12}" fill="none" stroke="#3B6A99" stroke-width="1.4" rx="2"/>`;
-      gks.forEach((k,gi)=>{
-        const es = grp[k], x0 = pad + gi*(bw+gap);
-        const n = es.length, cols = Math.max(1, Math.min(n, Math.ceil(Math.sqrt(n*bw/bh)))), rows = Math.ceil(n/cols);
-        const cw = bw/cols, ch = Math.min(bh/rows, 34);
-        const y0 = top + (bh - ch*rows)/2;
-        svg += `<rect x="${x0}" y="${top-4}" width="${bw}" height="${bh+4}" fill="rgba(59,106,153,.10)" stroke="#2F5A86" stroke-width="1"/>`;
-        svg += `<text x="${x0+bw/2}" y="${top-8}" text-anchor="middle" class="stm-gl">${escapeHtml(k.length>9?k.slice(0,9)+'…':k)}</text>`;
-        es.forEach((e,i)=>{
-          const cx = x0 + (i%cols)*cw, cy = y0 + Math.floor(i/cols)*ch, c = col(e.prog.status), r = Math.max(2.4, Math.min(5, Math.min(cw,ch)*.18));
-          svg += `<g class="stm-dot" data-catid="${e.cat.id}" data-locid="${e.loc.id}"><title>${escapeHtml(e.loc.name)} · ${escapeHtml(e.cat.name)} · ${e.prog.status} ${e.prog.pct}%</title>
-            <rect x="${cx+1.5}" y="${cy+1.5}" width="${Math.max(1,cw-3)}" height="${Math.max(1,ch-3)}" fill="${e.prog.status==='진행중'?'rgba(96,165,250,.10)':e.prog.status==='미점검'?'rgba(251,191,36,.12)':'rgba(52,211,153,.07)'}" stroke="#2A5480" stroke-width=".7"/>
-            <circle cx="${cx+cw/2}" cy="${cy+ch/2}" r="${r}" fill="${c}" style="filter:drop-shadow(0 0 3px ${c})"/></g>`;
-        });
-      });
-      svg += `</svg>`;
-      const cnt = st => ents.filter(e=>e.prog.status===st).length;
-      const others = Object.keys(byF).map(Number).filter(f=>f!==mf).sort((a,b)=>b-a).map(flLabel);
-      return `<div class="stm-map">
-        <div class="stm-ttl">${escapeHtml(current.siteName||'')} - ${flLabel(mf)}${gks.length?` (${escapeHtml(gks.slice(0,3).join('·'))})`:''}</div>
-        ${svg}
-        <div class="stm-leg"><b>${flLabel(mf)} (위치 ${ents.length}개)${others.length?' • '+escapeHtml(others.slice(0,5).join(', '))+(others.length>5?' 외':''):''}</b>
-          <span><i style="background:#34D399"></i>완료 ${cnt('완료')+cnt('불량포함')}</span><span><i style="background:#60A5FA"></i>진행중 ${cnt('진행중')}</span><span><i style="background:#FBBF24"></i>미점검 ${ents.length-cnt('완료')-cnt('불량포함')-cnt('진행중')}</span>${cnt('불량포함')?`<span><i style="background:#F87171"></i>부적합 포함 ${cnt('불량포함')}</span>`:''}</div>
-      </div>`;
-    }
-
     // 설비별 위치 목록
     const catGroups = {};
     Object.values(locMap).forEach(({cat,loc,prog})=>{
@@ -8002,17 +7957,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
               <div class="st-pg-bar"><i style="width:${totalPct}%"></i></div>
               <div class="st-pg-s">점검 항목 달성률 ${itPct}% (${itDone} / ${itTot} 완료) <em>•</em> 부적합 <span style="color:${itBad?'#DC2626':'inherit'};font-weight:${itBad?800:400}">${itBad}건</span> <em>•</em> 사진 ${phN}장</div>
             </div>
-            <div class="st-info">💡 위치를 탭하면 해당 설비 점검 화면으로 이동합니다. 위치명에 '1층', 'B1층' 등 층수를 포함하면 층별 지도에 자동 표시됩니다.</div>
-          </div>
-          <div class="st-right">
-            <div class="st-rt">현장 건물 구조 / 층별 지도</div>
-            ${buildMiniMap()}
+            <div class="st-info">💡 위치를 탭하면 해당 설비 점검 화면으로 이동합니다. 위치명에 '1층', 'B1층' 등 층수를 포함하면 층별 설비 리스트에 자동 표시됩니다.</div>
           </div>
         </div>
 
         <!-- 탭 전환 -->
         <div class="st-tabs" id="struct-tab-wrap">
-          <button id="stab-floor" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4zM8 2v16M16 6v16"/></svg><span>층별 지도</span></button>
+          <button id="stab-floor" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4zM8 2v16M16 6v16"/></svg><span>층별 설비 리스트</span></button>
           <button id="stab-iso">📐 <span>입체 뷰 (3D)</span></button>
           <button id="stab-cat">📋 <span>설비별 목록</span></button>
           <button id="stab-evac">🦺 <span>피난안내도${Object.keys(current.floorMaps||{}).length?' '+Object.keys(current.floorMaps).length:''}</span></button>
@@ -8058,10 +8009,6 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     document.getElementById('stab-cat').addEventListener('click', ()=>switchStructTab('cat'));
     document.getElementById('stab-evac').addEventListener('click', ()=>switchStructTab('evac'));
     bindEvacView(document.getElementById('struct-evac-view'));
-    ov.querySelectorAll('.stm-dot').forEach(g=>g.addEventListener('click', ()=>{
-      const catId=g.getAttribute('data-catid'), locId=g.getAttribute('data-locid');
-      ov.remove(); showDefectsModal(catId, locId);
-    }));
     document.getElementById('struct-xlsx-btn').addEventListener('click', exportStructureExcel);
     document.getElementById('struct-dash-btn').addEventListener('click', ()=>showMeasureDashboard(mdRowsFromInspection(current)));
   }
@@ -18807,7 +18754,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v269";
+  const APP_VERSION = "v270";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

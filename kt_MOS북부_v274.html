@@ -1581,6 +1581,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .tw-none{font-size:11px;color:#7F95B0;}
   .tw-foot{margin-top:10px;}
   .tw-note{font-size:11px;color:#8FA8C6;margin-top:8px;}
+  .tw-dg{margin-top:10px;border:1px solid #1F3B5E;border-radius:10px;background:rgba(10,24,44,.6);padding:8px 10px;font-size:12px;}
+  .tw-dg summary{cursor:pointer;font-weight:800;color:#CFE0F5;}
+  .tw-dg-r{padding:6px 0;border-top:1px solid #1B3556;margin-top:6px;color:#9DB4CF;line-height:1.6;}
+  .tw-dg-r b{color:#fff;margin-right:4px;} .tw-dg-r em{font-style:normal;font-weight:800;margin-right:6px;} .tw-dg-r span{margin-right:8px;}
   @container st (max-width:900px){ .tw-main{grid-template-columns:1fr;} .tw-right{order:-1;} }
   @container st (max-width:520px){ .tw-svg.z1{max-height:300px;} .tw-sc.all .tw-svg.z1{max-height:460px;} }
   @container st (max-width:520px){
@@ -8067,6 +8071,12 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
                 : `<div class="tw-cs tw-foot">${chipsOf(bs)}</div>`}
             </div>
           </div>
+          ${(()=>{ const ms = evacMapsSorted();
+            const rows = ms.map(m=>{ const mf = extractFloor(m.floor||''); const to = blds.filter(x=> mf!==null && bldMap[x][mf] && evacFor(x,mf)===m);
+              const nLoc = mf===null?0:evacMatch(m).rows.reduce((n,r)=>n+r.locs.length,0) + evacMatch(m).unplaced.length;
+              const st2 = mf===null ? '<em class="warn">⚠ 층 인식 실패 (예: 3층, B1층)</em>' : !to.length ? `<em class="warn">⚠ 점검 위치에 ${escapeHtml(FL(mf))}이 없음</em>` : `<em class="ok">✓ 3D 적용: ${to.map(x=>escapeHtml(x===NB?'':x)+' '+FL(mf)).join(', ')}</em>`;
+              return `<div class="tw-dg-r"><b>${escapeHtml(m.building||'건물 미입력')} · ${escapeHtml(m.floor||'층 미입력')}</b> ${st2} <span>설비실 ${(m.markers||[]).filter(x=>x.room).length}곳 · 연결 위치 ${nLoc}</span> <span class="tw-dg-img" data-dgimg="${escapeHtml(m.img||'')}">도면 이미지 확인 중…</span></div>`; }).join('');
+            return `<details class="tw-dg"${ms.length && !ms.some(m=>{ const mf=extractFloor(m.floor||''); return blds.some(x=>mf!==null&&bldMap[x][mf]&&evacFor(x,mf)===m); })?' open':''}><summary>🧭 피난안내도 연결 상태 (등록 ${ms.length}장)</summary>${ms.length? rows : '<div class="tw-dg-r"><em class="warn">등록된 피난안내도가 없습니다.</em> <span>[피난안내도] 탭 → 📷 안내도 등록·표시 → 💾 저장해야 3D에 적용됩니다. (안내도 프로그램을 따로 열어 저장한 것은 점검앱에 들어오지 않습니다)</span></div>'}</details>`; })()}
           ${noFloor?`<div class="tw-note">※ 층 표기가 없는 위치 ${noFloor}개소는 3D 뷰에서 제외됩니다 (층별 설비 리스트·설비별 목록에서 확인)</div>`:''}`;
         bind(root);
       }
@@ -8086,6 +8096,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         q('.tw-eq', el=>{ const ov=document.getElementById('site-struct-overlay'); if(ov) ov.remove(); showDefectsModal(el.getAttribute('data-catid'), el.getAttribute('data-locid')); });
         q('.tw-right .tw-pin, .tw-right .tw-lb', el=>{ const n = el.getAttribute('data-room'); const c = [...root.querySelectorAll('.tw-rcs .tw-rc')].find(x=>x.getAttribute('data-room')===n);
           if(c){ root.querySelectorAll('.tw-rc.hi').forEach(x=>x.classList.remove('hi')); c.classList.add('hi'); c.scrollIntoView({behavior:'smooth',block:'nearest'}); } });
+        root.querySelectorAll('[data-dgimg]').forEach(async el=>{ const k=el.getAttribute('data-dgimg'); let v=null; try{ v = k ? await sGet(k,false) : null; }catch(e){}
+          el.innerHTML = v ? `도면 이미지 ✓ (${Math.round(String(v).length/1365)}KB)` : '<em class="warn">⚠ 도면 이미지 없음 — 안내도를 다시 저장해 주세요</em>'; });
         const cache = window.__twImg = window.__twImg || {};
         root.querySelectorAll('image[data-img]').forEach(async im=>{ const k=im.getAttribute('data-img'); try{ if(!(k in cache)) cache[k] = await sGet(k,false); if(cache[k]) im.setAttribute('href', cache[k]); }catch(e){} });
       }
@@ -18978,7 +18990,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v273";
+  const APP_VERSION = "v274";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

@@ -804,7 +804,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .loc-slot img{width:100%;height:100%;object-fit:cover;border-radius:9px;}
   /* 하단 리스트 */
   .loc-list{display:grid;grid-template-columns:1fr;gap:0 16px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:2px 12px;margin-bottom:10px;}
-  @media(min-width:560px){ .loc-list{grid-template-columns:1fr 1fr;} }
+  @media(min-width:560px){ .loc-list{grid-template-columns:1fr 1fr;} .loc-list.colflow{grid-auto-flow:column;grid-template-rows:repeat(var(--rows),auto);} }
+  .loc-sort{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:6px 14px 6px;font-size:12px;color:var(--muted,#64748B)}
+  .loc-sort b{font-weight:800;color:#334155;margin-right:2px}
+  .loc-sort button{border:1px solid var(--border,#CBD5E1);background:#fff;color:#334155;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer}
+  .loc-sort button.on{background:#1E3A8A;border-color:#1E3A8A;color:#fff}
+  .loc-sort button.cfg{border-style:dashed;color:#64748B}
   .loc-row{display:flex;align-items:center;gap:8px;padding:11px 2px;border-bottom:1px solid var(--border);background:none;border-left:0;border-right:0;border-top:0;width:100%;cursor:pointer;text-align:left;}
   .loc-row:last-child{border-bottom:none;}
   .loc-row-name{flex:1;font-size:13px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
@@ -12257,7 +12262,44 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     showToast(`'${loc.name||'위치'}' 를 대기로 되돌렸습니다.`);
   }
 
+  /* ── v250: 위치 정렬 (작업순 / 실 우선 / 층 위→아래 / 층 아래→위) ──
+     점검 전체(모든 설비)에 같은 정렬을 적용하고 배열 순서 자체를 바꾸므로 워드·엑셀 결과서도 이 순서로 나온다.
+     원래 작업 순서는 loc._wo 에 남겨 「작업순」으로 언제든 되돌린다. 실 우선순위는 기기에 저장(⚙ 실 순서). */
+  const LOC_SORTS=[['work','작업순'],['room','실 우선'],['fdown','층 ↓ 위층부터'],['fup','층 ↑ 아래층부터']];
+  const ROOM_DEF=['방재실','MDF','IDF','통신실','전산실','TPS','EPS'];
+  function roomOrder(){ try{ const v=JSON.parse(localStorage.getItem('loc-room-order')||'null'); if(Array.isArray(v)&&v.length) return v; }catch(e){} return ROOM_DEF; }
+  function roomRank(name,ord){ const n=String(name||'').toUpperCase().replace(/\s+/g,''); const i=ord.findIndex(r=>r&&n.indexOf(String(r).toUpperCase().replace(/\s+/g,''))>=0); return i<0?ord.length:i; }
+  function bldOf(name){ const n=normFloorText(String(name||'')); const m=n.match(/^(.*?)\s*(?:(?:지하|지상)?\s*\d+\s*층|B\d+F?|\d+F\b|옥상|RF\b|PH\b)/i); return m?m[1].trim():''; }
+  function ensureWorkOrder(cat){ let mx=-1; (cat.locations||[]).forEach(l=>{ if(typeof l._wo==='number') mx=Math.max(mx,l._wo); }); (cat.locations||[]).forEach(l=>{ if(typeof l._wo!=='number') l._wo=++mx; }); }
+  function sortLocations(cat, mode){
+    if(!cat||!Array.isArray(cat.locations)) return false; ensureWorkOrder(cat); if(!mode) return false;
+    const ord=roomOrder(), bFirst={};
+    cat.locations.slice().sort((a,b)=>a._wo-b._wo).forEach(l=>{ const b=bldOf(l.name); if(!(b in bFirst)) bFirst[b]=l._wo; });
+    const F=l=>extractFloor(l.name);
+    const cF=(a,b,dir)=>{ const fa=F(a),fb=F(b); if(fa==null&&fb==null) return 0; if(fa==null) return 1; if(fb==null) return -1; return dir*(fb-fa); };
+    const cB=(a,b)=>bFirst[bldOf(a.name)]-bFirst[bldOf(b.name)], cR=(a,b)=>roomRank(a.name,ord)-roomRank(b.name,ord), cW=(a,b)=>a._wo-b._wo;
+    const cmp = mode==='room'  ? (a,b)=>cR(a,b)||cB(a,b)||cF(a,b,1)||cW(a,b)
+              : mode==='fdown' ? (a,b)=>cB(a,b)||cF(a,b,1)||cR(a,b)||cW(a,b)
+              : mode==='fup'   ? (a,b)=>cB(a,b)||cF(a,b,-1)||cR(a,b)||cW(a,b) : cW;
+    const before=cat.locations.map(l=>l.id).join(); cat.locations.sort(cmp); return before!==cat.locations.map(l=>l.id).join(); }
+  function applyLocSort(mode, cat){
+    current.locSort=mode; (current.categories||[]).forEach(c=>sortLocations(c,mode)); scheduleSave(); if(cat) rerenderCategoryBody(cat);
+    const lab=(LOC_SORTS.find(s=>s[0]===mode)||[])[1]||'';
+    showToast(mode==='work'?'원래 작업 순서로 되돌렸습니다.':`모든 설비의 위치를 「${lab}」으로 정렬했습니다. 결과서도 이 순서로 나옵니다.`); }
+  function buildLocSortBar(cat){
+    const bar=document.createElement('div'); bar.className='loc-sort'; const cur=current.locSort||'work';
+    bar.innerHTML='<b>정렬</b>'+LOC_SORTS.map(([k,l])=>`<button type="button" data-ls="${k}" class="${cur===k?'on':''}">${l}</button>`).join('')
+      +`<button type="button" class="cfg" data-lscfg="1" title="실 우선 정렬 순서 바꾸기">⚙ 실 순서</button>`;
+    bar.addEventListener('click',ev=>{ const b=ev.target.closest('button'); if(!b) return; ev.stopPropagation();
+      if(b.dataset.ls){ applyLocSort(b.dataset.ls, cat); return; }
+      const v=prompt('「실 우선」 정렬 순서 (쉼표로 구분, 앞쪽이 먼저)\n위치명에 이 글자가 들어 있으면 그 순서로 묶습니다. 없는 실은 맨 뒤.\n비우고 확인하면 기본값으로 돌아갑니다.', roomOrder().join(', '));
+      if(v==null) return; const arr=v.split(/[,，]/).map(s=>s.trim()).filter(Boolean);
+      try{ if(arr.length) localStorage.setItem('loc-room-order',JSON.stringify(arr)); else localStorage.removeItem('loc-room-order'); }catch(e){}
+      applyLocSort(current.locSort||'room', cat); });
+    return bar; }
+
   function buildCategoryBody(cat, body){
+    if(sortLocations(cat, current.locSort)) scheduleSave();   // v250: 정렬 유지 (새로 추가한 위치도 제자리로)
     if(envDedupSync(current)) scheduleSave();   // 중복 온습도·조도 → 해당없음 자동 정리
     body.innerHTML = "";
 
@@ -12272,8 +12314,10 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     //   개별 양호/불량 입력은 아래 각 점검 항목의 세그먼트 버튼에서 그대로 가능하다.
     //   위치가 1개일 때도 첫 위치가 보이도록 항상 목록을 표시한다.
     if(cat.locations.length >= 1){
+      if(cat.locations.length >= 3) body.appendChild(buildLocSortBar(cat));
       const list = document.createElement("div");
-      list.className = "loc-list";
+      list.className = "loc-list colflow";   // v250: 2열 화면에서 위→아래로 읽히게
+      list.style.setProperty("--rows", String(Math.ceil(cat.locations.length/2)));
       cat.locations.forEach(loc=>{
         const locItems = loc.items||[];
         const hasBad = locItems.some(it=>it.result==="불량");
@@ -17520,7 +17564,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v249";
+  const APP_VERSION = "v250";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

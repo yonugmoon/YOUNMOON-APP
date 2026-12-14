@@ -1433,6 +1433,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   /* ══ 설비 그룹 헤더 (통신/방송/정보/기타) ══ */
   .eq-total-btn{flex-shrink:0;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:3px 10px;font-size:11.5px;font-weight:800;cursor:pointer;white-space:nowrap;}
   .eq-total-btn:active{background:rgba(255,255,255,.3);}
+  /* v260: 설비 종·개소 — 상단 오른쪽 빈 공간에 크게 */
+  .eq-total-big{display:flex;flex-direction:column;align-items:flex-end;gap:1px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);
+    border-radius:12px;padding:5px 12px;cursor:pointer;color:#fff;font-family:inherit;line-height:1.1;white-space:nowrap;}
+  .eq-total-big:active{background:rgba(255,255,255,.28);}
+  .eq-total-big .eqt-lb{font-size:11px;font-weight:700;color:rgba(255,255,255,.8);}
+  .eq-total-big .eqt-v{display:flex;align-items:baseline;gap:2px;}
+  .eq-total-big b{font-size:22px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:0;opacity:1;}
+  .eq-total-big small{font-size:12px;font-weight:700;color:#fff;margin-right:2px;}
+  .eq-total-big i{font-style:normal;color:rgba(255,255,255,.6);margin:0 4px;font-size:14px;}
+  @media (max-width:380px){ .eq-total-big b{font-size:18px;} .eq-total-big{padding:4px 9px;} }
   .eql{max-width:620px;width:100%;max-height:88vh;display:flex;flex-direction:column;}
   .eql-x{background:#F1F5F9;border:none;border-radius:8px;width:32px;height:32px;font-size:14px;cursor:pointer;}
   .eql-site{font-size:12.5px;color:var(--muted);margin:-4px 0 10px;}
@@ -11997,15 +12007,17 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
             <div style="min-width:0;">
               <div style="display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;">
                 <div class="brand brand-edit" id="site-edit-btn" style="font-size:14.5px;min-width:0;" title="현장명 수정"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(current.siteName)}${current.univBldg?` · 🏛 ${escapeHtml(current.univBldg)}`:""}</span><span class="brand-pen">✏️</span></div>
-                ${(()=>{ const t=eqTotals(current); return `<button class="eq-total-btn" id="eq-total-btn" title="점검 대상 설비 목록">🗂 설비 ${t.cats}종 · ${t.locs}개소</button>`; })()}
               </div>
               <div class="site-line">${escapeHtml(current.date||"")}${current.inspector?" · "+escapeHtml(current.inspector):""}
                 <span style="margin-left:6px;background:${current.inspType==="유지보수"?"#1a8754":"#155eef"};color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;">${current.inspType==="유지보수"?"🔧 유지보수":"📊 성능"}</span>
               </div>
             </div>
           </div>
-          <div class="signal">
-            ${[1,2,3,4,5].map(i=>`<i class="${i<=filledBars?'on':''}"></i>`).join("")}
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0;">
+            ${(()=>{ const t=eqTotals(current); return `<button class="eq-total-big" id="eq-total-btn" title="점검 대상 설비 목록"><span class="eqt-lb">🗂 설비</span><span class="eqt-v"><b>${t.cats}</b><small>종</small><i>·</i><b>${t.locs}</b><small>개소</small></span></button>`; })()}
+            <div class="signal">
+              ${[1,2,3,4,5].map(i=>`<i class="${i<=filledBars?'on':''}"></i>`).join("")}
+            </div>
           </div>
         </div>
         <div class="progress-wrap">
@@ -18114,7 +18126,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v259";
+  const APP_VERSION = "v260";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

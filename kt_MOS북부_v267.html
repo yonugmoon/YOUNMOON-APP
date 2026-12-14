@@ -1504,6 +1504,51 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     .dt-ab svg{width:18px;height:18px;}
     .dt-ab.navy{padding:7px 2px;justify-content:center;}
   }
+
+  /* ═════ v267: 설비 그룹 머리 · 설비 카드 ═════ */
+  .cgh2 .cgh-tx{width:auto;flex:1;}
+  .cgh2 .cgh-tx b{display:flex;align-items:center;gap:8px;font-size:17px;}
+  .cgh2 .cgh-k{font-style:normal;font-size:12px;font-weight:700;color:#374151;border:1px solid #D0D5DD;border-radius:999px;padding:1px 9px;background:#fff;}
+  .cgh2 .cgh-tx small{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:#4B5563;white-space:normal;}
+  .cgh2 .cgh-tx small s{text-decoration:none;color:#B6BDC8;}
+  .cgh2 .cgh-tx small .r{color:#B42318;font-weight:700;}
+  .cgh2 .cgh-tx small svg{width:14px;height:14px;color:#4B5563;margin-right:-3px;}
+  .cgh2 .cgh-tg{display:flex;align-items:center;gap:6px;flex-shrink:0;background:#EEF1F5;border:1px solid #E2E6EC;color:#1F2937;border-radius:9px;padding:8px 13px;font-size:13px;font-weight:700;}
+  .cgh2 .cgh-tg svg{width:15px;height:15px;transition:transform .2s;transform:rotate(180deg);}
+  .cgh2 .cgh-tg em{font-style:normal;}
+  .cat-group-head.cgh2.open .cgh-tg svg{transform:none;}
+  .cat-group-head.cgh2 + .cat-group-body .cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:6px 0 4px;}
+  .cat-tile.ct2{display:block;text-align:left;background:#fff;border:1px solid #E5E9F0;border-radius:12px;padding:12px 16px 14px;box-shadow:0 1px 3px rgba(15,23,42,.05);cursor:pointer;
+    transition:box-shadow .15s,transform .15s;min-height:0;}
+  .cat-tile.ct2:hover{box-shadow:0 6px 18px rgba(15,23,42,.10);transform:translateY(-1px);}
+  .ct2-top{display:flex;align-items:center;gap:6px;}
+  .ct2-top svg{width:14px;height:14px;flex-shrink:0;}
+  .ct2-sp{flex:1;}
+  .ct2-st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;border:1px solid;}
+  .ct2-st.run{color:#1D4ED8;background:#EFF5FF;border-color:#BFD4FB;} .ct2-st.run i{width:7px;height:7px;border-radius:50%;background:#2563EB;}
+  .ct2-st.ok{color:#067647;background:#ECFBF2;border-color:#A6E3BF;}
+  .ct2-st.none{color:#6B7280;background:#F5F6F8;border-color:#E2E5EA;}
+  .ct2-ph{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#374151;border:1px solid #E2E5EA;border-radius:999px;padding:3px 9px;background:#fff;}
+  .ct2-bad{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#C81E1E;background:#FDECEC;border:1px solid #F6B8B8;border-radius:999px;padding:3px 9px;}
+  .ct2-body{display:flex;align-items:center;gap:16px;margin-top:8px;}
+  .ct2-ic{position:relative;width:92px;height:80px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+  .ct2-ic:before{content:"";position:absolute;left:4px;right:4px;bottom:2px;height:26px;border-radius:50%;background:radial-gradient(ellipse at center,#DCE8F7 0%,#E9F0FA 55%,rgba(233,240,250,0) 75%);}
+  .ct2-ic .cat-tile-ic{position:relative;width:72px;height:72px;object-fit:contain;margin:0;}
+  .ct2-ic .cat-tile-ic.ph{font-size:38px;display:flex;align-items:center;justify-content:center;}
+  .ct2-main{flex:1;min-width:0;}
+  .ct2 .cat-tile-name{font-size:16px;font-weight:800;color:#111827;line-height:1.3;letter-spacing:-.2px;text-align:left;margin:0;display:block;min-height:0;}
+  .ct2 .cat-tile-sub{font-size:12.5px;color:#4B5563;margin-top:3px;text-align:left;}
+  .ct2-bar{height:8px;border-radius:999px;background:#E5E7EB;overflow:hidden;margin-top:9px;}
+  .ct2-bar i{display:block;height:100%;border-radius:999px;background:#CBD5E1;}
+  .ct2.run .ct2-bar i{background:#3B82F6;} .ct2.ok .ct2-bar i{background:#22B573;}
+  .ct2-cnt{font-size:13px;font-weight:700;margin-top:7px;color:#6B7280;}
+  .ct2.run .ct2-cnt{color:#1D4ED8;} .ct2.ok .ct2-cnt{color:#067647;}
+  @media (max-width:1100px){ .cat-group-head.cgh2 + .cat-group-body .cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media (max-width:640px){
+    .cat-group-head.cgh2 + .cat-group-body .cat-grid{grid-template-columns:1fr;gap:10px;}
+    .ct2-ic{width:76px;height:68px;} .ct2-ic .cat-tile-ic{width:60px;height:60px;}
+    .cgh2 .cgh-tg{padding:6px 10px;}
+  }
   /* ═════ v263→v264: 점검 목록 — 네비게이션 (한 줄 · 화면 폭에 맞춰 글자 자동 조절) ═════ */
   .lt-nav{background:linear-gradient(90deg,#0F1B33,#14223F);color:#fff;position:sticky;top:0;z-index:45;box-shadow:0 2px 10px rgba(8,15,30,.25);}
   .lt-nav-in{max-width:1480px;margin:0 auto;display:flex;flex-wrap:nowrap;align-items:center;gap:.8em;padding:.85em 1.3em;font-size:14px;overflow:hidden;white-space:nowrap;}
@@ -12706,12 +12751,16 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const st = gStat(groupCats), gp = st.items ? Math.round(st.done/st.items*100) : 0;
       const ck = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12l4 4 8-8"/></svg>';
       const xx = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8 8l8 8M16 8l-8 8"/></svg>';
+      // v267: 그룹 머리 — 총 개소 · 완료/진행중 · 부적합 · 사진  + 접기/펼치기
+      let gLocs=0, gDoneC=0, gRunC=0, gPh=0;
+      groupCats.forEach(c=>{ gLocs += c.locations.length; gPh += c.locations.reduce((s,l)=>s+(l.photos||[]).length,0);
+        const cp = categoryProgress(c); if(cp.total && cp.done>=cp.total) gDoneC++; else if(cp.done>0) gRunC++; });
+      const SVi = d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
       hdr.innerHTML =
         `<span class="cgh-ic" style="color:${color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${GIC[key]||GIC["추가"]}</svg></span>`+
-        `<span class="cgh-tx"><b>${label}</b><small>${groupCats.length}종 • ${st.items}개 품목 • 진행률 ${gp}% (${st.done}/${st.items} 완료)</small></span>`+
-        `<span class="cgh-chips">${st.good?`<em class="g">${ck}정상 ${st.good}</em>`:''}${st.bad?`<em class="b">${xx}부적합 ${st.bad}</em>`:''}${st.na?`<em class="n">해당없음 ${st.na}</em>`:''}${st.miss?`<em class="m">${xx}미점검 ${st.miss}</em>`:''}${st.items&&!st.miss?`<em class="d">완료</em>`:''}</span>`+
-        `<span class="cgh-n" style="background:${color}">${groupCats.length}종</span>`+
-        `<span class="cgh-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>`;
+        `<span class="cgh-tx"><b>${label}<i class="cgh-k">${groupCats.length}종</i></b>`+
+        `<small>총 ${gLocs}개소<s>•</s>완료 ${gDoneC} | 진행중 ${gRunC}${st.bad?`<s>•</s><span class="r">🚨 부적합 ${st.bad}건</span>`:''}<s>•</s>${SVi('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}사진 ${gPh}장</small></span>`+
+        `<span class="cgh-tg">${SVi('<path d="M6 15l6-6 6 6"/>')}<em>${isOpen?'접기':'펼치기'}</em></span>`;
       const body = document.createElement("div");
       body.className = "cat-group-body" + (isOpen ? " open" : "");
       const grid = document.createElement("div");
@@ -12723,6 +12772,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         if(nowOpen) openGroupKeys.add(key); else openGroupKeys.delete(key);
         hdr.classList.toggle("open", nowOpen);
         body.classList.toggle("open", nowOpen);
+        { const tg = hdr.querySelector(".cgh-tg em"); if(tg) tg.textContent = nowOpen ? "접기" : "펼치기"; }
       };
       catList.appendChild(hdr);
       catList.appendChild(body);
@@ -12746,24 +12796,35 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
 
   // 펼친 그룹 안의 설비 1개 = 아이콘 타일(진입점). 탭하면 점검 항목 화면으로 드릴인.
   function buildCatTile(cat){
+    // v267: 설비 카드 — 상태(진행중 %/점검완료/미착수) · 사진 · 부적합 / 아이콘 · 이름 · 개소(점검 대상) · 진행 막대
     const cp = categoryProgress(cat);
-    const progCls = cp.total===0 ? "" : (cp.done===0 ? "" : (cp.done===cp.total ? "done" : "partial"));
     const photoCount = cat.locations.reduce((s,l)=> s+(l.photos||[]).length, 0);
     const badCount = cat.locations.reduce((s,l)=> s+((l.items||[]).filter(it=>it.result==="불량").length), 0);
+    const pendN = cat.locations.filter(l=>l.pending).length;
+    const pc = cp.total ? Math.round(cp.done/cp.total*1000)/10 : 0;
+    const st = cp.total && cp.done>=cp.total ? "ok" : cp.done>0 ? "run" : "none";
+    const SVi = d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
     const tile = document.createElement("div");
-    tile.className = "cat-tile";
+    tile.className = "cat-tile ct2 " + st;
     tile.dataset.catid = cat.id;
-    const badges =
-      (photoCount>0?`<span class="ct-badge photo">📷${photoCount}</span>`:"")+
-      (badCount>0?`<span class="ct-badge bad">${badCount}</span>`:"");
     tile.innerHTML =
-      (badges?`<div class="cat-tile-badges">${badges}</div>`:"")+
-      (catIcon(cat)
-        ? `<img class="cat-tile-ic" src="${catIcon(cat)}" alt="">`
-        : `<div class="cat-tile-ic ph">🔧</div>`)+
-      `<div class="cat-tile-name">${escapeHtml(cat.name)}</div>`+
-      `<div class="cat-tile-sub">${cat.locations.length}개소${cat.locations.filter(l=>l.pending).length?` · <span style="color:var(--accent);font-weight:800;">⏸${cat.locations.filter(l=>l.pending).length} 대기</span>`:""}</div>`+
-      `<div class="cat-tile-prog ${progCls}">${cp.done}/${cp.total}<span class="tchev">▼</span></div>`;
+      `<div class="ct2-top">`+
+        (st==="ok" ? `<span class="ct2-st ok">${SVi('<path d="M6 12l4 4 8-8"/>')}점검완료</span>`
+          : st==="run" ? `<span class="ct2-st run"><i></i>진행중 ${Math.round(pc)}%</span>`
+          : `<span class="ct2-st none">미착수</span>`)+
+        `<span class="ct2-sp"></span>`+
+        `<span class="ct2-ph">${SVi('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}${photoCount}장</span>`+
+        (badCount ? `<span class="ct2-bad">${SVi('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>')}부적합 ${badCount}건</span>` : "")+
+      `</div>`+
+      `<div class="ct2-body">`+
+        `<div class="ct2-ic">${catIcon(cat) ? `<img class="cat-tile-ic" src="${catIcon(cat)}" alt="">` : `<span class="cat-tile-ic ph">🔧</span>`}</div>`+
+        `<div class="ct2-main">`+
+          `<div class="cat-tile-name">${escapeHtml(cat.name)}</div>`+
+          `<div class="cat-tile-sub">${cat.locations.length}개소 (점검 대상 ${cp.total}건)${pendN?` · <span style="color:var(--accent);font-weight:800;">⏸${pendN} 대기</span>`:""}</div>`+
+          `<div class="ct2-bar"><i style="width:${cp.total?cp.done/cp.total*100:0}%"></i></div>`+
+          `<div class="ct2-cnt">${cp.done} / ${cp.total} 건 (${pc}%)${st==="ok"?" 완료":""}</div>`+
+        `</div>`+
+      `</div>`;
     tile.onclick = ()=>{
       activeCatId = cat.id;
       openCategoryIds.add(cat.id);
@@ -18628,7 +18689,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v266";
+  const APP_VERSION = "v267";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

@@ -3344,6 +3344,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const entry = {id:insp.id, siteName:insp.siteName, date:insp.date, endDate:insp.endDate||insp.date, inspector:insp.inspector, done:p.done, total:p.total, createdAt: insp.createdAt, inspType: insp.inspType||"성능"};
     if(insp.dxReport){ entry.dxSrc = insp.dxSrc||"유지보수"; }
     if(insp.univ){ entry.univ = insp.univ; entry.univBldg = insp.univBldg||insp.buildingName||""; entry.univNo = insp.univNo||""; }
+    entry.catN = (insp.categories||[]).length;
+    entry.blank = inspIsBlank(insp);   // v257: 설비를 모두 지운 빈 점검
     if(idx>=0) indexList[idx] = entry; else indexList.unshift(entry);
   }
 
@@ -5781,8 +5783,27 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   }
   const UNIV_LOC_GUIDE_HTML = `<div class="loc-name-guide" style="font-size:11.5px;line-height:1.55;color:var(--text-sub,#5b6478);margin:6px 2px 2px;">건물명은 고정입니다. <b>층</b>을 고르고 <b>위치(실 이름)</b>만 입력하세요.</div>`;
 
+  /* v257: 설비를 모두 지운(또는 아무것도 없는) 점검 — 건물 목록·건수에서 미점검으로 본다 */
+  function inspIsBlank(insp){
+    return !(insp.categories||[]).length && !(((insp.floorMap||{}).floors)||[]).length && !(insp.videoQuality||[]).length;
+  }
+  const univBlank = e => e.blank===true || (e.blank==null && e.catN==null && !e.total);
+  // 새로 시작할 때 같은 건물·유형의 빈 점검은 지운다 (다시 읽어 정말 비었을 때만)
+  async function univPurgeBlank(univ, type, bldg){
+    const ids = indexList.filter(e=> e.univ===univ && (e.inspType||'성능')===type && e.univBldg===bldg && univBlank(e)).map(e=>e.id);
+    for(const id of ids){
+      try{
+        const raw = await sGet("inspection:"+id, false);
+        if(raw && !inspIsBlank(JSON.parse(raw))) continue;
+        const pk = await sList("photo:"+id+":", false); for(const k of pk) await sDelete(k, false);
+        await sDelete("inspection:"+id, false);
+        indexList = indexList.filter(e=>e.id!==id);
+      }catch(e){}
+    }
+    return ids.length;
+  }
   function univEntries(univ, type, bldg){
-    return indexList.filter(e=> e.univ===univ && (e.inspType||'성능')===type && (bldg==null || e.univBldg===bldg))
+    return indexList.filter(e=> e.univ===univ && !univBlank(e) && (e.inspType||'성능')===type && (bldg==null || e.univBldg===bldg))
       .sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   }
   function univStartNew(univ, type, no, name){
@@ -5915,7 +5936,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const compact = (vmNow === 'mobile');          // 단말기 모드 → 한눈에 보는 목록형
     const who = (await sGet("last-inspector", false)) || "";
     const cnt = t => indexList.filter(e=>(e.inspType||'성능')===t && !e.univ).length;
-    const univCnt = indexList.filter(e=>e.univ).length;
+    const univCnt = indexList.filter(e=>e.univ && !univBlank(e)).length;
 
     const cards = Object.keys(MODE_INFO).map(k=>{
       const m = MODE_INFO[k], t = HX_TONE[k] || HX_TONE['성능'];
@@ -6435,6 +6456,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           }]
         }))
     };
+    if(insp.univ) await univPurgeBlank(insp.univ, insp.inspType, insp.univBldg);   // v257: 설비를 지운 빈 점검 정리
     await sSet("inspection:"+insp.id, JSON.stringify(insp));
     updateIndexEntry(insp);
     await saveIndex();
@@ -18082,7 +18104,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v256";
+  const APP_VERSION = "v257";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

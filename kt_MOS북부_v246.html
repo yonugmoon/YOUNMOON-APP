@@ -402,6 +402,26 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   #fm-modal .fm-card{background:#fff;border:1px solid #DFE5EE;border-radius:14px;padding:12px}
   #fm-modal .fm-say{background:#fff;border:1px solid #DFE5EE;border-left:4px solid #1F6FEB;border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13.5px;line-height:1.6}
   #fm-modal .fm-say b{color:#1F6FEB}
+  #fm-modal .fm-dlg{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:20;display:flex;align-items:center;justify-content:center;padding:12px}
+  #fm-modal .fm-dlgb{background:#fff;border-radius:14px;width:min(560px,100%);max-height:94vh;overflow:auto;padding:14px 14px 12px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  #fm-modal .fm-dlgb h3{margin:0 0 10px;font-size:16px}
+  #fm-modal .fm-dlgb label{display:block;font-size:12.5px;font-weight:800;color:#334155;margin:0 0 8px}
+  #fm-modal .fm-dlgb label small{font-weight:600;color:#64748B}
+  #fm-modal .fm-dlgb input:not([type=checkbox]),#fm-modal .fm-dlgb select{display:block;width:100%;margin-top:3px;padding:8px 9px;border:1px solid #CBD5E1;border-radius:8px;font-size:14px;font-family:inherit;background:#fff;color:#0F172A}
+  #fm-modal .fm-dlgb .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+  #fm-modal .fm-dlgb label.ck{display:flex;gap:6px;align-items:center;font-weight:700}
+  #fm-modal .fm-dlgb .seg2{display:inline-flex;margin-left:6px;border:1px solid #CBD5E1;border-radius:8px;overflow:hidden;vertical-align:middle}
+  #fm-modal .fm-dlgb .seg2 button{border:0;background:#fff;padding:4px 9px;font-size:12px;font-weight:700;cursor:pointer;color:#334155}
+  #fm-modal .fm-dlgb .seg2 button.on{background:#1E3A8A;color:#fff}
+  #fm-modal .fm-dlgb .cd-tip{font-size:12px;color:#1D4ED8;background:#EFF6FF;border-radius:8px;padding:6px 8px;margin:-2px 0 8px;line-height:1.5}
+  #fm-modal .fm-dlgb .cd-tip:empty{display:none}
+  #fm-modal .fm-dlgb .cd-calc{font-size:13px;font-weight:800;color:#065F46;padding:0 0 12px}
+  #fm-modal .fm-dlgb .acts{display:flex;gap:6px;align-items:center;margin-top:6px}
+  #fm-modal .fm-dlgb table{width:100%;border-collapse:collapse;font-size:12.5px}
+  #fm-modal .fm-dlgb th,#fm-modal .fm-dlgb td{border-bottom:1px solid #E2E8F0;padding:6px 5px;text-align:left}
+  #fm-modal .fm-dlgb th{background:#F1F5F9;font-size:12px}
+  #fm-modal .fm-src{display:inline-block;font-size:10.5px;font-weight:800;border-radius:5px;padding:1px 5px;margin-left:3px;vertical-align:1px}
+  #fm-modal .fm-src.s0{background:#FEF3C7;color:#92400E} #fm-modal .fm-src.s1{background:#DBEAFE;color:#1E40AF} #fm-modal .fm-src.s2{background:#DCFCE7;color:#166534}
   #fm-modal .fm-edit{background:#FFF7ED;border:1px solid #FDBA74;border-radius:12px;padding:8px;margin-bottom:8px}
   #fm-modal .fm-edit .fm-tools{display:flex;gap:5px;flex-wrap:wrap}
   #fm-modal .fm-tool{border:1px solid #FDBA74;background:#fff;color:#7C2D12;border-radius:8px;padding:6px 9px;font-size:12.5px;font-weight:700;cursor:pointer}
@@ -7967,6 +7987,14 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       body+=pp(rn('※ 비율은 층 바닥 면적 기준 · 측정값 사이 구역은 보간 추정 · 색 구분 기준은 앱에서 바꿀 수 있습니다.',{sz:15,color:'777777'}),{before:40,after:80});
       const src=fmW.canvas, sc=Math.min(1,1100/src.width), c2=document.createElement('canvas'); c2.width=Math.round(src.width*sc); c2.height=Math.round(src.height*sc); c2.getContext('2d').drawImage(src,0,0,c2.width,c2.height);
       body+=pp(pic(c2,12.2),{jc:'center'});
+      if(fmW.cams&&fmW.cams.length){
+        body+=pp(rn('■ CCTV 카메라 정보',{sz:18,b:true}),{before:160,after:60,keep:true});
+        const W7=[1150,1100,2050,1350,1300,900,900,TW-1150-1100-2050-1350-1300-900-900];
+        let r7=tr(['층','카메라','제조사·모델','형태·렌즈','화각(근거)','높이','숙임','방향'].map((x,i)=>cell(x,W7[i],{bg:'D9D9D9',b:true})).join(''),380,true);
+        fmW.cams.forEach(c=>{ r7+=tr([c.fl,c.name,c.mm||'-',[c.type,c.lens?c.lens+'mm':''].filter(Boolean).join(' · ')||'-',`${c.fov}°${c.src?' ('+c.src+')':''}`,c.h+'m',c.tilt==null?'-':c.tilt+'°',c.dir==null?'전방위':c.dir+'°'].map((x,k)=>cell(String(x),W7[k],{jc:k===2?'left':'center',sz:16})).join(''),320); });
+        body+=tbl(W7,r7);
+        body+=pp(rn('※ 화각 근거: 사양서 = 라벨·데이터시트 값, 실측 = 도면에서 화면 양 끝을 눌러 잰 값, 추정 = 렌즈 초점거리 기본값. 방향은 도면 기준(오른쪽 0°, 아래 90°).',{sz:15,color:'777777'}),{before:40});
+      }
     }
     // 5. 설비별 점검 결과
     if(judgedCats.length){
@@ -8458,7 +8486,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     function obstMarks(dark){ const s=.35*pxPerM();ctx.fillStyle=dark?'#222':'rgba(40,48,64,.75)';FL.pills.forEach(([x,y])=>ctx.fillRect(x-s,y-s,2*s,2*s));
       ctx.strokeStyle=dark?'#222':'rgba(40,48,64,.75)';ctx.lineWidth=Math.max(4,W/250);ctx.lineCap='round';FL.walls.forEach(w=>{ctx.beginPath();ctx.moveTo(w[0][0],w[0][1]);ctx.lineTo(w[1][0],w[1][1]);ctx.stroke();}); }
     /* CCTV: 설치 높이·숙임 → 바로 아래 사각(near)·최대 거리(far), 벽·기둥 가림 */
-    function camNF(c){const h=+c.h||2.8,tl=+c.tilt||30,v=(+c.fov||90)*.28,r=Math.PI/180;const near=h/Math.tan((tl+v)*r),far=tl-v>.5?h/Math.tan((tl-v)*r):1e9;return[near,Math.min(far,+c.rng||15)];}
+    function camNF(c){if(c.type==='어안'||(+c.fov||0)>=300)return[0,+c.rng||10];const h=+c.h||2.8,tl=+c.tilt||30,v=(+c.fov||90)*.28,r=Math.PI/180;const near=h/Math.tan((tl+v)*r),far=tl-v>.5?h/Math.tan((tl-v)*r):1e9;return[near,Math.min(far,+c.rng||15)];}
     let obC={k:''};
     function OBST(){const pm=pxPerM(),k=FL.id+'|'+pm+'|'+S.ver;if(obC.k===k)return obC.v;const s=.35*pm,v=FL.walls.map(w=>[w[0],w[1]]);
       FL.pills.forEach(([x,y])=>{const c=[[x-s,y-s],[x+s,y-s],[x+s,y+s],[x-s,y+s]];for(let i=0;i<4;i++)v.push([c[i],c[(i+1)%4]]);});obC={k,v};return v;}
@@ -8525,7 +8553,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const TOOLS=()=>{ const t=[]; if(S.cur=='mobile'||S.cur=='sound') t.push(['pt','📍 측정점']); if(S.cur=='mobile') t.push(['ant','📡 안테나']); if(S.cur=='sound') t.push(['spk','🔈 스피커']); if(S.cur=='cctv') t.push(['cam','📹 카메라']);
       t.push(['wall','🧱 벽'],['pill','▮ 기둥'],['vert','⇅ EV·계단'],['outline','⬠ 건물 윤곽'],['scale','📏 축척'],['del','🗑 지우기']); return t; };
     const HINT={pt:'도면을 누르면 그 자리에 측정값을 넣습니다. 이미 있는 점을 누르면 값을 고치거나 지웁니다.',ant:'중계기 안테나 위치를 누르세요(3D 장면에 표시).',spk:'스피커 위치를 누르세요.',
-      cam:'카메라 위치를 누르면 방향·화각·감시 거리·설치 높이·숙임 각도를 넣습니다. 이미 있는 카메라를 누르면 고칩니다.',wall:'벽의 시작점과 끝점을 차례로 누르세요. CCTV 시야를 가립니다.',pill:'기둥 위치를 누르세요(0.7m 각). CCTV 시야를 가립니다.',
+      cam:'카메라 위치를 누르면 제조사·형태·모델·렌즈로 화각을 정하고, 저장 후 도면을 눌러 방향(화면 정중앙)과 화각(왼쪽·오른쪽 끝)을 잽니다. 이미 있는 카메라를 누르면 고칩니다.',wall:'벽의 시작점과 끝점을 차례로 누르세요. CCTV 시야를 가립니다.',pill:'기둥 위치를 누르세요(0.7m 각). CCTV 시야를 가립니다.',
       vert:'엘리베이터·계단 위치를 누르면 이름과 이 층에서 잰 값을 넣습니다. 층 쌓기에서 같은 이름끼리 이어집니다.',outline:'건물 바깥 벽 모서리를 차례로 누르고 「윤곽 완료」를 누르세요. 윤곽 밖은 칠하지 않습니다.',
       scale:'거리를 아는 두 점(예: 기둥과 기둥)을 차례로 누르면 실제 거리(m)를 묻습니다.',del:'지울 점·카메라·벽·기둥을 누르세요.'};
     function cvXY(e){ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]; }
@@ -8540,17 +8568,144 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     function askVals(k,old){ const ks=keysOf(k); const s=prompt(`${ks.join(', ')} 값을 쉼표로 입력하세요${ks.length>1?' (RSRQ·SINR은 비워도 됩니다)':''}\n모두 지우면 이 점을 삭제합니다.`, old?old.map(v=>v==null?'':v).join(','):'');
       if(s==null) return undefined; if(!s.trim()) return null; const p=s.split(/[,\s]+/).map(num); if(p[0]==null||p.some(v=>v===undefined)){ alert('숫자로 입력해 주세요.'); return undefined; }
       return ks.map((_,i)=>p[i]==null?null:p[i]); }
-    function askCam(c){ const s=prompt('방향(오른쪽 0, 아래 90), 화각(도), 감시 거리(m), 설치 높이(m), 숙임(도)\n예) 0,90,15,2.8,30 · 모두 지우면 삭제', c?[c.dir,c.fov,c.rng,c.h,c.tilt].join(','):'0,90,15,2.8,30');
-      if(s==null) return undefined; if(!s.trim()) return null; const p=s.split(/[,\s]+/).map(Number); if(p.some(isNaN)){ alert('숫자로 입력해 주세요.'); return undefined; }
-      return {dir:p[0]||0,fov:p[1]||90,rng:p[2]||15,h:p[3]||2.8,tilt:p[4]||30}; }
+    /* ── v246 카메라 정보: 제조사·형태·모델·렌즈 → 화각, 카메라 목록(DB), 도면 눌러 방향·화각 ── */
+    const LENS=[[1.8,140],[2.8,105],[3.6,85],[4,80],[6,55],[8,40],[12,28],[16,20],[25,13],[50,7]];
+    const CTYPES=['돔','불릿','터렛','박스','PTZ','어안','파노라마','가변초점'];
+    const TYPE_FOV={'돔':100,'불릿':80,'터렛':95,'박스':60,'PTZ':60,'어안':360,'파노라마':180,'가변초점':80};
+    const MAKERS=['한화비전','아이디스','하이크비전','다후아','유니뷰','액시스'];
+    const SRCS=['추정','실측','사양서'], srcTag=s=>{const i=SRCS.indexOf(s);return i<0?'':`<span class="fm-src s${i}">${s}</span>`;};
+    function lensFov(mm){ mm=+mm; if(!(mm>0)) return null; if(mm<=LENS[0][0]) return LENS[0][1];
+      for(let i=1;i<LENS.length;i++){ if(mm<=LENS[i][0]){ const [a,fa]=LENS[i-1],[b,fb]=LENS[i],k=(Math.log(mm)-Math.log(a))/(Math.log(b)-Math.log(a)); return Math.round(fa+(fb-fa)*k); } } return LENS[LENS.length-1][1]; }
+    const defFov=(type,lens)=>type==='어안'?360:type==='파노라마'?180:(lensFov(lens)||TYPE_FOV[type]||90);
+    const rngOf=fov=>fov>=180?10:Math.round(Math.min(40,Math.max(8,12*Math.sqrt(105/Math.max(7,fov)))));
+    const tiltOf=(h,d)=>Math.round(Math.atan((+h||2.8)/d)*180/Math.PI);
+    let CDB=null;
+    async function camDB(){ if(CDB) return CDB; let v=null; try{ v=await sGet('fm-camdb'); }catch(e){} try{ CDB=(typeof v==='string'?JSON.parse(v):v)||[]; }catch(e){ CDB=[]; } if(!Array.isArray(CDB)) CDB=[]; return CDB; }
+    function saveDB(){ try{ sSet('fm-camdb', JSON.stringify(CDB||[])); }catch(e){} }
+    const dbKey=(mk,md)=>(String(mk||'').trim()+'|'+String(md||'').trim()).toLowerCase().replace(/\s+/g,'');
+    const dbFind=(mk,md)=>(CDB||[]).find(x=>dbKey(x.maker,x.model)===dbKey(mk,md)) || (!String(mk||'').trim()&&(CDB||[]).find(x=>dbKey('',x.model)===dbKey('',md)));
+    /* 목록에 넣기: 근거가 같거나 더 좋을 때만 화각을 바꾼다(사양서 > 실측 > 추정). 가변초점 실측값은 줌 설정값이라 목록 화각으로 쓰지 않는다. */
+    function dbPut(e,force){ if(!e||!String(e.model||'').trim()) return 0; CDB=CDB||[];
+      const rec={maker:String(e.maker||'').trim(),model:String(e.model).trim(),type:e.type||'',lens:e.lens==null?'':String(e.lens),fov:+e.fov||null,src:SRCS.includes(e.src)?e.src:'추정',ts:Date.now()};
+      const o=CDB.find(x=>dbKey(x.maker,x.model)===dbKey(rec.maker,rec.model));
+      if(!o){ if(rec.type==='가변초점'&&rec.src==='실측'){ rec.fov=null; rec.src='추정'; } CDB.push(rec); saveDB(); return 1; }
+      const better=force||SRCS.indexOf(rec.src)>=SRCS.indexOf(o.src||'추정');
+      if(force) Object.assign(o,rec);
+      else { o.type=o.type||rec.type; o.lens=o.lens||rec.lens; if(better&&rec.fov&&!(rec.type==='가변초점'&&rec.src==='실측')){ o.fov=rec.fov; o.src=rec.src; } o.ts=rec.ts; }
+      saveDB(); return 2; }
+    function camDialog(c,isNew){ return new Promise(res=>{ const d=document.createElement('div'); d.className='fm-dlg';
+      const v=Object.assign({name:'',maker:'',type:'돔',model:'',lens:'',fov:'',fovSrc:'추정',rng:'',h:2.8,cd:'',tilt:30,dir:0},c||{});
+      if(!v.tiltMode) v.tiltMode=(c&&!isNew&&!c.cd&&!c.cdPlan)?'deg':'cd';
+      const makers=[...new Set([...MAKERS,...(CDB||[]).map(x=>x.maker).filter(Boolean)])];
+      d.innerHTML=`<div class="fm-dlgb"><h3>📹 ${isNew?'카메라 추가':'카메라 정보 고치기'}</h3>
+        <div class="g2"><label>이름<input id="cd-name"></label><label>제조사<input id="cd-maker" list="cd-mk" placeholder="고르거나 입력" autocomplete="off"><datalist id="cd-mk">${makers.map(m=>`<option value="${esc(m)}">`).join('')}</datalist></label></div>
+        <div class="g2"><label>형태<select id="cd-type">${CTYPES.map(x=>`<option>${x}</option>`).join('')}</select></label><label>모델명 <small>(라벨·사양서)</small><input id="cd-model" list="cd-md" autocomplete="off"><datalist id="cd-md"></datalist></label></div>
+        <div class="g2"><label>렌즈(mm)<input id="cd-lens" inputmode="decimal" placeholder="예) 2.8"></label><label>화각(°)<input id="cd-fov" inputmode="decimal"></label></div>
+        <label>화각 근거 <span class="seg2" id="cd-src">${SRCS.slice().reverse().map(s=>`<button type="button" data-s="${s}">${s}</button>`).join('')}</span></label>
+        <div class="cd-tip" id="cd-tip"></div>
+        <div class="g2"><label>설치 높이(m)<input id="cd-h" inputmode="decimal"></label><label>감시 거리(m)<input id="cd-rng" inputmode="decimal"></label></div>
+        <div id="cd-tiltw"><label>숙임 각도 <span class="seg2" id="cd-tm"><button type="button" data-m="cd">바닥 거리로 계산</button><button type="button" data-m="deg">각도 직접</button></span></label>
+          <div class="g2" id="cd-tmcd"><label>화면 정중앙까지 바닥 거리(m)<input id="cd-cd" inputmode="decimal" placeholder="비우면 도면에서 누름"></label><div class="cd-calc" id="cd-calc"></div></div>
+          <div id="cd-tmdeg"><label>숙임(°)<input id="cd-tilt" inputmode="decimal"></label></div></div>
+        <div class="g2" id="cd-dirw"><label>방향(°) <small>도면 오른쪽 0 · 아래 90</small><input id="cd-dir" inputmode="decimal"></label><label class="ck"><input type="checkbox" id="cd-aim" ${isNew?'checked':''}> 저장 후 도면을 눌러 방향 정하기</label></div>
+        <label class="ck"><input type="checkbox" id="cd-db" checked> 카메라 목록에 저장 (다음부터 모델명만 고르면 됨)</label>
+        <div class="acts">${isNew?'':'<button class="fm-btn" id="cd-del" style="color:#B91C1C">삭제</button>'}<span style="flex:1"></span><button class="fm-btn" id="cd-no">취소</button><button class="fm-btn dark" id="cd-ok">저장</button></div></div>`;
+      root.appendChild(d); const $=s=>d.querySelector(s); let src=v.fovSrc, tm=v.tiltMode;
+      $('#cd-name').value=v.name||''; $('#cd-maker').value=v.maker||''; $('#cd-type').value=CTYPES.includes(v.type)?v.type:'돔'; $('#cd-model').value=v.model||''; $('#cd-lens').value=v.lens||'';
+      $('#cd-fov').value=v.fov||''; $('#cd-h').value=v.h; $('#cd-rng').value=v.rng||''; $('#cd-cd').value=v.cd||''; $('#cd-tilt').value=v.tilt; $('#cd-dir').value=v.dir;
+      const tip=s=>{$('#cd-tip').innerHTML=s||'';};
+      const paint=()=>{ d.querySelectorAll('#cd-src button').forEach(b=>b.classList.toggle('on',b.dataset.s===src)); d.querySelectorAll('#cd-tm button').forEach(b=>b.classList.toggle('on',b.dataset.m===tm));
+        const ty=$('#cd-type').value, fish=ty==='어안'; $('#cd-tiltw').style.display=fish?'none':''; $('#cd-dirw').style.display=fish?'none':'';
+        $('#cd-tmcd').style.display=tm==='cd'?'':'none'; $('#cd-tmdeg').style.display=tm==='deg'?'':'none';
+        const cd=+$('#cd-cd').value; $('#cd-calc').textContent=cd>0?`→ 숙임 약 ${tiltOf($('#cd-h').value,cd)}°`:'';
+        $('#cd-rng').placeholder='기본 '+rngOf(+$('#cd-fov').value||defFov(ty,$('#cd-lens').value))+'m'; };
+      const models=()=>{ const mk=$('#cd-maker').value.trim(); $('#cd-md').innerHTML=(CDB||[]).filter(x=>!mk||dbKey(x.maker,'')===dbKey(mk,'')).map(x=>`<option value="${esc(x.model)}">${esc([x.maker,x.type,x.lens?x.lens+'mm':'',x.fov?x.fov+'°':''].filter(Boolean).join(' · '))}</option>`).join(''); };
+      const typeHint=ty=>ty==='가변초점'?' · 가변초점은 줌 설정마다 화각이 달라 도면에서 <b>화각 실측</b>을 권합니다.':ty==='PTZ'?' · PTZ는 지금 비추는 프리셋의 화각·방향을 넣으세요.':ty==='어안'?' · 천장 어안은 전방위(360°) 원형 범위로 그립니다.':'';
+      const auto=()=>{ const ty=$('#cd-type').value; if(src!=='추정'&&$('#cd-fov').value) { tip(typeHint(ty).replace(/^ · /,'')); return; } const f=defFov(ty,$('#cd-lens').value); $('#cd-fov').value=f; src='추정';
+        tip(`렌즈 표 기본값 <b>${f}°</b>(추정)입니다. 라벨·사양서 값이 있으면 고쳐 주세요.`+typeHint(ty)); paint(); };
+      const fromDB=()=>{ const e=dbFind($('#cd-maker').value,$('#cd-model').value); if(!e) return false; if(!$('#cd-maker').value.trim()) $('#cd-maker').value=e.maker||'';
+        if(e.type) $('#cd-type').value=e.type; if(e.lens) $('#cd-lens').value=e.lens; if(e.fov){ $('#cd-fov').value=e.fov; src=e.src||'추정'; } else auto();
+        tip(`카메라 목록 값입니다 · 화각 ${e.fov||'-'}° ${srcTag(e.src)}`+typeHint($('#cd-type').value)); paint(); return true; };
+      $('#cd-maker').oninput=models; $('#cd-model').onchange=()=>{ if(!fromDB()) tip('카메라 목록에 없는 모델입니다. 저장하면 목록에 추가됩니다.'); };
+      $('#cd-type').onchange=()=>{ if(src==='추정') auto(); else tip(typeHint($('#cd-type').value).replace(/^ · /,'')); paint(); };
+      $('#cd-lens').oninput=()=>{ if(src==='추정') auto(); };
+      $('#cd-fov').oninput=()=>{ if(src==='추정'){ src='사양서'; tip('직접 넣은 화각은 「사양서」로 표시합니다. 도면에서 잰 값이면 「실측」을 누르세요.'); } paint(); };
+      $('#cd-src').onclick=e=>{const b=e.target.closest('[data-s]'); if(!b) return; src=b.dataset.s; if(src==='추정') auto(); paint();};
+      $('#cd-tm').onclick=e=>{const b=e.target.closest('[data-m]'); if(!b) return; tm=b.dataset.m; paint();};
+      $('#cd-cd').oninput=paint; $('#cd-h').oninput=paint;
+      models(); if(isNew&&!v.fov) auto(); else tip(typeHint(v.type).replace(/^ · /,'')); paint();
+      const close=r=>{ d.remove(); res(r); };
+      $('#cd-no').onclick=()=>close(null); d.onclick=e=>{ if(e.target===d) close(null); };
+      const del=$('#cd-del'); if(del) del.onclick=()=>{ if(confirm('이 카메라를 지울까요?')) close('del'); };
+      $('#cd-ok').onclick=()=>{ const N=s=>{const x=String($(s).value).trim(); return x===''?null:+x.replace(/,/g,'');};
+        const fov=N('#cd-fov'),h=N('#cd-h'),rng=N('#cd-rng'),cd=N('#cd-cd'),tl=N('#cd-tilt'),dir=N('#cd-dir'),lens=$('#cd-lens').value.trim();
+        if([fov,h,rng,cd,tl,dir].some(x=>x!=null&&isNaN(x))||(lens&&isNaN(+lens))){ alert('숫자 칸에는 숫자만 넣어 주세요.'); return; }
+        const ty=$('#cd-type').value, F2=fov||defFov(ty,lens);
+        const o={name:$('#cd-name').value.trim()||v.name||'CAM',maker:$('#cd-maker').value.trim(),type:ty,model:$('#cd-model').value.trim(),lens,fov:ty==='어안'?(F2>=180?F2:360):F2,fovSrc:src,
+          rng:rng||rngOf(F2),h:h||2.8,tiltMode:tm,cd:tm==='cd'?(cd||''):'',dir:((dir||0)%360+360)%360};
+        o.tilt=ty==='어안'?90:(tm==='cd'&&cd>0)?tiltOf(o.h,cd):(tm==='cd'&&!isNew&&c&&c.cdPlan&&!cd)?tiltOf(o.h,c.cdPlan):(tl==null?30:tl);
+        close({v:o,aim:$('#cd-aim').checked&&ty!=='어안',db:$('#cd-db').checked}); };
+    }); }
+    async function openCam(i,x,y){ await camDB(); const old=i>=0?FL.cams[i]:null;
+      const r=await camDialog(old||{name:'CAM-'+String(FL.cams.length+1).padStart(2,'0')},!old); if(!r) return;
+      if(r==='del'){ FL.cams.splice(i,1); S.sel=-1; S.aim=null; touch(); render(); return; }
+      let c=old; if(!c){ c={x:Math.round(x),y:Math.round(y)}; FL.cams.push(c); i=FL.cams.length-1; }
+      Object.assign(c,r.v); if(!(+c.cd>0)&&r.v.tiltMode==='deg') delete c.cdPlan;
+      if(r.db) dbPut({maker:c.maker,model:c.model,type:c.type,lens:c.lens,fov:c.fov,src:c.fovSrc});
+      S.sel=i; S.aim=r.aim?{i,step:'c'}:null; touch(); render(); }
+    function aimTap(x,y){ const a=S.aim,c=FL.cams[a.i]; if(!c){ S.aim=null; render(); return; }
+      const ang=((Math.atan2(y-c.y,x-c.x)*180/Math.PI)+360)%360, dm=Math.hypot(x-c.x,y-c.y)/pxPerM(), rel=g=>((g-c.dir+540)%360)-180;
+      if(dm<.3) return;
+      if(a.step==='c'){ c.dir=Math.round(ang); let m=`방향 ${c.dir}°`;
+        if(c.tiltMode!=='deg'&&!(+c.cd>0)){ c.cdPlan=+dm.toFixed(1); c.tilt=tiltOf(c.h,dm); m+=` · 정중앙까지 약 ${dm.toFixed(1)}m → 숙임 ${c.tilt}°`; }
+        a.step='ask'; a.msg=m; touch(); render(); return; }
+      if(a.step==='l'){ a.l=ang; a.step='r'; render(); return; }
+      if(a.step==='r'){ const L=rel(a.l),R=rel(ang),f=Math.round(Math.abs(R-L)); if(f<5){ alert('왼쪽 끝과 오른쪽 끝을 다시 눌러 주세요.'); a.step='l'; render(); return; }
+        c.fov=f; c.fovSrc='실측'; c.dir=Math.round((c.dir+(L+R)/2+360)%360); if(!c.rng) c.rng=rngOf(f);
+        if(c.model) dbPut({maker:c.maker,model:c.model,type:c.type,lens:c.lens,fov:f,src:'실측'});
+        a.step='done'; a.msg=`화각 실측 ${f}° · 방향 ${c.dir}°로 맞췄습니다`; touch(); render(); return; } }
+    function aimHint(){ const a=S.aim,c=FL.cams[a.i]; if(!c) return ''; const nm=`<b>${esc(c.name)}</b>`, B=(k,l)=>` <button class="fm-tool" data-aim="${k}">${l}</button>`;
+      if(a.step==='c') return `🎯 ${nm} · CCTV 모니터 <b>화면 정중앙</b>에 보이는 바닥 지점을 도면에서 누르세요.${c.tiltMode!=='deg'&&!(+c.cd>0)?' 그 거리로 숙임 각도도 계산합니다.':''}`+B('skip','건너뛰기');
+      if(a.step==='ask') return `✔ ${a.msg}. 화각도 도면에서 잴까요? 화면 <b>왼쪽 끝 → 오른쪽 끝</b>에 보이는 곳을 차례로 누릅니다.`+B('fov','화각 재기')+B('end','끝');
+      if(a.step==='l') return `🎯 ${nm} · 화면 <b>왼쪽 끝</b>에 보이는 곳을 누르세요.`+B('end','그만');
+      if(a.step==='r') return `🎯 ${nm} · 화면 <b>오른쪽 끝</b>에 보이는 곳을 누르세요.`+B('end','그만');
+      return `✔ ${a.msg}`+B('end','끝'); }
+    /* 카메라 목록 창 */
+    async function camList(){ await camDB(); const d=document.createElement('div'); d.className='fm-dlg'; root.appendChild(d);
+      const draw=()=>{ const L=CDB.slice().sort((a,b)=>String(a.maker).localeCompare(String(b.maker),'ko')||String(a.model).localeCompare(String(b.model)));
+        d.innerHTML=`<div class="fm-dlgb"><h3>📋 카메라 목록 <small style="font-weight:600;color:#64748B">${L.length}개 모델 · 이 기기에 저장</small></h3>
+          <div class="cd-tip" style="display:block">카메라를 넣을 때 모델명을 고르면 형태·렌즈·화각이 자동으로 들어갑니다. 근거: ${srcTag('사양서')} 라벨·데이터시트 ${srcTag('실측')} 도면에서 잼 ${srcTag('추정')} 렌즈 표 기본값. 「내보내기」 파일을 팀원이 「가져오기」하면 같은 목록을 씁니다. 다른 사람 점검을 가져오면 그 점검의 카메라 모델도 목록에 더해집니다.</div>
+          <div style="overflow-x:auto"><table><tr><th>제조사</th><th>모델</th><th>형태</th><th>렌즈</th><th>화각</th><th></th></tr>
+          ${L.map(e=>{const i=CDB.indexOf(e);return `<tr><td>${esc(e.maker||'-')}</td><td><b>${esc(e.model)}</b></td><td>${esc(e.type||'-')}</td><td>${e.lens?esc(e.lens)+'mm':'-'}</td><td style="white-space:nowrap">${e.fov?e.fov+'°':'-'}${srcTag(e.src)}</td><td style="white-space:nowrap"><button class="fm-btn" data-ed="${i}" style="padding:3px 7px">고치기</button> <button class="fm-btn" data-rm="${i}" style="padding:3px 7px;color:#B91C1C">삭제</button></td></tr>`;}).join('')||'<tr><td colspan="6" style="color:#64748B;padding:14px 6px">아직 없습니다. 카메라를 넣거나 「＋ 모델 추가」로 등록하세요.</td></tr>'}</table></div>
+          <div class="acts" style="flex-wrap:wrap"><button class="fm-btn" id="cl-add">＋ 모델 추가</button><button class="fm-btn" id="cl-exp">⬇ 내보내기</button><button class="fm-btn" id="cl-imp">⬆ 가져오기</button><input type="file" id="cl-file" accept=".json,application/json" style="display:none"><span style="flex:1"></span><button class="fm-btn dark" id="cl-x">닫기</button></div></div>`;
+        const $=s=>d.querySelector(s);
+        $('#cl-x').onclick=()=>{ d.remove(); render(); }; d.onclick=e=>{ if(e.target===d){ d.remove(); render(); } };
+        d.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ const e=CDB[+b.dataset.rm]; if(confirm(`「${e.maker||''} ${e.model}」을 목록에서 지울까요? (이미 넣은 카메라 정보는 그대로)`)){ CDB.splice(+b.dataset.rm,1); saveDB(); draw(); } });
+        const edit=async e=>{ const r=await modelDialog(e); if(!r) return; if(e) CDB.splice(CDB.indexOf(e),1); dbPut(r,true); draw(); };
+        d.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>edit(CDB[+b.dataset.ed])); $('#cl-add').onclick=()=>edit(null);
+        $('#cl-exp').onclick=()=>{ const bl=new Blob([JSON.stringify({kind:'kt-camdb',v:1,ts:Date.now(),items:CDB},null,1)],{type:'application/json'}); const a=document.createElement('a'); a.download=`카메라목록_${new Date().toISOString().slice(0,10)}.json`; a.href=URL.createObjectURL(bl); document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500); };
+        $('#cl-imp').onclick=()=>$('#cl-file').click();
+        $('#cl-file').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const j=JSON.parse(await f.text()); const items=Array.isArray(j)?j:(j.items||[]); let a=0,u=0; items.forEach(x=>{ const r=dbPut(x); if(r===1)a++; else if(r===2)u++; }); showToast(`카메라 목록: 새 모델 ${a}개, 갱신 ${u}개`); }catch(err){ alert('카메라 목록 파일이 아닙니다.'); } draw(); }; };
+      draw(); }
+    function modelDialog(e){ return new Promise(res=>{ const d=document.createElement('div'); d.className='fm-dlg'; const v=Object.assign({maker:'',model:'',type:'돔',lens:'',fov:'',src:'사양서'},e||{});
+      d.innerHTML=`<div class="fm-dlgb"><h3>${e?'모델 고치기':'＋ 모델 추가'}</h3>
+        <div class="g2"><label>제조사<input id="md-mk" list="md-mkl" autocomplete="off"><datalist id="md-mkl">${MAKERS.map(m=>`<option value="${m}">`).join('')}</datalist></label><label>모델명<input id="md-md"></label></div>
+        <div class="g2"><label>형태<select id="md-ty">${CTYPES.map(x=>`<option>${x}</option>`).join('')}</select></label><label>렌즈(mm)<input id="md-ln" inputmode="decimal"></label></div>
+        <div class="g2"><label>화각(°)<input id="md-fv" inputmode="decimal"></label><label>근거<select id="md-sr">${SRCS.slice().reverse().map(s=>`<option>${s}</option>`).join('')}</select></label></div>
+        <div class="acts"><span style="flex:1"></span><button class="fm-btn" id="md-no">취소</button><button class="fm-btn dark" id="md-ok">저장</button></div></div>`;
+      root.appendChild(d); const $=s=>d.querySelector(s); $('#md-mk').value=v.maker; $('#md-md').value=v.model; $('#md-ty').value=v.type||'돔'; $('#md-ln').value=v.lens||''; $('#md-fv').value=v.fov||''; $('#md-sr').value=v.src||'사양서';
+      $('#md-ln').oninput=()=>{ if(!$('#md-fv').value||$('#md-sr').value==='추정'){ $('#md-fv').value=defFov($('#md-ty').value,$('#md-ln').value); $('#md-sr').value='추정'; } };
+      $('#md-no').onclick=()=>{ d.remove(); res(null); };
+      $('#md-ok').onclick=()=>{ const md=$('#md-md').value.trim(); if(!md){ alert('모델명을 넣어 주세요.'); return; } const fv=+$('#md-fv').value;
+        d.remove(); res({maker:$('#md-mk').value.trim(),model:md,type:$('#md-ty').value,lens:$('#md-ln').value.trim(),fov:fv>0?fv:defFov($('#md-ty').value,$('#md-ln').value),src:fv>0?$('#md-sr').value:'추정'}); }; }); }
     function onCanvas(e){ if(!S.edit||S.view!=='flat') return; const [x,y]=cvXY(e), T=S.tool;
+      if(S.aim&&T==='cam'){ if(S.aim.step==='c'||S.aim.step==='l'||S.aim.step==='r') aimTap(x,y); return; }
       if(T!=='outline'&&T!=='scale'&&T!=='del'&&!inB(x,y)){ alert('건물 윤곽 안쪽을 눌러 주세요.'); return; }
       if(T==='pt'){ const k=S.cur, hitp=FL[k].findIndex(p=>Math.hypot(p.x-x,p.y-y)<Math.max(18,26*W/cv.getBoundingClientRect().width));
         if(hitp>=0){ const p=FL[k][hitp], v=askVals(k,p.v); if(v===undefined) return; if(v===null){ if(confirm('이 측정점을 지울까요?')) FL[k].splice(hitp,1); } else { p.v=v; const w=prompt('위치 이름',p.w||''); if(w!=null) p.w=w.trim(); } touch(); render(); return; }
         const v=askVals(k,null); if(!v) return; const w=prompt('위치 이름 (예: 비상 EV 앞)','')||''; FL[k].push({x:Math.round(x),y:Math.round(y),v,w:w.trim()}); S.sel=FL[k].length-1; touch(); render(); return; }
       if(T==='cam'){ const hc=FL.cams.findIndex(c=>Math.hypot(c.x-x,c.y-y)<Math.max(18,26*W/cv.getBoundingClientRect().width));
-        if(hc>=0){ const r=askCam(FL.cams[hc]); if(r===undefined) return; if(r===null){ if(confirm('이 카메라를 지울까요?')) FL.cams.splice(hc,1); } else Object.assign(FL.cams[hc],r); touch(); render(); return; }
-        const r=askCam(null); if(!r) return; const nm=(prompt('카메라 이름','CAM-'+String(FL.cams.length+1).padStart(2,'0'))||'').trim()||('CAM-'+(FL.cams.length+1)); FL.cams.push(Object.assign({x:Math.round(x),y:Math.round(y),name:nm},r)); S.sel=FL.cams.length-1; touch(); render(); return; }
+        openCam(hc,x,y); return; }
       if(T==='ant'){ FL.ants.push({x:Math.round(x),y:Math.round(y)}); touch(); render(); return; }
       if(T==='spk'){ FL.spk.push({x:Math.round(x),y:Math.round(y)}); touch(); render(); return; }
       if(T==='pill'){ FL.pills.push([Math.round(x),Math.round(y)]); touch(); render(); return; }
@@ -8583,7 +8738,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         <div class="fm-say" id="fm-say"></div>
         ${S.edit?`<div class="fm-edit"><div class="fm-tools">${tools.map(([k,l])=>`<button class="fm-tool ${S.tool==k?'on':''}" data-t="${k}">${l}</button>`).join('')}
           ${S.tool==='outline'?`<button class="fm-tool" id="fm-ol-done">✔ 윤곽 완료</button><button class="fm-tool" id="fm-ol-reset">윤곽 없애기</button>`:''}</div>
-          <div class="fm-hint">${HINT[S.tool]||''}${S.pend&&S.tool!=='outline'?' <b>· 두 번째 점을 누르세요</b>':''}${S.tool==='scale'?` <b>(현재 1m = ${FL.pxPerM?FL.pxPerM.toFixed(1)+'px':'미설정, 도면 가로 60m로 가정'})</b>`:''}</div>
+          <div class="fm-hint">${S.aim&&S.tool==='cam'?aimHint():(HINT[S.tool]||'')}${S.pend&&S.tool!=='outline'?' <b>· 두 번째 점을 누르세요</b>':''}${S.tool==='scale'?` <b>(현재 1m = ${FL.pxPerM?FL.pxPerM.toFixed(1)+'px':'미설정, 도면 가로 60m로 가정'})</b>`:''}</div>
           <div class="fm-tools" style="margin-top:6px"><button class="fm-tool" id="fm-add">＋ 층 추가</button><button class="fm-tool" id="fm-ren">층 이름</button><button class="fm-tool" id="fm-rep">도면 교체</button><button class="fm-tool" id="fm-delf">층 삭제</button>${S.fi>0?'<button class="fm-tool" id="fm-up">▲ 순서</button>':''}</div></div>`:''}
         <div class="fm-card">
           <div class="fm-stackw ${S.view=='stack'?'show':''}"><div class="fm-stack" id="fm-stack"></div><div class="fm-sect" id="fm-sect"></div></div>
@@ -8593,7 +8748,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           <div class="fm-legend" id="fm-legend"></div><div class="fm-info" id="fm-info"></div>
           <div class="fm-row"><button class="fm-btn ${S.edit?'org':''}" id="fm-edit">${S.edit?'✔ 편집 끝내기':'✏️ 도면 편집'}</button>
             <button class="fm-btn" id="fm-pts">${S.showPts?'값 표시 끄기':'값 표시 켜기'}</button>
-            <button class="fm-btn" id="fm-png">🖼 그림 저장</button><button class="fm-btn dark" id="fm-rpt">📄 고객 보고용 한 장 요약</button>
+            ${S.cur==='cctv'?'<button class="fm-btn" id="fm-camdb">📋 카메라 목록</button>':''}<button class="fm-btn" id="fm-png">🖼 그림 저장</button><button class="fm-btn dark" id="fm-rpt">📄 고객 보고용 한 장 요약</button>
             <label>색 진하기 <input type="range" id="fm-op" min="20" max="90" value="${Math.round(S.opac*100)}"></label></div>
         </div>
         <div class="fm-kpis" id="fm-kpis"></div>
@@ -8604,19 +8759,19 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       if(S.view==='iso') scene3D(); if(S.view==='stack') renderStack();
     }
     function bindUI(){
-      q('.fm-tabs').onclick=e=>{const k=e.target.dataset.k;if(!k)return;S.cur=k;S.sel=-1;S.pend=null;S.met=MET[k].m?keysOf(k)[0]:null;render();};
+      q('.fm-tabs').onclick=e=>{const k=e.target.dataset.k;if(!k)return;S.cur=k;S.sel=-1;S.pend=null;S.aim=null;S.met=MET[k].m?keysOf(k)[0]:null;render();};
       q('.fm-bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m){S.met=b.dataset.m;render();}else if(b.dataset.f){S.fi=+b.dataset.f;S.sel=-1;S.pend=null;render();}else if(b.dataset.v){S.view=b.dataset.v;S.pend=null;render();}};
-      const ed=q('.fm-edit'); if(ed){ ed.onclick=e=>{const b=e.target.closest('[data-t]');if(b){S.tool=b.dataset.t;S.pend=null;render();}};
+      const ed=q('.fm-edit'); if(ed){ ed.onclick=e=>{const ab=e.target.closest('[data-aim]');if(ab&&S.aim){const k=ab.dataset.aim;if(k==='skip'){S.aim.step='ask';S.aim.msg='방향은 그대로 둡니다';}else if(k==='fov')S.aim.step='l';else S.aim=null;render();return;}const b=e.target.closest('[data-t]');if(b){S.tool=b.dataset.t;S.pend=null;S.aim=null;render();}};
         const ok=q('#fm-ol-done'); if(ok) ok.onclick=e=>{e.stopPropagation(); if(!S.pend||S.pend.length<3){alert('모서리를 3개 이상 눌러 주세요.');return;} FL.outline=S.pend; S.pend=null; touch(); render();};
         const rs=q('#fm-ol-reset'); if(rs) rs.onclick=e=>{e.stopPropagation(); FL.outline=null; S.pend=null; touch(); render();};
         q('#fm-add').onclick=()=>pickFile('add'); q('#fm-rep').onclick=()=>pickFile('replace');
         q('#fm-ren').onclick=()=>{const n=prompt('층 이름',FL.name);if(n&&n.trim()){FL.name=n.trim();touch();render();}};
         q('#fm-delf').onclick=()=>{if(!confirm(`「${FL.name}」 층과 그 층의 측정점·장비를 모두 지울까요?`))return;FLS().splice(S.fi,1);S.fi=0;touch();render();};
         const up=q('#fm-up'); if(up) up.onclick=()=>{const F=FLS();[F[S.fi-1],F[S.fi]]=[F[S.fi],F[S.fi-1]];S.fi--;touch();render();}; }
-      q('#fm-edit').onclick=()=>{S.edit=!S.edit;S.pend=null;if(S.edit)S.view='flat';render();};
+      q('#fm-edit').onclick=()=>{S.edit=!S.edit;S.pend=null;S.aim=null;if(S.edit)S.view='flat';render();};
       q('#fm-pts').onclick=()=>{S.showPts=!S.showPts;render();};
       q('#fm-op').oninput=e=>{S.opac=e.target.value/100;fo.key='';drawMain();if(S.view==='iso')scene3D();if(S.view==='stack')renderStack();};
-      q('#fm-png').onclick=savePNG; q('#fm-rpt').onclick=report;
+      q('#fm-png').onclick=savePNG; q('#fm-rpt').onclick=report; const cdb=q('#fm-camdb'); if(cdb) cdb.onclick=camList;
       const pick=e=>{const t=e.target.closest('[data-i],[data-fl]');if(!t)return;if(t.dataset.fl!=null){S.fi=+t.dataset.fl;S.sel=-1;render();return;}const i=+t.dataset.i;S.sel=S.sel==i?-1:i;render();};
       q('#fm-pins').onclick=pick; q('#fm-tbl').onclick=pick;
       const st=q('#fm-stack'),sc=q('#fm-sect'),stp=e=>{const t=e.target.closest('[data-fl]');if(!t)return;const i=+t.dataset.fl;if(i===S.fi)S.view='flat';S.fi=i;S.sel=-1;render();}; st.onclick=stp; sc.onclick=stp;
@@ -8635,7 +8790,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         lg.innerHTML=`<span class="fm-dot" style="background:rgba(40,170,90,.7)"></span>감시 <span class="fm-dot" style="background:rgba(20,130,70,.95);margin-left:6px"></span>2대 이상 중복 <span class="fm-dot" style="background:rgba(214,40,40,.7);margin-left:6px"></span>사각지역 <span style="display:inline-block;width:16px;height:4px;background:#222;margin:0 4px 0 6px;vertical-align:2px"></span>벽·기둥`;
         kp.innerHTML=K('감시 범위',pct(r.cov))+K('사각지역',pct(r.blind),1)+K('2대 이상 중복',pct(r.multi))+K('카메라',C.length+'대');
         say.innerHTML=fn+(C.length?`카메라 ${C.length}대가 바닥의 <b>${pct(r.cov)}</b>를 비추고, <b style="color:#D62828">${pct(r.blind)}</b>는 어느 카메라에도 보이지 않습니다.`:'카메라가 없습니다. ✏️ 도면 편집 → 📹 카메라로 위치를 찍어 주세요.');
-        tb.innerHTML='<tr><th>카메라</th><th>방향</th><th>화각</th><th>높이</th><th>숙임</th><th>바로 아래 사각</th><th>감시 거리</th><th>담당 면적</th></tr>'+C.map((c,i)=>{const nf=camNF(c);return `<tr class="clk" data-i="${i}"><td>${esc(c.name)}</td><td>${c.dir}°</td><td>${c.fov}°</td><td>${c.h}m</td><td>${c.tilt}°</td><td>${nf[0].toFixed(1)}m</td><td>${nf[1].toFixed(0)}m</td><td>${pct(r.per[i])}</td></tr>`;}).join('');
+        const fish=c=>c.type==='어안'||(+c.fov||0)>=300;
+        tb.innerHTML='<tr><th>카메라</th><th>제조사·모델</th><th>방향</th><th>화각</th><th>높이</th><th>숙임</th><th>바로 아래 사각</th><th>감시 거리</th><th>담당 면적</th></tr>'+C.map((c,i)=>{const nf=camNF(c);return `<tr class="clk" data-i="${i}"><td>${esc(c.name)}</td><td>${esc([c.maker,c.model].filter(Boolean).join(' ')||'-')}${c.type?`<br><small style="color:#64748B">${esc(c.type)}${c.lens?' · '+esc(c.lens)+'mm':''}</small>`:''}</td><td>${fish(c)?'전방위':(((+c.dir||0)%360+360)%360)+'°'}</td><td style="white-space:nowrap">${c.fov}°${srcTag(c.fovSrc)}</td><td>${c.h}m</td><td>${fish(c)?'-':c.tilt+'°'}</td><td>${nf[0].toFixed(1)}m</td><td>${nf[1].toFixed(0)}m</td><td>${pct(r.per[i])}</td></tr>`;}).join('');
         nt.innerHTML='· 벽·기둥(검은 선·네모)이 시야를 가리도록 계산합니다. 카메라 바로 아래는 설치 높이와 숙임 각도 때문에 보이지 않는 구간이 생깁니다.<br>· 거리는 📏 축척 기준입니다'+(FL.pxPerM?'.':' (아직 축척을 잡지 않아 도면 가로 60m로 가정).'); }
       else { const m=M(),P=vals(),bad=heat(P,m); obstMarks(false); srcMarks(); dots(); vertMarks(); const L=MET[S.cur];
         lg.innerHTML=legendHTML(m); const sb=q('#fm-std'); if(sb) sb.onclick=editStd;
@@ -8655,7 +8811,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         +FL.vert.map(v=>{const vv=vval(v);return vv.t?`<div class="fm-pin v" style="left:${v.x/W*100}%;top:${(v.y-R0()*1.4)/H*100}%;--c:${vv.c}"><div class="b">⇅ ${esc(v.n)} ${vv.t}</div><div class="s"></div></div>`:'';}).join(''); }
       el.innerHTML=h; }
     function info(){ const box=q('#fm-info'); if(S.sel<0){ box.className='fm-info'; return; } let h='';
-      if(S.cur==='cctv'){ const c=FL.cams[S.sel]; if(!c){S.sel=-1;return info();} const nf=camNF(c),r=cctvFlat.last; h=`<b>${esc(c.name)}</b> · 방향 ${c.dir}° · 화각 ${c.fov}° · 높이 ${c.h}m · 숙임 ${c.tilt}°<br>바로 아래 ${nf[0].toFixed(1)}m는 보이지 않고, ${nf[1].toFixed(0)}m까지 봅니다. 이 카메라가 보는 면적: 바닥의 약 ${pct(r&&r.per[S.sel])}`; }
+      if(S.cur==='cctv'){ const c=FL.cams[S.sel]; if(!c){S.sel=-1;return info();} const nf=camNF(c),r=cctvFlat.last; const nd=(((+c.dir||0)%360+360)%360); h=`<b>${esc(c.name)}</b>${c.maker||c.model?' · '+esc([c.maker,c.model].filter(Boolean).join(' ')):''}${c.type?' · '+esc(c.type):''}${c.lens?' '+esc(c.lens)+'mm':''}<br>방향 ${nd}° · 화각 ${c.fov}°${srcTag(c.fovSrc)} · 높이 ${c.h}m · 숙임 ${c.tilt}°${c.cd?` (정중앙 ${c.cd}m)`:c.cdPlan?` (도면 정중앙 ${c.cdPlan}m)`:''}<br>바로 아래 ${nf[0].toFixed(1)}m는 보이지 않고, ${nf[1].toFixed(0)}m까지 봅니다. 이 카메라가 보는 면적: 바닥의 약 ${pct(r&&r.per[S.sel])}`; }
       else if(MET[S.cur].m){ const p=(FL[S.cur]||[])[S.sel]; if(!p){S.sel=-1;return info();} h=`<b>${esc(p.w||'측정점')}</b><br>`+keysOf(S.cur).map((k,i)=>{const v=(p.v||[])[i];if(v==null||v==='')return '';const m=M(S.cur,k),g=grade(m,+v);return `${k} <b>${fmt(v)} ${m.unit}</b> <span class="fm-dot" style="background:rgb(${col(g/3)});margin-left:4px"></span>${m.lab[g]} <span style="color:#5D6880">(${m.tip})</span>`;}).filter(Boolean).join('<br>');
         const m=M(),v=(p.v||[])[keysOf(S.cur).indexOf(S.met)]; if(v!=null&&+v<m.cut[0]) h+=`<br>➜ ${m.bad} 위치입니다. 검토 의견: ${MET[S.cur].fix}`; }
       box.innerHTML=h; box.className='fm-info show'; }
@@ -8827,8 +8983,11 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         rsrp:Sx.mobile[i].st.n?Sx.mobile[i].st.main:null, shade:Sx.mobile[i].st.n?Sx.mobile[i].st.bad:null,
         db:Sx.sound[i].st.n?Sx.sound[i].st.main:null, low:Sx.sound[i].st.n?Sx.sound[i].st.bad:null,
         see:Sx.cctv[i].st.n?Sx.cctv[i].st.main:null, blind:Sx.cctv[i].st.n?Sx.cctv[i].st.bad:null, two:Sx.overlap[i].st.main||0}));
-      return {canvas:o, rows, cut:{rsrp:cutOf('RSRP')[0], db:cutOf('음압')[0]}}; }
+      const cams=[]; F.forEach(f=>(f.cams||[]).forEach(c=>cams.push({fl:f.name,name:c.name,mm:[c.maker,c.model].filter(Boolean).join(' '),type:c.type||'',lens:c.lens||'',fov:c.fov,src:c.fovSrc||'',h:c.h,tilt:(c.type==='어안'||(+c.fov||0)>=300)?null:c.tilt,dir:(c.type==='어안'||(+c.fov||0)>=300)?null:(((+c.dir||0)%360+360)%360)})));
+      return {canvas:o, rows, cams, cut:{rsrp:cutOf('RSRP')[0], db:cutOf('음압')[0]}}; }
     async function open(){ if(!current){ alert('점검을 먼저 열어 주세요.'); return; }
+      try{ await camDB(); ((current.floorMap||{}).floors||[]).forEach(f=>(f.cams||[]).forEach(c=>{ if(c.model&&(c.fovSrc==='사양서'||c.fovSrc==='실측')&&!dbFind(c.maker,c.model)) dbPut({maker:c.maker,model:c.model,type:c.type,lens:c.lens,fov:c.fov,src:c.fovSrc}); })); }catch(e){}
+      S.aim=null;
       let ov=document.getElementById('fm-modal'); if(ov) ov.remove(); root=document.createElement('div'); root.id='fm-modal'; document.body.appendChild(root);
       S.sel=-1; S.pend=null; S.edit=false; shell(); await render(); }
     function summary(insp){ const F=(insp&&insp.floorMap&&insp.floorMap.floors)||[]; if(!F.length) return null;
@@ -17269,7 +17428,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v245";
+  const APP_VERSION = "v246";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

@@ -1398,51 +1398,45 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .e3-dots span.on{background:#fff;width:16px;border-radius:4px;}
   @media (max-width:520px){ .e3-nav{position:fixed;bottom:22px;z-index:2} .e3-nav.prev{left:calc(50% - 60px)} .e3-nav.next{right:calc(50% - 60px)} .e3-scene{height:calc(100vh - 190px)} }
 
-  /* ═════ v263: 점검 목록 — 네비게이션 · 요약 · 표 ═════ */
-  .lt-nav{container-type:inline-size;container-name:ltnav;background:linear-gradient(90deg,#0F1B33,#14223F);color:#fff;position:sticky;top:0;z-index:45;box-shadow:0 2px 10px rgba(8,15,30,.25);}
-  .lt-nav-in{max-width:1480px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:12px 20px;}
-  .lt-nav svg{width:17px;height:17px;flex-shrink:0;}
-  .lt-brand{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-right:14px;border-right:1px solid rgba(255,255,255,.16);}
-  .lt-logo .kt-mark{height:24px;width:29px;filter:brightness(2.4);}
+  /* ═════ v263→v264: 점검 목록 — 네비게이션 (한 줄 · 화면 폭에 맞춰 글자 자동 조절) ═════ */
+  .lt-nav{background:linear-gradient(90deg,#0F1B33,#14223F);color:#fff;position:sticky;top:0;z-index:45;box-shadow:0 2px 10px rgba(8,15,30,.25);}
+  .lt-nav-in{max-width:1480px;margin:0 auto;display:flex;flex-wrap:nowrap;align-items:center;gap:.8em;padding:.85em 1.3em;font-size:14px;overflow:hidden;white-space:nowrap;}
+  .lt-nav svg{width:1.2em;height:1.2em;flex-shrink:0;}
+  .lt-nav button{font-size:1em;}
+  .lt-brand{display:flex;align-items:center;gap:.6em;flex-shrink:0;padding-right:.9em;border-right:1px solid rgba(255,255,255,.16);}
+  .lt-logo{display:flex;}
+  .lt-logo .kt-mark{height:1.7em;width:2.05em;filter:brightness(2.4);}
   .lt-bt{display:flex;flex-direction:column;line-height:1.15;}
-  .lt-bt b{font-size:16px;font-weight:800;letter-spacing:-.3px;}
-  .lt-bt small{font-size:11px;color:#9FB0CC;}
+  .lt-bt b{font-size:1.12em;font-weight:800;letter-spacing:-.02em;}
+  .lt-bt small{font-size:.78em;color:#9FB0CC;}
   #home-btn.lt-home{background:#2563EB!important;border:none!important;}
   #home-btn.lt-home:hover{background:#1D4ED8!important;}
-  .lt-home{display:flex;align-items:center;gap:7px;background:#2563EB;color:#fff;border:none;border-radius:10px;padding:9px 15px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;flex-shrink:0;box-shadow:0 2px 8px rgba(37,99,235,.4);}
-  .lt-tabs{display:flex;gap:4px;margin-left:auto;flex-shrink:0;}
-  .lt-tabs button{display:flex;align-items:center;gap:6px;background:none;border:none;color:#B5C2D9;border-radius:9px;padding:8px 13px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .lt-home{display:flex;align-items:center;gap:.45em;color:#fff;border-radius:.7em;padding:.6em 1em;font-weight:800;cursor:pointer;font-family:inherit;flex-shrink:0;box-shadow:0 2px 8px rgba(37,99,235,.4);}
+  .lt-tabs{display:flex;gap:.25em;margin-left:auto;flex-shrink:0;}
+  .lt-tabs button{display:flex;align-items:center;gap:.4em;background:none;border:none;color:#B5C2D9;border-radius:.65em;padding:.6em .9em;font-weight:700;cursor:pointer;font-family:inherit;}
   .lt-tabs button.on{background:#2563EB;color:#fff;}
-  .lt-acts{display:flex;gap:8px;flex-shrink:0;}
-  .lt-act{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.04);color:#E5ECF7;border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+  .lt-acts{display:flex;gap:.55em;flex-shrink:0;}
+  .lt-act{display:flex;align-items:center;gap:.4em;background:rgba(255,255,255,.04);color:#E5ECF7;border:1px solid rgba(255,255,255,.22);border-radius:.65em;padding:.55em .85em;font-size:.95em!important;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
   .lt-act:hover{background:rgba(255,255,255,.1);}
   .lt-act.hi{border-color:#2DD4BF;color:#7EF0DE;background:rgba(45,212,191,.10);}
-  .lt-right{display:flex;align-items:center;gap:14px;flex-shrink:0;margin-left:8px;}
-  .lt-bell{position:relative;background:none;border:none;color:#DCE5F3;cursor:pointer;padding:4px;display:flex;}
-  .lt-bell svg{width:22px;height:22px;}
-  .lt-bell i{position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#60A5FA;border:2px solid #0F1B33;}
-  .lt-me{display:flex;align-items:center;gap:8px;}
-  .lt-me .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#FCD9B6,#F4B183);color:#7C3A10;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.7);}
+  .lt-nav .s{display:none;}
+  .lt-nav-in.short .l{display:none;} .lt-nav-in.short .s{display:inline;}
+  .lt-nav-in.short .lt-bt,.lt-nav-in.short .lt-me .nm{display:none;}
+  .lt-nav-in.short .lt-brand{padding-right:.5em;}
+  .lt-nav-in.xs{gap:.4em;padding:.7em .6em;}
+  .lt-nav-in.xs .lt-brand,.lt-nav-in.xs .lt-act svg,.lt-nav-in.xs .lt-tabs svg,.lt-nav-in.xs .lt-home svg{display:none;}
+  .lt-nav-in.xs .lt-act,.lt-nav-in.xs .lt-tabs button,.lt-nav-in.xs .lt-home{padding:.55em .6em;}
+  .lt-nav-in.xs .lt-tabs{margin-left:0;gap:.1em;} .lt-nav-in.xs .lt-acts{gap:.35em;} .lt-nav-in.xs .lt-right{gap:.4em;margin-left:auto;}
+  .lt-right{display:flex;align-items:center;gap:.9em;flex-shrink:0;margin-left:.4em;}
+  .lt-bell{position:relative;background:none;border:none;color:#DCE5F3;cursor:pointer;padding:.25em;display:flex;}
+  .lt-bell svg{width:1.55em;height:1.55em;}
+  .lt-bell i{position:absolute;top:.2em;right:.2em;width:.55em;height:.55em;border-radius:50%;background:#EF4444;border:2px solid #0F1B33;}
+  .lt-me{display:flex;align-items:center;gap:.55em;}
+  .lt-me .av{width:2.4em;height:2.4em;border-radius:50%;background:linear-gradient(135deg,#FCD9B6,#F4B183);color:#7C3A10;font-size:.85em;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.7);}
   .lt-me .nm{display:flex;flex-direction:column;line-height:1.2;}
-  .lt-me .nm b{font-size:13.5px;}
-  .lt-me .nm small{font-size:11px;color:#9FB0CC;}
-  @container ltnav (max-width:1400px){
-    .lt-nav-in{flex-wrap:wrap;row-gap:10px;}
-    .lt-tabs{margin-left:0;}
-    .lt-acts{order:5;width:100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
-    .lt-acts::-webkit-scrollbar{display:none;}
-    .lt-right{margin-left:auto;}
-  }
+  .lt-me .nm b{font-size:.97em;}
+  .lt-me .nm small{font-size:.78em;color:#9FB0CC;}
   @media (max-width:640px){ .lt-nav{position:static;} }
-  @container ltnav (max-width:640px){
-    .lt-nav-in{padding:10px 12px;gap:8px;}
-    .lt-brand{padding-right:8px;} .lt-bt small{display:none;} .lt-bt b{font-size:14px;}
-    .lt-home{padding:7px 10px;font-size:13px;}
-    .lt-tabs button{padding:7px 9px;font-size:12.5px;}
-    .lt-me .nm{display:none;} .lt-right{gap:8px;}
-    .lt-act{font-size:12px;padding:7px 10px;}
-  }
-
   .lt-sum-c{container-type:inline-size;container-name:ltsum;}
   .lt-sum{position:relative;overflow:hidden;display:flex;align-items:center;gap:26px;background:#fff;border:1px solid #E6EAF0;border-radius:14px;padding:18px 20px;margin:4px 0 14px;box-shadow:0 1px 3px rgba(15,23,42,.04);}
   .lt-ttl{flex-shrink:0;position:relative;z-index:1;}
@@ -6454,6 +6448,20 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       </div></div>`;
   }
 
+  /* v264: 점검 목록 상단 메뉴를 한 줄에 — 폭에 맞춰 글자 크기를 줄이고, 그래도 넘치면 짧은 이름으로 */
+  function ltNavFit(){
+    const nav = document.querySelector('.lt-nav-in'); if(!nav) return;
+    const over = ()=> nav.scrollWidth > nav.clientWidth + 1;
+    const fit = (hi, lo)=>{ let fs = hi; nav.style.fontSize = fs+'px';
+      while(over() && fs > lo){ fs = Math.max(lo, fs - .5); nav.style.fontSize = fs+'px'; } return !over(); };
+    nav.classList.remove('short','xs');
+    if(fit(14, 10.5)) return;
+    nav.classList.add('short');
+    if(fit(14, 10)) return;
+    nav.classList.add('xs');          // 휴대폰: 로고·아이콘을 빼고 글자만
+    fit(14, 7);
+  }
+  window.addEventListener('resize', ()=>{ clearTimeout(ltNavFit._t); ltNavFit._t = setTimeout(ltNavFit, 80); });
   async function renderList(){
     if(univCtx && !showNewForm){ return renderUniv(); }
     if(!currentMode){ return renderHome(); }
@@ -6468,16 +6476,16 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const meName = (lastInspector||'').replace(/\(.*?\)/g,'').trim();
       html.push(`<header class="lt-nav"><div class="lt-nav-in">
         <div class="lt-brand"><span class="lt-logo">${KT_MARK}</span><span class="lt-bt"><b>MOS 북부</b><small>${escapeHtml(mi0.label)} 시스템</small></span></div>
-        <button type="button" class="lt-home" id="home-btn">${ic('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>')}홈으로</button>
+        <button type="button" class="lt-home" id="home-btn">${ic('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>')}<span class="l">홈으로</span><span class="s">홈</span></button>
         <nav class="lt-tabs">
           <button type="button" onclick="showInspectionTab()" class="${currentMainTab==='inspection'?'on':''}">${ic('<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>')}점검</button>
           <button type="button" onclick="showMeetingsTab()" class="${currentMainTab==='meetings'?'on':''}">${ic('<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 11h6M9 15h4"/>')}회의록</button>
         </nav>
         <div class="lt-acts">
-          <button type="button" class="lt-act hi" id="mdash-list-btn">${ic('<path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/>')}측정 대시보드 분석하기</button>
-          <button type="button" class="lt-act" id="xl-btn">${ic('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8l6 8M15 8l-6 8"/>')}엑셀에서 사업장 생성</button>
-          <button type="button" class="lt-act" id="wd-btn">${ic('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 8 2.5-6 2.5 6L16 8"/>')}워드·JSON에서 사업장 자동 생성</button>
-          <button type="button" class="lt-act" id="join-btn">${ic('<path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v5h16v-5"/>')}데이터 가져오기</button>
+          <button type="button" class="lt-act hi" id="mdash-list-btn">${ic('<path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/>')}<span class="l">측정 대시보드 분석하기</span><span class="s">대시보드</span></button>
+          <button type="button" class="lt-act" id="xl-btn">${ic('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8l6 8M15 8l-6 8"/>')}<span class="l">엑셀에서 사업장 생성</span><span class="s">엑셀</span></button>
+          <button type="button" class="lt-act" id="wd-btn">${ic('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 8 2.5-6 2.5 6L16 8"/>')}<span class="l">워드·JSON에서 사업장 자동 생성</span><span class="s">워드·JSON</span></button>
+          <button type="button" class="lt-act" id="join-btn">${ic('<path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v5h16v-5"/>')}<span class="l">데이터 가져오기</span><span class="s">가져오기</span></button>
         </div>
         <div class="lt-right">
           <button type="button" class="lt-bell" id="fb-setup-btn" title="🔥 실시간 공동 점검 설정">${ic('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>')}<i></i></button>
@@ -6659,7 +6667,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     if(currentMode==="유지보수2"){
       // 부적합 보고서 화면의 [📥 가져오기]도 새 방식(JSON 여러 개 → 부적합 보고서)으로. 엑셀·워드 가져오기(예전 방식)는 숨김
       const jb = document.getElementById("join-btn");
-      if(jb){ jb.textContent = "📥 JSON"; jb.onclick = ()=> dxPickFiles(fs=> dxImport(fs, null)); }
+      if(jb){ { const l=jb.querySelector(".l"), s=jb.querySelector(".s"); if(l){ l.textContent="JSON 불러오기"; s.textContent="JSON"; } else jb.textContent="📥 JSON"; } jb.onclick = ()=> dxPickFiles(fs=> dxImport(fs, null)); }
       ["xl-btn","wd-btn"].forEach(id=>{ const b = document.getElementById(id); if(b) b.style.display = "none"; });
     }
     if(openBtn && currentMode==="유지보수2"){
@@ -6671,6 +6679,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       (openBtn.closest(".lt-sum-c") || openBtn).after(tip);
       const es = app.querySelector(".empty-state"); if(es) es.innerHTML = "부적합 보고서가 없습니다.<br>위 버튼으로 점검 JSON 파일을 불러오세요.";
     }
+    ltNavFit();
     const homeBtn = document.getElementById('home-btn');
     if(homeBtn) homeBtn.onclick = ()=>{ univCtx=null; currentMode=null; showNewForm=false; newFormStep=1; newFormData={}; renderHome(); };
     const modeChangeBtn = document.getElementById('mode-change-btn');
@@ -18474,7 +18483,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v263";
+  const APP_VERSION = "v264";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

@@ -1142,6 +1142,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .univ-loc .ul-r{flex:1;min-width:0;} .univ-loc .ul-prev{font-size:11.5px;color:var(--muted);} .univ-loc .ul-prev b{color:var(--ink);}
   .loc-name-edit.univ{align-items:flex-start;flex-wrap:wrap;}
   .ub-merge{width:100%;margin:0 0 10px;padding:11px;font-weight:800;color:#0E7C66;border-color:#9ED7C8;}
+  .ub-tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+  .ub-tools .ub-merge{margin:0}
+  .ub-tools .ub-exp{color:#1D4ED8;border-color:#BFD3FB}
+  .ub-tools .ub-exp.on{background:#1D4ED8;color:#fff;border-color:#1D4ED8}
+  .ub-ck{width:20px;height:20px;accent-color:#1D4ED8;flex-shrink:0;margin:0;pointer-events:none}
+  .ub-row.nosel{opacity:.45;cursor:default}
+  .ub-row.sel{background:#EFF5FF}
+  .ub-expbar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#fff;border:1.5px solid #BFD3FB;border-radius:12px;padding:9px 10px;margin:10px 0;box-shadow:0 -4px 14px rgba(15,23,42,.08)}
+  .ub-expbar .n{flex:1 1 140px;font-size:13px;font-weight:800;color:#1E3A8A}
+  .ub-expbar label{font-size:12px;display:flex;align-items:center;gap:4px;color:#334155}
+  .ub-expbar button{border:1px solid #CBD5E1;background:#fff;border-radius:8px;padding:7px 10px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .ub-expbar button.go{background:#1D4ED8;border-color:#1D4ED8;color:#fff}
+  .ub-expbar button.go:disabled{background:#94A3B8;border-color:#94A3B8;cursor:not-allowed}
   /* ⚠️ 부적합 보고서 */
   .dx-tip{font-size:12px;line-height:1.6;color:#7A5A12;background:#FFF8E6;border:1px solid #F3D68A;border-radius:10px;padding:9px 12px;margin:8px 0 4px;}
   .dx-lsrc{display:inline-block;margin-left:6px;font-size:10.5px;font-weight:800;color:#B7791F;background:#FFF4D6;border-radius:6px;padding:1px 6px;vertical-align:middle;}
@@ -5767,10 +5780,44 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     renderList();
   }
 
+  /* v255: 고른 건물(또는 전체)의 최근 점검을 JSON 한 파일로 — 📥 여러 파일 한 번에 등록으로 그대로 넣을 수 있다 */
+  async function univExportJson(U, T, names, withPhotos){
+    if(!names.length){ showToast("내보낼 건물을 먼저 선택하세요."); return; }
+    const pr = dxProgress("📤 JSON 내보내기 · " + U);
+    try{
+      const out = []; let nPh = 0;
+      const order = new Map((UNIV_DATA[U]||[]).map(([no,n],i)=>[n,i]));
+      names = names.slice().sort((a,b)=>(order.get(a)??999)-(order.get(b)??999));
+      for(let i=0;i<names.length;i++){
+        const e = univEntries(U, T, names[i])[0]; if(!e) continue;
+        pr.set(`(${i+1}/${names.length}) ${names[i]} 읽는 중…`);
+        const raw = await sGet("inspection:"+e.id, false); if(!raw) continue;
+        const d = JSON.parse(raw);
+        for(const c of (d.categories||[])) for(const l of (c.locations||[])){
+          if(!withPhotos) continue;
+          const rp = []; for(const k of (l.photos||[])){ const v = await sGet(k); if(v){ rp.push({key:k, data:v}); nPh++; } }
+          l._photoData = rp;
+        }
+        out.push(d);
+      }
+      if(!out.length) throw new Error("내보낼 점검이 없습니다.");
+      pr.set("파일 만드는 중…");
+      const bundle = { kind:"kt-univ-bundle", v:1, univ:U, inspType:T, buildings: out.map(d=>d.univBldg||d.buildingName||""), _exportedAt:new Date().toISOString(), _version:"2.0", inspections: out };
+      const all = (UNIV_DATA[U]||[]).filter(([no,n])=>univEntries(U,T,n).length).length;
+      const fname = `점검데이터_${U}_${(MODE_INFO[T]||{}).label||T}_${out.length===all&&all>1?"전체":out.length===1?out[0].univBldg||"":"건물"+out.length+"개"}_${todayStr()}.json`.replace(/[\\/:*?"<>|]/g,"_");
+      const blob = new Blob([JSON.stringify(bundle)], {type:"application/json"});
+      pr.close();
+      await downloadFile(blob, fname);
+      showToast(`JSON 내보내기 완료 · 건물 ${out.length}개${withPhotos?` · 사진 ${nPh}장`:" · 사진 제외"}`);
+      univCtx.exp = false; univCtx.sel = new Set(); renderUniv();
+    }catch(e){ pr.close(); alert("내보내기 실패\n" + (e.message||e)); }
+  }
+
   async function renderUniv(){
     view = "univ";
     await loadIndex();
     if(!univCtx) univCtx = {univ:UNIV_DEFAULT, type:null, q:''};
+    if(!univCtx.sel) univCtx.sel = new Set();
     const U = univCtx.univ, list = UNIV_DATA[U] || [];
     const top = `<div class="topbar"><div class="topbar-row">
       <button id="univ-home" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:8px;padding:6px 11px;font-size:14px;cursor:pointer;flex-shrink:0;margin-right:8px;">🏠</button>
@@ -5797,20 +5844,26 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         const pct = e && e.total ? Math.round(e.done/e.total*100) : 0;
         const col = !e ? 'var(--muted-weak)' : pct>=100 ? 'var(--good)' : 'var(--accent)';
         const st = !e ? '미점검' : pct>=100 ? '완료' : pct>0 ? '진행중' : '시작';
-        return `<div class="ub-row${e?' has':''}" data-no="${escapeHtml(no)}" data-name="${escapeHtml(name)}" data-id="${e?e.id:''}" data-s="${escapeHtml((no+' '+name).toLowerCase())}">
+        const ex = univCtx.exp, sel = ex && e && univCtx.sel.has(name);
+        return `<div class="ub-row${e?' has':''}${ex&&!e?' nosel':''}${sel?' sel':''}" data-no="${escapeHtml(no)}" data-name="${escapeHtml(name)}" data-id="${e?e.id:''}" data-s="${escapeHtml((no+' '+name).toLowerCase())}">
+          ${ex ? `<input type="checkbox" class="ub-ck" tabindex="-1" ${sel?'checked':''} ${e?'':'disabled'}>` : ''}
           <span class="ub-no">${escapeHtml(no)}</span>
           <span class="ub-nm">${escapeHtml(name)}${e?`<small>${escapeHtml(e.date||'')}${e.inspector?' · '+escapeHtml(e.inspector):''}${es.length>1?` · 점검 ${es.length}건`:''}</small>`:''}</span>
           <span class="ub-st" style="color:${col};border-color:${col};">${st}${e?` ${pct}%`:''}</span>
-          ${e?'<button class="ub-new" type="button" title="이 건물 새 점검 추가">＋</button>':''}
+          ${e&&!univCtx.exp?'<button class="ub-new" type="button" title="이 건물 새 점검 추가">＋</button>':''}
           <span class="ub-go">›</span></div>`;
       }).join('');
       app.innerHTML = top + `<div class="container univ-wrap">
         <div class="univ-head"><h3>${mi.icon} ${mi.label} · 건물 선택</h3>
           <p>전체 ${list.length}개 · 점검 ${doneB.size}개 건물 · 건물을 누르면 점검을 시작/이어서 합니다</p></div>
-        <button class="outline-btn ub-merge" id="ub-merge" type="button">📥 여러 파일 한 번에 등록 (JSON · 워드)</button>
+        <div class="ub-tools"><button class="outline-btn ub-merge" id="ub-merge" type="button">📥 여러 파일 한 번에 등록</button>
+          <button class="outline-btn ub-merge ub-exp${univCtx.exp?' on':''}" id="ub-exp" type="button">${univCtx.exp?'✖ 내보내기 취소':'📤 JSON 내보내기'}</button></div>
+        ${univCtx.exp?`<div class="univ-eq-note" style="background:#EFF5FF;border-color:#BFD3FB;color:#1E3A8A;">📤 내보낼 건물을 누르거나 <b>전체 선택</b>하세요. 점검이 있는 건물만 고를 수 있고, 건물마다 가장 최근 점검을 내보냅니다. 받은 사람은 <b>📥 여러 파일 한 번에 등록</b>으로 넣으면 됩니다.</div>`:''}
         <input class="text-input" id="ub-q" placeholder="🔍 건물 번호·이름 검색 (예: 공학, 302)" value="${escapeHtml(univCtx.q||'')}">
         <div class="ub-list" id="ub-list">${rows}</div>
-        <div class="ub-empty" id="ub-empty" style="display:none;">검색 결과가 없습니다.</div></div>`;
+        <div class="ub-empty" id="ub-empty" style="display:none;">검색 결과가 없습니다.</div>
+        ${univCtx.exp?`<div class="ub-expbar"><span class="n" id="ub-expn"></span><button type="button" id="ub-all">전체 선택</button><button type="button" id="ub-none">선택 해제</button>
+          <label><input type="checkbox" id="ub-ph" checked> 사진 포함</label><button type="button" class="go" id="ub-go">📤 내보내기</button></div>`:''}</div>`;
       const q = document.getElementById('ub-q');
       const filt = ()=>{
         univCtx.q = q.value; const s = q.value.trim().toLowerCase().replace(/\s+/g,'');
@@ -5818,6 +5871,17 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         document.getElementById('ub-empty').style.display = n?'none':'block';
       };
       q.addEventListener('input', filt); filt();
+      const expN = ()=>{ const n = univCtx.sel.size, el = document.getElementById('ub-expn'), g = document.getElementById('ub-go');
+        if(el) el.textContent = n ? `건물 ${n}개 선택` : '건물을 선택하세요'; if(g){ g.disabled = !n; g.textContent = n ? `📤 ${n}개 내보내기` : '📤 내보내기'; } };
+      document.getElementById('ub-exp').onclick = ()=>{ univCtx.exp = !univCtx.exp; univCtx.sel = new Set(); renderUniv(); };
+      if(univCtx.exp){
+        expN();
+        const setRow = (r,on)=>{ if(!r.dataset.id) return; const n=r.dataset.name; if(on) univCtx.sel.add(n); else univCtx.sel.delete(n); r.classList.toggle('sel',on); const c=r.querySelector('.ub-ck'); if(c) c.checked=on; };
+        document.getElementById('ub-all').onclick = ()=>{ app.querySelectorAll('.ub-row').forEach(r=>{ if(r.style.display!=='none') setRow(r,true); }); expN(); };
+        document.getElementById('ub-none').onclick = ()=>{ app.querySelectorAll('.ub-row').forEach(r=> setRow(r,false)); expN(); };
+        document.getElementById('ub-go').onclick = ()=> univExportJson(U, T, [...univCtx.sel], document.getElementById('ub-ph').checked);
+        app.querySelectorAll('.ub-row').forEach(r=> r.addEventListener('click', ()=>{ if(!r.dataset.id) return; setRow(r, !univCtx.sel.has(r.dataset.name)); expN(); }));
+      } else
       app.querySelectorAll('.ub-row').forEach(r=>{
         r.addEventListener('click', ev=>{
           if(ev.target.closest('.ub-new')){ univStartNew(U, T, r.dataset.no, r.dataset.name); return; }
@@ -5825,7 +5889,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           else univStartNew(U, T, r.dataset.no, r.dataset.name);
         });
       });
-      document.getElementById('univ-back').onclick = ()=>{ univCtx.type=null; renderUniv(); };
+      document.getElementById('univ-back').onclick = ()=>{ univCtx.type=null; univCtx.exp=false; univCtx.sel=new Set(); renderUniv(); };
       document.getElementById('ub-merge').onclick = ()=> openBatchImport({univ:U, type:T});
     }
     document.getElementById('univ-home').onclick = ()=>{ univCtx=null; currentMode=null; showNewForm=false; newFormStep=1; newFormData={}; renderHome(); };
@@ -17915,7 +17979,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v254";
+  const APP_VERSION = "v255";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

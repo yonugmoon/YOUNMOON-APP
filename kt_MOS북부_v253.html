@@ -4508,18 +4508,19 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     ov.className = "overlay center";
     ov.innerHTML = `
       <div class="sheet" style="max-height:88vh;overflow:auto;">
-        <div class="sheet-title">📄 워드에서 사업장 자동 생성</div>
+        <div class="sheet-title">📄 워드·JSON에서 사업장 자동 생성</div>
         <p style="font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 10px;">
-          제출용 <b>점검결과서(.docx)</b>를 등록하면 사업장을 만듭니다. <b>2차 점검</b>이면 사업장을 미리 만들지 않고 지난 결과서만 넣어도 사업장명·설비·이전 위치가 바로 준비됩니다.<br>
+          제출용 <b>점검결과서(.docx)</b> 또는 앱에서 내보낸 <b>점검 JSON(.json)</b>을 등록하면 사업장을 만듭니다. <b>2차 점검</b>이면 사업장을 미리 만들지 않고 지난 결과서만 넣어도 사업장명·설비·이전 위치가 바로 준비됩니다.<br>
           · <b>성능점검 결과서</b> → 성능 사업장, <b>유지보수 점검결과서</b> → 유지보수 사업장으로 자동 구분<br>
-          <span style="font-size:12px;">각 설비 점검표에서 설치위치·점검항목·결과(○/X/ㅡ)·비고를, 표 안의 현황사진을 함께 읽습니다.</span>
+          <span style="font-size:12px;">각 설비 점검표에서 설치위치·점검항목·결과(○/X/ㅡ)·비고를, 표 안의 현황사진을 함께 읽습니다. JSON은 사업장명·설비·위치·결과·측정값·사진을 그대로 읽습니다.</span>
         </p>
         <div id="wd-prog" style="font-size:13px;color:var(--accent);min-height:18px;margin-bottom:10px;text-align:center;"></div>
         <label style="display:block;width:100%;background:var(--accent-weak);border:2px dashed var(--accent);border-radius:10px;padding:20px;text-align:center;font-size:15px;color:var(--accent);font-weight:700;cursor:pointer;margin-bottom:14px;">
-          📂 워드 파일 선택
-          <input type="file" id="wd-file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none;">
+          📂 워드 · JSON 파일 선택
+          <input type="file" id="wd-file" accept=".docx,.json,application/json,application/vnd.openxmlformats-officedocument.wordprocessingml.document" style="display:none;">
         </label>
         <div id="wd-stage2" style="display:none;">
+          <div id="wd-jpick" style="display:none;margin-bottom:10px;"><label class="field-label" style="margin-top:0;">JSON 안의 점검 고르기</label><select class="text-input" id="wd-jsel"></select></div>
           <div id="wd-summary" style="border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:12px;max-height:34vh;overflow:auto;font-size:12.5px;line-height:1.7;"></div>
           <label class="field-label">현장명</label>
           <input class="text-input" id="wd-site" placeholder="예) 연세대학교 신촌캠퍼스">
@@ -4556,7 +4557,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     document.getElementById("wd-cancel").addEventListener("click", () => ov.remove());
 
     const prog = document.getElementById("wd-prog");
-    let parsed = null, parsedZip = null, parsedRel = null, wdDocDate = "";
+    let parsed = null, parsedZip = null, parsedRel = null, wdDocDate = "", parsedJson = null, wdFileName = "";
     const wdMode = ()=> (ov.querySelector('input[name="wd-mode"]:checked')||{}).value || "next";
     function wdSyncMode(){
       const next = wdMode()==="next";
@@ -4600,10 +4601,29 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const file = ev.target.files[0];
       if(!file) return;
       const fname = (file.name || "").toLowerCase();
-      if(/\.docx$/.test(fname) === false){
-        prog.textContent = "⚠ .docx 형식만 지원합니다. (구버전 .doc은 [다른 이름으로 저장 → .docx]로 변환 후 시도)";
+      if(!/\.(docx|json)$/.test(fname)){
+        prog.textContent = "⚠ .docx 또는 .json 형식만 지원합니다. (구버전 .doc은 [다른 이름으로 저장 → .docx]로 변환 후 시도)";
         return;
       }
+      wdFileName = file.name || "";
+      if(/\.json$/.test(fname)){
+        prog.textContent = "JSON 읽는 중…";
+        try{
+          let obj; try{ obj = JSON.parse(await file.text()); }catch(je){ throw new Error("JSON 형식이 올바르지 않습니다."); }
+          const list = wdJsonList(obj);
+          if(!list.length) throw new Error("점검 데이터(사업장명·설비)가 들어 있는 JSON이 아닙니다. 앱의 📤 공유 → JSON 내보내기 파일을 넣어 주세요.");
+          parsedJson = list; parsedZip = null; parsed = wdFromInsp(list[0]);
+          const jp = document.getElementById("wd-jpick"), js = document.getElementById("wd-jsel");
+          if(list.length > 1){
+            js.innerHTML = list.map((o,i)=>`<option value="${i}">${escapeHtml((o.siteName||"")+(o.buildingName&&o.buildingName!==o.siteName?" · "+o.buildingName:"")+(o.univBldg&&o.univBldg!==o.buildingName?" · "+o.univBldg:""))} (${escapeHtml(o.date||"")} · ${escapeHtml((MODE_INFO[o.inspType]||{}).label||o.inspType||"")})</option>`).join("");
+            js.onchange = async ()=>{ parsed = wdFromInsp(parsedJson[+js.value]); ["wd-site","wd-building","wd-date","wd-inspector"].forEach(id=>{ const e=document.getElementById(id); if(e) delete e.dataset.touched; }); await wdRender(); };
+            jp.style.display = "block";
+          } else jp.style.display = "none";
+          await wdRender();
+        }catch(err){ prog.textContent = "오류: " + err.message; }
+        return;
+      }
+      parsedJson = null; { const jp=document.getElementById("wd-jpick"); if(jp) jp.style.display="none"; }
       prog.textContent = "워드 읽는 중…";
       try{
         if(!window.JSZip){
@@ -4621,6 +4641,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
 
         const res = await wdParseDoc(zip);
         parsed = res; parsedZip = zip;
+        await wdRender();
+      }catch(err){ prog.textContent = "오류: " + err.message; }
+    });
+
+    /* 읽은 결과(워드·JSON 공통) → 요약·입력칸 채우기 */
+    async function wdRender(){
+      {
         if(!parsed.categories.length){
           prog.textContent = "인식 가능한 설비 점검표를 찾지 못했습니다. — \"설치위치·점검항목·점검결과\"가 있는 점검표 양식인지 확인해 주세요."
                            + (parsed.skipped.length ? ` (건너뜀: ${parsed.skipped.join(", ")})` : "");
@@ -4632,7 +4659,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           imgCnt += (l._imgIds || []).length;
           l.items.forEach(it => { itemCnt++; if(it.result === "불량") badCnt++; });
         }));
-        prog.textContent = `${parsed.inspType} · 설비 ${parsed.categories.length}종 · 항목 ${itemCnt}개 · 사진 ${imgCnt}장 인식 (부적합 ${badCnt}건)`;
+        prog.textContent = `${parsedJson?"JSON · ":""}${parsed.inspType} · 설비 ${parsed.categories.length}종 · 항목 ${itemCnt}개 · 사진 ${imgCnt}장 인식 (부적합 ${badCnt}건)`;
 
         document.getElementById("wd-summary").innerHTML = parsed.categories.map(c => {
           const n = c.locations.reduce((a,l) => a + l.items.length, 0);
@@ -4648,8 +4675,9 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         }).join("") + (parsed.skipped.length ? `<div style="color:var(--muted);padding-top:6px;">건너뛴 표: ${parsed.skipped.join(", ")}</div>` : "");
 
         const st = parsed.site || {};
-        const base = file.name.replace(/\.[^.]+$/, "");
+        const base = wdFileName.replace(/\.[^.]+$/, "");
         const guess = (base.match(/[가-힣A-Za-z0-9]{2,}/g) || []).filter(t => !/유지보수|성능|점검결과서|점검보고서|보고서|결과서|선택사진|제출본|검토|건물단위|송부본|최종|본사|영문|^v?\d+$/i.test(t));
+        if(parsedJson) delete document.getElementById("wd-date").dataset.touched;
         document.getElementById("wd-site").value = st.siteName || guess[0] || "";
         document.getElementById("wd-building").value = st.buildingName || (guess.find(t => /빌딩|동|타워|센터|누리|관$/.test(t)) || "");
         document.getElementById("wd-date").value = st.date || todayStr();
@@ -4660,8 +4688,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         wt.value = (currentMode && ((parsed.inspType==="성능")===(currentMode==="성능"))) ? currentMode : (parsed.inspType==="성능"?"성능":"유지보수");
         wdDocDate = st.date || "";
         wdSyncMode(); wdShowExisting();
-      }catch(err){ prog.textContent = "오류: " + err.message; }
-    });
+      }
+    }
 
     /* 워드 내장 이미지 → 압축 dataURL */
     async function wdImgToDataUrl(uint8, path){
@@ -4681,9 +4709,36 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         try{
           await wdStartNextRound(parsed, { site, building: document.getElementById("wd-building").value.trim(),
             date: document.getElementById("wd-date").value || todayStr(), inspector: inspN,
-            type: document.getElementById("wd-type").value, activate: document.getElementById("wd-act").checked });
+            type: document.getElementById("wd-type").value, activate: document.getElementById("wd-act").checked,
+            extra: parsed._extra || null });
           ov.remove();
         }catch(e){ btnN.disabled=false; btnN.textContent="🆕 다음 차수 점검 시작"; showToast("오류: "+(e.message||e)); }
+        return;
+      }
+      if(parsedJson){   // v253: JSON → 결과까지 그대로 새 사업장으로
+        const btnJ = document.getElementById("wd-create"); btnJ.disabled = true; btnJ.textContent = "처리 중…";
+        try{
+          const src = parsedJson[parsedJson.length>1 ? +document.getElementById("wd-jsel").value : 0];
+          const o = JSON.parse(JSON.stringify(src));
+          let pn = 0;
+          for(const c of (o.categories||[])) for(const l of (c.locations||[])){
+            for(const pd of (l._photoData||[])){ if(pd && pd.key && pd.data && !(await sGet(pd.key))){ await sSet(pd.key, pd.data); pn++; } }
+            delete l._photoData;
+          }
+          const insp = migrateInspection(o);
+          insp.id = uid(); insp.createdAt = Date.now();
+          insp.siteName = site; insp.buildingName = document.getElementById("wd-building").value.trim();
+          insp.date = document.getElementById("wd-date").value || insp.date || todayStr();
+          if(!insp.endDate || insp.endDate < insp.date) insp.endDate = insp.date;
+          insp.inspector = document.getElementById("wd-inspector").value.trim();
+          if(insp.inspector) await sSet("last-inspector", insp.inspector);
+          await sSet("inspection:" + insp.id, JSON.stringify(insp));
+          updateIndexEntry(insp); await saveIndex();
+          ov.remove();
+          currentMode = insp.inspType || "성능"; showNewForm = false; newFormStep = 1; newFormData = {};
+          openInspection(insp.id);
+          showToast(`JSON 그대로 등록 완료${pn?` · 사진 ${pn}장 복원`:""}`);
+        }catch(e){ btnJ.disabled=false; btnJ.textContent="✅ 사업장 생성하기"; showToast("오류: "+(e.message||e)); }
         return;
       }
       const btn = document.getElementById("wd-create");
@@ -4765,6 +4820,28 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
 
 
 
+  /* ── v253: 점검 JSON → 워드 결과서를 읽은 것과 같은 모양(parsed)으로 ──
+     공유 JSON(점검 1건) · 여러 건 배열 · {inspections:[…]} 같은 묶음 모두 받는다 */
+  function wdJsonList(obj){
+    const ok = o => o && typeof o==="object" && !Array.isArray(o) && typeof o.siteName==="string" && Array.isArray(o.categories);
+    if(ok(obj)) return [obj];
+    const arr = Array.isArray(obj) ? obj : (obj && typeof obj==="object" ? Object.values(obj).find(v=>Array.isArray(v) && v.some(ok)) || [] : []);
+    return arr.map(x=> typeof x==="string" ? (()=>{ try{ return JSON.parse(x); }catch(e){ return null; } })() : x).filter(ok);
+  }
+  function wdFromInsp(o){
+    const cats = (o.categories||[]).map(c=>({ id:c.id, name:c.name,
+      locations:(c.locations||[]).filter(l=> String(l.name||"").trim() || (l.items||[]).some(it=>it.result)).map(l=>({
+        id: uid(), name: String(l.name||"").trim(), photos: [], _imgIds: (l.photos||[]).slice(),   // _imgIds: 요약 화면 사진 개수용
+        items:(l.items||[]).map(it=>({ name:it.name, std:it.std||"", result:it.result||"", note:it.note||"",
+          value: it.value!=null && it.value!=="" ? it.value : (it.vals && Object.keys(it.vals).length ? Object.entries(it.vals).filter(([k,v])=>v!==""&&v!=null).map(([k,v])=>k+" "+v).join(", ") : ""),
+          unit: it.unit||"" })) })) })).filter(c=> c.locations.length || (c.name||"").trim());
+    cats.forEach(c=>{ if(!c.locations.length) c.locations = []; });
+    const extra = o.univ ? { univ:o.univ, univBldg:o.univBldg||"", univNo:o.univNo||"" } : null;
+    return { site:{ siteName:o.siteName||"", buildingName:o.buildingName||"", date:o.date||"", endDate:o.endDate||o.date||"" },
+      categories: cats, inspType: o.inspType==="성능" ? "성능" : "유지보수", inspector: o.inspector||"", endDate: o.endDate||o.date||"",
+      skipped: [], _extra: extra };
+  }
+
   /* ── 워드 결과서 → 이전 차수 비교용 자료 ── */
   function wdBaselineData(parsed, siteName){
     const st = (parsed && parsed.site) || {};
@@ -4789,7 +4866,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     // 템플릿 순서대로
     cats.sort((a,b)=>{ const ia=T.findIndex(x=>x.id===a.id), ib=T.findIndex(x=>x.id===b.id); return (ia<0?999:ia)-(ib<0?999:ib); });
     const insp = { id:uid(), siteName:f.site, buildingName:f.building||"", lastDetailLocation:"", date:f.date, endDate:f.date,
-      inspector:f.inspector||"", inspType:f.type, createdAt:Date.now(), targetEquip:cats.map(c=>c.name), categories:cats };
+      inspector:f.inspector||"", inspType:f.type, createdAt:Date.now(), targetEquip:cats.map(c=>c.name), categories:cats, ...(f.extra||{}) };
     const base = wdBaselineData(parsed, f.site);
     const cb = { meta:{ siteName:base.siteName, date:base.date, inspType:base.inspType, inspector:base.inspector, src:"word" },
       idx: buildCompareIndex(base), locs: buildBaseLocs(base) };
@@ -17625,7 +17702,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v252";
+  const APP_VERSION = "v253";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

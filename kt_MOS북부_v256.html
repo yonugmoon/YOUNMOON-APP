@@ -849,6 +849,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     color:var(--accent);border-radius:9px;padding:9px;font-size:12.5px;font-weight:800;cursor:pointer;}
   .loc-card-add{flex:0 0 56px;border:1.5px dashed var(--border);border-radius:14px;background:none;color:var(--muted);font-size:22px;font-weight:700;cursor:pointer;scroll-snap-align:center;}
   .loc-card-add:hover{border-color:var(--accent);color:var(--accent);}
+  .loc-add-row{display:flex;gap:8px;margin-bottom:10px}
+  .loc-add-row .loc-add-btn{margin-bottom:0;flex:1}
+  .loc-add-btn.cp{color:#1D4ED8;border-color:#BFD3FB;background:#F5F9FF}
+  .lcp-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px}
+  .lcp-chips button{flex:0 0 auto;border:1px solid var(--border);background:#fff;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;color:#334155}
+  .lcp-chips button.on{background:#1E3A8A;border-color:#1E3A8A;color:#fff}
+  .lcp-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border-bottom:1px solid var(--border);cursor:pointer;font-size:13.5px}
+  .lcp-row input{width:18px;height:18px;flex-shrink:0;accent-color:#1D4ED8}
+  .lcp-row small{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+  .lcp-row.have{opacity:.5;cursor:default}
+  .lcp-tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .lcp-tg label{display:flex;align-items:center;gap:5px;border:1px solid var(--border);border-radius:8px;padding:5px 8px;font-size:12px;cursor:pointer;background:#fff}
   .loc-add-btn{display:block;width:100%;border:1.5px dashed var(--border);border-radius:12px;background:none;color:var(--muted);font-size:13px;font-weight:700;padding:10px 0;margin-bottom:10px;cursor:pointer;}
   .loc-add-btn:hover{border-color:var(--accent);color:var(--accent);}
   .loc-tab{flex-shrink:0;padding:9px 14px;font-size:13px;font-weight:600;color:var(--muted);border:none;background:none;border-bottom:2.5px solid transparent;margin-bottom:-2px;cursor:pointer;white-space:nowrap;}
@@ -10897,6 +10909,86 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     return plan;
   }
 
+  /* ── v256: 다른 설비의 위치명 가져오기 ──
+     같은 점검의 다른 설비에 입력한 위치명을 골라 이 설비(와 고른 다른 설비)에 한 번에 만든다.
+     이미 같은 이름(띄어쓰기·기호 무시)이 있으면 만들지 않고, 이름 없이 비어 있는 위치가 있으면 그 칸부터 채운다. */
+  function locCopyCandidates(cat){
+    const have = new Set((cat.locations||[]).map(l=>locKey(l.name)).filter(Boolean));
+    const m = new Map();
+    (current.categories||[]).forEach(c=>{
+      if(c.id===cat.id) return;
+      (c.locations||[]).forEach(l=>{
+        const nm = normLocName(l.name||""); const k = locKey(nm);
+        if(!k || nm==="기본위치") return;
+        if(!m.has(k)) m.set(k, { k, name:nm, from:[], have: have.has(k) });
+        const e = m.get(k); if(!e.from.some(f=>f.id===c.id)) e.from.push({ id:c.id, name:c.name });
+      });
+    });
+    return [...m.values()];
+  }
+  function locCopyInto(cat, names){
+    const have = new Set((cat.locations||[]).map(l=>locKey(l.name)).filter(Boolean));
+    let n = 0;
+    names.forEach(nm=>{
+      const k = locKey(nm); if(!k || have.has(k)) return;
+      const blank = (cat.locations||[]).find(l=>!locKey(l.name) && !locHasData(l));
+      if(blank){ blank.name = nm; delete blank.pending; }
+      else { (cat.locations = cat.locations||[]).push(makeLocationFrom(cat, nm)); }
+      have.add(k); n++;
+    });
+    if(n && current.locSort && typeof sortLocations==="function") sortLocations(cat, current.locSort);
+    return n;
+  }
+  function openLocCopySheet(cat){
+    const all = locCopyCandidates(cat);
+    const srcCats = (current.categories||[]).filter(c=>c.id!==cat.id && all.some(x=>x.from.some(f=>f.id===c.id)));
+    const others = (current.categories||[]).filter(c=>c.id!==cat.id);
+    let src = "all";
+    const pick = new Set(all.filter(x=>!x.have).map(x=>x.k));
+    const ov = document.createElement("div");
+    ov.className = "overlay center top-layer"; ov.id = "loc-copy";
+    ov.innerHTML = `<div class="sheet" style="max-width:480px;width:min(96vw,480px);max-height:90vh;display:flex;flex-direction:column;">
+      <div class="sheet-title">📋 다른 설비 위치 가져오기</div>
+      <div style="font-size:12.5px;color:var(--muted);line-height:1.55;margin:0 0 8px;"><b style="color:var(--ink);">${escapeHtml(cat.name)}</b>에 없는 위치명을 골라 한 번에 만듭니다. 위치명만 가져오고 점검 결과·사진은 가져오지 않습니다.</div>
+      <div class="lcp-chips" id="lcp-src"></div>
+      <div style="display:flex;gap:6px;margin-bottom:6px;"><button class="outline-btn" id="lcp-all" style="flex:1;padding:7px;font-size:12.5px;">전체 선택</button><button class="outline-btn" id="lcp-none" style="flex:1;padding:7px;font-size:12.5px;">선택 해제</button></div>
+      <div id="lcp-list" style="flex:1;min-height:80px;overflow:auto;border:1px solid var(--border);border-radius:10px;"></div>
+      ${others.length>1?`<details style="margin-top:8px;"><summary style="font-size:12.5px;font-weight:800;cursor:pointer;color:#1E3A8A;">＋ 다른 설비에도 같이 넣기</summary><div class="lcp-tg">${others.map(c=>`<label><input type="checkbox" class="lcp-t" value="${escapeHtml(c.id)}"> ${escapeHtml(c.name)}</label>`).join("")}</div></details>`:""}
+      <div class="sheet-btn-row" style="gap:8px;margin-top:10px;"><button class="outline-btn" id="lcp-cancel" style="flex:1;">취소</button><button class="primary-btn" id="lcp-go" style="flex:2;"></button></div></div>`;
+    document.body.appendChild(ov);
+    const $ = s=>ov.querySelector(s);
+    const visible = ()=> all.filter(x=> src==="all" || x.from.some(f=>f.id===src));
+    const draw = ()=>{
+      $("#lcp-src").innerHTML = [`<button data-s="all" class="${src==="all"?"on":""}">전체 ${all.length}</button>`]
+        .concat(srcCats.map(c=>`<button data-s="${escapeHtml(c.id)}" class="${src===c.id?"on":""}">${escapeHtml(c.name)} ${all.filter(x=>x.from.some(f=>f.id===c.id)).length}</button>`)).join("");
+      const v = visible();
+      $("#lcp-list").innerHTML = v.length ? v.map(x=>`<label class="lcp-row${x.have?" have":""}"><input type="checkbox" data-k="${escapeHtml(x.k)}" ${x.have?"disabled checked":pick.has(x.k)?"checked":""}>
+          <span style="min-width:0;flex:1;"><b style="font-weight:700;">${escapeHtml(x.name)}</b><small>${x.have?"이미 있음 · ":""}${escapeHtml(x.from.map(f=>f.name).join(", "))}</small></span></label>`).join("")
+        : `<div style="padding:16px;text-align:center;color:var(--muted);font-size:13px;">가져올 위치가 없습니다.</div>`;
+      $("#lcp-src").querySelectorAll("[data-s]").forEach(b=> b.onclick = ()=>{ src = b.dataset.s; draw(); });
+      $("#lcp-list").querySelectorAll("input[data-k]:not([disabled])").forEach(c=> c.onchange = ()=>{ if(c.checked) pick.add(c.dataset.k); else pick.delete(c.dataset.k); upd(); });
+      upd();
+    };
+    const upd = ()=>{ const n = pick.size, g = $("#lcp-go"); g.disabled = !n; g.textContent = n ? `위치 ${n}곳 만들기` : "위치를 고르세요"; };
+    $("#lcp-all").onclick = ()=>{ visible().forEach(x=>{ if(!x.have) pick.add(x.k); }); draw(); };
+    $("#lcp-none").onclick = ()=>{ visible().forEach(x=> pick.delete(x.k)); draw(); };
+    const close = ()=> ov.remove();
+    $("#lcp-cancel").onclick = close;
+    ov.addEventListener("click", e=>{ if(e.target===ov) close(); });
+    $("#lcp-go").onclick = ()=>{
+      const names = all.filter(x=>pick.has(x.k)).map(x=>x.name);
+      const targets = [cat].concat([...ov.querySelectorAll(".lcp-t:checked")].map(c=>others.find(o=>o.id===c.value)).filter(Boolean));
+      let tot = 0; const per = [];
+      targets.forEach(c=>{ const n = locCopyInto(c, names); tot += n; if(n) per.push(`${c.name} ${n}`); });
+      close();
+      envDedupSync(current); scheduleSave();
+      if(activeCatId) renderDetail(); else { const cl = document.getElementById("cat-list"); if(cl && targets.length>1){ renderDetail(); } else rerenderCategoryBody(cat); }
+      refreshBadges && refreshBadges();
+      showToast(tot ? `위치 ${tot}곳을 만들었습니다${per.length>1?" · "+per.join(" · "):""}.` : "새로 만들 위치가 없습니다 (이미 모두 있음).");
+    };
+    draw();
+  }
+
   /* 카테고리의 첫 위치 항목을 본으로 새 위치 만들기 (＋위치 추가와 동일한 규칙) */
   function makeLocationFrom(cat, name){
     /* 항목이 가장 많은 위치를 본으로 삼는다 (첫 위치가 비어 있는 경우 대비) */
@@ -12861,11 +12953,22 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
 
     // + 위치 추가 (슬라이더 제거로 카드의 + 버튼을 여기로 이동 · 항상 표시)
     if(addingLocationFor !== cat.id){
+      const row = document.createElement("div"); row.className = "loc-add-row";
       const addLocBtn = document.createElement("button");
       addLocBtn.className = "loc-add-btn";
       addLocBtn.textContent = "＋ 위치 추가";
       addLocBtn.addEventListener("click", ()=>{ addingLocationFor = cat.id; rerenderCategoryBody(cat); });
-      body.appendChild(addLocBtn);
+      row.appendChild(addLocBtn);
+      // v256: 다른 설비에 이미 입력한 위치명 가져오기 (없는 이름이 있을 때만)
+      const nOther = locCopyCandidates(cat).filter(x=>!x.have).length;
+      if(nOther){
+        const cp = document.createElement("button");
+        cp.className = "loc-add-btn cp"; cp.type = "button";
+        cp.textContent = `📋 다른 설비 위치 가져오기 (${nOther})`;
+        cp.addEventListener("click", ()=> openLocCopySheet(cat));
+        row.appendChild(cp);
+      }
+      body.appendChild(row);
     }
 
     // ── Inline location name editor (shown when name is empty OR editing) ──
@@ -17979,7 +18082,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v255";
+  const APP_VERSION = "v256";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

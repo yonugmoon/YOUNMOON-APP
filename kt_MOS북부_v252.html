@@ -499,6 +499,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   /* v242 2.5D 측정 장면 */
   #mdash-modal .m25p{padding:12px;}
   #mdash-modal .m25p.solo{background:#fff;border:1px solid #E2E8F0;border-radius:16px;margin:12px 0;}
+  #mdash-modal .m25p.big{max-width:1080px;margin:12px auto;}
+  #mdash-modal .m25-intro{max-width:1080px;margin:12px auto 0;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:12px;padding:9px 12px;font-size:12.5px;line-height:1.6;color:#334155}
+  #mdash-modal .m25-intro i{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 3px 0 6px;vertical-align:middle}
   .m25-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:8px}
   .m25-hd b{font-size:15px;color:#0F172A}.m25-hd span{font-size:12px;color:#64748B}
   .m25-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
@@ -7891,7 +7894,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const gNames=names.filter(n=>A[n].kind==='gauge').slice(0,2);
     h+=`<div class="mdo-p s4"><div class="mdo-t">주요 게이지 <span>최고값 기준</span></div><div class="mdo-gs">${gNames.length?gNames.map(n=>{ const a=A[n]; return `<div class="mdo-g" data-open="${escapeHtml(n)}">${mdGaugeSVG(a.rep,a.rg,a.unit)}<div class="mdo-gl"><b class="${a.out.length?'bad':''}">${mdFmt(a.rep)}${escapeHtml(a.unit)}</b> ${escapeHtml(mdShort(n))}</div></div>`; }).join(''):'<div class="mdo-none">상한 기준 항목 없음</div>'}</div></div>`;
     // ③ 항목별 스파크라인 표 (모든 측정값 한눈에)
-    { const m25=md25HTML(names,A); if(m25) h+=`<div class="mdo-p s12 m25p">${m25}</div>`; }
+    // v252: 2.5D 측정 장면은 「🧊 2.5D 장면」 보기로 분리
     h+=`<div class="mdo-sh s12" id="md-sec-items">측정 항목 <span>줄을 누르면 위치별 그래프·분석 결과</span></div>`;
     h+=`<div class="mdo-p s12"><div class="mdo-t">측정 항목 한눈에 보기 <span>${names.length}개 항목 · 줄을 누르면 상세 분석</span></div><div class="mdo-tw"><table class="mdo-tbl"><thead><tr><th></th><th>측정 항목</th><th>위치별 추이</th><th class="r">평균</th><th class="r">최소~최대</th><th>기준 대비 분포</th><th>사내 참고기준</th><th class="c">상태</th></tr></thead><tbody>${names.map((n,i)=>{ const a=A[n]; const pts=mdSeries(items[n]); const st=a.st;
       return `<tr data-open="${escapeHtml(n)}" style="animation-delay:${(i*0.03).toFixed(2)}s"><td><i class="mdo-dot ${a.bad.length?'bad':a.out.length?'dev':a.rg?'ok':'none'}"></i></td><td class="nm" title="${escapeHtml(n)}">${escapeHtml(mdShort(n))}<small>${a.vals.length}곳 · 최소~최대 ${mdFmt(st&&st.min)}~${mdFmt(st&&st.max)}${a.rg?' · 기준 '+escapeHtml(mdRangeText(a.rg,a.unit)):''}</small></td><td class="sp">${mdSparkL(pts,a.rg)}</td><td class="r big">${mdFmt(st&&st.avg)}<small>${escapeHtml(a.unit)}</small></td><td class="r">${mdFmt(st&&st.min)}~${mdFmt(st&&st.max)}</td><td class="bl">${mdBullet(st,a.rg)}</td><td class="std">${a.rg?escapeHtml(mdRangeText(a.rg,a.unit)):'-'}</td><td class="c">${a.bad.length?`<span class="mdo-st bad">부적합 ${a.bad.length}</span>`:a.out.length?`<span class="mdo-st dev" title="사내 참고범위 밖 — 환경 편차">범위 밖 ${a.out.length}</span>`:a.rg?'<span class="mdo-st ok">범위 이내</span>':'<span class="mdo-st none">-</span>'}</td></tr>`; }).join('')}</tbody></table></div>
@@ -9164,6 +9167,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       : `<div class="mdv-alert ok"><b class="t">✅ 부적합 판정 없음 · ${cg}항목 모두 적합</b></div>`;
     if(outItems.length) h+=`<button class="mdv-alert dev" data-open="${escapeHtml(outItems[0])}" title="공간·환경 차이에 따른 편차로, 부적합이 아닙니다"><b class="t">ℹ️ 참고범위 밖 ${outN}건 (환경 편차·부적합 아님) · ${outItems.slice(0,3).map(n=>`${escapeHtml(mdShort(n))} ${A[n].out.length}`).join(' · ')}${outItems.length>3?` 외 ${outItems.length-3}개`:''}</b><span>상세 ›</span></button>`;
     const alertH=h;
+    const m25Str = names.length ? md25HTML(names,A) : '';   // v252: 2.5D 장면이 있는 항목이 있을 때만 보기 버튼
+    if(mdView==='scene' && !m25Str) mdView='all';
     const judgedCats=D.catStat.filter(r=>r.good+r.bad>0);
     const hasVq = !!(current && D.source==='현재 점검' && (current.videoQuality||[]).length);
     const secs=[['summary','요약'],['items','측정 항목'],['charts','그래프'],...(hasVq?[['video','영상 품질']]:[]),...(judgedCats.length?[['equip','설비']]:[])];
@@ -9175,14 +9180,19 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     } else {
       h+=mdOverviewHTML(names, items, A, {judgedN,outN,okPct,prog,cg,cb,cn,rowsN:rows.length,judgedCats,rows});
     }
-    if(mdView==='items' && names.length){ h = `<div class="mdv-alerts">${alertH}</div>` + mdKpiCardsHTML({names,rowsN:rows.length,judgedN,outN,okPct,cg,cb,outItems,locN:(D.locN!=null?D.locN:new Set(rows.map(r=>r.loc)).size),catN:(D.eqN!=null?D.eqN:D.catStat.length)}) + (()=>{ const m25=md25HTML(names,A); return m25?`<div class="m25p solo">${m25}</div>`:""; })() + mdItemGridHTML(names, items, A); }
+    if(mdView==='items' && names.length){ h = `<div class="mdv-alerts">${alertH}</div>` + mdKpiCardsHTML({names,rowsN:rows.length,judgedN,outN,okPct,cg,cb,outItems,locN:(D.locN!=null?D.locN:new Set(rows.map(r=>r.loc)).size),catN:(D.eqN!=null?D.eqN:D.catStat.length)}) + mdItemGridHTML(names, items, A); }
+    if(mdView==='scene' && names.length && m25Str){
+      const scN=names.filter(n=>md25SceneOf(n,A[n]) && A[n].vals.length).length;
+      h = `<div class="mdv-alerts">${alertH}</div>`
+        + `<div class="m25-intro">🧊 <b>2.5D 측정 장면</b> · 측정 항목 ${scN}개를 설비 장면 위에 표시합니다. 위 탭에서 항목을, 아래 칩에서 위치를 고르세요. 색: <i style="background:#34D399"></i>범위 이내 <i style="background:#FBBF24"></i>참고범위 밖 <i style="background:#F87171"></i>부적합 <i style="background:#38BDF8"></i>기준 없음</div>`
+        + `<div class="m25p solo big">${m25Str}</div>`; }
     ov.innerHTML = `<div class="mdv">
       <div class="mdv-top">
         <div class="mdv-brand"><div class="mdv-title">정보통신설비 측정 대시보드</div><div class="mdv-sub">${escapeHtml(D.title||'')}${D.date?' · '+escapeHtml(D.date):''}${D.type?' · '+escapeHtml(D.type):''} — <b>${escapeHtml(D.source||'')}</b></div></div>
-        ${mdView!=='items'&&names.length?navH:''}
+        ${mdView==='all'&&names.length?navH:''}
         <div class="mdv-acts">
           ${bldAll.length>1?`<select class="mdv-sel" id="md-bld">${['전체',...bldAll].map(b=>`<option ${b===mdBld?'selected':''}>${escapeHtml(b)}</option>`).join('')}</select>`:''}
-          ${names.length?`<div class="mdv-seg">${[['all','📊 통합'],['items','🗂 항목별']].map(([k,l])=>`<button data-view="${k}" class="${mdView===k?'on':''}">${l}</button>`).join('')}</div>`:''}
+          ${names.length?`<div class="mdv-seg">${[['all','📊 통합'],['items','🗂 항목별'],...(m25Str?[['scene','🧊 2.5D 장면']]:[])].map(([k,l])=>`<button data-view="${k}" class="${mdView===k?'on':''}">${l}</button>`).join('')}</div>`:''}
           ${current?`<button class="mdv-btn ${D.source==='현재 점검'?'on':''}" id="md-cur">📋 현재 점검</button>`:''}
           ${current?`<button class="mdv-btn fm" id="md-fm" title="층별 도면 위 측정 지도">🗺️ 도면 지도${((current.floorMap||{}).floors||[]).length?' '+current.floorMap.floors.length+'층':''}</button>`:''}
           ${current?`<button class="mdv-btn vq" id="md-vq">🎥 영상 품질${(current.videoQuality||[]).length?' '+(current.videoQuality||[]).length:''}</button>`:''}
@@ -17615,7 +17625,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v251";
+  const APP_VERSION = "v252";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

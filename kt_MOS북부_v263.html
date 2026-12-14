@@ -1397,6 +1397,119 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .e3-dots span{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3);}
   .e3-dots span.on{background:#fff;width:16px;border-radius:4px;}
   @media (max-width:520px){ .e3-nav{position:fixed;bottom:22px;z-index:2} .e3-nav.prev{left:calc(50% - 60px)} .e3-nav.next{right:calc(50% - 60px)} .e3-scene{height:calc(100vh - 190px)} }
+
+  /* ═════ v263: 점검 목록 — 네비게이션 · 요약 · 표 ═════ */
+  .lt-nav{container-type:inline-size;container-name:ltnav;background:linear-gradient(90deg,#0F1B33,#14223F);color:#fff;position:sticky;top:0;z-index:45;box-shadow:0 2px 10px rgba(8,15,30,.25);}
+  .lt-nav-in{max-width:1480px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:12px 20px;}
+  .lt-nav svg{width:17px;height:17px;flex-shrink:0;}
+  .lt-brand{display:flex;align-items:center;gap:9px;flex-shrink:0;padding-right:14px;border-right:1px solid rgba(255,255,255,.16);}
+  .lt-logo .kt-mark{height:24px;width:29px;filter:brightness(2.4);}
+  .lt-bt{display:flex;flex-direction:column;line-height:1.15;}
+  .lt-bt b{font-size:16px;font-weight:800;letter-spacing:-.3px;}
+  .lt-bt small{font-size:11px;color:#9FB0CC;}
+  #home-btn.lt-home{background:#2563EB!important;border:none!important;}
+  #home-btn.lt-home:hover{background:#1D4ED8!important;}
+  .lt-home{display:flex;align-items:center;gap:7px;background:#2563EB;color:#fff;border:none;border-radius:10px;padding:9px 15px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;flex-shrink:0;box-shadow:0 2px 8px rgba(37,99,235,.4);}
+  .lt-tabs{display:flex;gap:4px;margin-left:auto;flex-shrink:0;}
+  .lt-tabs button{display:flex;align-items:center;gap:6px;background:none;border:none;color:#B5C2D9;border-radius:9px;padding:8px 13px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;}
+  .lt-tabs button.on{background:#2563EB;color:#fff;}
+  .lt-acts{display:flex;gap:8px;flex-shrink:0;}
+  .lt-act{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.04);color:#E5ECF7;border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+  .lt-act:hover{background:rgba(255,255,255,.1);}
+  .lt-act.hi{border-color:#2DD4BF;color:#7EF0DE;background:rgba(45,212,191,.10);}
+  .lt-right{display:flex;align-items:center;gap:14px;flex-shrink:0;margin-left:8px;}
+  .lt-bell{position:relative;background:none;border:none;color:#DCE5F3;cursor:pointer;padding:4px;display:flex;}
+  .lt-bell svg{width:22px;height:22px;}
+  .lt-bell i{position:absolute;top:3px;right:3px;width:8px;height:8px;border-radius:50%;background:#60A5FA;border:2px solid #0F1B33;}
+  .lt-me{display:flex;align-items:center;gap:8px;}
+  .lt-me .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#FCD9B6,#F4B183);color:#7C3A10;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.7);}
+  .lt-me .nm{display:flex;flex-direction:column;line-height:1.2;}
+  .lt-me .nm b{font-size:13.5px;}
+  .lt-me .nm small{font-size:11px;color:#9FB0CC;}
+  @container ltnav (max-width:1400px){
+    .lt-nav-in{flex-wrap:wrap;row-gap:10px;}
+    .lt-tabs{margin-left:0;}
+    .lt-acts{order:5;width:100%;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+    .lt-acts::-webkit-scrollbar{display:none;}
+    .lt-right{margin-left:auto;}
+  }
+  @media (max-width:640px){ .lt-nav{position:static;} }
+  @container ltnav (max-width:640px){
+    .lt-nav-in{padding:10px 12px;gap:8px;}
+    .lt-brand{padding-right:8px;} .lt-bt small{display:none;} .lt-bt b{font-size:14px;}
+    .lt-home{padding:7px 10px;font-size:13px;}
+    .lt-tabs button{padding:7px 9px;font-size:12.5px;}
+    .lt-me .nm{display:none;} .lt-right{gap:8px;}
+    .lt-act{font-size:12px;padding:7px 10px;}
+  }
+
+  .lt-sum-c{container-type:inline-size;container-name:ltsum;}
+  .lt-sum{position:relative;overflow:hidden;display:flex;align-items:center;gap:26px;background:#fff;border:1px solid #E6EAF0;border-radius:14px;padding:18px 20px;margin:4px 0 14px;box-shadow:0 1px 3px rgba(15,23,42,.04);}
+  .lt-ttl{flex-shrink:0;position:relative;z-index:1;}
+  .lt-ttl h3{margin:0;font-size:21px;font-weight:800;color:#0F172A;display:flex;align-items:center;gap:8px;letter-spacing:-.4px;}
+  .lt-ttl p{margin:5px 0 0;font-size:12.5px;color:#64748B;}
+  .lt-stats{display:flex;gap:30px;padding-left:24px;border-left:1px solid #E6EAF0;position:relative;z-index:1;}
+  .lt-stats>div{display:flex;flex-direction:column;gap:6px;}
+  .lt-stats span{font-size:12px;color:#64748B;display:flex;align-items:center;gap:5px;white-space:nowrap;}
+  .lt-stats span i{width:7px;height:7px;border-radius:50%;}
+  .lt-stats b{font-size:20px;font-weight:800;color:#0F172A;}
+  .lt-stats em{font-style:normal;font-size:12.5px;font-weight:800;color:#334155;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:999px;padding:3px 10px;align-self:flex-start;}
+  .lt-wave{flex:1;min-width:60px;height:86px;opacity:.9;}
+  .lt-new{flex-shrink:0;position:relative;z-index:1;background:linear-gradient(180deg,#EF3B3B,#D92D2D);color:#fff;border:none;border-radius:10px;padding:13px 20px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 4px 12px rgba(217,45,45,.3);}
+  .lt-new:active{transform:scale(.97);}
+  .lt-sum-c + .dx-tip{margin-top:-4px;}
+  @container ltsum (max-width:900px){
+    .lt-sum{flex-wrap:wrap;gap:14px;padding:16px;}
+    .lt-wave{position:absolute;right:-40px;top:0;width:60%;height:70px;opacity:.35;}
+    .lt-stats{order:3;width:100%;padding-left:0;border-left:none;border-top:1px solid #E6EAF0;padding-top:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+    .lt-stats b{font-size:18px;}
+    .lt-new{margin-left:auto;}
+  }
+  @container ltsum (max-width:480px){ .lt-new{width:100%;order:4;} .lt-stats{grid-template-columns:repeat(2,1fr);row-gap:12px;} }
+
+  .lt-tbl-wrap{background:#fff;border:1px solid #E6EAF0;border-radius:14px;overflow:auto;box-shadow:0 1px 3px rgba(15,23,42,.04);}
+  table.lt-tbl{width:100%;border-collapse:collapse;min-width:860px;}
+  .lt-tbl th{text-align:left;font-size:13px;font-weight:700;color:#334155;padding:13px 12px;border-bottom:1px solid #E6EAF0;background:#FAFBFC;white-space:nowrap;}
+  .lt-tbl td{padding:14px 12px;border-bottom:1px solid #EEF1F5;font-size:14px;color:#1E293B;vertical-align:middle;}
+  .lt-tbl tbody tr{cursor:pointer;transition:background .12s;}
+  .lt-tbl tbody tr:hover{background:#F8FAFF;}
+  .lt-tbl tbody tr:last-child td{border-bottom:none;}
+  .lt-site{display:inline-flex;align-items:center;gap:8px;}
+  .lt-site svg{width:17px;height:17px;color:#64748B;flex-shrink:0;}
+  .lt-tbl td:first-child{min-width:170px;}
+  .lt-site b{font-size:15px;font-weight:800;color:#0F172A;}
+  .lt-type{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;white-space:nowrap;color:color-mix(in srgb,var(--c) 85%,#000);
+    background:color-mix(in srgb,var(--c) 10%,#fff);border:1px solid color-mix(in srgb,var(--c) 35%,#fff);border-radius:7px;padding:4px 9px;}
+  .lt-dt{white-space:nowrap;} .lt-dt svg,.lt-c2 svg{width:16px;height:16px;color:#64748B;vertical-align:-3px;margin-right:6px;}
+  .lt-who{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;}
+  .lt-who i{font-style:normal;width:26px;height:26px;border-radius:50%;background:#E0E7FF;color:#3730A3;font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .lt-n{white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .lt-bar{width:16%;min-width:110px;}
+  .lt-track{height:9px;border-radius:999px;background:#E5E7EB;overflow:hidden;}
+  .lt-track i{display:block;height:100%;border-radius:999px;background:#CBD5E1;}
+  .lt-track i.ok{background:#10B981;} .lt-track i.run{background:#3B82F6;}
+  .lt-pc{white-space:nowrap;}
+  .lt-pct{font-size:15px;font-weight:800;margin-right:8px;font-variant-numeric:tabular-nums;color:#64748B;}
+  .lt-pct.ok{color:#059669;} .lt-pct.run{color:#2563EB;}
+  .lt-st{font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;border:1px solid #E2E8F0;color:#64748B;background:#F8FAFC;}
+  .lt-st.ok{color:#047857;background:#ECFDF5;border-color:#A7F3D0;} .lt-st.run{color:#1D4ED8;background:#EFF6FF;border-color:#BFDBFE;}
+  .lt-ops{white-space:nowrap;}
+  .lt-b{display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:12.5px;font-weight:700;border-radius:7px;padding:6px 10px;cursor:pointer;
+    background:#fff;border:1px solid #CBD5E1;color:#334155;margin-left:3px;line-height:1.2;}
+  .lt-ops{text-align:right;}
+  .lt-b svg{width:14px;height:14px;}
+  .lt-b.pri{background:#2563EB;border-color:#2563EB;color:#fff;}
+  .lt-b.dng{border-color:#FCA5A5;color:#DC2626;}
+  .lt-b.dng.confirm{background:#DC2626;color:#fff;border-color:#DC2626;}
+  .lt-card{background:#fff;border:1px solid #E6EAF0;border-radius:14px;padding:14px;margin-top:10px;cursor:pointer;box-shadow:0 1px 3px rgba(15,23,42,.04);}
+  .lt-c1{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .lt-c1 .lt-type{margin-left:auto;}
+  .lt-c2{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:9px;font-size:13px;color:#475569;}
+  .lt-c2 .lt-n{margin-left:auto;font-weight:700;color:#334155;}
+  .lt-c3{display:flex;align-items:center;gap:8px;margin-top:10px;}
+  .lt-c3 .lt-track{flex:1;}
+  .lt-c3 .lt-pct{margin-right:0;}
+  .lt-c4{display:flex;justify-content:flex-end;gap:0;margin-top:11px;padding-top:10px;border-top:1px solid #EEF1F5;}
   /* ═════ v262: 홈 — 허니콤 노드 & 항공 HUD ═════ */
   .hud{--hb:#070D17;--hl:#1B3550;--tx:#DCE8F5;--mut:#7F98B3;position:relative;min-height:100vh;color:var(--tx);overflow:hidden;
     background:radial-gradient(120% 70% at 50% 18%,#10243A 0%,#0A1524 45%,#060B14 100%);padding-bottom:104px;}
@@ -3497,7 +3610,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   function updateIndexEntry(insp){
     const p = computeProgress(insp);
     const idx = indexList.findIndex(e=>e.id===insp.id);
-    const entry = {id:insp.id, siteName:insp.siteName, date:insp.date, endDate:insp.endDate||insp.date, inspector:insp.inspector, done:p.done, total:p.total, createdAt: insp.createdAt, inspType: insp.inspType||"성능"};
+    const entry = {id:insp.id, siteName:insp.siteName, date:insp.date, endDate:insp.endDate||insp.date, inspector:insp.inspector, done:p.done, total:p.total, createdAt: insp.createdAt, updatedAt: insp.updatedAt||insp.createdAt, inspType: insp.inspType||"성능"};
     if(insp.dxReport){ entry.dxSrc = insp.dxSrc||"유지보수"; }
     if(insp.univ){ entry.univ = insp.univ; entry.univBldg = insp.univBldg||insp.buildingName||""; entry.univNo = insp.univNo||""; }
     entry.catN = (insp.categories||[]).length;
@@ -3511,6 +3624,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     if(saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(async ()=>{
       if(!current) return;
+      current.updatedAt = Date.now();   // v263: 목록의 '최종 업데이트'
       await sSet("inspection:"+current.id, JSON.stringify(current));
       if(current.shareCode && window.storage && typeof window.storage.set==="function"){
         await window.storage.set("shared:"+current.shareCode, JSON.stringify(current), true);
@@ -6348,13 +6462,29 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const vmList = getViewMode();   // 'mobile' → 카드 / 'tablet'·'pc' → 작업 큐(표)
     let lastInspector = await sGet("last-inspector", false);
     const html = [];
-    html.push('<div class="topbar"><div class="topbar-row"><button id="home-btn" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:8px;padding:6px 11px;font-size:14px;cursor:pointer;flex-shrink:0;margin-right:8px;">🏠</button><div class="brand">' + (MODE_INFO[currentMode]?MODE_INFO[currentMode].icon+' '+MODE_INFO[currentMode].label:'정보통신설비 현장점검') + '</div><div style="display:flex;gap:6px;align-items:center;"><button class="fb-setup-btn" id="fb-setup-btn">🔥</button><button class="outline-btn" style="background:none;border-color:rgba(255,255,255,.4);color:#fff;font-size:12px;padding:6px 10px;flex-shrink:0;" id="xl-btn">📊 엑셀</button><button class="outline-btn" style="background:none;border-color:rgba(255,255,255,.4);color:#fff;font-size:12px;padding:6px 10px;flex-shrink:0;" id="wd-btn">📄 워드</button><button class="outline-btn" style="background:none;border-color:rgba(255,255,255,.4);color:#fff;font-size:12px;padding:6px 10px;flex-shrink:0;" id="join-btn">📥 가져오기</button></div></div></div>');
-    
-    // === 탭 추가 ===
-    html.push('<div style="display:flex;gap:8px;background:#fff;padding:10px;border-bottom:1px solid var(--border);overflow-x:auto;">');
-    html.push('<button onclick="showInspectionTab()" style="padding:8px 14px;border:none;border-radius:6px;background:' + (currentMainTab==='inspection' ? 'var(--accent)' : '#f0f0f0') + ';color:' + (currentMainTab==='inspection' ? '#fff' : 'var(--ink)') + ';cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap;">🔍 점검</button>');
-    html.push('<button onclick="showMeetingsTab()" style="padding:8px 14px;border:none;border-radius:6px;background:' + (currentMainTab==='meetings' ? 'var(--accent)' : '#f0f0f0') + ';color:' + (currentMainTab==='meetings' ? '#fff' : 'var(--ink)') + ';cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap;">📋 회의록</button>');
-    html.push('</div>');
+    /* v263: 점검 목록 — 상단 네비게이션(홈·탭·도구·사용자) */
+    { const mi0 = MODE_INFO[currentMode] || MODE_INFO['성능'];
+      const ic = (d)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+      const meName = (lastInspector||'').replace(/\(.*?\)/g,'').trim();
+      html.push(`<header class="lt-nav"><div class="lt-nav-in">
+        <div class="lt-brand"><span class="lt-logo">${KT_MARK}</span><span class="lt-bt"><b>MOS 북부</b><small>${escapeHtml(mi0.label)} 시스템</small></span></div>
+        <button type="button" class="lt-home" id="home-btn">${ic('<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>')}홈으로</button>
+        <nav class="lt-tabs">
+          <button type="button" onclick="showInspectionTab()" class="${currentMainTab==='inspection'?'on':''}">${ic('<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>')}점검</button>
+          <button type="button" onclick="showMeetingsTab()" class="${currentMainTab==='meetings'?'on':''}">${ic('<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 11h6M9 15h4"/>')}회의록</button>
+        </nav>
+        <div class="lt-acts">
+          <button type="button" class="lt-act hi" id="mdash-list-btn">${ic('<path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/>')}측정 대시보드 분석하기</button>
+          <button type="button" class="lt-act" id="xl-btn">${ic('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8l6 8M15 8l-6 8"/>')}엑셀에서 사업장 생성</button>
+          <button type="button" class="lt-act" id="wd-btn">${ic('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 8 2.5-6 2.5 6L16 8"/>')}워드·JSON에서 사업장 자동 생성</button>
+          <button type="button" class="lt-act" id="join-btn">${ic('<path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v5h16v-5"/>')}데이터 가져오기</button>
+        </div>
+        <div class="lt-right">
+          <button type="button" class="lt-bell" id="fb-setup-btn" title="🔥 실시간 공동 점검 설정">${ic('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>')}<i></i></button>
+          <div class="lt-me"><span class="av">${meName?escapeHtml(meName.slice(-2)):'👤'}</span><span class="nm"><b>${escapeHtml(meName||'점검자')}</b><small>점검자</small></span></div>
+        </div>
+      </div></header>`);
+    }
     
     html.push('<div class="container">');
     if(storageWarning){
@@ -6424,87 +6554,77 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           </div>
         </div>
       `);
-    } else if(vmList === 'mobile'){
-      html.push('<button class="primary-btn" id="open-new">+ 새 점검 시작</button>');
-      html.push('<button class="cmp-banner-btn" id="mdash-list-btn" style="margin-top:10px;background:#ECFDF8;border-color:#B7EBDD;color:#0B7B74;"><span>📊 측정 대시보드 · 엑셀 불러와 보기</span><span>›</span></button>');
     } else {
-      // 작업 큐 헤더 — 제목 + 새 점검 버튼
+      // v263: 요약 머리 — 제목·저장 건수·최종 업데이트 / 전체·완료·진행 중·전체 진행률 / 새 점검 시작
       const _mi = MODE_INFO[currentMode] || MODE_INFO['성능'];
-      const _n  = indexList.filter(e=>(e.inspType||'성능')===currentMode && !e.univ).length;
-      html.push(`<div class="q-head">
-        <div><h3>${_mi.icon} ${escapeHtml(_mi.label)}</h3>
-          <p>${_n ? '저장된 점검 '+_n+'건' : '저장된 점검 없음'}</p></div>
-        <button class="q-new" id="open-new">+ 새 점검 시작</button>
-      </div>`);
-      html.push('<button class="cmp-banner-btn" id="mdash-list-btn" style="margin-top:6px;background:#ECFDF8;border-color:#B7EBDD;color:#0B7B74;"><span>📊 측정 대시보드 · 엑셀 불러와 보기</span><span>›</span></button>');
+      const _l  = indexList.filter(e=>(e.inspType||'성능')===currentMode && !e.univ);
+      const _done = _l.filter(e=> e.total>0 && e.done>=e.total).length;
+      const _sd = _l.reduce((s,e)=>s+(e.done||0),0), _st = _l.reduce((s,e)=>s+(e.total||0),0);
+      const _rate = _st ? (Math.round(_sd/_st*1000)/10) : 0;
+      const _last = _l.reduce((m,e)=> Math.max(m, e.updatedAt||e.createdAt||0), 0);
+      const ago = (ms)=>{ if(!ms) return ''; const s=Math.max(0,(Date.now()-ms)/1000); if(s<60) return '방금 전'; if(s<3600) return Math.floor(s/60)+'분 전'; if(s<86400) return Math.floor(s/3600)+'시간 전'; return Math.floor(s/86400)+'일 전'; };
+      html.push(`<div class="lt-sum-c"><section class="lt-sum">
+        <div class="lt-ttl"><h3><span>${_mi.icon}</span>${escapeHtml(_mi.label)}</h3>
+          <p>${_l.length ? '저장된 점검 '+_l.length+'건' : '저장된 점검 없음'}${_last?' • 최종 업데이트 '+ago(_last):''}</p></div>
+        <div class="lt-stats">
+          <div><span>전체 점검</span><b>${_l.length}건</b></div>
+          <div><span><i style="background:#16A34A"></i>완료</span><b style="color:#16A34A">${_done}건</b></div>
+          <div><span><i style="background:#2563EB"></i>진행 중</span><b style="color:#2563EB">${_l.length-_done}건</b></div>
+          <div><span>전체 진행률</span><em>${_rate}%</em></div>
+        </div>
+        <svg class="lt-wave" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="ltw1" x1="0" x2="1"><stop offset="0" stop-color="#60A5FA" stop-opacity="0"/><stop offset=".35" stop-color="#34D399"/><stop offset=".7" stop-color="#818CF8"/><stop offset="1" stop-color="#C084FC" stop-opacity="0"/></linearGradient></defs>
+          ${[0,1,2,3,4,5].map(k=>`<path d="M0 ${60+k*3} C 120 ${10+k*6}, 220 ${110-k*5}, 330 ${55+k*2} S 520 ${20+k*7}, 600 ${62-k*2}" fill="none" stroke="url(#ltw1)" stroke-width="${6-k*.7}" opacity="${.55-k*.06}"/>`).join('')}
+        </svg>
+        <button class="lt-new" id="open-new">＋ 새 점검 시작</button>
+      </section></div>`);
     }
 
     const modeList = indexList.filter(e=>(e.inspType||'성능')===currentMode && !e.univ);
+    const _stat = (pct)=> pct>=100 ? ['완료','ok'] : pct>0 ? ['진행 중','run'] : ['미착수','none'];
+    const _av = (n)=>{ const s=String(n||'').replace(/\(.*?\)/g,'').trim(); return s ? escapeHtml(s.slice(0,1)) : '—'; };
+    const _icPin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+    const _icCal = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>';
+    const _icPen = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>';
+    const _icEye = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const _icBin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+    const _btns = (e)=>{ const del = deleteConfirmId === e.id;
+      return `<button class="rename-btn lt-b" data-rename="${e.id}" title="현장명 수정">${_icPen}수정</button>
+        <button class="q-open lt-b pri">${_icEye}열기</button>
+        <button class="del-btn q-del lt-b dng ${del?'confirm':''}" data-del="${e.id}">${_icBin}${del?'삭제 확인':'삭제'}</button>`; };
     if(modeList.length===0 && !showNewForm){
       html.push(`<div class="empty-state">${MODE_INFO[currentMode]?MODE_INFO[currentMode].label:''} 점검이 없습니다.<br>위 버튼을 눌러 새 점검을 시작하세요.</div>`);
     } else if(modeList.length>0 && vmList === 'mobile') {
-      // ── 단말기 모드: 기존 카드 목록 ──
-      html.push('<div class="field-label" style="margin-top:18px;">저장된 점검</div>');
+      // ── 단말기 모드: 같은 정보의 카드 목록 ──
       modeList.forEach(e=>{
         const pct = e.total ? Math.round(e.done/e.total*100) : 0;
-        const delConfirming = deleteConfirmId === e.id;
-        html.push(`
-          <div class="insp-card" data-id="${e.id}">
-            <div class="insp-card-top">
-              <div>
-                <div class="insp-name">${escapeHtml(e.siteName)}${e.dxSrc?`<small class="dx-lsrc">${dxSrcLabel(e.dxSrc)} 기준</small>`:""}</div>
-                <div class="insp-meta">${escapeHtml(e.date||"")}${e.inspector ? " · "+escapeHtml(e.inspector) : ""}
-                  <span class="insp-type-badge" style="background:${(MODE_INFO[e.inspType]||MODE_INFO['성능']).color};color:#fff;margin-left:6px;">${(MODE_INFO[e.inspType]||MODE_INFO['성능']).icon} ${(MODE_INFO[e.inspType]||MODE_INFO['성능']).label}</span>
-                </div>
-              </div>
-              <div style="display:flex;gap:6px;flex-shrink:0;align-items:center;">
-                <button class="rename-btn" data-rename="${e.id}" title="현장명 수정">✏️ 현장명</button>
-                <button class="del-btn ${delConfirming?'confirm':''}" data-del="${e.id}">${delConfirming?'삭제 확인':'삭제'}</button>
-              </div>
-            </div>
-            <div class="insp-bar-track"><div class="insp-bar-fill" style="width:${pct}%"></div></div>
-            <div class="insp-bottom">
-              <span class="insp-pct">${e.done}/${e.total} 항목 완료</span>
-              <span class="insp-pct">${pct}%</span>
-            </div>
-          </div>
-        `);
+        const mi = MODE_INFO[e.inspType]||MODE_INFO['성능']; const [st,sc] = _stat(pct);
+        html.push(`<div class="insp-card lt-card" data-id="${e.id}">
+            <div class="lt-c1"><span class="lt-site">${_icPin}<b>${escapeHtml(e.siteName)}</b></span>${e.dxSrc?`<small class="dx-lsrc">${dxSrcLabel(e.dxSrc)} 기준</small>`:""}
+              <span class="lt-type" style="--c:${mi.color}">${mi.icon} ${escapeHtml(mi.label)}</span></div>
+            <div class="lt-c2"><span>${_icCal}${escapeHtml(e.date||"—")}</span><span class="lt-who"><i>${_av(e.inspector)}</i>${escapeHtml(e.inspector||"—")}</span><span class="lt-n">${e.done} / ${e.total}</span></div>
+            <div class="lt-c3"><div class="lt-track"><i class="${sc}" style="width:${pct}%"></i></div><b class="lt-pct ${sc}">${pct}%</b><span class="lt-st ${sc}">${st}</span></div>
+            <div class="lt-c4">${_btns(e)}</div>
+          </div>`);
       });
     } else if(modeList.length>0) {
-      // ── 태블릿/PC 모드: 작업 큐(표) ──
-      //   행에 .insp-card + data-id 를 그대로 달아 기존 클릭·삭제 이벤트를 재사용한다.
+      // ── 태블릿/PC 모드: 표 ──  행에 .insp-card + data-id (기존 클릭·삭제 이벤트 재사용)
       const rows = modeList.map(e=>{
         const pct  = e.total ? Math.round(e.done/e.total*100) : 0;
-        const mi   = MODE_INFO[e.inspType] || MODE_INFO['성능'];
-        const del  = deleteConfirmId === e.id;
-        // 색: 100% 완료=녹색 / 진행중=파랑 / 미착수=회색  (인덱스에 불량 정보가 없어 진행률로만 판단)
-        const col  = pct>=100 ? 'var(--good)' : pct>0 ? 'var(--accent)' : 'var(--muted-weak)';
+        const mi   = MODE_INFO[e.inspType] || MODE_INFO['성능']; const [st,sc] = _stat(pct);
         return `<tr class="insp-card" data-id="${e.id}">
-          <td><span class="q-site">${escapeHtml(e.siteName)}</span>${e.dxSrc?`<small class="dx-lsrc">${dxSrcLabel(e.dxSrc)} 기준</small>`:""}</td>
-          <td class="q-col-type"><span class="q-type" style="color:${mi.color};border-color:${mi.color}44;background:${mi.color}0D;">${mi.icon} ${escapeHtml(mi.label)}</span></td>
-          <td class="q-mono" style="color:var(--muted);">${escapeHtml(e.date||"—")}</td>
-          <td class="q-col-insp" style="color:var(--muted);">${escapeHtml(e.inspector||"—")}</td>
-          <td class="q-mono q-r" style="color:var(--muted);">${e.done} / ${e.total}</td>
-          <td style="width:190px;"><div class="q-track"><i class="q-fill" style="width:${pct}%;background:${col};"></i></div></td>
-          <td class="q-mono q-r"><span class="q-pct" style="color:${col};">${pct}%</span></td>
-          <td class="q-r" style="white-space:nowrap;">
-            <button class="rename-btn" data-rename="${e.id}" title="현장명 수정">✏️</button>
-            <button class="q-open">열기</button>
-            <button class="del-btn q-del ${del?'confirm':''}" data-del="${e.id}">${del?'삭제 확인':'삭제'}</button>
-          </td>
+          <td><span class="lt-site">${_icPin}<b>${escapeHtml(e.siteName)}</b></span>${e.dxSrc?`<small class="dx-lsrc">${dxSrcLabel(e.dxSrc)} 기준</small>`:""}</td>
+          <td class="q-col-type"><span class="lt-type" style="--c:${mi.color}">${mi.icon} ${escapeHtml(mi.label)}</span></td>
+          <td class="lt-dt">${_icCal}${escapeHtml(e.date||"—")}</td>
+          <td class="q-col-insp"><span class="lt-who"><i>${_av(e.inspector)}</i>${escapeHtml(e.inspector||"—")}</span></td>
+          <td class="lt-n">${e.done} / ${e.total}</td>
+          <td class="lt-bar"><div class="lt-track"><i class="${sc}" style="width:${pct}%"></i></div></td>
+          <td class="lt-pc"><b class="lt-pct ${sc}">${pct}%</b><span class="lt-st ${sc}">${st}</span></td>
+          <td class="lt-ops">${_btns(e)}</td>
         </tr>`;
       }).join("");
-      html.push(`<div class="q-wrap"><table class="q-table">
-        <thead><tr>
-          <th>현장</th>
-          <th class="q-col-type">유형</th>
-          <th>점검일</th>
-          <th class="q-col-insp">점검자</th>
-          <th class="q-r">항목</th>
-          <th>진행</th>
-          <th class="q-r">%</th>
-          <th></th>
-        </tr></thead>
+      html.push(`<div class="lt-tbl-wrap"><table class="lt-tbl">
+        <thead><tr><th>현장명</th><th class="q-col-type">점검 유형</th><th>점검일</th><th class="q-col-insp">점검자</th><th>점검 항목</th><th>진행 현황</th><th>진행률</th><th>작업 관리</th></tr></thead>
         <tbody>${rows}</tbody></table></div>`);
       html.push(buildTimeline(modeList));
     }
@@ -6548,7 +6668,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const tip = document.createElement("div");
       tip.className = "dx-tip";
       tip.innerHTML = "유지보수점검·성능점검에서 <b>공유 → 점검데이터 내보내기</b>로 만든 .json 파일을 고르세요. 여러 직원의 파일을 한 번에 골라 하나로 합칠 수 있습니다. (유지보수와 성능은 따로)";
-      (openBtn.closest(".q-head") || openBtn).after(tip);
+      (openBtn.closest(".lt-sum-c") || openBtn).after(tip);
       const es = app.querySelector(".empty-state"); if(es) es.innerHTML = "부적합 보고서가 없습니다.<br>위 버튼으로 점검 JSON 파일을 불러오세요.";
     }
     const homeBtn = document.getElementById('home-btn');
@@ -18354,7 +18474,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v262";
+  const APP_VERSION = "v263";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

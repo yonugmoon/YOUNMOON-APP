@@ -127,6 +127,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .equip-item input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);flex-shrink:0;}
   .equip-item label{font-size:11.5px;font-weight:500;color:var(--ink);cursor:pointer;line-height:1.35;}
   .equip-item.checked label{color:var(--accent);font-weight:600;}
+  .equip-item .inv-tag{margin-left:auto;flex-shrink:0;font-size:10px;font-weight:800;color:#0E7C66;background:#D3EFE6;border-radius:999px;padding:1px 6px;}
+  .univ-eq-note{background:#EEF9F5;border:1.5px solid #9FD9C6;border-radius:10px;padding:9px 11px;margin:0 0 10px;font-size:12.5px;line-height:1.55;color:#0B5E4D;}
+  .univ-eq-note b{font-weight:800}
+  .univ-eq-note button{margin-top:6px;border:1px solid #0E7C66;background:#fff;color:#0E7C66;border-radius:8px;padding:5px 10px;font-size:12.5px;font-weight:800;cursor:pointer}
+  .univ-eq-note button.go{background:#0E7C66;color:#fff}
   .equip-select-all{display:flex;gap:8px;margin-bottom:8px;}
   .equip-select-all button{flex:1;background:#fff;border:1px solid var(--border);border-radius:7px;padding:7px;font-size:12px;font-weight:600;color:var(--muted);}
   .step-badge{display:inline-block;background:var(--accent);color:#fff;border-radius:20px;font-size:11px;font-weight:700;padding:2px 9px;margin-right:6px;}
@@ -5325,6 +5330,39 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     for(const k in B) if(univNorm(B[k].n)===nm) return B[k];
     return null;
   }
+  /* v251: 건물 설비 현황(결과서) 기준 점검 설비 — 유지보수·성능 템플릿 설비명으로 돌려준다. 건물 정보가 없으면 null */
+  function univEquipNames(o, type){
+    const U = univInvOf(o); if(!U) return null;
+    const ks = new Set((U.i||[]).map(e=>e[0]));
+    return tplByType(type||"성능").map(c=>c.name).filter(n=> ks.has(univEqNo(n)));
+  }
+  function univNewCat(c, usedIds){
+    return { id: usedIds && usedIds.has(c.id) ? uid() : c.id, name: c.name,
+      locations: [{ id: uid(), name: "", photos: [],
+        items: c.items.map(it=>({ id: uid(), name: it.name, std: it.std, hasValue: it.hasValue, unit: it.unit||"",
+          fields: it.fields ? JSON.parse(JSON.stringify(it.fields)) : undefined, delta: it.delta,
+          result: "", value: "", vals: {}, note: "", photos: [] })) }] };
+  }
+  // 이미 만든 건물 점검에서 결과서 현황에 있는데 빠진 설비
+  function univMissingEquip(insp){
+    const names = univEquipNames(insp, insp.inspType); if(!names) return [];
+    const have = new Set((insp.categories||[]).map(c=> univEqNo(c.name) || ("x"+c.name)));
+    return names.filter(n=> !have.has(univEqNo(n)));
+  }
+  function univAddMissingEquip(){
+    const miss = univMissingEquip(current); if(!miss.length) return;
+    const T = tplByType(current.inspType||"성능"), order = n=> T.findIndex(c=>c.name===n);
+    const used = new Set(current.categories.map(c=>c.id));
+    miss.forEach(n=>{
+      const nc = univNewCat(T.find(c=>c.name===n), used); used.add(nc.id);
+      const oi = order(n); let at = current.categories.length;
+      for(let i=0;i<current.categories.length;i++){ const oj = order(current.categories[i].name); if(oj>oi){ at=i; break; } }
+      current.categories.splice(at, 0, nc);
+    });
+    current.targetEquip = Array.from(new Set([...(current.targetEquip||[]), ...miss]));
+    scheduleSave(); renderDetail();
+    showToast(`결과서 설비 현황 기준으로 ${miss.length}개 설비를 추가했습니다.`);
+  }
   // 설비명 → 표준 번호 (못 찾으면 0)
   function univEqNo(name){
     const nm = univNorm(name);
@@ -5731,17 +5769,22 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const allNames = tplByType(newFormData.inspType||"성능").map(c=>c.name);
       const sel = newFormData.selectedEquip || new Set(allNames);
       const selCount = sel.size;
+      const invNames = newFormData.univ ? univEquipNames(newFormData, newFormData.inspType) : null;
+      const invSet = new Set(invNames||[]);
       const gridItems = allNames.map((name,i)=>{
         const ck = sel.has(name) ? "checked" : "";
         return `<div class="equip-item${ck?' checked':''}" data-equip="${escapeHtml(name)}">
           <input type="checkbox" id="eq${i}" ${ck}>
-          <label for="eq${i}">${escapeHtml(name)}</label>
+          <label for="eq${i}">${escapeHtml(name)}</label>${invSet.has(name)?'<span class="inv-tag">현황</span>':''}
         </div>`;
       }).join("");
       html.push(`
         <div class="new-form">
           <div class="new-form-title"><span class="step-badge">2/2</span>점검 대상 설비 선택</div>
           <div class="step-count" id="sel-count">${selCount}개 선택됨</div>
+          ${invNames ? (invNames.length
+            ? `<div class="univ-eq-note">🎓 <b>${escapeHtml(newFormData.univBldg||"")}</b> 결과서 설비 현황 기준으로 <b>${invNames.length}개 설비</b>를 자동 선택했습니다. <span style="color:#0E7C66;font-weight:800;">현황</span> 표시가 결과서에 있는 설비입니다. 현장에서 새로 확인한 설비는 더 체크하세요.<br><button type="button" id="eq-inv">결과서 기준으로 다시 선택</button></div>`
+            : `<div class="univ-eq-note">🎓 이 건물은 결과서 설비 현황이 없어 전체 설비를 선택했습니다. 점검할 설비만 남기세요.</div>`) : ''}
           <div class="equip-select-all">
             <button id="eq-all">전체 선택</button>
             <button id="eq-none">전체 해제</button>
@@ -5905,8 +5948,11 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       newFormData.building = document.getElementById("f-building").value.trim();
       if(newFormData.univ){ newFormData.site = newFormData.univ; newFormData.building = newFormData.univBldg; }
       newFormData.inspector = document.getElementById("f-inspector").value.trim();
-      // Default: all selected
-      if(!newFormData.selectedEquip) newFormData.selectedEquip = new Set(tpl().map(c=>c.name));
+      // v251: 대학교 건물은 결과서 설비 현황에 있는 설비만 자동 선택, 그 밖에는 전체 선택
+      if(!newFormData.selectedEquip){
+        const un = newFormData.univ ? univEquipNames(newFormData, newFormData.inspType) : null;
+        newFormData.selectedEquip = new Set(un && un.length ? un : tplByType(newFormData.inspType||"성능").map(c=>c.name));
+      }
       newFormStep = 2;
       renderList();
     };
@@ -5935,6 +5981,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           updateEquipSelection(el, true);
         });
       };
+      const invBtn = document.getElementById("eq-inv");
+      if(invBtn) invBtn.onclick = ()=>{ newFormData.selectedEquip = new Set(univEquipNames(newFormData, newFormData.inspType)||[]); renderList(); };
       document.getElementById("eq-none").onclick = ()=>{
         grid.querySelectorAll(".equip-item").forEach(el=>{
           el.querySelector("input").checked = false;
@@ -11498,10 +11546,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         ${cmpSummary && cmpSummary.prevBad
           ? `<button class="cmp-banner-btn" id="prevbad-banner-btn" style="background:#FDEDEC;border-color:#F5C4C2;color:#C02026;"><span>🔴 전회 부적합 ${cmpSummary.prevBad}건 · 위치 보기</span><span>›</span></button>`
           : ''}
+        ${(()=>{ if(!current.univ || activeCatId) return ''; const miss = univMissingEquip(current); if(!miss.length) return '';
+          return `<div class="univ-eq-note" id="univ-eq-miss">🎓 결과서 설비 현황에 있는데 이 점검에 없는 설비 <b>${miss.length}개</b>: ${miss.map(escapeHtml).join(', ')}<br><button type="button" class="go" id="univ-eq-add">＋ 빠진 설비 한 번에 추가</button></div>`; })()}
         <div id="cat-list"></div>
       </div>
     `);
     app.innerHTML = html.join("");
+    { const ub=document.getElementById("univ-eq-add"); if(ub) ub.onclick = univAddMissingEquip; }
     document.getElementById("back-btn").onclick = ()=>{
       if(activeCatId){ activeCatId=null; renderDetail(); window.scrollTo({top:0, behavior:"auto"}); return; }
       current=null; cmpBase=null; deleteConfirmId=null; renderList();
@@ -17564,7 +17615,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v250";
+  const APP_VERSION = "v251";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

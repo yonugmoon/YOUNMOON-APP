@@ -1399,6 +1399,25 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   @media (max-width:520px){ .e3-nav{position:fixed;bottom:22px;z-index:2} .e3-nav.prev{left:calc(50% - 60px)} .e3-nav.next{right:calc(50% - 60px)} .e3-scene{height:calc(100vh - 190px)} }
 
 
+
+  /* v268: 홈 상단 — 큰 레이더 대신 납작한 상태 패널 */
+  .hud-stat{width:min(100%,560px);display:flex;align-items:center;gap:14px;padding:12px 16px;margin:4px 0 2px;border:1px solid #2A4B6E;border-radius:14px;
+    background:linear-gradient(135deg,rgba(24,46,74,.85),rgba(10,20,34,.85));box-shadow:0 0 18px rgba(60,150,255,.12) inset;box-sizing:border-box;}
+  .hs-ring{position:relative;width:64px;height:64px;flex-shrink:0;}
+  .hs-ring svg{width:100%;height:100%;display:block;}
+  .hs-ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;color:#BFEFFF;}
+  .hs-ring b small{font-size:10px;margin-left:1px;color:#8FD6FF;}
+  .hs-main{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  .hs-lb{font-size:12px;color:#A9BDD2;font-weight:700;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+  .hs-lb i{width:7px;height:7px;border-radius:50%;border:2px solid #6FD3FF;box-shadow:0 0 6px #6FD3FF;}
+  .hs-n{font-size:34px;font-weight:900;line-height:1;color:#BFEFFF;text-shadow:0 0 12px rgba(90,200,255,.45);}
+  .hs-n small{font-size:15px;margin-left:2px;color:#9ADFFF;}
+  .hs-kpis{margin-left:auto;display:flex;gap:4px;}
+  .hs-kpis>div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:52px;padding:4px 6px;border-left:1px solid #24425F;}
+  .hs-kpis span{font-size:11px;color:#8FA5BB;white-space:nowrap;}
+  .hs-kpis b{font-size:20px;font-weight:900;}
+  @media (max-width:420px){ .hud-stat{gap:10px;padding:10px 12px;} .hs-ring{width:54px;height:54px;} .hs-n{font-size:28px;} .hs-kpis>div{min-width:42px;padding:3px 4px;} .hs-kpis b{font-size:17px;} .hs-lb{font-size:11px;white-space:normal;line-height:1.25;} .hs-main{flex:1 1 auto;} .hs-kpis{gap:0;flex-shrink:0;} .hs-kpis span{font-size:10px;} }
+  @media (max-width:380px){ .hud-stat{gap:8px;padding:10px;} .hs-ring{width:46px;height:46px;} .hs-ring b{font-size:14px;} .hs-n{font-size:24px;} .hs-kpis>div{min-width:36px;padding:3px 3px;} }
   /* ═════ v266: 점검 화면 — 상단 정보 바 · 지표 카드 · 설비 그룹 · 하단 버튼 ═════ */
   .dt-bar{background:linear-gradient(90deg,#0E1A33,#132447 55%,#0E1A33);color:#fff;position:sticky;top:0;z-index:45;box-shadow:0 2px 10px rgba(8,15,30,.25);}
   .dt-in{display:flex;flex-wrap:nowrap;align-items:center;gap:.75em;padding:.8em 1.1em;font-size:14px;overflow:hidden;white-space:nowrap;}
@@ -1785,8 +1804,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .hud{container-type:inline-size;container-name:hud;}
   body:has(.hud){background:#060B14;}
   @container hud (min-width:900px){
-    .hud-main{grid-template-columns:minmax(0,400px) minmax(0,500px);justify-content:center;align-items:center;gap:24px;padding-top:26px;}
-    .hud-radar{width:100%;} .hud-nodes{width:100%;margin-top:0;}
+    .hud-main{padding-top:18px;gap:10px;}
+    .hud-nodes{width:min(100%,520px);}
   }
   @media (max-width:420px){
     .hud-top{padding:14px 12px 12px;gap:8px;} .hud-logo{--kt-h:19px;font-size:22px;}
@@ -6377,9 +6396,6 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const totN = allE.length;
     const doneN = allE.filter(e=> e.total>0 && e.done>=e.total).length;
     const pct = totN ? Math.round(doneN/totN*100) : 0;
-    const C = 2*Math.PI*112;
-    const ticks = Array.from({length:72},(_,i)=>{ const a=i*5*Math.PI/180, L=i%6===0?12:6, r1=96, r2=r1+L;
-      return `<line x1="${(150+r1*Math.sin(a)).toFixed(1)}" y1="${(150-r1*Math.cos(a)).toFixed(1)}" x2="${(150+r2*Math.sin(a)).toFixed(1)}" y2="${(150-r2*Math.cos(a)).toFixed(1)}" stroke-width="${i%6===0?1.6:.8}"/>`; }).join("");
     const ICO = {
       m:`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="30" height="24" rx="3"/><path d="M5 14h30M9 11h.01M13 11h.01"/><path d="M40 14a6 6 0 0 1-8 7.6L20 33.6a3 3 0 0 1-4.2-4.2L27.8 17.4A6 6 0 0 1 35.4 9.4l-3.6 3.6 1.2 3 3 1.2z"/><path d="M22 40h20M28 35h14"/></svg>`,
       p:`<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 42h38"/><rect x="9" y="30" width="5" height="12"/><rect x="18" y="24" width="5" height="18"/><rect x="27" y="27" width="5" height="15"/><rect x="36" y="16" width="5" height="26"/><path d="M8 22l10-7 9 4 12-10"/><path d="M4 9a12 12 0 0 1 17 0M7.5 12.5a7 7 0 0 1 10 0"/><circle cx="12.5" cy="16" r="1.2"/></svg>`,
@@ -6409,30 +6425,25 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         </header>
 
         <div class="hud-main">
-          <section class="hud-radar" aria-label="현장 점검 ${totN}건, ${pct}% 완료">
-            <svg viewBox="0 0 300 300" class="rd">
-              <defs>
-                <linearGradient id="rdArc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7DE3FF"/><stop offset="1" stop-color="#2F8CFF"/></linearGradient>
-                <radialGradient id="rdCore"><stop offset="0" stop-color="#14263A"/><stop offset="1" stop-color="#0A1422"/></radialGradient>
-                <filter id="rdGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-              </defs>
-              <g stroke="#2A4A66" fill="none">
-                <circle cx="150" cy="150" r="146" stroke-opacity=".35"/>
-                <circle cx="150" cy="150" r="128" stroke-dasharray="2 6" stroke-opacity=".6"/>
-                <path d="M0 150h22M278 150h22M150 0v14M150 286v14" stroke-opacity=".7"/>
-              </g>
-              <g class="rd-sweep"><path d="M150 150 L150 36 A114 114 0 0 1 230.6 69.4 Z" fill="url(#rdArc)" opacity=".10"/></g>
-              <circle cx="150" cy="150" r="112" fill="none" stroke="#1C3550" stroke-width="5"/>
-              <circle cx="150" cy="150" r="112" fill="none" stroke="url(#rdArc)" stroke-width="5" stroke-linecap="round" filter="url(#rdGlow)"
-                stroke-dasharray="${(C*pct/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 150 150)" class="rd-arc"/>
-              <g stroke="#4F7EA6" opacity=".8">${ticks}</g>
-              <circle cx="150" cy="150" r="88" fill="url(#rdCore)" stroke="#24486A"/>
-              <g fill="#7FA3C4" font-size="11" font-weight="700" text-anchor="middle" font-family="inherit">
-                <text x="150" y="20">N</text><text x="150" y="292">S</text><text x="286" y="154">E</text><text x="14" y="154">W</text>
-              </g>
-            </svg>
-            <div class="rd-c"><span class="rd-lb"><i></i>현장 점검</span><b>${totN}<small>건</small></b><span class="rd-sub">총 점검 대상</span></div>
-            <div class="rd-pct"><b>${pct}% COMPLETE</b><small>// ${doneN}/${totN} 완료</small></div>
+          <section class="hud-stat" aria-label="현장 점검 ${totN}건, ${pct}% 완료">
+            <div class="hs-ring">
+              <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="42" fill="none" stroke="#1C3550" stroke-width="7"/>
+                <circle cx="50" cy="50" r="42" fill="none" stroke="url(#hsArc)" stroke-width="7" stroke-linecap="round" transform="rotate(-90 50 50)"
+                  stroke-dasharray="${(2*Math.PI*42*pct/100).toFixed(1)} ${(2*Math.PI*42).toFixed(1)}" style="filter:drop-shadow(0 0 4px #3AA0FF)"/>
+                <defs><linearGradient id="hsArc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7DE3FF"/><stop offset="1" stop-color="#2F8CFF"/></linearGradient></defs>
+              </svg>
+              <b>${pct}<small>%</small></b>
+            </div>
+            <div class="hs-main">
+              <span class="hs-lb"><i></i>현장 점검 · 총 점검 대상</span>
+              <b class="hs-n">${totN}<small>건</small></b>
+            </div>
+            <div class="hs-kpis">
+              <div><span>완료</span><b style="color:#4ADE80">${doneN}</b></div>
+              <div><span>진행 중</span><b style="color:#60B8FF">${allE.filter(e=>e.done>0 && !(e.total>0 && e.done>=e.total)).length}</b></div>
+              <div><span>미착수</span><b style="color:#A3B4C8">${allE.filter(e=>!e.done).length}</b></div>
+            </div>
           </section>
 
           <section class="hud-nodes" id="hx-modes" aria-label="점검 유형">
@@ -18689,7 +18700,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v267";
+  const APP_VERSION = "v268";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

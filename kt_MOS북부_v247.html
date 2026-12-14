@@ -420,6 +420,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   #fm-modal .fm-dlgb table{width:100%;border-collapse:collapse;font-size:12.5px}
   #fm-modal .fm-dlgb th,#fm-modal .fm-dlgb td{border-bottom:1px solid #E2E8F0;padding:6px 5px;text-align:left}
   #fm-modal .fm-dlgb th{background:#F1F5F9;font-size:12px}
+  #fm-modal .cd-ph{display:flex;gap:10px;align-items:flex-start;background:#F8FAFC;border:1px dashed #CBD5E1;border-radius:10px;padding:8px;margin-bottom:10px}
+  #fm-modal .cd-thumbs{display:flex;gap:6px;flex-shrink:0}
+  #fm-modal .cd-thumb{position:relative;width:64px;height:64px;border-radius:8px;background:#E2E8F0;display:flex;align-items:center;justify-content:center;font-size:22px;overflow:hidden}
+  #fm-modal .cd-thumb img{width:100%;height:100%;object-fit:cover}
+  #fm-modal .cd-thumb button{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:20px;height:20px;background:rgba(15,23,42,.75);color:#fff;font-size:12px;line-height:20px;padding:0;cursor:pointer}
+  #fm-modal .cd-ph .fm-btn{padding:6px 9px;font-size:12.5px}
+  #fm-modal .cd-ph .fm-btn:disabled{opacity:.45;cursor:default}
+  #fm-modal .cd-ait{font-size:11.5px;color:#64748B;margin-top:5px;line-height:1.45}
+  #fm-modal .fm-cph{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+  #fm-modal .fm-cph img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid #CBD5E1}
   #fm-modal .fm-src{display:inline-block;font-size:10.5px;font-weight:800;border-radius:5px;padding:1px 5px;margin-left:3px;vertical-align:1px}
   #fm-modal .fm-src.s0{background:#FEF3C7;color:#92400E} #fm-modal .fm-src.s1{background:#DBEAFE;color:#1E40AF} #fm-modal .fm-src.s2{background:#DCFCE7;color:#166534}
   #fm-modal .fm-edit{background:#FFF7ED;border:1px solid #FDBA74;border-radius:12px;padding:8px;margin-bottom:8px}
@@ -7993,7 +8003,17 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         let r7=tr(['층','카메라','제조사·모델','형태·렌즈','화각(근거)','높이','숙임','방향'].map((x,i)=>cell(x,W7[i],{bg:'D9D9D9',b:true})).join(''),380,true);
         fmW.cams.forEach(c=>{ r7+=tr([c.fl,c.name,c.mm||'-',[c.type,c.lens?c.lens+'mm':''].filter(Boolean).join(' · ')||'-',`${c.fov}°${c.src?' ('+c.src+')':''}`,c.h+'m',c.tilt==null?'-':c.tilt+'°',c.dir==null?'전방위':c.dir+'°'].map((x,k)=>cell(String(x),W7[k],{jc:k===2?'left':'center',sz:16})).join(''),320); });
         body+=tbl(W7,r7);
-        body+=pp(rn('※ 화각 근거: 사양서 = 라벨·데이터시트 값, 실측 = 도면에서 화면 양 끝을 눌러 잰 값, 추정 = 렌즈 초점거리 기본값. 방향은 도면 기준(오른쪽 0°, 아래 90°).',{sz:15,color:'777777'}),{before:40});
+        body+=pp(rn('※ 화각 근거: 사양서 = 라벨·데이터시트 값, 실측 = 도면에서 화면 양 끝을 눌러 잰 값, 추정 = 렌즈 초점거리 기본값·사진 AI 판별. 방향은 도면 기준(오른쪽 0°, 아래 90°).',{sz:15,color:'777777'}),{before:40});
+        // v247: 카메라 사진 (카메라마다 첫 장, 3칸 배치)
+        const withPh=fmW.cams.filter(c=>c.photo).slice(0,30);
+        if(withPh.length){
+          const cvs=await Promise.all(withPh.map(c=>new Promise(r2=>{ const im=new Image(); im.onload=()=>{ const s=Math.min(1,560/Math.max(im.width,im.height)), cc=document.createElement('canvas'); cc.width=Math.round(im.width*s); cc.height=Math.round(im.height*s); cc.getContext('2d').drawImage(im,0,0,cc.width,cc.height); r2(cc); }; im.onerror=()=>r2(null); im.src=c.photo; })));
+          const ok=withPh.map((c,i)=>({c,cv:cvs[i]})).filter(x=>x.cv);
+          if(ok.length){ body+=pp(rn('■ CCTV 카메라 사진',{sz:18,b:true}),{before:160,after:60,keep:true});
+            const cw=Math.floor(TW/3); let rows='';
+            for(let i=0;i<ok.length;i+=3){ const g=ok.slice(i,i+3); while(g.length<3) g.push(null);
+              rows+=tr(g.map(x=>tc(x?pp(pic(x.cv, Math.min(5.2, 5.2*(x.cv.width/x.cv.height)/1.0)),{jc:'center'})+pp(rn(`${x.c.fl} · ${x.c.name}${x.c.mm?' · '+x.c.mm:''}`,{sz:15}),{jc:'center',after:60}):pp(rn('')),cw,{nb:true})).join(''),300); }
+            body+=tbl([cw,cw,TW-cw*2],rows); } }
       }
     }
     // 5. 설비별 점검 결과
@@ -8574,7 +8594,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const TYPE_FOV={'돔':100,'불릿':80,'터렛':95,'박스':60,'PTZ':60,'어안':360,'파노라마':180,'가변초점':80};
     const MAKERS=['한화비전','아이디스','하이크비전','다후아','유니뷰','액시스'];
     const SRCS=['추정','실측','사양서'], srcTag=s=>{const i=SRCS.indexOf(s);return i<0?'':`<span class="fm-src s${i}">${s}</span>`;};
-    function lensFov(mm){ mm=+mm; if(!(mm>0)) return null; if(mm<=LENS[0][0]) return LENS[0][1];
+    function lensFov(mm){ mm=parseFloat(mm); if(!(mm>0)) return null; if(mm<=LENS[0][0]) return LENS[0][1];
       for(let i=1;i<LENS.length;i++){ if(mm<=LENS[i][0]){ const [a,fa]=LENS[i-1],[b,fb]=LENS[i],k=(Math.log(mm)-Math.log(a))/(Math.log(b)-Math.log(a)); return Math.round(fa+(fb-fa)*k); } } return LENS[LENS.length-1][1]; }
     const defFov=(type,lens)=>type==='어안'?360:type==='파노라마'?180:(lensFov(lens)||TYPE_FOV[type]||90);
     const rngOf=fov=>fov>=180?10:Math.round(Math.min(40,Math.max(8,12*Math.sqrt(105/Math.max(7,fov)))));
@@ -8593,11 +8613,25 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       if(force) Object.assign(o,rec);
       else { o.type=o.type||rec.type; o.lens=o.lens||rec.lens; if(better&&rec.fov&&!(rec.type==='가변초점'&&rec.src==='실측')){ o.fov=rec.fov; o.src=rec.src; } o.ts=rec.ts; }
       saveDB(); return 2; }
+    /* v247: 카메라 사진으로 형태·제조사·모델·렌즈 판별 (회의록과 같은 Gemini 키) */
+    async function aiCam(photos){ let key=await sGet('gemini_api_key');
+      if(!key){ const k=prompt('AI 판별에는 Gemini API 키가 필요합니다. (회의록 AI 키와 같은 키)\nGoogle AI Studio에서 무료 발급 · aistudio.google.com/apikey\n\n키를 입력하세요.',''); if(!k||!k.trim()) return null; key=k.trim(); await sSet('gemini_api_key',key); }
+      const ask='이 사진은 건물에 설치된 CCTV 카메라입니다(카메라 전체 모습 또는 몸체 라벨). 사진에 보이는 것만 근거로 아래 JSON 하나만 출력하세요. 설명·마크다운 금지.\n'
+        +'{"type":"돔|불릿|터렛|박스|PTZ|어안|파노라마|가변초점 중 하나","maker":"로고·라벨로 확인되는 제조사(한국어 표기, 예: 한화비전·아이디스·하이크비전·다후아), 안 보이면 빈 문자열","model":"라벨에 인쇄된 모델명 그대로, 안 보이면 빈 문자열","lens_mm":"라벨의 렌즈 초점거리 숫자(가변이면 2.8-12 형식), 안 보이면 빈 문자열","mount":"천장|벽|기둥|모름","confidence":"높음|보통|낮음","evidence":"판단 근거 한 문장"}\n'
+        +'제조사·모델·렌즈를 추측으로 지어내지 마세요. 사진에서 읽을 수 없으면 빈 문자열로 두세요. 가변초점은 렌즈 표기(예: 2.8-12mm, VF)가 보일 때만 고르세요.';
+      const parts=[{text:ask}].concat(photos.map(u=>({inline_data:{mime_type:(String(u).match(/^data:([^;]+)/)||[])[1]||'image/jpeg',data:String(u).split(',')[1]}})));
+      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+GEMINI_MEETING_MODEL+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+        body:JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:'application/json',temperature:0}})});
+      if(!r.ok) throw new Error('AI 응답 오류 '+r.status+((r.status===400||r.status===401||r.status===403)?' · 키를 확인해 주세요':''));
+      const j=await r.json(); const txt=((((j.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||'').join('');
+      const m=txt.match(/\{[\s\S]*\}/); if(!m) throw new Error('AI 결과를 읽지 못했습니다'); return JSON.parse(m[0]); }
     function camDialog(c,isNew){ return new Promise(res=>{ const d=document.createElement('div'); d.className='fm-dlg';
       const v=Object.assign({name:'',maker:'',type:'돔',model:'',lens:'',fov:'',fovSrc:'추정',rng:'',h:2.8,cd:'',tilt:30,dir:0},c||{});
       if(!v.tiltMode) v.tiltMode=(c&&!isNew&&!c.cd&&!c.cdPlan)?'deg':'cd';
       const makers=[...new Set([...MAKERS,...(CDB||[]).map(x=>x.maker).filter(Boolean)])];
       d.innerHTML=`<div class="fm-dlgb"><h3>📹 ${isNew?'카메라 추가':'카메라 정보 고치기'}</h3>
+        <div class="cd-ph"><div class="cd-thumbs" id="cd-thumbs"></div><div style="flex:1;min-width:0"><button type="button" class="fm-btn" id="cd-pic">📷 사진</button> <button type="button" class="fm-btn dark" id="cd-ai">🤖 AI로 채우기</button>
+          <input type="file" id="cd-file" accept="image/*" style="display:none"><div class="cd-ait" id="cd-ait">카메라 전체 모습 1장 + 몸체 라벨 1장(최대 2장). 사진을 넣고 「AI로 채우기」를 누르면 형태·제조사·모델·렌즈를 채웁니다.</div></div></div>
         <div class="g2"><label>이름<input id="cd-name"></label><label>제조사<input id="cd-maker" list="cd-mk" placeholder="고르거나 입력" autocomplete="off"><datalist id="cd-mk">${makers.map(m=>`<option value="${esc(m)}">`).join('')}</datalist></label></div>
         <div class="g2"><label>형태<select id="cd-type">${CTYPES.map(x=>`<option>${x}</option>`).join('')}</select></label><label>모델명 <small>(라벨·사양서)</small><input id="cd-model" list="cd-md" autocomplete="off"><datalist id="cd-md"></datalist></label></div>
         <div class="g2"><label>렌즈(mm)<input id="cd-lens" inputmode="decimal" placeholder="예) 2.8"></label><label>화각(°)<input id="cd-fov" inputmode="decimal"></label></div>
@@ -8610,7 +8644,24 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         <div class="g2" id="cd-dirw"><label>방향(°) <small>도면 오른쪽 0 · 아래 90</small><input id="cd-dir" inputmode="decimal"></label><label class="ck"><input type="checkbox" id="cd-aim" ${isNew?'checked':''}> 저장 후 도면을 눌러 방향 정하기</label></div>
         <label class="ck"><input type="checkbox" id="cd-db" checked> 카메라 목록에 저장 (다음부터 모델명만 고르면 됨)</label>
         <div class="acts">${isNew?'':'<button class="fm-btn" id="cd-del" style="color:#B91C1C">삭제</button>'}<span style="flex:1"></span><button class="fm-btn" id="cd-no">취소</button><button class="fm-btn dark" id="cd-ok">저장</button></div></div>`;
-      root.appendChild(d); const $=s=>d.querySelector(s); let src=v.fovSrc, tm=v.tiltMode;
+      root.appendChild(d); const $=s=>d.querySelector(s); let src=v.fovSrc, tm=v.tiltMode, photos=(v.photos||[]).slice(0,2), aiInfo=v.ai||null;
+      const thumbs=()=>{ $('#cd-thumbs').innerHTML=photos.length?photos.map((u,i)=>`<div class="cd-thumb"><img src="${u}" alt="카메라 사진"><button type="button" data-px="${i}" title="사진 빼기">×</button></div>`).join(''):'<div class="cd-thumb">📷</div>';
+        $('#cd-ai').disabled=!photos.length; $('#cd-pic').textContent=photos.length>=2?'📷 사진 바꾸기':'📷 사진'; };
+      $('#cd-thumbs').onclick=e=>{ const b=e.target.closest('[data-px]'); if(!b) return; photos.splice(+b.dataset.px,1); thumbs(); };
+      $('#cd-pic').onclick=()=>$('#cd-file').click();
+      $('#cd-file').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; try{ const u=await compressImage(f,1100,.8); if(photos.length>=2) photos.shift(); photos.push(u); thumbs(); }catch(err){ alert('사진을 읽지 못했습니다.'); } };
+      $('#cd-ai').onclick=async()=>{ if(!photos.length) return; const b=$('#cd-ai'), at=$('#cd-ait'); b.disabled=true; b.textContent='🤖 판별 중…';
+        try{ const a=await aiCam(photos); if(!a){ return; }
+          const ty=CTYPES.includes(a.type)?a.type:null, mk=String(a.maker||'').trim(), md=String(a.model||'').trim(), ln=String(a.lens_mm||'').replace(/mm/i,'').trim();
+          if(ty) $('#cd-type').value=ty; if(mk) $('#cd-maker').value=mk; if(md) $('#cd-model').value=md; if(ln&&/^\d/.test(ln)) $('#cd-lens').value=ln;
+          aiInfo={type:ty||'',maker:mk,model:md,lens:ln,mount:a.mount||'',conf:a.confidence||'',why:String(a.evidence||'').slice(0,160),ts:Date.now()};
+          models(); if(!(md&&fromDB())){ src='추정'; auto(); }
+          at.innerHTML=`🤖 <b>AI 판별</b> (확신 ${esc(aiInfo.conf||'-')}): ${esc([ty||'형태 모름',mk,md,ln?ln+'mm':''].filter(Boolean).join(' · '))}${aiInfo.why?'<br>근거: '+esc(aiInfo.why):''}<br><b style="color:#B45309">사진으로 판단한 값입니다. 맞는지 확인하고 저장하세요.</b>`;
+          paint(); }
+        catch(err){ at.innerHTML=`<span style="color:#B91C1C">AI 판별 실패: ${esc(err.message||err)}</span> · 인터넷 연결과 키를 확인하세요. 사진은 그대로 저장됩니다.`; }
+        finally{ b.textContent='🤖 AI로 채우기'; b.disabled=!photos.length; } };
+      if(aiInfo&&aiInfo.ts) $('#cd-ait').innerHTML=`🤖 이전 AI 판별 (확신 ${esc(aiInfo.conf||'-')}): ${esc([aiInfo.type,aiInfo.maker,aiInfo.model,aiInfo.lens?aiInfo.lens+'mm':''].filter(Boolean).join(' · '))}`;
+      thumbs();
       $('#cd-name').value=v.name||''; $('#cd-maker').value=v.maker||''; $('#cd-type').value=CTYPES.includes(v.type)?v.type:'돔'; $('#cd-model').value=v.model||''; $('#cd-lens').value=v.lens||'';
       $('#cd-fov').value=v.fov||''; $('#cd-h').value=v.h; $('#cd-rng').value=v.rng||''; $('#cd-cd').value=v.cd||''; $('#cd-tilt').value=v.tilt; $('#cd-dir').value=v.dir;
       const tip=s=>{$('#cd-tip').innerHTML=s||'';};
@@ -8639,10 +8690,10 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const del=$('#cd-del'); if(del) del.onclick=()=>{ if(confirm('이 카메라를 지울까요?')) close('del'); };
       $('#cd-ok').onclick=()=>{ const N=s=>{const x=String($(s).value).trim(); return x===''?null:+x.replace(/,/g,'');};
         const fov=N('#cd-fov'),h=N('#cd-h'),rng=N('#cd-rng'),cd=N('#cd-cd'),tl=N('#cd-tilt'),dir=N('#cd-dir'),lens=$('#cd-lens').value.trim();
-        if([fov,h,rng,cd,tl,dir].some(x=>x!=null&&isNaN(x))||(lens&&isNaN(+lens))){ alert('숫자 칸에는 숫자만 넣어 주세요.'); return; }
+        if([fov,h,rng,cd,tl,dir].some(x=>x!=null&&isNaN(x))||(lens&&!/^\d+(\.\d+)?(\s*[-~]\s*\d+(\.\d+)?)?$/.test(lens))){ alert('숫자 칸에는 숫자만 넣어 주세요.'); return; }
         const ty=$('#cd-type').value, F2=fov||defFov(ty,lens);
         const o={name:$('#cd-name').value.trim()||v.name||'CAM',maker:$('#cd-maker').value.trim(),type:ty,model:$('#cd-model').value.trim(),lens,fov:ty==='어안'?(F2>=180?F2:360):F2,fovSrc:src,
-          rng:rng||rngOf(F2),h:h||2.8,tiltMode:tm,cd:tm==='cd'?(cd||''):'',dir:((dir||0)%360+360)%360};
+          rng:rng||rngOf(F2),h:h||2.8,tiltMode:tm,cd:tm==='cd'?(cd||''):'',dir:((dir||0)%360+360)%360,photos:photos.slice(),ai:aiInfo};
         o.tilt=ty==='어안'?90:(tm==='cd'&&cd>0)?tiltOf(o.h,cd):(tm==='cd'&&!isNew&&c&&c.cdPlan&&!cd)?tiltOf(o.h,c.cdPlan):(tl==null?30:tl);
         close({v:o,aim:$('#cd-aim').checked&&ty!=='어안',db:$('#cd-db').checked}); };
     }); }
@@ -8791,7 +8842,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         kp.innerHTML=K('감시 범위',pct(r.cov))+K('사각지역',pct(r.blind),1)+K('2대 이상 중복',pct(r.multi))+K('카메라',C.length+'대');
         say.innerHTML=fn+(C.length?`카메라 ${C.length}대가 바닥의 <b>${pct(r.cov)}</b>를 비추고, <b style="color:#D62828">${pct(r.blind)}</b>는 어느 카메라에도 보이지 않습니다.`:'카메라가 없습니다. ✏️ 도면 편집 → 📹 카메라로 위치를 찍어 주세요.');
         const fish=c=>c.type==='어안'||(+c.fov||0)>=300;
-        tb.innerHTML='<tr><th>카메라</th><th>제조사·모델</th><th>방향</th><th>화각</th><th>높이</th><th>숙임</th><th>바로 아래 사각</th><th>감시 거리</th><th>담당 면적</th></tr>'+C.map((c,i)=>{const nf=camNF(c);return `<tr class="clk" data-i="${i}"><td>${esc(c.name)}</td><td>${esc([c.maker,c.model].filter(Boolean).join(' ')||'-')}${c.type?`<br><small style="color:#64748B">${esc(c.type)}${c.lens?' · '+esc(c.lens)+'mm':''}</small>`:''}</td><td>${fish(c)?'전방위':(((+c.dir||0)%360+360)%360)+'°'}</td><td style="white-space:nowrap">${c.fov}°${srcTag(c.fovSrc)}</td><td>${c.h}m</td><td>${fish(c)?'-':c.tilt+'°'}</td><td>${nf[0].toFixed(1)}m</td><td>${nf[1].toFixed(0)}m</td><td>${pct(r.per[i])}</td></tr>`;}).join('');
+        tb.innerHTML='<tr><th>카메라</th><th>제조사·모델</th><th>방향</th><th>화각</th><th>높이</th><th>숙임</th><th>바로 아래 사각</th><th>감시 거리</th><th>담당 면적</th></tr>'+C.map((c,i)=>{const nf=camNF(c);return `<tr class="clk" data-i="${i}"><td>${esc(c.name)}${(c.photos||[]).length?' 📷':''}</td><td>${esc([c.maker,c.model].filter(Boolean).join(' ')||'-')}${c.type?`<br><small style="color:#64748B">${esc(c.type)}${c.lens?' · '+esc(c.lens)+'mm':''}</small>`:''}</td><td>${fish(c)?'전방위':(((+c.dir||0)%360+360)%360)+'°'}</td><td style="white-space:nowrap">${c.fov}°${srcTag(c.fovSrc)}</td><td>${c.h}m</td><td>${fish(c)?'-':c.tilt+'°'}</td><td>${nf[0].toFixed(1)}m</td><td>${nf[1].toFixed(0)}m</td><td>${pct(r.per[i])}</td></tr>`;}).join('');
         nt.innerHTML='· 벽·기둥(검은 선·네모)이 시야를 가리도록 계산합니다. 카메라 바로 아래는 설치 높이와 숙임 각도 때문에 보이지 않는 구간이 생깁니다.<br>· 거리는 📏 축척 기준입니다'+(FL.pxPerM?'.':' (아직 축척을 잡지 않아 도면 가로 60m로 가정).'); }
       else { const m=M(),P=vals(),bad=heat(P,m); obstMarks(false); srcMarks(); dots(); vertMarks(); const L=MET[S.cur];
         lg.innerHTML=legendHTML(m); const sb=q('#fm-std'); if(sb) sb.onclick=editStd;
@@ -8811,7 +8862,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         +FL.vert.map(v=>{const vv=vval(v);return vv.t?`<div class="fm-pin v" style="left:${v.x/W*100}%;top:${(v.y-R0()*1.4)/H*100}%;--c:${vv.c}"><div class="b">⇅ ${esc(v.n)} ${vv.t}</div><div class="s"></div></div>`:'';}).join(''); }
       el.innerHTML=h; }
     function info(){ const box=q('#fm-info'); if(S.sel<0){ box.className='fm-info'; return; } let h='';
-      if(S.cur==='cctv'){ const c=FL.cams[S.sel]; if(!c){S.sel=-1;return info();} const nf=camNF(c),r=cctvFlat.last; const nd=(((+c.dir||0)%360+360)%360); h=`<b>${esc(c.name)}</b>${c.maker||c.model?' · '+esc([c.maker,c.model].filter(Boolean).join(' ')):''}${c.type?' · '+esc(c.type):''}${c.lens?' '+esc(c.lens)+'mm':''}<br>방향 ${nd}° · 화각 ${c.fov}°${srcTag(c.fovSrc)} · 높이 ${c.h}m · 숙임 ${c.tilt}°${c.cd?` (정중앙 ${c.cd}m)`:c.cdPlan?` (도면 정중앙 ${c.cdPlan}m)`:''}<br>바로 아래 ${nf[0].toFixed(1)}m는 보이지 않고, ${nf[1].toFixed(0)}m까지 봅니다. 이 카메라가 보는 면적: 바닥의 약 ${pct(r&&r.per[S.sel])}`; }
+      if(S.cur==='cctv'){ const c=FL.cams[S.sel]; if(!c){S.sel=-1;return info();} const nf=camNF(c),r=cctvFlat.last; const nd=(((+c.dir||0)%360+360)%360); h=`<b>${esc(c.name)}</b>${c.maker||c.model?' · '+esc([c.maker,c.model].filter(Boolean).join(' ')):''}${c.type?' · '+esc(c.type):''}${c.lens?' '+esc(c.lens)+'mm':''}<br>방향 ${nd}° · 화각 ${c.fov}°${srcTag(c.fovSrc)} · 높이 ${c.h}m · 숙임 ${c.tilt}°${c.cd?` (정중앙 ${c.cd}m)`:c.cdPlan?` (도면 정중앙 ${c.cdPlan}m)`:''}<br>바로 아래 ${nf[0].toFixed(1)}m는 보이지 않고, ${nf[1].toFixed(0)}m까지 봅니다. 이 카메라가 보는 면적: 바닥의 약 ${pct(r&&r.per[S.sel])}${(c.photos||[]).length?`<div class="fm-cph">${c.photos.map(u=>`<img src="${u}" alt="카메라 사진">`).join('')}</div>`:''}`; }
       else if(MET[S.cur].m){ const p=(FL[S.cur]||[])[S.sel]; if(!p){S.sel=-1;return info();} h=`<b>${esc(p.w||'측정점')}</b><br>`+keysOf(S.cur).map((k,i)=>{const v=(p.v||[])[i];if(v==null||v==='')return '';const m=M(S.cur,k),g=grade(m,+v);return `${k} <b>${fmt(v)} ${m.unit}</b> <span class="fm-dot" style="background:rgb(${col(g/3)});margin-left:4px"></span>${m.lab[g]} <span style="color:#5D6880">(${m.tip})</span>`;}).filter(Boolean).join('<br>');
         const m=M(),v=(p.v||[])[keysOf(S.cur).indexOf(S.met)]; if(v!=null&&+v<m.cut[0]) h+=`<br>➜ ${m.bad} 위치입니다. 검토 의견: ${MET[S.cur].fix}`; }
       box.innerHTML=h; box.className='fm-info show'; }
@@ -8983,7 +9034,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         rsrp:Sx.mobile[i].st.n?Sx.mobile[i].st.main:null, shade:Sx.mobile[i].st.n?Sx.mobile[i].st.bad:null,
         db:Sx.sound[i].st.n?Sx.sound[i].st.main:null, low:Sx.sound[i].st.n?Sx.sound[i].st.bad:null,
         see:Sx.cctv[i].st.n?Sx.cctv[i].st.main:null, blind:Sx.cctv[i].st.n?Sx.cctv[i].st.bad:null, two:Sx.overlap[i].st.main||0}));
-      const cams=[]; F.forEach(f=>(f.cams||[]).forEach(c=>cams.push({fl:f.name,name:c.name,mm:[c.maker,c.model].filter(Boolean).join(' '),type:c.type||'',lens:c.lens||'',fov:c.fov,src:c.fovSrc||'',h:c.h,tilt:(c.type==='어안'||(+c.fov||0)>=300)?null:c.tilt,dir:(c.type==='어안'||(+c.fov||0)>=300)?null:(((+c.dir||0)%360+360)%360)})));
+      const cams=[]; F.forEach(f=>(f.cams||[]).forEach(c=>cams.push({fl:f.name,name:c.name,photo:(c.photos||[])[0]||'',mm:[c.maker,c.model].filter(Boolean).join(' '),type:c.type||'',lens:c.lens||'',fov:c.fov,src:c.fovSrc||'',h:c.h,tilt:(c.type==='어안'||(+c.fov||0)>=300)?null:c.tilt,dir:(c.type==='어안'||(+c.fov||0)>=300)?null:(((+c.dir||0)%360+360)%360)})));
       return {canvas:o, rows, cams, cut:{rsrp:cutOf('RSRP')[0], db:cutOf('음압')[0]}}; }
     async function open(){ if(!current){ alert('점검을 먼저 열어 주세요.'); return; }
       try{ await camDB(); ((current.floorMap||{}).floors||[]).forEach(f=>(f.cams||[]).forEach(c=>{ if(c.model&&(c.fovSrc==='사양서'||c.fovSrc==='실측')&&!dbFind(c.maker,c.model)) dbPut({maker:c.maker,model:c.model,type:c.type,lens:c.lens,fov:c.fov,src:c.fovSrc}); })); }catch(e){}
@@ -17428,7 +17479,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v246";
+  const APP_VERSION = "v247";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

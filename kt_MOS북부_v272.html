@@ -205,8 +205,28 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .cat-del-btn:active{background:var(--bad);color:#fff;border-color:var(--bad);}
   /* 설비 삭제 — 헤더 아이콘(사진 영역과 분리) */
   .evac-card{border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:12px;}
+  .evcp{background:#fff;border-radius:14px;width:min(100%,480px);max-height:92vh;overflow:auto;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.3);color:#0F172A;}
+  .evcp-h{display:flex;align-items:center;justify-content:space-between;} .evcp-h b{font-size:16px;}
+  .evcp-x{border:none;background:#F1F5F9;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:14px;}
+  .evcp-d{font-size:12px;color:#64748B;margin:6px 0 10px;line-height:1.5;}
+  .evcp-l{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;margin:12px 0 5px;} .evcp-l small{font-weight:600;color:#64748B;}
+  .evcp select,.evcp input[type=text],.evcp #evcp-bld,.evcp #evcp-typed{width:100%;box-sizing:border-box;border:1.5px solid #CBD5E1;border-radius:9px;padding:9px 10px;font-size:13px;}
+  .evcp-r{display:flex;gap:8px;align-items:flex-start;border:1.5px solid #E2E8F0;border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer;}
+  .evcp-r b{display:block;font-size:13px;} .evcp-r small{display:block;font-size:11.5px;color:#64748B;margin-top:1px;}
+  .evcp-r:has(input:checked){border-color:#0F766E;background:#F0FDFA;}
+  .evcp-all{margin-left:auto;border:1px solid #CBD5E1;background:#fff;border-radius:7px;padding:3px 8px;font-size:11.5px;font-weight:700;cursor:pointer;}
+  .evcp-fs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+  .evcp-fc{display:flex;align-items:center;gap:4px;border:1.5px solid #E2E8F0;border-radius:8px;padding:6px 9px;font-size:13px;font-weight:700;cursor:pointer;}
+  .evcp-fc.has{background:#F8FAFC;color:#64748B;} .evcp-fc small{font-size:10.5px;color:#0F766E;}
+  .evcp-fc:has(input:checked){border-color:#0F766E;background:#F0FDFA;color:#0F172A;}
+  .evcp-n{font-size:12px;color:#94A3B8;}
+  .evcp-o{display:flex;align-items:center;gap:6px;font-size:12.5px;margin-top:10px;cursor:pointer;}
+  .evcp-b{display:flex;gap:8px;margin-top:14px;} .evcp-b button{flex:1;border-radius:10px;padding:11px;font-size:14px;font-weight:800;cursor:pointer;}
+  .evcp-c{border:1.5px solid #CBD5E1;background:#fff;} .evcp-ok{border:none;background:#0F766E;color:#fff;}
   .evac-hd{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;} .evac-hd b{font-size:14px;} .evac-hd span{flex:1;font-size:11.5px;color:var(--muted);}
   .evac-hd button{border:1px solid var(--border);background:#fff;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;}
+  .evac-hd .evac-copy{border-color:#0F766E;color:#0F766E;background:#F0FDFA;}
+  .evac-cp{font-style:normal;font-size:11px;color:#0F766E;background:#CCFBF1;border-radius:6px;padding:2px 7px;}
   .evac-img{position:relative;border-radius:8px;overflow:hidden;background:#F1F5F9;min-height:60px;}
   .evac-img img{display:block;width:100%;height:auto;}
   .evac-pin{position:absolute;transform:translate(-50%,-50%);background:var(--c);color:#fff;font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);white-space:nowrap;cursor:pointer;}
@@ -1537,11 +1557,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .tw-ctl button{width:30px;height:30px;border-radius:7px;border:1px solid #2B4D74;background:rgba(8,22,40,.85);color:#CFE0F5;font-size:14px;font-weight:900;cursor:pointer;}
   .tw-ctl button.on{border-color:#5BC8FF;color:#5BC8FF;}
   .tw-zl{position:absolute;left:10px;bottom:6px;font-size:10px;letter-spacing:.5px;color:#7F95B0;font-family:ui-monospace,Menlo,monospace;}
-  .tw-evadd{display:block;width:100%;margin:8px 0 0;border:1px dashed #2F6E8E;background:rgba(15,118,110,.12);color:#99F6E4;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:700;cursor:pointer;}
+  .tw-nomap{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:11.5px;color:#A9BCD4;}
+  .tw-nomap span{flex:1 1 200px;} .tw-nomap b{color:#E2ECF8;}
+  .tw-cpuse{border:1px solid #2F6E8E;background:rgba(14,116,144,.25);color:#A5F3FC;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer;}
+  .tw-auto{color:#CBD5E1;}
+  .tw-evadd{display:inline-block;width:auto;margin:0;border:1px dashed #2F6E8E;background:rgba(15,118,110,.12);color:#99F6E4;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:700;cursor:pointer;}
   .tw-plan{opacity:.55;filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(1.15);}
   .tw-pl{cursor:default;} .tw-sc .tw-pl{transition:opacity .2s;}
   .tw-t1{font-size:12px;font-weight:800;fill:#fff;} .tw-t2{font-size:10px;fill:#9DB4CF;}
-  .tw-fl3{font-size:16px;font-weight:900;fill:#CFE0F5;} .tw-fl4{font-size:11px;font-weight:800;}
+  .tw-fl3{font-size:16px;font-weight:900;fill:#CFE0F5;} .tw-core{font-size:10px;font-weight:800;fill:#CBD5E1;} .tw-fl4{font-size:11px;font-weight:800;}
   .tw-pin,.tw-lb{cursor:pointer;}
   .tw-rcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px;}
   .tw-rc{border:1px solid #23456B;border-radius:10px;background:rgba(14,34,62,.6);padding:8px 10px;transition:box-shadow .2s,border-color .2s;}
@@ -7528,7 +7552,10 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const key='evacimg:'+current.id+':'+r.id;
     if(r.view) await sSet(key, r.view);
     current.floorMaps = current.floorMaps || {};
-    current.floorMaps[r.id] = { id:r.id, building:r.building||'', floor:r.floor||'', ts:r.ts||Date.now(), markers:r.markers||[], img:key };
+    const prev = current.floorMaps[r.id];
+    const img = r.view ? key : (prev && prev.img) || key;
+    current.floorMaps[r.id] = { id:r.id, building:r.building||'', floor:r.floor||'', ts:r.ts||Date.now(), markers:r.markers||[], img };
+    if(prev && prev.copyOf && !r.view){ current.floorMaps[r.id].copyOf = prev.copyOf; }
     scheduleSave();
     const m=evacMatch(current.floorMaps[r.id]); const hit=m.rows.filter(x=>x.locs.length).length;
     showToast(`🧭 ${[r.building,r.floor].filter(Boolean).join(' ')} 안내도 저장 — 설비실 ${m.rows.length}곳 중 ${hit}곳을 점검 위치와 연결했습니다.`);
@@ -7558,6 +7585,90 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   function evacMapsSorted(){
     return Object.values(current.floorMaps||{}).sort((a,b)=> String(a.building).localeCompare(String(b.building),'ko') || ((extractFloor(b.floor)??-999)-(extractFloor(a.floor)??-999)));
   }
+  /* v272: 피난안내도 복사 — 같은 구조의 층에 도면(+설비실 위치)을 그대로 등록 */
+  const evFloorLabel = f => f===999?'옥상':f>0?`${f}층`:`B${Math.abs(f)}층`;
+  function evParseFloors(txt){
+    const out = [];
+    String(txt||'').split(/[,\s/]+/).filter(Boolean).forEach(tk=>{
+      const t = tk.replace(/층|F$/ig,'').trim();
+      let m = t.match(/^(B|지하)?(\d+)\s*[~\-–]\s*(B|지하)?(\d+)$/i);
+      if(m){ const sg1 = m[1]?-1:1, sg2 = (m[3]||m[1])?-1:1; let a=sg1*+m[2], b=sg2*+m[4]; if(a>b){ const x=a; a=b; b=x; } for(let f=a; f<=b && out.length<200; f++){ if(f!==0) out.push(f); } return; }
+      if(/^(옥상|RF|PH)$/i.test(t)){ out.push(999); return; }
+      m = t.match(/^(B|지하)?(\d+)$/i); if(m && +m[2]>0) out.push((m[1]?-1:1)*+m[2]);
+    });
+    return [...new Set(out)];
+  }
+  function evFloorsOfBuilding(bld){
+    const fs = new Set(), nb = evNorm(bld);
+    (current.categories||[]).forEach(c=>(c.locations||[]).forEach(l=>{ if(!l.name) return; const f=extractFloor(l.name); if(f===null) return;
+      const b = evNorm(extractBuilding(l.name)); if(!nb || nb===evNorm('미분류') || !b || b===nb || b.includes(nb) || nb.includes(b)) fs.add(f); }));
+    return [...fs].sort((a,b)=>b-a);
+  }
+  const evSameMap = (m, bld, f) => extractFloor(m.floor||'')===f && evNorm(m.building)===evNorm(bld);
+  function evacCopyDialog(opt){
+    opt = opt || {};
+    const maps = evacMapsSorted().filter(m=>!m.copyOf || (current.floorMaps||{})[m.copyOf] ? true : true);
+    if(!maps.length){ alert('복사할 피난안내도가 없습니다. 먼저 한 층의 피난안내도를 등록해 주세요.'); return; }
+    let src = maps.find(m=>m.id===opt.srcId) || (opt.bld ? maps.find(m=>evNorm(m.building)===evNorm(opt.bld)) : null) || maps[0];
+    const old = document.getElementById('evcp-modal'); if(old) old.remove();
+    const ov = document.createElement('div'); ov.id='evcp-modal'; ov.className='overlay top-layer'; ov.style.cssText='z-index:10060;align-items:center;justify-content:center;padding:14px;background:rgba(15,23,42,.55);';
+    document.body.appendChild(ov);
+    const preset = new Set(opt.targets||[]);
+    function draw(){
+      const bld = ov.querySelector('#evcp-bld') ? ov.querySelector('#evcp-bld').value : (opt.bld && opt.bld!=='(건물 미지정)' ? opt.bld : src.building);
+      const srcF = extractFloor(src.floor||'');
+      const fl = evFloorsOfBuilding(bld).filter(f=>!(f===srcF && evNorm(bld)===evNorm(src.building)));
+      const has = f => Object.values(current.floorMaps||{}).some(m=>evSameMap(m,bld,f));
+      const mode = (ov.querySelector('input[name=evcp-mode]:checked')||{}).value || 'all';
+      const typed = ov.querySelector('#evcp-typed') ? ov.querySelector('#evcp-typed').value : '';
+      const over = ov.querySelector('#evcp-over') ? ov.querySelector('#evcp-over').checked : false;
+      const checked = new Set([...ov.querySelectorAll('.evcp-f:checked')].map(x=>+x.value)); preset.forEach(f=>checked.add(f)); preset.clear();
+      const nMk = (src.markers||[]).filter(m=>m.room).length;
+      ov.innerHTML = `<div class="evcp">
+        <div class="evcp-h"><b>📋 피난안내도 다른 층에 복사</b><button class="evcp-x" aria-label="닫기">✕</button></div>
+        <div class="evcp-d">같은 구조의 층은 도면과 설비실 위치를 복사해 한 번에 등록할 수 있습니다. 복사한 층도 ✏️ 수정으로 따로 고칠 수 있습니다.</div>
+        <label class="evcp-l">원본 도면</label>
+        <select id="evcp-src">${maps.map(m=>`<option value="${escapeHtml(m.id)}"${m.id===src.id?' selected':''}>${escapeHtml(m.building||'건물')} · ${escapeHtml(m.floor||'층')} (설비실 ${(m.markers||[]).filter(x=>x.room).length}곳)${m.copyOf?' · 복사본':''}</option>`).join('')}</select>
+        <label class="evcp-l">복사 방식</label>
+        <label class="evcp-r"><input type="radio" name="evcp-mode" value="all"${mode==='all'?' checked':''}> <span><b>도면 + 설비실 위치 모두 복사</b><small>층 구조와 설비실 위치가 같은 층 (설비실 ${nMk}곳)</small></span></label>
+        <label class="evcp-r"><input type="radio" name="evcp-mode" value="plan"${mode==='plan'?' checked':''}> <span><b>도면만 사용</b><small>도면은 같고 설비실 위치는 층마다 다를 때 — 복사 후 ✏️ 수정에서 표시</small></span></label>
+        <label class="evcp-l">대상 건물</label>
+        <input id="evcp-bld" value="${escapeHtml(bld)}" placeholder="예) 관리동">
+        <label class="evcp-l">대상 층 <small>(점검 위치에 있는 층)</small> <button class="evcp-all" type="button">전체 선택</button></label>
+        <div class="evcp-fs">${fl.length? fl.map(f=>`<label class="evcp-fc${has(f)?' has':''}"><input type="checkbox" class="evcp-f" value="${f}"${checked.has(f)?' checked':''}> ${evFloorLabel(f)}${has(f)?' <small>등록됨</small>':''}</label>`).join('') : '<span class="evcp-n">이 건물의 다른 층 점검 위치가 없습니다 — 아래에 직접 입력하세요</span>'}</div>
+        <input id="evcp-typed" value="${escapeHtml(typed)}" placeholder="직접 입력: 예) 4~12층, B2층, 옥상">
+        <label class="evcp-o"><input type="checkbox" id="evcp-over"${over?' checked':''}> 이미 등록된 층은 덮어쓰기</label>
+        <div class="evcp-b"><button class="evcp-c" type="button">취소</button><button class="evcp-ok" type="button">📋 복사해서 등록</button></div>
+      </div>`;
+      ov.querySelector('.evcp-x').onclick = ov.querySelector('.evcp-c').onclick = ()=>ov.remove();
+      ov.querySelector('#evcp-src').onchange = e=>{ src = maps.find(m=>m.id===e.target.value) || src; draw(); };
+      ov.querySelector('#evcp-bld').onchange = ()=>draw();
+      ov.querySelector('.evcp-all').onclick = ()=>{ const cbs=[...ov.querySelectorAll('.evcp-f')]; const on=cbs.some(c=>!c.checked); cbs.forEach(c=>c.checked=on); };
+      ov.querySelector('.evcp-ok').onclick = ()=>{
+        const tb = ov.querySelector('#evcp-bld').value.trim() || src.building;
+        const md = ov.querySelector('input[name=evcp-mode]:checked').value;
+        const ow = ov.querySelector('#evcp-over').checked;
+        const fs = [...new Set([...ov.querySelectorAll('.evcp-f:checked')].map(x=>+x.value).concat(evParseFloors(ov.querySelector('#evcp-typed').value)))]
+          .filter(f=>!(f===extractFloor(src.floor||'') && evNorm(tb)===evNorm(src.building)));
+        if(!fs.length){ alert('복사할 대상 층을 선택하거나 입력해 주세요.'); return; }
+        current.floorMaps = current.floorMaps || {};
+        let made=0, skip=0;
+        fs.forEach((f,i)=>{
+          const ex = Object.values(current.floorMaps).filter(m=>evSameMap(m,tb,f));
+          if(ex.length && !ow){ skip++; return; }
+          ex.forEach(m=>{ delete current.floorMaps[m.id]; if(m.img && m.img!==src.img && !Object.values(current.floorMaps).some(x=>x.img===m.img)){ try{ sDelete(m.img); }catch(e){} } });
+          const id = 'cp'+Date.now().toString(36)+i;
+          current.floorMaps[id] = { id, building:tb, floor:evFloorLabel(f), ts:Date.now(), img:src.img, copyOf:src.id,
+            markers: md==='all' ? JSON.parse(JSON.stringify(src.markers||[])) : [] };
+          made++;
+        });
+        scheduleSave(); ov.remove();
+        showToast(`📋 ${src.floor} 도면을 ${made}개 층에 ${md==='all'?'설비실 위치와 함께 ':''}복사했습니다${skip?` (이미 등록된 ${skip}개 층은 건너뜀)`:''}.`);
+        if(document.getElementById('site-struct-overlay')){ renderSiteStructureSheet(); switchStructTab(opt.back||'evac'); }
+      };
+    }
+    draw();
+  }
   function evacChip(c){
     const st=c.prog.status; const bad=st==='불량포함';
     const bg=bad?'#FEF3F2':st==='완료'?'#ECFDF3':st==='진행중'?'#EFF6FF':'#F8FAFC', bd=bad?'#FDA29B':st==='완료'?'#ABEFC6':st==='진행중'?'#B2CCFF':'#E2E8F0';
@@ -7571,7 +7682,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     maps.forEach(map=>{
       const R=evacMatch(map); const nItems=new Set(); R.rows.forEach(r=>r.locs.forEach(c=>nItems.add(c.cat.id)));
       h+=`<div class="evac-card" data-mapid="${escapeHtml(map.id)}">
-        <div class="evac-hd"><b>🏢 ${escapeHtml(map.building||'건물')} · ${escapeHtml(map.floor||'층')}</b><span>설비실 ${R.rows.length}곳 · 설비 ${nItems.size}종</span><button class="evac-edit" data-open="${escapeHtml(map.id)}">✏️ 수정</button><button class="evac-del" data-del="${escapeHtml(map.id)}">🗑</button></div>
+        <div class="evac-hd"><b>🏢 ${escapeHtml(map.building||'건물')} · ${escapeHtml(map.floor||'층')}</b><span>설비실 ${R.rows.length}곳 · 설비 ${nItems.size}종</span>${map.copyOf&&(current.floorMaps||{})[map.copyOf]?`<em class="evac-cp">📋 ${escapeHtml(current.floorMaps[map.copyOf].floor||'')} 도면 복사본</em>`:''}<button class="evac-copy" data-copy="${escapeHtml(map.id)}">📋 다른 층에 복사</button><button class="evac-edit" data-open="${escapeHtml(map.id)}">✏️ 수정</button><button class="evac-del" data-del="${escapeHtml(map.id)}">🗑</button></div>
         <div class="evac-img"><img alt="" data-img="${escapeHtml(map.img)}">${(map.markers||[]).filter(m=>m.room).map((m,i)=>`<span class="evac-pin" data-pin="${i}" style="left:${(m.x*100).toFixed(2)}%;top:${(m.y*100).toFixed(2)}%;--c:${m.color||'#be185d'}">${escapeHtml(m.room)}</span>`).join('')}</div>
         <table class="evac-tbl"><tr><th>설비실</th><th>연결된 점검 위치 · 설비</th></tr>
         ${R.rows.map((r,i)=>`<tr data-row="${i}"><td><span class="evac-dot" style="background:${r.m.color||'#be185d'}"></span>${escapeHtml(r.m.room)}</td><td>${r.locs.length? (()=>{ const byLoc={}; r.locs.forEach(c=>{ (byLoc[c.loc.name]=byLoc[c.loc.name]||[]).push(c); }); return Object.keys(byLoc).map(n=>`<div class="evac-loc"><small>${escapeHtml(n)}</small>${byLoc[n].map(evacChip).join('')}</div>`).join(''); })() : `<span style="color:#B54708;font-size:11.5px;">연결된 점검 위치 없음 — 이 층에 「${escapeHtml(r.m.room)}」 위치를 등록하거나 라벨을 위치명과 같게 입력하세요</span>`}</td></tr>`).join('')}
@@ -7585,7 +7696,10 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const add=root.querySelector('#evac-add'); if(add) add.onclick=()=>evacOpenProgram();
     root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>evacOpenProgram(b.dataset.open));
     root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ if(!confirm('이 층 피난안내도를 점검에서 지울까요? (안내도 프로그램에 저장된 원본은 남습니다)')) return;
-      const m=(current.floorMaps||{})[b.dataset.del]; if(m&&m.img){ try{ sDelete(m.img); }catch(e){} } delete current.floorMaps[b.dataset.del]; scheduleSave(); renderSiteStructureSheet(); switchStructTab('evac'); });
+      const m=(current.floorMaps||{})[b.dataset.del]; delete current.floorMaps[b.dataset.del];
+      if(m&&m.img && !Object.values(current.floorMaps).some(x=>x.img===m.img)){ try{ sDelete(m.img); }catch(e){} }   // v272: 다른 층이 같은 도면을 쓰면 원본 이미지는 유지
+      scheduleSave(); renderSiteStructureSheet(); switchStructTab('evac'); });
+    root.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>evacCopyDialog({srcId:b.dataset.copy, back:'evac'}));
     root.querySelectorAll('img[data-img]').forEach(async im=>{ try{ const u=await sGet(im.dataset.img,false); if(u) im.src=u; }catch(e){} });
     root.querySelectorAll('.evac-pin').forEach(p=>p.onclick=()=>{ const card=p.closest('.evac-card'); const row=card.querySelector(`tr[data-row="${p.dataset.pin}"]`); if(row){ card.querySelectorAll('tr.on').forEach(r=>r.classList.remove('on')); row.classList.add('on'); row.scrollIntoView({behavior:'smooth',block:'nearest'}); } });
   }
@@ -7823,9 +7937,9 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         ents.filter(e=>!used.has(key(e))).forEach(e=>{ const n=roomName(e,b); (g[n]=g[n]||[]).push(e); });
         const auto = Object.keys(g).sort((x,y)=>x.localeCompare(y,'ko',{numeric:true})).map(n=>({name:n, ents:g[n]}));
         if(map){ auto.forEach((r,i)=>{ r.x = (i+0.5)/auto.length; r.y = 0.86; r.out = true; }); }
-        else {
-          const n = auto.length, cols = Math.max(1, Math.ceil(Math.sqrt(n*1.6))), rows = Math.ceil(n/cols);
-          auto.forEach((r,i)=>{ r.gx=i%cols; r.gy=Math.floor(i/cols); r.cols=cols; r.rows=rows; });
+        else {   // v272: 도면이 없는 층 — 복도·코어·실로 임의 도면 구성
+          const n = auto.length, top = Math.ceil(n/2), bot = n-top;
+          auto.forEach((r,i)=>{ r.row = i<top?0:1; r.idx = i<top?i:i-top; r.cnt = i<top?top:bot; });
         }
         return {rooms: rooms.concat(auto), map};
       }
@@ -7860,15 +7974,18 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           +  `<rect x="0" y="0" width="${PW}" height="${PD}" fill="${o.label?(o.sel?'rgba(20,70,120,.55)':'rgba(13,34,64,.5)'):(o.sel?'#0F2A48':'#0D2240')}" stroke="${edge}" stroke-width="${o.sel?2:1.2}"/>`
           +  `<rect x="0" y="0" width="${PW}" height="${PD}" fill="url(#twGrid)"/>`
           +  (map && st.plan ? `<image data-img="${escapeHtml(map.img)}" x="4" y="4" width="${PW-8}" height="${PD-8}" preserveAspectRatio="none" class="tw-plan"/>` : '')
+          +  (!map ? `<rect x="${.17*PW}" y="${.43*PD}" width="${.80*PW}" height="${.14*PD}" fill="rgba(91,200,255,.07)" stroke="rgba(91,200,255,.25)" stroke-width=".6"/><line x1="${.18*PW}" y1="${.5*PD}" x2="${.96*PW}" y2="${.5*PD}" stroke="rgba(91,200,255,.35)" stroke-width=".8" stroke-dasharray="6 5"/>` : '')
           +  `</g>`;
         // 실 배치
         const items = rooms.map(r=>{
           const c = COL[roomSt(r.ents)];
           if(r.x!=null){ const x=Math.min(1.1,r.x)*PW, y=Math.min(1.12,r.y)*PD, w=big?26:20, d=big?20:15; return {k:x+y, r, c, x, y, x0:x-w/2, y0:y-d/2, x1:x+w/2, y1:y+d/2, hh:big?(r.out?6:10):4}; }
-          const m=10, cw=(PW-2*m)/r.cols, ch=(PD-2*m)/r.rows, ins=Math.min(7, cw*.12, ch*.12);
-          const x0=m+r.gx*cw+ins, y0=m+r.gy*ch+ins, x1=m+(r.gx+1)*cw-ins, y1=m+(r.gy+1)*ch-ins;
-          return {k:x0+y0, r, c, x:(x0+x1)/2, y:(y0+y1)/2, x0, y0, x1, y1, hh:big?Math.min(24, Math.max(10, ch*.35)):5};
+          const X0=.17*PW, X1=.97*PW, cw=(X1-X0)/Math.max(1,r.cnt), ins=Math.min(3, cw*.08);
+          const x0=X0+r.idx*cw+ins, x1=X0+(r.idx+1)*cw-ins, y0=(r.row?.60:.06)*PD, y1=(r.row?.94:.40)*PD;
+          return {k:x0+y0, r, c, x:(x0+x1)/2, y:(y0+y1)/2, x0, y0, x1, y1, hh:big?16:4};
         }).sort((a,b)=>a.k-b.k);
+        if(!map){ h += box(.03*PW,.06*PD,.15*PW,.94*PD,z,big?12:3,'rgba(148,163,184,.6)');
+          if(big){ const [cx,cy]=P(.09*PW,.5*PD,z+12); h += `<text x="${cx}" y="${cy+4}" text-anchor="middle" class="tw-core">EV·계단</text>`; } }
         items.forEach(it=>{ h += box(it.x0,it.y0,it.x1,it.y1,z,it.hh, it.r.evac? it.c : 'rgba(150,200,255,.55)'); });
         items.forEach(it=>{ h += `<g class="tw-pin" data-room="${escapeHtml(it.r.name)}"><title>${escapeHtml(it.r.name)} · ${it.r.ents.length}개소</title>${pin(it.x,it.y,z+it.hh,it.c,big)}</g>`; });
         if(big){
@@ -7919,7 +8036,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
               ${fls.map(x=>{ const r=stats(bldMap[b][x]), op=!!st.open[b+'|'+x], hasMap=!!evacFor(b,x);
                 return `<div class="tw-fl${x===f?' on':''}${op?' op':''}" data-f="${x}">
                   <div class="tw-fl-r" data-sel="${x}">
-                    <b class="tw-fl-n">${FL(x)}${hasMap?'<i title="피난안내도 연동">🧭</i>':''}</b>
+                    <b class="tw-fl-n">${FL(x)}${hasMap?(evacFor(b,x).copyOf?'<i title="다른 층 도면 공유">📋</i>':'<i title="피난안내도 연동">🧭</i>'):''}</b>
                     ${miniSvg(b,x,x===f)}
                     <div class="tw-fl-i"><div class="tw-fl-p">${r.pct}% 완료 <small>(${r.done}/${r.t})</small></div><div class="tw-bar"><i style="width:${r.pct}%;background:${r.warn?'linear-gradient(90deg,#3B82F6,#FBBF24)':r.pct===100?'#34D399':'linear-gradient(90deg,#2563EB,#5BC8FF)'}"></i></div><div class="tw-cs">${chipsOf(r)}</div></div>
                     <button class="tw-tg" data-tg="${x}" aria-label="펼치기">${op?'▴':'▾'}</button>
@@ -7934,12 +8051,12 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
                 <span>${st.mode==='one' ? `${FL(f)} 점검 현황: 총 ${fsx.t}개소 • <em class="ok">완료 ${fsx.done}</em> | <em class="run">진행중 ${fsx.run}</em> | <em class="warn">주의 ${fsx.warn}</em>${fsx.wait?` | <em>미점검 ${fsx.wait}</em>`:''}` : `총 ${bs.t}개소 • <em class="ok">완료 ${bs.done}</em> | <em class="run">진행중 ${bs.run}</em> | <em class="warn">주의 ${bs.warn}</em>`}</span>
               </div>
               <div class="tw-stage">
-                <div class="tw-tag">${escapeHtml(current.siteName||'')} ${b===NB?'':escapeHtml(b)}${st.mode==='one'&&map?' · <span class="tw-ev">🧭 피난안내도 연동</span>':''}</div>
+                <div class="tw-tag">${escapeHtml(current.siteName||'')} ${b===NB?'':escapeHtml(b)}${st.mode==='one' ? (map ? (map.copyOf&&(current.floorMaps||{})[map.copyOf] ? ` · <span class="tw-ev">📋 ${escapeHtml(current.floorMaps[map.copyOf].floor||'')} 도면 공유</span>` : ' · <span class="tw-ev">🧭 피난안내도 연동</span>') : ' · <span class="tw-auto">임의 도면</span>') : ''}</div>
                 <div class="tw-ctl"><button data-zoom="1.25" title="확대">＋</button><button data-zoom="0.8" title="축소">－</button><button data-zoom="0" title="원래 크기">⤢</button>${(st.mode==='one'?map:nMaps)?`<button data-plan="1" class="${st.plan?'on':''}" title="도면 표시">🗺</button>`:''}</div>
                 <div class="tw-sc${st.mode==='all'?' all':''}">${st.mode==='one' ? svgOne(b,f) : svgAll(b)}</div>
                 <div class="tw-zl">3D VIEW • ${st.mode==='one'?'선택 층':'전체 층 · 층을 누르면 해당 층으로 이동'} • ZOOM ${Math.round(st.zoom*100)}%</div>
               </div>
-              ${st.mode==='one' && !map ? `<button class="tw-evadd">🧭 이 층 피난안내도를 등록하면 실제 도면 위에 설비실 위치가 표시됩니다</button>` : ''}
+              ${st.mode==='one' && !map ? `<div class="tw-nomap"><span>이 층은 피난안내도가 없어 <b>임의 도면</b>으로 구성했습니다.</span>${evacMapsSorted().length?`<button class="tw-cpuse">📋 다른 층 도면 사용</button>`:''}<button class="tw-evadd">🧭 피난안내도 등록</button></div>` : ''}
               ${st.mode==='one'
                 ? `<div class="tw-rcs">${roomCards(b,f)}</div><div class="tw-cs tw-foot">${chipsOf(fsx)}</div>`
                 : `<div class="tw-cs tw-foot">${chipsOf(bs)}</div>`}
@@ -7959,6 +8076,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         q('[data-zoom]', el=>{ const z = Number(el.getAttribute('data-zoom')); st.zoom = z ? Math.max(.6, Math.min(3, st.zoom*z)) : 1; render(); });
         q('[data-plan]', ()=>{ st.plan = !st.plan; render(); });
         q('.tw-evadd', ()=>evacOpenProgram());
+        q('.tw-cpuse', ()=>{ const ms = evacMapsSorted(); const same = ms.find(m=>evNorm(m.building)===evNorm(st.bld)) || ms[0];
+          evacCopyDialog({srcId:same.id, bld:st.bld, targets:[st.floor], back:'iso'}); });
         q('.tw-eq', el=>{ const ov=document.getElementById('site-struct-overlay'); if(ov) ov.remove(); showDefectsModal(el.getAttribute('data-catid'), el.getAttribute('data-locid')); });
         q('.tw-right .tw-pin, .tw-right .tw-lb', el=>{ const n = el.getAttribute('data-room'); const c = [...root.querySelectorAll('.tw-rcs .tw-rc')].find(x=>x.getAttribute('data-room')===n);
           if(c){ root.querySelectorAll('.tw-rc.hi').forEach(x=>x.classList.remove('hi')); c.classList.add('hi'); c.scrollIntoView({behavior:'smooth',block:'nearest'}); } });
@@ -18854,7 +18973,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v271";
+  const APP_VERSION = "v272";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

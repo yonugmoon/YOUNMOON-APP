@@ -1562,7 +1562,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .tw-cpuse{border:1px solid #2F6E8E;background:rgba(14,116,144,.25);color:#A5F3FC;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer;}
   .tw-auto{color:#CBD5E1;}
   .tw-evadd{display:inline-block;width:auto;margin:0;border:1px dashed #2F6E8E;background:rgba(15,118,110,.12);color:#99F6E4;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:700;cursor:pointer;}
-  .tw-plan{opacity:.55;filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(1.15);}
+  .tw-plan{opacity:.8;filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(1.15);}
   .tw-pl{cursor:default;} .tw-sc .tw-pl{transition:opacity .2s;}
   .tw-t1{font-size:12px;font-weight:800;fill:#fff;} .tw-t2{font-size:10px;fill:#9DB4CF;}
   .tw-fl3{font-size:16px;font-weight:900;fill:#CFE0F5;} .tw-core{font-size:10px;font-weight:800;fill:#CBD5E1;} .tw-fl4{font-size:11px;font-weight:800;}
@@ -7427,7 +7427,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     if(mBF) return -parseInt(mBF[1]);
     const m2 = name.match(/(\d+)층/);
     if(m2) return parseInt(m2[1]);
-    if(/옥상|RF|PH/i.test(name)) return 999;
+    if(/옥상|옥탑|RF|PH/i.test(name)) return 999;
     return null;
   }
 
@@ -7568,7 +7568,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     (current.categories||[]).forEach(cat=>(cat.locations||[]).forEach(loc=>{ if(!loc.name||loc.pending) return; const b=extractBuilding(loc.name); if(b) blds.add(evNorm(b));
       if(fl!==null && extractFloor(loc.name)!==fl) return;
       cand.push({cat,loc,b:evNorm(b),prog:calcLocProgress(loc)}); }));
-    const sameBld = c=> !mb || mb==='미분류' || !c.b || blds.size<=1 || c.b===mb || c.b.includes(mb) || mb.includes(c.b);
+    const known = !mb || [...blds].some(b=> b===mb || b.includes(mb) || mb.includes(b));   // v273: 점검 위치에 없는 건물명(현장명 등)으로 저장한 안내도는 층으로만 연결
+    const sameBld = c=> !mb || mb==='미분류' || !known || !c.b || blds.size<=1 || c.b===mb || c.b.includes(mb) || mb.includes(c.b);
     const onFloor = cand.filter(sameBld);
     const used=new Set();
     const rows=(map.markers||[]).filter(m=>m.room).map(m=>{
@@ -7602,6 +7603,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const fs = new Set(), nb = evNorm(bld);
     (current.categories||[]).forEach(c=>(c.locations||[]).forEach(l=>{ if(!l.name) return; const f=extractFloor(l.name); if(f===null) return;
       const b = evNorm(extractBuilding(l.name)); if(!nb || nb===evNorm('미분류') || !b || b===nb || b.includes(nb) || nb.includes(b)) fs.add(f); }));
+    if(!fs.size && nb) return evFloorsOfBuilding('');   // v273: 점검 위치에 없는 건물명이면 전체 층
     return [...fs].sort((a,b)=>b-a);
   }
   const evSameMap = (m, bld, f) => extractFloor(m.floor||'')===f && evNorm(m.building)===evNorm(bld);
@@ -7682,7 +7684,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     maps.forEach(map=>{
       const R=evacMatch(map); const nItems=new Set(); R.rows.forEach(r=>r.locs.forEach(c=>nItems.add(c.cat.id)));
       h+=`<div class="evac-card" data-mapid="${escapeHtml(map.id)}">
-        <div class="evac-hd"><b>🏢 ${escapeHtml(map.building||'건물')} · ${escapeHtml(map.floor||'층')}</b><span>설비실 ${R.rows.length}곳 · 설비 ${nItems.size}종</span>${map.copyOf&&(current.floorMaps||{})[map.copyOf]?`<em class="evac-cp">📋 ${escapeHtml(current.floorMaps[map.copyOf].floor||'')} 도면 복사본</em>`:''}<button class="evac-copy" data-copy="${escapeHtml(map.id)}">📋 다른 층에 복사</button><button class="evac-edit" data-open="${escapeHtml(map.id)}">✏️ 수정</button><button class="evac-del" data-del="${escapeHtml(map.id)}">🗑</button></div>
+        <div class="evac-hd"><b>🏢 ${escapeHtml(map.building||'건물')} · ${escapeHtml(map.floor||'층')}</b><span>설비실 ${R.rows.length}곳 · 설비 ${nItems.size}종${extractFloor(map.floor||'')===null?' · <b style="color:#DC2626">⚠ 층을 알 수 없음 (예: 3층)</b>':(!R.rows.some(r=>r.locs.length)&&!R.unplaced.length?' · <b style="color:#B45309">⚠ 이 층 점검 위치 없음 — 층 이름 확인</b>':'')}</span>${map.copyOf&&(current.floorMaps||{})[map.copyOf]?`<em class="evac-cp">📋 ${escapeHtml(current.floorMaps[map.copyOf].floor||'')} 도면 복사본</em>`:''}<button class="evac-copy" data-copy="${escapeHtml(map.id)}">📋 다른 층에 복사</button><button class="evac-edit" data-open="${escapeHtml(map.id)}">✏️ 수정</button><button class="evac-del" data-del="${escapeHtml(map.id)}">🗑</button></div>
         <div class="evac-img"><img alt="" data-img="${escapeHtml(map.img)}">${(map.markers||[]).filter(m=>m.room).map((m,i)=>`<span class="evac-pin" data-pin="${i}" style="left:${(m.x*100).toFixed(2)}%;top:${(m.y*100).toFixed(2)}%;--c:${m.color||'#be185d'}">${escapeHtml(m.room)}</span>`).join('')}</div>
         <table class="evac-tbl"><tr><th>설비실</th><th>연결된 점검 위치 · 설비</th></tr>
         ${R.rows.map((r,i)=>`<tr data-row="${i}"><td><span class="evac-dot" style="background:${r.m.color||'#be185d'}"></span>${escapeHtml(r.m.room)}</td><td>${r.locs.length? (()=>{ const byLoc={}; r.locs.forEach(c=>{ (byLoc[c.loc.name]=byLoc[c.loc.name]||[]).push(c); }); return Object.keys(byLoc).map(n=>`<div class="evac-loc"><small>${escapeHtml(n)}</small>${byLoc[n].map(evacChip).join('')}</div>`).join(''); })() : `<span style="color:#B54708;font-size:11.5px;">연결된 점검 위치 없음 — 이 층에 「${escapeHtml(r.m.room)}」 위치를 등록하거나 라벨을 위치명과 같게 입력하세요</span>`}</td></tr>`).join('')}
@@ -7920,7 +7922,10 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const roomName = (e,b) => { let n=String(e.loc.name||''); if(b!==NB && n.startsWith(b)) n=n.slice(b.length);
         n=n.replace(/(지하\s*\d+\s*층|B\s*\d+\s*층|B\d+F|\d+\s*층|\d+\s*F(?![A-Za-z])|옥상|RF)/i,' ').replace(/^\s*(지상|지하)\s+/,'').replace(/\s+/g,' ').trim(); return n || FL(e.floor); };
       const floorsOf = b => Object.keys(bldMap[b]).map(Number).sort((x,y)=>y-x);
-      const evacFor = (b,f) => evacMapsSorted().find(m=> extractFloor(m.floor||'')===f && (blds.length<=1 || b===NB || !m.building || m.building==='미분류' || evNorm(m.building).includes(evNorm(b)) || evNorm(b).includes(evNorm(m.building))));
+      const bMatch = (mb,b) => { const x=evNorm(mb), y=evNorm(b); return !!x && !!y && (x===y || x.includes(y) || y.includes(x)); };
+      const orphan = m => !m.building || m.building==='미분류' || !blds.some(x=>x!==NB && bMatch(m.building,x));
+      const evacFor = (b,f) => { const ms = evacMapsSorted().filter(m=> extractFloor(m.floor||'')===f);
+        return ms.find(m=> b!==NB && bMatch(m.building,b)) || ms.find(m=> blds.length<=1 || b===NB || orphan(m)); };
 
       // 층 → 실(room) 목록: 피난안내도에 표시한 설비실 위치를 우선 사용, 나머지는 자동 배치
       function roomsOf(b,f){
@@ -18973,7 +18978,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v272";
+  const APP_VERSION = "v273";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

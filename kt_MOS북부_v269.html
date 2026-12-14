@@ -1418,6 +1418,73 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .hs-kpis b{font-size:20px;font-weight:900;}
   @media (max-width:420px){ .hud-stat{gap:10px;padding:10px 12px;} .hs-ring{width:54px;height:54px;} .hs-n{font-size:28px;} .hs-kpis>div{min-width:42px;padding:3px 4px;} .hs-kpis b{font-size:17px;} .hs-lb{font-size:11px;white-space:normal;line-height:1.25;} .hs-main{flex:1 1 auto;} .hs-kpis{gap:0;flex-shrink:0;} .hs-kpis span{font-size:10px;} }
   @media (max-width:380px){ .hud-stat{gap:8px;padding:10px;} .hs-ring{width:46px;height:46px;} .hs-ring b{font-size:14px;} .hs-n{font-size:24px;} .hs-kpis>div{min-width:36px;padding:3px 3px;} }
+
+  /* ═════ v269: 현장 건물 구조 상단 ═════ */
+  #site-struct-overlay{container-type:inline-size;container-name:st;}
+  .st-hd{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:10px 16px;background:linear-gradient(90deg,#0F1D33,#16294A);color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);}
+  .st-back{width:40px;height:40px;flex-shrink:0;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .st-back svg{width:20px;height:20px;}
+  .st-tt{flex:1;min-width:0;}
+  .st-t1{font-size:17px;font-weight:900;white-space:nowrap;}
+  .st-t2{font-size:12px;color:#A9BCD4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+  .st-b{display:flex;align-items:center;gap:6px;flex-shrink:0;height:36px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;}
+  .st-b svg{width:16px;height:16px;}
+  .st-b-o{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.35);color:#fff;}
+  .st-b-p{background:#2563EB;border:1px solid #2563EB;color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.45);}
+  .st-upd{flex-shrink:0;font-size:11.5px;color:#C9D6E6;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:7px;padding:6px 10px;white-space:nowrap;}
+  .st-body{padding:14px;max-width:1500px;margin:0 auto;width:100%;box-sizing:border-box;}
+  .st-top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;margin-bottom:12px;}
+  .st-left{display:flex;flex-direction:column;gap:10px;min-width:0;}
+  .st-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+  .st-k{background:#fff;border-radius:10px;padding:12px 14px 12px;border:1px solid #E2E8F0;border-top:4px solid var(--kc);box-shadow:0 1px 3px rgba(15,23,42,.06);min-width:0;}
+  .st-kh{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13.5px;font-weight:800;color:#0F172A;}
+  .st-kh svg{width:17px;height:17px;color:var(--kc);flex-shrink:0;}
+  .st-k b{display:block;font-size:26px;font-weight:900;color:var(--kc);line-height:1.15;margin-top:4px;}
+  .st-k small{display:block;font-size:11.5px;color:#64748B;line-height:1.35;}
+  .st-pg{background:#fff;border-radius:10px;padding:12px 14px;border:1px solid #E2E8F0;box-shadow:0 1px 3px rgba(15,23,42,.06);}
+  .st-pg-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;}
+  .st-pg-h b{font-size:15px;font-weight:900;color:#0F172A;}
+  .st-pg-h span{font-size:15px;font-weight:900;color:#1D4ED8;}
+  .st-pg-bar{height:10px;border-radius:6px;background:#E5EAF1;overflow:hidden;}
+  .st-pg-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#2563EB,#60A5FA);transition:width .4s;}
+  .st-pg-s{font-size:12px;color:#475569;margin-top:8px;}
+  .st-pg-s em{font-style:normal;color:#94A3B8;margin:0 4px;}
+  .st-info{background:#EAF2FE;border:1px solid #CFE0FB;border-radius:10px;padding:10px 14px;font-size:12.5px;color:#1E40AF;line-height:1.55;}
+  .st-right{background:#fff;border-radius:12px;border:1px solid #E2E8F0;box-shadow:0 1px 3px rgba(15,23,42,.06);padding:12px 14px;display:flex;flex-direction:column;min-width:0;}
+  .st-rt{font-size:15px;font-weight:900;color:#0F172A;margin-bottom:8px;}
+  .stm-map{flex:1;position:relative;background:#0D1B2E;border-radius:10px;padding:10px 10px 8px;display:flex;flex-direction:column;min-height:180px;}
+  .stm-ttl{font-size:12.5px;font-weight:800;color:#E2ECF8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .stm-svg{width:100%;flex:1;min-height:120px;max-height:210px;display:block;margin:4px 0;}
+  .stm-gl{font-size:10px;font-weight:700;fill:#CFE0F5;}
+  .stm-dot{cursor:pointer;}
+  .stm-dot:hover rect{stroke:#9CD2FF;stroke-width:1.4;}
+  .stm-leg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;background:rgba(15,30,52,.9);border:1px solid #2A4B6E;border-radius:8px;padding:6px 9px;font-size:11px;color:#CFE0F5;}
+  .stm-leg b{width:100%;font-size:11.5px;color:#fff;}
+  .stm-leg span{display:flex;align-items:center;gap:4px;}
+  .stm-leg i{width:8px;height:8px;border-radius:50%;}
+  .stm-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#94A3B8;font-size:12.5px;background:#0D1B2E;border-radius:10px;min-height:160px;padding:14px;}
+  .stm-empty small{font-size:11px;color:#7C8EA6;margin-top:4px;}
+  .st-tabs{display:flex;gap:4px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:5px;margin-bottom:12px;box-shadow:0 1px 3px rgba(15,23,42,.06);}
+  .st-tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:10px 6px;border:none;border-radius:8px;background:none;font-size:13.5px;font-weight:800;color:#334155;cursor:pointer;white-space:nowrap;}
+  .st-tabs button svg{width:16px;height:16px;flex-shrink:0;}
+  .st-tabs button.on{background:#2563EB;color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.4);}
+  @container st (max-width:980px){ .st-top{grid-template-columns:1fr;} .stm-svg{max-height:190px;} }
+  @container st (max-width:640px){
+    .st-hd{gap:6px;padding:8px 10px;flex-wrap:wrap;}
+    .st-back{width:34px;height:34px;}
+    .st-t1{font-size:15px;} .st-t2{font-size:11px;}
+    .st-b{height:32px;padding:0 9px;font-size:12px;}
+    .st-upd{display:none;}
+    .st-body{padding:10px;}
+    .st-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+    .st-k{padding:9px 11px;} .st-k b{font-size:22px;} .st-k small{white-space:normal;line-height:1.35;}
+    .st-pg-h b{font-size:13px;} .st-pg-s{font-size:11px;}
+    .st-tabs button{font-size:11.5px;padding:9px 2px;gap:3px;}
+  }
+  @container st (max-width:420px){
+    .st-b span{display:none;} .st-b{padding:0 9px;}
+    .st-tabs button{font-size:10.5px;flex-direction:column;gap:1px;padding:7px 2px;}
+  }
   /* ═════ v266: 점검 화면 — 상단 정보 바 · 지표 카드 · 설비 그룹 · 하단 버튼 ═════ */
   .dt-bar{background:linear-gradient(90deg,#0E1A33,#132447 55%,#0E1A33);color:#fff;position:sticky;top:0;z-index:45;box-shadow:0 2px 10px rgba(8,15,30,.25);}
   .dt-in{display:flex;flex-wrap:nowrap;align-items:center;gap:.75em;padding:.8em 1.1em;font-size:14px;overflow:hidden;white-space:nowrap;}
@@ -7526,6 +7593,57 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const ingLocs    = allLocs.filter(l=>l.prog.status==='진행중').length;
     const waitLocs   = totalLocs - doneLocs - ingLocs;
     const totalPct   = totalLocs ? Math.round(doneLocs/totalLocs*100) : 0;
+    // v269: 항목·부적합·사진·업데이트 집계
+    let itTot=0, itDone=0, itBad=0, phN=0;
+    allLocs.forEach(({loc})=>{ const its=loc.items||[]; itTot+=its.length; itDone+=its.filter(it=>it.result).length; itBad+=its.filter(it=>it.result==='불량').length; phN+=(loc.photos||[]).length; });
+    const itPct = itTot ? (itDone/itTot*100).toFixed(1) : '0.0';
+    const pc1 = n => totalLocs ? (n/totalLocs*100).toFixed(1) : '0.0';
+    const updAgo = (()=>{ const ms=current.updatedAt||current.createdAt; if(!ms) return '-'; const t=Math.max(0,(Date.now()-ms)/1000); if(t<60) return '방금 전'; if(t<3600) return Math.floor(t/60)+'분 전'; if(t<86400) return Math.floor(t/3600)+'시간 전'; return Math.floor(t/86400)+'일 전'; })();
+    const flLabel = f => f===999?'옥상':f>0?`${f}층`:`B${Math.abs(f)}층`;
+    // 층별 미니 지도: 위치가 가장 많은 층을 도면 형태로 표시
+    function buildMiniMap(){
+      const byF = {};
+      allLocs.forEach(e=>{ if(e.floor===null) return; (byF[e.floor]=byF[e.floor]||[]).push(e); });
+      const fks = Object.keys(byF).map(Number);
+      if(!fks.length){
+        return `<div class="stm-empty">층 정보가 있는 위치가 없습니다<br><small>위치명에 "1층", "B1층" 등을 넣으면 자동 표시됩니다</small></div>`;
+      }
+      fks.sort((a,b)=>byF[b].length-byF[a].length || a-b);
+      const mf = fks[0], ents = byF[mf];
+      const grp = {};
+      ents.forEach(e=>{ const k = extractBuilding(e.loc.name) || e.cat.name || '기타'; (grp[k]=grp[k]||[]).push(e); });
+      let gks = Object.keys(grp).sort((a,b)=>grp[b].length-grp[a].length);
+      if(gks.length>4){ const rest=gks.slice(3); grp['기타']=(grp['기타']||[]).concat(...rest.filter(k=>k!=='기타').map(k=>grp[k])); gks=gks.slice(0,3).filter(k=>k!=='기타').concat('기타'); }
+      const W=420, H=170, pad=14, gap=12, bw=(W-pad*2-gap*(gks.length-1))/gks.length, top=22, bh=H-top-12;
+      const col = st => st==='완료'?'#34D399':st==='불량포함'?'#F87171':st==='진행중'?'#60A5FA':'#FBBF24';
+      let svg = `<svg viewBox="0 0 ${W} ${H}" class="stm-svg" preserveAspectRatio="xMidYMid meet">
+        <defs><pattern id="stmGrid" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0H0V12" fill="none" stroke="#1E3A5F" stroke-width=".5"/></pattern></defs>
+        <rect x="0" y="0" width="${W}" height="${H}" fill="url(#stmGrid)"/>
+        <rect x="6" y="6" width="${W-12}" height="${H-12}" fill="none" stroke="#3B6A99" stroke-width="1.4" rx="2"/>`;
+      gks.forEach((k,gi)=>{
+        const es = grp[k], x0 = pad + gi*(bw+gap);
+        const n = es.length, cols = Math.max(1, Math.min(n, Math.ceil(Math.sqrt(n*bw/bh)))), rows = Math.ceil(n/cols);
+        const cw = bw/cols, ch = Math.min(bh/rows, 34);
+        const y0 = top + (bh - ch*rows)/2;
+        svg += `<rect x="${x0}" y="${top-4}" width="${bw}" height="${bh+4}" fill="rgba(59,106,153,.10)" stroke="#2F5A86" stroke-width="1"/>`;
+        svg += `<text x="${x0+bw/2}" y="${top-8}" text-anchor="middle" class="stm-gl">${escapeHtml(k.length>9?k.slice(0,9)+'…':k)}</text>`;
+        es.forEach((e,i)=>{
+          const cx = x0 + (i%cols)*cw, cy = y0 + Math.floor(i/cols)*ch, c = col(e.prog.status), r = Math.max(2.4, Math.min(5, Math.min(cw,ch)*.18));
+          svg += `<g class="stm-dot" data-catid="${e.cat.id}" data-locid="${e.loc.id}"><title>${escapeHtml(e.loc.name)} · ${escapeHtml(e.cat.name)} · ${e.prog.status} ${e.prog.pct}%</title>
+            <rect x="${cx+1.5}" y="${cy+1.5}" width="${Math.max(1,cw-3)}" height="${Math.max(1,ch-3)}" fill="${e.prog.status==='진행중'?'rgba(96,165,250,.10)':e.prog.status==='미점검'?'rgba(251,191,36,.12)':'rgba(52,211,153,.07)'}" stroke="#2A5480" stroke-width=".7"/>
+            <circle cx="${cx+cw/2}" cy="${cy+ch/2}" r="${r}" fill="${c}" style="filter:drop-shadow(0 0 3px ${c})"/></g>`;
+        });
+      });
+      svg += `</svg>`;
+      const cnt = st => ents.filter(e=>e.prog.status===st).length;
+      const others = Object.keys(byF).map(Number).filter(f=>f!==mf).sort((a,b)=>b-a).map(flLabel);
+      return `<div class="stm-map">
+        <div class="stm-ttl">${escapeHtml(current.siteName||'')} - ${flLabel(mf)}${gks.length?` (${escapeHtml(gks.slice(0,3).join('·'))})`:''}</div>
+        ${svg}
+        <div class="stm-leg"><b>${flLabel(mf)} (위치 ${ents.length}개)${others.length?' • '+escapeHtml(others.slice(0,5).join(', '))+(others.length>5?' 외':''):''}</b>
+          <span><i style="background:#34D399"></i>완료 ${cnt('완료')+cnt('불량포함')}</span><span><i style="background:#60A5FA"></i>진행중 ${cnt('진행중')}</span><span><i style="background:#FBBF24"></i>미점검 ${ents.length-cnt('완료')-cnt('불량포함')-cnt('진행중')}</span>${cnt('불량포함')?`<span><i style="background:#F87171"></i>부적합 포함 ${cnt('불량포함')}</span>`:''}</div>
+      </div>`;
+    }
 
     // 설비별 위치 목록
     const catGroups = {};
@@ -7856,63 +7974,48 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const ov = document.createElement('div');
     ov.id = 'site-struct-overlay';
     ov.className = 'overlay';
-    ov.style.cssText = 'overflow-y:auto;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;';
+    ov.style.cssText = 'overflow-y:auto;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;background:#EEF2F7;';
     ov.innerHTML = `
-      <!-- 헤더 (한 줄 고정 바) -->
-      <div style="background:#1A2540;color:#fff;padding:10px 12px;position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;width:100%;">
-        <button onclick="document.getElementById('site-struct-overlay').remove()" style="background:rgba(255,255,255,.15);border:none;color:#fff;border-radius:8px;padding:6px 12px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;">←</button>
-        <div style="flex:1;min-width:0;">
-          <div style="font-size:14.5px;font-weight:800;white-space:nowrap;">🏢 현장 건물 구조</div>
-          <div style="font-size:11px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(current.siteName)} · 총 ${totalLocs}개 위치</div>
+      <!-- v269: 헤더 -->
+      <div class="st-hd">
+        <button class="st-back" onclick="document.getElementById('site-struct-overlay').remove()" aria-label="뒤로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        <div class="st-tt">
+          <div class="st-t1">🏢 현장 건물 구조</div>
+          <div class="st-t2">${escapeHtml(current.siteName)} · 총 ${totalLocs}개 위치</div>
         </div>
-        <button id="struct-xlsx-btn" style="background:var(--accent);border:none;color:#fff;border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;">📊 엑셀</button>
-        <button id="struct-dash-btn" style="background:#2563EB;border:none;color:#fff;border-radius:8px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;">📈 대시보드</button>
+        <button id="struct-xlsx-btn" class="st-b st-b-o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><span>엑셀 내보내기</span></button>
+        <button id="struct-dash-btn" class="st-b st-b-p"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>대시보드 분석</span></button>
+        <span class="st-upd">최종 업데이트: ${updAgo}</span>
       </div>
 
-      <div style="padding:12px;">
-        <!-- 전체 요약 -->
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;">
-          <div style="background:#fff;border-radius:10px;padding:10px 6px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06);">
-            <div style="font-size:20px;font-weight:900;color:var(--accent);">${totalLocs}</div>
-            <div style="font-size:10px;color:var(--muted);">전체</div>
+      <div class="st-body">
+        <div class="st-top">
+          <div class="st-left">
+            <div class="st-kpis">
+              <div class="st-k" style="--kc:#3B82F6"><div class="st-kh"><span>전체 위치</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><b>${totalLocs}</b><small>총 점검 대상</small></div>
+              <div class="st-k" style="--kc:#22A06B"><div class="st-kh"><span>완료</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-5.3-8.2"/><path d="M9 11l3 3L22 4"/></svg></div><b>${doneLocs}</b><small>${pc1(doneLocs)}% 완료 • ${itDone}/${itTot} 항목</small></div>
+              <div class="st-k" style="--kc:#3B9AE8"><div class="st-kh"><span>진행중</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 8L9 4l-3 8H2"/></svg></div><b>${ingLocs}</b><small>${pc1(ingLocs)}% 점검 중</small></div>
+              <div class="st-k" style="--kc:#E5A50A"><div class="st-kh"><span>미점검</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></svg></div><b>${waitLocs}</b><small>${pc1(waitLocs)}% 점검 대기</small></div>
+            </div>
+            <div class="st-pg">
+              <div class="st-pg-h"><b>전체 진행률 ${totalPct}% (${doneLocs}/${totalLocs}개 위치 완료)</b><span>${totalPct}%</span></div>
+              <div class="st-pg-bar"><i style="width:${totalPct}%"></i></div>
+              <div class="st-pg-s">점검 항목 달성률 ${itPct}% (${itDone} / ${itTot} 완료) <em>•</em> 부적합 <span style="color:${itBad?'#DC2626':'inherit'};font-weight:${itBad?800:400}">${itBad}건</span> <em>•</em> 사진 ${phN}장</div>
+            </div>
+            <div class="st-info">💡 위치를 탭하면 해당 설비 점검 화면으로 이동합니다. 위치명에 '1층', 'B1층' 등 층수를 포함하면 층별 지도에 자동 표시됩니다.</div>
           </div>
-          <div style="background:#fff;border-radius:10px;padding:10px 6px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06);">
-            <div style="font-size:20px;font-weight:900;color:var(--good);">${doneLocs}</div>
-            <div style="font-size:10px;color:var(--muted);">완료</div>
+          <div class="st-right">
+            <div class="st-rt">현장 건물 구조 / 층별 지도</div>
+            ${buildMiniMap()}
           </div>
-          <div style="background:#fff;border-radius:10px;padding:10px 6px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06);">
-            <div style="font-size:20px;font-weight:900;color:var(--warn);">${ingLocs}</div>
-            <div style="font-size:10px;color:var(--muted);">진행중</div>
-          </div>
-          <div style="background:#fff;border-radius:10px;padding:10px 6px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06);">
-            <div style="font-size:20px;font-weight:900;color:var(--muted);">${waitLocs}</div>
-            <div style="font-size:10px;color:var(--muted);">미점검</div>
-          </div>
-        </div>
-
-        <!-- 전체 진행률 -->
-        <div style="background:#fff;border-radius:10px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <span style="font-size:13px;font-weight:700;">전체 진행률</span>
-            <span style="font-size:18px;font-weight:900;color:var(--accent);">${totalPct}%</span>
-          </div>
-          <div style="background:var(--bg);border-radius:8px;height:10px;overflow:hidden;">
-            <div style="width:${totalPct}%;height:100%;background:${totalPct===100?'var(--good)':'var(--accent)'};border-radius:8px;transition:width .4s;"></div>
-          </div>
-        </div>
-
-        <!-- 안내 배너 -->
-        <div style="background:var(--accent-weak);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:var(--accent);line-height:1.7;">
-          💡 위치를 탭하면 해당 설비 점검 화면으로 이동합니다<br>
-          위치명에 <b>"1층"</b>, <b>"B1층"</b> 등 층수를 포함하면 층별 지도에 자동 표시됩니다
         </div>
 
         <!-- 탭 전환 -->
-        <div style="display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:2px;margin-bottom:12px;" id="struct-tab-wrap">
-          <button id="stab-floor" style="flex:1;padding:8px 4px;border:none;border-radius:8px;background:#fff;font-size:12px;font-weight:700;color:var(--accent);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.1);">🗺 층별 지도</button>
-          <button id="stab-iso" style="flex:1;padding:8px 4px;border:none;border-radius:8px;background:none;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;">🏗 입체 뷰</button>
-          <button id="stab-cat" style="flex:1;padding:8px 4px;border:none;border-radius:8px;background:none;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;">📋 설비별 목록</button>
-          <button id="stab-evac" style="flex:1;padding:8px 4px;border:none;border-radius:8px;background:none;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;">🧭 피난안내도${Object.keys(current.floorMaps||{}).length?' '+Object.keys(current.floorMaps).length:''}</button>
+        <div class="st-tabs" id="struct-tab-wrap">
+          <button id="stab-floor" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4zM8 2v16M16 6v16"/></svg><span>층별 지도</span></button>
+          <button id="stab-iso">📐 <span>입체 뷰 (3D)</span></button>
+          <button id="stab-cat">📋 <span>설비별 목록</span></button>
+          <button id="stab-evac">🦺 <span>피난안내도${Object.keys(current.floorMaps||{}).length?' '+Object.keys(current.floorMaps).length:''}</span></button>
         </div>
 
         <!-- 층별 지도 -->
@@ -7955,6 +8058,10 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     document.getElementById('stab-cat').addEventListener('click', ()=>switchStructTab('cat'));
     document.getElementById('stab-evac').addEventListener('click', ()=>switchStructTab('evac'));
     bindEvacView(document.getElementById('struct-evac-view'));
+    ov.querySelectorAll('.stm-dot').forEach(g=>g.addEventListener('click', ()=>{
+      const catId=g.getAttribute('data-catid'), locId=g.getAttribute('data-locid');
+      ov.remove(); showDefectsModal(catId, locId);
+    }));
     document.getElementById('struct-xlsx-btn').addEventListener('click', exportStructureExcel);
     document.getElementById('struct-dash-btn').addEventListener('click', ()=>showMeasureDashboard(mdRowsFromInspection(current)));
   }
@@ -7967,7 +8074,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const v = document.getElementById(views[k]);
       if(v) v.style.display = (k===tab)?'block':'none';
       const b = document.getElementById('stab-'+k);
-      if(b) b.style.cssText = (k===tab)?onCss:offCss;
+      if(b) b.classList.toggle('on', k===tab);
     });
   }
 
@@ -18700,7 +18807,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v268";
+  const APP_VERSION = "v269";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

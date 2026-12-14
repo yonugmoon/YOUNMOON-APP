@@ -16291,7 +16291,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
 
     const F = "맑은 고딕";
     const rp  = (o={})=>`<w:rPr><w:rFonts w:ascii="${F}" w:hAnsi="${F}" w:eastAsia="${F}" w:cs="${F}"/>`+
-      (o.b?`<w:b/><w:bCs/>`:"")+(o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:"")+
+      (o.b?`<w:b/><w:bCs/>`:"")+(o.np?`<w:noProof/>`:"")+(o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:"")+
       (o.color?`<w:color w:val="${o.color}"/>`:"")+`</w:rPr>`;
     const rn  = (t,o={})=>`<w:r>${rp(o)}<w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
     /* 결과서 앞장과 합쳐도 줄 간격이 바뀌지 않도록 줄 간격(1줄)·격자 맞춤 해제를 직접 지정 */
@@ -16433,11 +16433,11 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           const sym  = resSym(it.result);
           const meas = (it.hasValue && it.value) ? `${it.value}${it.unit||""}` : "";
           const note = it.result==="불량" ? (it.note||"") : meas;
-          const symColor = it.result==="양호"?"000000":it.result==="불량"?"CC0000":"000000";
+          const symColor = "000000";   // v258: X도 ○와 같은 검정·같은 글꼴
           out += trT(
             labelCell+
             tc(pp(rn(it.name,{sz:NSZ})), CN, {span:4, tight:true})+
-            tc(pp(rn(sym,{sz:20,b:it.result==="불량",color:symColor}),{jc:"center"}), CR, {tight:true})+
+            tc(pp(rn(sym,{sz:20,color:symColor,np:true}),{jc:"center"}), CR, {tight:true})+
             tc(pp(rn(note,{sz:18,color:it.result==="불량"?"CC0000":"555555"})), CB, {tight:true})
           );
         } else {
@@ -16682,7 +16682,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const N = (U && U.o) || 1, tag = `${bName}(${bNo})`;
       const S4 = `w:val="single" w:sz="4" w:space="0" w:color="auto"`, S12 = `w:val="single" w:sz="12" w:space="0" w:color="auto"`, DOT = `w:val="dotted" w:sz="4" w:space="0" w:color="auto"`;
       const uc = (w, inner, o={})=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span?`<w:gridSpan w:val="${o.span}"/>`:""}<w:tcBorders><w:top ${o.top||S4}/><w:left ${o.first?'w:val="nil"':S4}/><w:bottom ${o.bot||S4}/><w:right ${o.last?'w:val="nil"':S4}/></w:tcBorders>${o.bg?`<w:shd w:val="clear" w:color="auto" w:fill="${o.bg}"/>`:""}<w:tcMar><w:top w:w="20" w:type="dxa"/><w:left w:w="85" w:type="dxa"/><w:bottom w:w="20" w:type="dxa"/><w:right w:w="85" w:type="dxa"/></w:tcMar><w:vAlign w:val="${o.va||"center"}"/></w:tcPr>${inner}</w:tc>`;
-      const uP = (t, o={})=> pp(rn(t, {sz:o.sz||18, b:o.b}), {jc:o.jc||"center"});
+      // 문단 기호 글자 크기도 같게(빈 칸·행 높이가 기본 10pt로 커지지 않게)
+      const uP = (t, o={})=> pp(rn(t, {sz:o.sz||18, b:o.b}), {jc:o.jc||"center"}).replace("</w:pPr>", `<w:rPr><w:sz w:val="${o.sz||18}"/><w:szCs w:val="${o.sz||18}"/></w:rPr></w:pPr>`);
       const uRow = (h, inner, o={})=>`<w:tr><w:trPr>${o.hd?"<w:tblHeader/>":""}<w:cantSplit/><w:trHeight w:val="${h}" w:hRule="${o.rule||"atLeast"}"/><w:jc w:val="center"/></w:trPr>${inner}</w:tr>`;
       const uTbl = (grid, rows)=>`<w:tbl><w:tblPr><w:tblW w:w="${TW}" w:type="dxa"/><w:jc w:val="center"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="85" w:type="dxa"/><w:right w:w="85" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${grid.map(g=>`<w:gridCol w:w="${g}"/>`).join("")}</w:tblGrid>${rows}</w:tbl>`;
       const uH = (t, sz, o={})=> pp(rn(t, {sz, b:true}), {before:o.before!==undefined?o.before:0, after:o.after!==undefined?o.after:120});
@@ -16720,33 +16721,41 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
                    : cols.length===8 ? [1250,1400,620,1000,1950,1300,1300,932]
                    : cols.map((_,i)=> i<cols.length-1 ? Math.floor(TW/cols.length) : TW - Math.floor(TW/cols.length)*(cols.length-1));
         const L = cols.length;
+        /* v258: 설비 현황 1장 고정 — 현황표·계통 상세도·작성 방법을 한 표로 묶고(표 사이 빈 줄·이중 선 없음)
+           쪽 높이(본문 영역)에서 남는 만큼만 빈 행·그림 칸 높이를 계산해 한 쪽에 들어가게 한다 */
+        const AVAIL = 16838 - 1440 - 1134 - 520;        // A4 본문 높이(유지보수 여백) − 여유
+        const FIXED = 440 + 340 + 340 + 340 + 454 + 300; // 제목·머리 2행·상세도 제목·작성방법 2행
+        const tw = (s, sz)=>{ let w=0; for(const ch of String(s)) w += /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u4E00-\u9FFF\uFF00-\uFFEF]/.test(ch) ? sz*10 : /[A-Z0-9]/.test(ch) ? sz*6.2 : sz*5.4; return w; };
+        const rowH = (r, sz, mn)=>{ let ln=1; cols.forEach((_,i)=>{ const v=String(r[i]||""); if(v) ln=Math.max(ln, Math.ceil(tw(v,sz)/Math.max(200,grid[i]-190))); }); return Math.max(mn, ln*Math.round(sz*13.8)+60); };
+        const IMG_IDEAL = 4800, IMG_MIN = 2000;
+        // 행이 많으면 글자·행 높이를 한 단계씩 줄여 한 장에 맞춘다 (8pt → 7pt → 6pt)
+        let dsz = 16, dmin = 300, dataH = 0;
+        for(const [sz, mn] of [[16,300],[14,270],[12,240]]){ dsz = sz; dmin = mn; dataH = e.rows.reduce((s,r)=>s+rowH(r,sz,mn),0); if(dataH + IMG_MIN <= AVAIL - FIXED) break; }
+        const spill = dataH + IMG_MIN > AVAIL - FIXED;     // 그래도 넘치면(50행 이상) 현황표 다음 쪽에 계통 상세도
+        const imgArea = spill ? IMG_IDEAL : Math.max(IMG_MIN, Math.min(IMG_IDEAL, AVAIL - FIXED - dataH));
+        const nFill = spill ? 0 : Math.max(0, Math.floor((AVAIL - FIXED - dataH - imgArea) / 300));
         let r2 = uRow(340, uc(TW, uP("설비(시스템) 구성",{sz:20,b:true}), {first:1, last:1, span:L, bg:"E5E5E5", top:S12}), {hd:1});
         r2 += uRow(340, cols.map((t,i)=> uc(grid[i], uP(t,{sz:18,b:true}), {first:i===0, last:i===L-1, bg:"E5E5E5"})).join(""), {hd:1});
-        const rows = e.rows.slice(); while(rows.length < 18) rows.push([]);
-        rows.forEach((r, ri)=>{
-          const bot = ri===rows.length-1 ? S12 : S4;
-          r2 += uRow(300, cols.map((_,i)=> uc(grid[i], uP(r[i]||"",{sz:16}), {first:i===0, last:i===L-1, bot})).join(""));
-        });
-        body += uTbl(grid, r2);
-        body += pp(rn("",{sz:10}), {after:0});
-        // 설비 계통 상세도 (빈 칸) + 작성 방법
-        let r3 = uRow(340, uc(TW, uP("설비 계통 상세도",{sz:20,b:true}), {first:1, last:1, bg:"E5E5E5", top:S12}));
+        e.rows.forEach((r,ri)=>{ r2 += uRow(dmin, cols.map((_,i)=> uc(grid[i], uP(r[i]||"",{sz:dsz}), {first:i===0, last:i===L-1, bot: spill&&ri===e.rows.length-1?S12:undefined})).join("")); });
+        for(let k=0;k<nFill;k++) r2 += uRow(300, cols.map((_,i)=> uc(grid[i], uP("",{sz:dsz}), {first:i===0, last:i===L-1})).join(""), {rule:"exact"});
+        if(spill){ body += uTbl(grid, r2); body += PAGE_TOP; r2 = ""; }   // 넘치는 표: 계통 상세도는 새 쪽에서 (제목 행만 남는 일 없음)
+        // 설비 계통 상세도 — 같은 표 안 (전체 너비 병합)
+        r2 += uRow(340, uc(TW, uP("설비 계통 상세도",{sz:20,b:true}), {first:1, last:1, span:L, bg:"E5E5E5", top:S12}));
+        const imgArea2 = spill ? 8000 : imgArea;
         const dims = (e.imgs || []).map(id=> UNIV_IMG[id]).filter(Boolean);
+        let runs = "";
         if(dims.length){
-          // 그림을 칸(가로 16.8cm × 세로 8.3cm) 안에 비율 그대로 맞춘다
-          let runs = "";
+          // 그림을 칸 안에 비율 그대로 맞춘다 (칸 높이는 위에서 계산한 imgArea, 위아래 여유 포함)
+          const Wt = TW - 260, Ht = (imgArea2 - 120) / Math.min(dims.length, 2);
           for(const d of dims){
-            const W = 16.8, H = 8.3 / Math.min(dims.length, 2), r = d[0]/d[1];
-            let w = W, h = W/r; if(h > H){ h = H; w = H*r; }
-            runs += pp(await addImg("data:image/jpeg;base64,"+d[2], Math.round(w*360000), Math.round(h*360000)), {jc:"center"});
+            const r = d[0]/d[1]; let w = Wt, h = Wt/r; if(h > Ht){ h = Ht; w = Ht*r; }
+            runs += pp(await addImg("data:image/jpeg;base64,"+d[2], Math.round(w*635), Math.round(h*635)), {jc:"center"});
           }
-          r3 += uRow(4800, uc(TW, runs, {first:1, last:1, bot:S12}));
-        } else r3 += uRow(4800, uc(TW, uP(""), {first:1, last:1, bot:S12}), {rule:"exact"});
-        body += uTbl([TW], r3);
-        body += pp(rn("",{sz:10}), {after:0});
-        let r4 = uRow(454, uc(TW, uP("작 성 방 법",{sz:20,b:true}), {first:1, last:1, bg:"E5E5E5", top:S12}));
-        r4 += uRow(283, uc(TW, uP("1. 계통 상세도는 구성 설비의 설치 공간, 위치, 규격 등을 파악할 수 있도록 작성한다.",{sz:18, jc:"left"}), {first:1, last:1, bot:S12}));
-        body += uTbl([TW], r4);
+        } else runs = uP("");
+        r2 += uRow(imgArea2, uc(TW, runs, {first:1, last:1, span:L, bot:S12}), {rule:"exact"});
+        r2 += uRow(454, uc(TW, uP("작 성 방 법",{sz:20,b:true}), {first:1, last:1, span:L, bg:"E5E5E5", top:S12}));
+        r2 += uRow(300, uc(TW, uP("1. 계통 상세도는 구성 설비의 설치 공간, 위치, 규격 등을 파악할 수 있도록 작성한다.",{sz:18, jc:"left"}), {first:1, last:1, span:L, bot:S12}));
+        body += uTbl(grid, r2);
       }
       // ③ 점검표 제목 — 첫 설비 점검표가 바로 아래에 붙는다
       body += PAGE_TOP;
@@ -16891,11 +16900,11 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
               const sym  = resSym(it.result);
               const meas = (it.hasValue && it.value) ? `${it.value}${(fieldsOf(it)?"":(it.unit||""))}` : "";
               const note = it.result==="불량" ? (it.note||"") : meas;
-              const symColor = it.result==="불량"?"CC0000":"000000";
+              const symColor = "000000";   // v258: X도 검정
               body += tr2(PF_H_ITEM,
                 grpCell+
                 tc(pp(rn(it.name,{sz:20})), PF_NAME, {span:5})+
-                tc(pp(rn(sym,{sz:20,b:it.result==="불량",color:symColor}),{jc:"center"}), PF_RES)+
+                tc(pp(rn(sym,{sz:20,color:symColor,np:true}),{jc:"center"}), PF_RES)+
                 tc(pp(rn(note,{sz:18,color:it.result==="불량"?"CC0000":"555555"})), PF_NOTE, {noR:true})
               , "atLeast");
             } else {
@@ -18104,7 +18113,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v257";
+  const APP_VERSION = "v258";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

@@ -1485,6 +1485,86 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     .st-b span{display:none;} .st-b{padding:0 9px;}
     .st-tabs button{font-size:10.5px;flex-direction:column;gap:1px;padding:7px 2px;}
   }
+
+  /* ═════ v271: 3D 디지털 트윈 (입체 뷰) ═════ */
+  .tw{background:radial-gradient(120% 80% at 70% 0%,#12294A 0%,#0A1628 55%,#08111F 100%);border:1px solid #1F3B5E;border-radius:14px;padding:12px;color:#DCE8F7;}
+  .tw-empty{text-align:center;padding:34px 14px;font-size:13px;color:#A9BCD4;}
+  .tw-empty small{display:block;margin-top:6px;color:#7F95B0;font-size:11.5px;}
+  .tw-hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:2px 2px 10px;border-bottom:1px solid #1F3B5E;margin-bottom:10px;}
+  .tw-ttl{flex:1 1 240px;min-width:0;}
+  .tw-ttl b{display:block;font-size:16px;font-weight:900;color:#fff;}
+  .tw-ttl small{display:block;font-size:11.5px;color:#8FA8C6;margin-top:2px;}
+  .tw-bcs,.tw-tools{display:flex;flex-wrap:wrap;gap:6px;}
+  .tw-bc,.tw-tb{border:1px solid #2B4D74;background:rgba(20,45,78,.7);color:#CFE0F5;border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;}
+  .tw-bc.on{background:linear-gradient(180deg,#1E5A8C,#164672);border-color:#5BC8FF;color:#fff;box-shadow:0 0 10px rgba(91,200,255,.35);}
+  .tw-tb.on{background:#1D4ED8;border-color:#3B82F6;color:#fff;}
+  .tw-main{display:grid;grid-template-columns:minmax(280px,.95fr) minmax(0,2fr);gap:12px;align-items:start;}
+  .tw-left,.tw-right{background:rgba(10,24,44,.75);border:1px solid #1F3B5E;border-radius:12px;padding:10px;min-width:0;}
+  .tw-sec{font-size:14px;font-weight:900;color:#fff;margin:2px 2px 8px;}
+  .tw-fl{border:1px solid #23456B;border-radius:10px;margin-bottom:7px;background:rgba(14,34,62,.6);overflow:hidden;}
+  .tw-fl.on{border-color:#5BC8FF;box-shadow:0 0 0 1px #5BC8FF inset,0 0 14px rgba(91,200,255,.25);}
+  .tw-fl-r{display:flex;align-items:center;gap:8px;padding:7px 8px;cursor:pointer;}
+  .tw-fl-n{width:44px;flex-shrink:0;font-size:15px;font-weight:900;color:#fff;}
+  .tw-fl-n i{display:block;font-style:normal;font-size:11px;}
+  .tw-mini{width:104px;height:66px;flex-shrink:0;}
+  .tw-fl-i{flex:1;min-width:0;}
+  .tw-fl-p{font-size:13px;font-weight:900;color:#fff;}
+  .tw-fl-p small{font-weight:700;color:#9DB4CF;}
+  .tw-bar{height:6px;background:#1B3556;border-radius:4px;overflow:hidden;margin:5px 0;}
+  .tw-bar i{display:block;height:100%;border-radius:4px;}
+  .tw-cs{display:flex;flex-wrap:wrap;gap:4px;}
+  .tw-c{font-size:10.5px;font-weight:800;border-radius:5px;padding:2px 6px;border:1px solid;white-space:nowrap;}
+  .tw-c.ok{color:#6EE7B7;border-color:#1F7A5A;background:rgba(16,185,129,.12);}
+  .tw-c.run{color:#93C5FD;border-color:#2F5F9E;background:rgba(59,130,246,.12);}
+  .tw-c.warn{color:#FCD34D;border-color:#8A6A12;background:rgba(245,158,11,.14);}
+  .tw-c.wait{color:#CBD5E1;border-color:#475569;background:rgba(148,163,184,.10);}
+  .tw-tg{flex-shrink:0;width:28px;height:28px;border-radius:7px;border:1px solid #2B4D74;background:rgba(20,45,78,.8);color:#CFE0F5;font-size:13px;cursor:pointer;}
+  .tw-fl-rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;padding:0 8px 8px;}
+  .tw-ob{width:100%;display:flex;align-items:center;gap:6px;text-align:left;border:1px solid #23456B;background:rgba(14,34,62,.6);color:#CFE0F5;border-radius:10px;padding:9px 10px;font-size:12.5px;cursor:pointer;margin-top:4px;}
+  .tw-ob span{color:#8FA8C6;font-size:11.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tw-ob em{font-style:normal;color:#8FA8C6;}
+  .tw-rh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;margin:2px 2px 8px;}
+  .tw-rh b{font-size:15px;font-weight:900;color:#fff;}
+  .tw-rh span{font-size:12px;color:#9DB4CF;}
+  .tw-rh em{font-style:normal;font-weight:800;}
+  em.ok{color:#34D399;} em.run{color:#60A5FA;} em.warn{color:#FBBF24;}
+  .tw-stage{position:relative;border:1px solid #1F3B5E;border-radius:10px;background:radial-gradient(90% 70% at 50% 40%,rgba(30,80,140,.35),rgba(6,16,30,.2)),repeating-linear-gradient(0deg,rgba(91,200,255,.04) 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,rgba(91,200,255,.04) 0 1px,transparent 1px 28px);overflow:hidden;}
+  .tw-sc{overflow:auto;padding:34px 4px 20px;}
+  .tw-svg{display:block;min-width:100%;margin:0 auto;}
+  .tw-tag{position:absolute;left:10px;top:8px;z-index:2;font-size:12px;font-weight:800;color:#E2ECF8;background:rgba(8,22,40,.85);border:1px solid #2B4D74;border-radius:6px;padding:4px 9px;}
+  .tw-ev{color:#5EEAD4;}
+  .tw-ctl{position:absolute;right:8px;top:8px;z-index:2;display:flex;gap:4px;}
+  .tw-ctl button{width:30px;height:30px;border-radius:7px;border:1px solid #2B4D74;background:rgba(8,22,40,.85);color:#CFE0F5;font-size:14px;font-weight:900;cursor:pointer;}
+  .tw-ctl button.on{border-color:#5BC8FF;color:#5BC8FF;}
+  .tw-zl{position:absolute;left:10px;bottom:6px;font-size:10px;letter-spacing:.5px;color:#7F95B0;font-family:ui-monospace,Menlo,monospace;}
+  .tw-evadd{display:block;width:100%;margin:8px 0 0;border:1px dashed #2F6E8E;background:rgba(15,118,110,.12);color:#99F6E4;border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:700;cursor:pointer;}
+  .tw-plan{opacity:.55;filter:invert(1) hue-rotate(180deg) brightness(.95) contrast(1.15);}
+  .tw-pl{cursor:default;} .tw-sc .tw-pl{transition:opacity .2s;}
+  .tw-t1{font-size:12px;font-weight:800;fill:#fff;} .tw-t2{font-size:10px;fill:#9DB4CF;}
+  .tw-fl3{font-size:16px;font-weight:900;fill:#CFE0F5;} .tw-fl4{font-size:11px;font-weight:800;}
+  .tw-pin,.tw-lb{cursor:pointer;}
+  .tw-rcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px;}
+  .tw-rc{border:1px solid #23456B;border-radius:10px;background:rgba(14,34,62,.6);padding:8px 10px;transition:box-shadow .2s,border-color .2s;}
+  .tw-rc.hi{border-color:#5BC8FF;box-shadow:0 0 12px rgba(91,200,255,.4);}
+  .tw-rc-h{font-size:13px;color:#fff;margin-bottom:6px;}
+  .tw-rc-h i{font-style:normal;margin-right:3px;} .tw-rc-h small{color:#9DB4CF;font-weight:600;}
+  .tw-rc-b{display:flex;flex-wrap:wrap;gap:4px;}
+  .tw-eq{font-size:11.5px;font-weight:700;border-radius:6px;padding:3px 8px;border:1px solid;cursor:pointer;white-space:nowrap;}
+  .tw-eq.ok{color:#A7F3D0;border-color:#1F7A5A;background:rgba(16,185,129,.12);}
+  .tw-eq.run{color:#BFDBFE;border-color:#2F5F9E;background:rgba(59,130,246,.14);}
+  .tw-eq.warn{color:#FDE68A;border-color:#8A6A12;background:rgba(245,158,11,.16);}
+  .tw-eq.wait{color:#CBD5E1;border-color:#475569;background:rgba(148,163,184,.10);}
+  .tw-none{font-size:11px;color:#7F95B0;}
+  .tw-foot{margin-top:10px;}
+  .tw-note{font-size:11px;color:#8FA8C6;margin-top:8px;}
+  @container st (max-width:900px){ .tw-main{grid-template-columns:1fr;} .tw-right{order:-1;} }
+  @container st (max-width:520px){ .tw-svg.z1{max-height:300px;} .tw-sc.all .tw-svg.z1{max-height:460px;} }
+  @container st (max-width:520px){
+    .tw{padding:8px;} .tw-ttl b{font-size:14px;} .tw-bc,.tw-tb{padding:6px 8px;font-size:11.5px;}
+    .tw-mini{width:78px;height:50px;} .tw-fl-n{width:36px;font-size:13px;}
+    .tw-rcs,.tw-fl-rooms{grid-template-columns:1fr;}
+    .tw-rh b{font-size:13.5px;}
+  }
   /* ═════ v266: 점검 화면 — 상단 정보 바 · 지표 카드 · 설비 그룹 · 하단 버튼 ═════ */
   .dt-bar{background:linear-gradient(90deg,#0E1A33,#132447 55%,#0E1A33);color:#fff;position:sticky;top:0;z-index:45;box-shadow:0 2px 10px rgba(8,15,30,.25);}
   .dt-in{display:flex;flex-wrap:nowrap;align-items:center;gap:.75em;padding:.8em 1.1em;font-size:14px;overflow:hidden;white-space:nowrap;}
@@ -7699,172 +7779,194 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       return html;
     }
 
-    // 🏗 입체(아이소메트릭) 뷰 — 클립아트 스타일 SVG 건물 (buildFloorTable과 동일한 bldMap 사용)
+    // 🏗 v271: 3D 디지털 트윈 — 건물·층별 점검 현황 (피난안내도 도면 연계)
     function buildIsoView(){
-      const bldMap = {};
-      Object.values(locMap).forEach(entry=>{
-        const f = entry.floor;
-        if(f===null) return;
-        const bld = extractBuilding(entry.loc.name) || "(건물 미지정)";
-        if(!bldMap[bld]) bldMap[bld] = {};
-        if(!bldMap[bld][f]) bldMap[bld][f] = [];
-        bldMap[bld][f].push(entry);
+      const NB = '(건물 미지정)';
+      const bldMap = {}; let noFloor = 0;
+      Object.values(locMap).forEach(e=>{
+        if(e.floor===null){ noFloor++; return; }
+        const b = extractBuilding(e.loc.name) || NB;
+        (bldMap[b] = bldMap[b] || {});
+        (bldMap[b][e.floor] = bldMap[b][e.floor] || []).push(e);
       });
-
-      const bldNames = Object.keys(bldMap);
-      if(!bldNames.length){
-        return `<div style="text-align:center;padding:16px;color:var(--muted);font-size:12.5px;">
-          층 정보가 있는 위치가 없습니다<br>
-          <span style="font-size:11px;">위치명에 "1층", "B1층" 등 층수를 포함하면 자동 표시됩니다</span>
-        </div>`;
+      const bCnt = b => Object.values(bldMap[b]).reduce((n,a)=>n+a.length,0);
+      const blds = Object.keys(bldMap).sort((a,b)=>{ if(a===NB) return 1; if(b===NB) return -1; return bCnt(b)-bCnt(a) || a.localeCompare(b,'ko'); });
+      if(!blds.length){
+        return `<div class="tw tw-empty">층 정보가 있는 점검 위치가 없습니다<br><small>위치명에 "1층", "B1층", "옥상" 등을 넣으면 3D 디지털 트윈이 자동으로 구성됩니다${noFloor?` (층 미표기 ${noFloor}개소)`:''}</small></div>`;
       }
-      bldNames.sort((a,b)=>{
-        if(a==="(건물 미지정)") return 1;
-        if(b==="(건물 미지정)") return -1;
-        return a.localeCompare(b,'ko');
-      });
+      const st = (window.__tw && window.__tw.id===current.id) ? window.__tw : (window.__tw = {id:current.id, bld:null, floor:null, mode:'one', open:{}, zoom:1, plan:true});
+      if(!bldMap[st.bld]){ st.bld = blds[0]; st.floor = null; }
 
-      function floorSt(entries){
-        if(entries.some(e=>e.prog.status==='불량포함')) return 'bad';
-        if(entries.every(e=>e.prog.status==='완료')) return 'ok';
-        if(entries.some(e=>e.prog.status==='완료'||e.prog.status==='진행중')) return 'ing';
-        return 'wait';
+      const FL  = f => f===999?'옥상':f>0?`${f}층`:`B${Math.abs(f)}층`;
+      const FS  = f => f===999?'RF':f>0?`${f}F`:`B${Math.abs(f)}F`;
+      const SK  = e => ({'완료':'ok','불량포함':'warn','진행중':'run'})[e.prog.status] || 'wait';
+      const COL = {ok:'#34D399', run:'#60A5FA', warn:'#FBBF24', wait:'#94A3B8'};
+      const stats = ents => { const r={t:ents.length,ok:0,run:0,warn:0,wait:0}; ents.forEach(e=>r[SK(e)]++); r.done=r.ok+r.warn; r.pct=r.t?Math.round(r.done/r.t*100):0; return r; };
+      const roomSt = ents => { const r=stats(ents); return r.warn?'warn':r.run||(r.ok&&r.wait)?'run':r.ok?'ok':'wait'; };
+      const roomName = (e,b) => { let n=String(e.loc.name||''); if(b!==NB && n.startsWith(b)) n=n.slice(b.length);
+        n=n.replace(/(지하\s*\d+\s*층|B\s*\d+\s*층|B\d+F|\d+\s*층|\d+\s*F(?![A-Za-z])|옥상|RF)/i,' ').replace(/^\s*(지상|지하)\s+/,'').replace(/\s+/g,' ').trim(); return n || FL(e.floor); };
+      const floorsOf = b => Object.keys(bldMap[b]).map(Number).sort((x,y)=>y-x);
+      const evacFor = (b,f) => evacMapsSorted().find(m=> extractFloor(m.floor||'')===f && (blds.length<=1 || b===NB || !m.building || m.building==='미분류' || evNorm(m.building).includes(evNorm(b)) || evNorm(b).includes(evNorm(m.building))));
+
+      // 층 → 실(room) 목록: 피난안내도에 표시한 설비실 위치를 우선 사용, 나머지는 자동 배치
+      function roomsOf(b,f){
+        const ents = bldMap[b][f]||[], key = e=>e.cat.id+':'+e.loc.id, inF = new Map(ents.map(e=>[key(e),e]));
+        const map = evacFor(b,f), rooms = [], used = new Set();
+        if(map){
+          evacMatch(map).rows.forEach(r=>{
+            const es = r.locs.map(c=>inF.get(c.cat.id+':'+c.loc.id)).filter(Boolean);
+            es.forEach(e=>used.add(key(e)));
+            rooms.push({name:r.m.room, x:r.m.x, y:r.m.y, ents:es, evac:true});
+          });
+        }
+        const g = {};
+        ents.filter(e=>!used.has(key(e))).forEach(e=>{ const n=roomName(e,b); (g[n]=g[n]||[]).push(e); });
+        const auto = Object.keys(g).sort((x,y)=>x.localeCompare(y,'ko',{numeric:true})).map(n=>({name:n, ents:g[n]}));
+        if(map){ auto.forEach((r,i)=>{ r.x = (i+0.5)/auto.length; r.y = 0.86; r.out = true; }); }
+        else {
+          const n = auto.length, cols = Math.max(1, Math.ceil(Math.sqrt(n*1.6))), rows = Math.ceil(n/cols);
+          auto.forEach((r,i)=>{ r.gx=i%cols; r.gy=Math.floor(i/cols); r.cols=cols; r.rows=rows; });
+        }
+        return {rooms: rooms.concat(auto), map};
       }
-      const stKor = {ok:'완료', bad:'불량 포함', ing:'진행중', wait:'미점검'};
-      const PAL = {
-        ok:  {top:'#9FF0EA', front:'#35C7BF', side:'#1B9C95', win:'#E8FFFD', winS:'#C4F4F0'},
-        bad: {top:'#FFC9CB', front:'#F2696E', side:'#C4444A', win:'#FFECED', winS:'#FFD6D8'},
-        ing: {top:'#FFE6B0', front:'#F0B03E', side:'#C98F1E', win:'#FFF7E2', winS:'#FFEDC6'},
-        wait:{top:'#E4E8F1', front:'#B2BACB', side:'#8B93A8', win:'#F7F9FC', winS:'#EAEEF6'}
-      };
-      const BW=120, BD=80, FH=32, ISO_C=0.866, ISO_S=0.5;
-      const isoPx = (x,y,z)=>[ +((x-y)*ISO_C).toFixed(1), +((x+y)*ISO_S - z).toFixed(1) ];
-      const isoPts = list=>list.map(p=>isoPx(p[0],p[1],p[2]).join(',')).join(' ');
-      const fLabel = f=>f===999?'옥상':f>0?`${f}층`:`B${Math.abs(f)}층`;
-      const fKey   = f=>f<0?('m'+Math.abs(f)):String(f);
 
-      let html = `<div class="iso-legend">
-        <span><i style="background:#35C7BF"></i>완료</span>
-        <span><i style="background:#F2696E"></i>불량 포함</span>
-        <span><i style="background:#F0B03E"></i>진행중</span>
-        <span><i style="background:#B2BACB"></i>미점검</span>
-      </div>`;
+      // ── 등각(isometric) 투영 ──
+      const PW = 320, PD = 200, C30 = .866;
+      const P = (x,y,z) => [ (x-y)*C30, (x+y)*.5 - z ];
+      const pt = a => a.map(v=>v.toFixed(1)).join(',');
+      const poly = (pts, attrs) => `<polygon points="${pts.map(pt).join(' ')}" ${attrs}/>`;
+      function box(x0,y0,x1,y1,z,h,stk){
+        const fill = `fill="rgba(110,170,235,.13)" stroke="${stk}" stroke-width=".9"`;
+        return poly([P(x1,y0,z),P(x1,y1,z),P(x1,y1,z+h),P(x1,y0,z+h)], `fill="rgba(70,120,190,.28)" stroke="${stk}" stroke-width=".7"`)
+             + poly([P(x0,y1,z),P(x1,y1,z),P(x1,y1,z+h),P(x0,y1,z+h)], `fill="rgba(90,140,210,.22)" stroke="${stk}" stroke-width=".7"`)
+             + poly([P(x0,y0,z+h),P(x1,y0,z+h),P(x1,y1,z+h),P(x0,y1,z+h)], fill);
+      }
+      function pin(x,y,z,c,big){
+        const [sx,sy] = P(x,y,z), H = big?30:14, r = big?7:3.6;
+        return `<line x1="${sx}" y1="${sy}" x2="${sx}" y2="${sy-H+r}" stroke="${c}" stroke-width="${big?1.4:1}" opacity=".85"/>`
+          + `<ellipse cx="${sx}" cy="${sy}" rx="${r*1.1}" ry="${r*.55}" fill="${c}" opacity=".35"/>`
+          + `<path d="M${sx} ${sy-H+r*2.2} C${sx-r*1.2} ${sy-H+r*.6} ${sx-r} ${sy-H-r} ${sx} ${sy-H-r} C${sx+r} ${sy-H-r} ${sx+r*1.2} ${sy-H+r*.6} ${sx} ${sy-H+r*2.2}Z" fill="${c}" style="filter:drop-shadow(0 0 4px ${c})"/>`
+          + `<circle cx="${sx}" cy="${sy-H+r*.1}" r="${r*.38}" fill="#0B1628"/>`;
+      }
+      // 한 층 판(plate) — 바닥·도면·실 박스·핀
+      function plate(b, f, z, o){
+        const {rooms, map} = roomsOf(b,f), big = !!o.big, T = big?9:5;
+        const ss = stats(bldMap[b][f]||[]);
+        const edge = o.sel ? '#5BC8FF' : '#3A6E9E';
+        let h = `<g class="tw-pl${o.sel?' sel':''}" data-f="${f}">`;
+        h += poly([P(PW,0,z),P(PW,PD,z),P(PW,PD,z-T),P(PW,0,z-T)], `fill="#12304F" stroke="${edge}" stroke-width=".8"`);
+        h += poly([P(0,PD,z),P(PW,PD,z),P(PW,PD,z-T),P(0,PD,z-T)], `fill="#0E2742" stroke="${edge}" stroke-width=".8"`);
+        h += `<g transform="matrix(${C30} .5 ${-C30} .5 0 ${-z})">`
+          +  `<rect x="0" y="0" width="${PW}" height="${PD}" fill="${o.label?(o.sel?'rgba(20,70,120,.55)':'rgba(13,34,64,.5)'):(o.sel?'#0F2A48':'#0D2240')}" stroke="${edge}" stroke-width="${o.sel?2:1.2}"/>`
+          +  `<rect x="0" y="0" width="${PW}" height="${PD}" fill="url(#twGrid)"/>`
+          +  (map && st.plan ? `<image data-img="${escapeHtml(map.img)}" x="4" y="4" width="${PW-8}" height="${PD-8}" preserveAspectRatio="none" class="tw-plan"/>` : '')
+          +  `</g>`;
+        // 실 배치
+        const items = rooms.map(r=>{
+          const c = COL[roomSt(r.ents)];
+          if(r.x!=null){ const x=Math.min(1.1,r.x)*PW, y=Math.min(1.12,r.y)*PD, w=big?26:20, d=big?20:15; return {k:x+y, r, c, x, y, x0:x-w/2, y0:y-d/2, x1:x+w/2, y1:y+d/2, hh:big?(r.out?6:10):4}; }
+          const m=10, cw=(PW-2*m)/r.cols, ch=(PD-2*m)/r.rows, ins=Math.min(7, cw*.12, ch*.12);
+          const x0=m+r.gx*cw+ins, y0=m+r.gy*ch+ins, x1=m+(r.gx+1)*cw-ins, y1=m+(r.gy+1)*ch-ins;
+          return {k:x0+y0, r, c, x:(x0+x1)/2, y:(y0+y1)/2, x0, y0, x1, y1, hh:big?Math.min(24, Math.max(10, ch*.35)):5};
+        }).sort((a,b)=>a.k-b.k);
+        items.forEach(it=>{ h += box(it.x0,it.y0,it.x1,it.y1,z,it.hh, it.r.evac? it.c : 'rgba(150,200,255,.55)'); });
+        items.forEach(it=>{ h += `<g class="tw-pin" data-room="${escapeHtml(it.r.name)}"><title>${escapeHtml(it.r.name)} · ${it.r.ents.length}개소</title>${pin(it.x,it.y,z+it.hh,it.c,big)}</g>`; });
+        if(big){
+          items.forEach(it=>{ const [sx,sy]=P(it.x,it.y,z+it.hh); const nm=it.r.name.length>8?it.r.name.slice(0,8)+'…':it.r.name; const w=Math.max(nm.length*12.5, 44)+10;
+            h += `<g class="tw-lb" data-room="${escapeHtml(it.r.name)}"><rect x="${sx-w/2}" y="${sy-70}" width="${w}" height="30" rx="4" fill="rgba(8,22,40,.92)" stroke="${it.c}" stroke-width="1"/><text x="${sx}" y="${sy-57}" text-anchor="middle" class="tw-t1">${escapeHtml(nm)}</text><text x="${sx}" y="${sy-45}" text-anchor="middle" class="tw-t2">[${it.r.ents.length}개소]</text><line x1="${sx}" y1="${sy-40}" x2="${sx}" y2="${sy-33}" stroke="${it.c}" stroke-width="1"/></g>`; });
+        }
+        if(o.label){ const [lx,ly]=P(0,PD*.5,z); h += `<text x="${lx-14}" y="${ly+4}" text-anchor="end" class="tw-fl3">${FS(f)}</text><text x="${lx-14}" y="${ly+17}" text-anchor="end" class="tw-fl4" fill="${ss.warn?COL.warn:ss.pct===100?COL.ok:'#8FB4D8'}">${ss.pct}%</text>`; }
+        return h + `</g>`;
+      }
+      const DEFS = `<defs><pattern id="twGrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="rgba(91,200,255,.13)" stroke-width=".6"/></pattern></defs>`;
+      const svgOne = (b,f) => `<svg class="tw-svg${st.zoom===1?' z1':''}" viewBox="-205 -90 515 380" style="width:${st.zoom*100}%;height:${Math.round(st.zoom*440)}px">${DEFS}${plate(b,f,0,{big:true,sel:true})}</svg>`;
+      function svgAll(b){
+        const fs = floorsOf(b).slice().reverse(), n = fs.length, G = n<=6 ? 150 : Math.max(70, 900/n);
+        let h=''; fs.forEach((f,i)=>{ h += plate(b,f,i*G,{sel:f===st.floor,label:true}); });
+        const top = -(n-1)*G - 40;
+        return `<svg class="tw-svg${st.zoom===1?' z1':''}" viewBox="-235 ${top} 545 ${300-top}" style="width:${st.zoom*100}%;height:${Math.round(st.zoom*Math.min(640, 300+n*130))}px">${DEFS}${h}</svg>`;
+      }
+      const miniSvg = (b,f,sel) => `<svg class="tw-mini" viewBox="-180 -22 460 290">${DEFS}${plate(b,f,0,{sel})}</svg>`;
 
-      bldNames.forEach((bld,bi)=>{
-        const floorMap = bldMap[bld];
-        const asc  = Object.keys(floorMap).map(Number).sort((a,b)=>a-b);  // 아래→위 (그리기)
-        const desc = [...asc].reverse();                                   // 위→아래 (상세 목록)
-        const bldLocs = asc.reduce((n,f)=>n+floorMap[f].length,0);
-        const n = asc.length;
-        const roofH=8, phW=34, phD=26, phH=14, antH=18;
-        const topZ = n*FH + roofH + phH + antH;
-        const minX=(0-BD)*ISO_C-16, maxX=BW*ISO_C+16;
-        const minY=-topZ-8, maxY=(BW+BD)*ISO_S+26;
+      const chipsOf = r => `<span class="tw-c ok">✓ ${r.ok+r.warn} 완료</span>${r.run?`<span class="tw-c run">⟳ ${r.run} 진행중</span>`:''}${r.warn?`<span class="tw-c warn">⚠ ${r.warn} 주의</span>`:''}${r.wait?`<span class="tw-c wait">⏳ ${r.wait} 미점검</span>`:''}`;
+      const eqChip = e => { const k=SK(e); return `<button class="tw-eq ${k}" data-catid="${e.cat.id}" data-locid="${e.loc.id}" title="${escapeHtml(e.loc.name)}">${k==='ok'?'✓':k==='run'?'⟳':k==='warn'?'⚠':'⏳'} ${escapeHtml(e.cat.name)}</button>`; };
+      const roomCards = (b,f) => roomsOf(b,f).rooms.map(r=>{
+        const nLoc = new Set(r.ents.map(e=>e.loc.id)).size;
+        return `<div class="tw-rc" data-room="${escapeHtml(r.name)}"><div class="tw-rc-h">${r.evac?'<i title="피난안내도 표시 위치">📍</i>':''}<b>${escapeHtml(r.name)}</b> <small>(${nLoc}개소)</small></div><div class="tw-rc-b">${r.ents.length? r.ents.map(eqChip).join('') : '<span class="tw-none">연결된 점검 위치 없음</span>'}</div></div>`;
+      }).join('');
 
-        // 건물 헤더
-        html += `<div style="display:flex;align-items:center;gap:8px;margin:12px 0 0;background:linear-gradient(135deg,#1ABDB5,#128C86);border-radius:10px;padding:8px 12px;box-shadow:0 2px 6px rgba(26,189,181,.35);">
-          <span style="font-size:14px;font-weight:800;color:#fff;">🏢 ${escapeHtml(bld)}</span>
-          <span style="font-size:11px;color:#fff;font-weight:700;background:rgba(255,255,255,.2);border-radius:6px;padding:2px 8px;">${n}개층 · ${bldLocs}개소</span>
-        </div>`;
-
-        let svg = '';
-        // 바닥 잔디
-        const gC = isoPx(BW/2, BD/2, 0);
-        svg += `<ellipse cx="${gC[0]}" cy="${gC[1]}" rx="${(BW+BD)*ISO_C/2+16}" ry="${(BW+BD)*ISO_S/2+14}" fill="#CBE8C4"/>`;
-        svg += `<ellipse cx="${gC[0]}" cy="${gC[1]}" rx="${(BW+BD)*ISO_C/2+8}" ry="${(BW+BD)*ISO_S/2+7}" fill="#DDF2D7"/>`;
-
-        // 층 (아래→위)
-        asc.forEach((f,fi)=>{
-          const entries = floorMap[f];
-          const st = floorSt(entries);
-          const p  = PAL[st];
-          const badN  = entries.filter(e=>e.prog.status==='불량포함').length;
-          const doneN = entries.filter(e=>e.prog.status==='완료'||e.prog.status==='불량포함').length;
-          const z0 = fi*FH, z1 = z0+FH;
-
-          svg += `<g class="iso-floor-g" data-bi="${bi}" data-fk="${fKey(f)}">`;
-          svg += `<polygon points="${isoPts([[BW,0,z1],[BW,BD,z1],[BW,BD,z0],[BW,0,z0]])}" fill="${p.side}" stroke="#fff" stroke-width="1"/>`;
-          svg += `<polygon points="${isoPts([[0,BD,z1],[BW,BD,z1],[BW,BD,z0],[0,BD,z0]])}" fill="${p.front}" stroke="#fff" stroke-width="1"/>`;
-          svg += `<polygon points="${isoPts([[0,0,z1],[BW,0,z1],[BW,BD,z1],[0,BD,z1]])}" fill="${p.top}" stroke="#fff" stroke-width="1"/>`;
-          // 앞면 창문 3개
-          for(let w=0; w<3; w++){
-            const xa=14+w*36, xb=xa+22, za=z0+9, zb=z0+23;
-            svg += `<polygon points="${isoPts([[xa,BD,zb],[xb,BD,zb],[xb,BD,za],[xa,BD,za]])}" fill="${p.win}" stroke="${p.side}" stroke-width=".6"/>`;
-          }
-          // 옆면 창문 2개
-          for(let w=0; w<2; w++){
-            const ya=12+w*36, yb=ya+22, za=z0+9, zb=z0+23;
-            svg += `<polygon points="${isoPts([[BW,ya,zb],[BW,yb,zb],[BW,yb,za],[BW,ya,za]])}" fill="${p.winS}" stroke="${p.side}" stroke-width=".6"/>`;
-          }
-          // 층 라벨 (앞면에 밀착)
-          const lp = isoPx(4, BD, z0+FH-8);
-          svg += `<text transform="matrix(0.866,0.5,0,1,${lp[0]},${lp[1]})" font-size="10.5" font-weight="800" fill="#fff" style="paint-order:stroke;stroke:${p.side};stroke-width:2.5">${fLabel(f)}</text>`;
-          // 상태 뱃지
-          const bp = isoPx(BW-4, BD, z0+FH-8);
-          const badge = badN ? `⚠${badN}` : `${doneN}/${entries.length}`;
-          svg += `<text transform="matrix(0.866,0.5,0,1,${bp[0]},${bp[1]})" text-anchor="end" font-size="9" font-weight="700" fill="#fff" style="paint-order:stroke;stroke:${p.side};stroke-width:2.2">${badge}</text>`;
-          svg += `</g>`;
-        });
-
-        // 지붕 슬라브 + 옥탑 + 안테나
-        const rz0=n*FH, rz1=rz0+roofH;
-        svg += `<polygon points="${isoPts([[BW,0,rz1],[BW,BD,rz1],[BW,BD,rz0],[BW,0,rz0]])}" fill="#26334F" stroke="#fff" stroke-width="1"/>`;
-        svg += `<polygon points="${isoPts([[0,BD,rz1],[BW,BD,rz1],[BW,BD,rz0],[0,BD,rz0]])}" fill="#324260" stroke="#fff" stroke-width="1"/>`;
-        svg += `<polygon points="${isoPts([[0,0,rz1],[BW,0,rz1],[BW,BD,rz1],[0,BD,rz1]])}" fill="#42557C" stroke="#fff" stroke-width="1"/>`;
-        const ox=BW-phW-10, oy=8, oz0=rz1, oz1=rz1+phH;
-        svg += `<polygon points="${isoPts([[ox+phW,oy,oz1],[ox+phW,oy+phD,oz1],[ox+phW,oy+phD,oz0],[ox+phW,oy,oz0]])}" fill="#8B93A8"/>`;
-        svg += `<polygon points="${isoPts([[ox,oy+phD,oz1],[ox+phW,oy+phD,oz1],[ox+phW,oy+phD,oz0],[ox,oy+phD,oz0]])}" fill="#B2BACB"/>`;
-        svg += `<polygon points="${isoPts([[ox,oy,oz1],[ox+phW,oy,oz1],[ox+phW,oy+phD,oz1],[ox,oy+phD,oz1]])}" fill="#E4E8F1"/>`;
-        const a1=isoPx(20,20,oz1), a2=isoPx(20,20,oz1+antH);
-        svg += `<line x1="${a1[0]}" y1="${a1[1]}" x2="${a2[0]}" y2="${a2[1]}" stroke="#5B6478" stroke-width="2"/>`;
-        svg += `<circle cx="${a2[0]}" cy="${a2[1]}" r="2.6" fill="#F2696E"/>`;
-
-        html += `<div class="iso-svg-wrap">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX} ${minY} ${maxX-minX} ${maxY-minY}">${svg}</svg>
-        </div>`;
-
-        // 층별 상세 (위→아래 순서)
-        desc.forEach(f=>{
-          const entries = floorMap[f];
-          const st = floorSt(entries);
-          let chips = '';
-          entries.forEach(({cat,loc,prog})=>{
-            const icon = prog.status==='완료'?'✅':prog.status==='불량포함'?'⚠️':prog.status==='진행중'?'🔄':'⏳';
-            const bg = prog.status==='완료'?'var(--good-weak)':prog.status==='불량포함'?'#fff0ee':prog.status==='진행중'?'var(--warn-weak)':'var(--bg)';
-            const border = prog.status==='완료'?'var(--good)':prog.status==='불량포함'?'var(--bad)':prog.status==='진행중'?'var(--warn)':'var(--border)';
-            let dispName = loc.name;
-            if(bld!=="(건물 미지정)" && dispName.startsWith(bld)) dispName = dispName.slice(bld.length).trim();
-            dispName = dispName.replace(/^지상\s+/,'').trim();
-            chips += `<span class="floor-item-btn" data-catid="${cat.id}" data-locid="${loc.id}" style="background:${bg};border:1.5px solid ${border};border-radius:7px;padding:3px 8px;font-size:11.5px;font-weight:600;white-space:nowrap;cursor:pointer;">
-              ${icon} ${escapeHtml(dispName)} <span style="font-size:10px;opacity:.7;">${cat.name.slice(0,5)}</span>
-            </span>`;
-          });
-          html += `<div class="iso-detail" id="isoDet-${bi}-${fKey(f)}">
-            <h5>${fLabel(f)} 점검 위치 <span class="cnt">${entries.length}개소 · ${stKor[st]}</span></h5>
-            <div style="display:flex;flex-wrap:wrap;gap:4px;">${chips}</div>
-          </div>`;
-        });
-      });
-
-      // 층 클릭 → 상세 펼침/접힘 + 하이라이트 (칩 클릭은 기존 floor-item-btn 핸들러가 처리)
-      setTimeout(()=>{
-        document.querySelectorAll('#struct-iso-view .iso-floor-g').forEach(g=>{
-          g.addEventListener('click', ()=>{
-            const bi = g.getAttribute('data-bi'), fk = g.getAttribute('data-fk');
-            const det = document.getElementById(`isoDet-${bi}-${fk}`);
-            const wasOpen = det && det.classList.contains('open');
-            document.querySelectorAll('#struct-iso-view .iso-detail.open').forEach(d=>d.classList.remove('open'));
-            document.querySelectorAll('#struct-iso-view .iso-floor-g.sel').forEach(s=>s.classList.remove('sel'));
-            if(det && !wasOpen){
-              det.classList.add('open');
-              g.classList.add('sel');
-              det.scrollIntoView({behavior:'smooth', block:'nearest'});
-            }
-          });
-        });
-      }, 60);
-
-      return html;
+      function render(){
+        const root = document.getElementById('tw-root'); if(!root) return;
+        const b = st.bld, fls = floorsOf(b);
+        if(st.floor===null || !bldMap[b][st.floor]) st.floor = fls.slice().sort((x,y)=>bldMap[b][y].length-bldMap[b][x].length)[0];
+        const f = st.floor, allOpen = fls.every(x=>st.open[b+'|'+x]);
+        const bs = stats([].concat(...Object.values(bldMap[b]))), fsx = stats(bldMap[b][f]);
+        const map = evacFor(b,f), nMaps = fls.filter(x=>evacFor(b,x)).length;
+        const others = blds.filter(x=>x!==b);
+        root.innerHTML = `
+          <div class="tw-hd">
+            <div class="tw-ttl"><b>3D 디지털 트윈 • 층별 점검 현황</b><small>${escapeHtml(current.siteName||'')} · 총 ${Object.values(locMap).length}개소 · 피난안내도 연동 ${nMaps}/${fls.length}층</small></div>
+            <div class="tw-bcs">${blds.map(x=>`<button class="tw-bc${x===b?' on':''}" data-bld="${escapeHtml(x)}">🏢 ${escapeHtml(x)} (${bCnt(x)}개소)${x===b?' · 3D':''}</button>`).join('')}</div>
+            <div class="tw-tools">
+              <button class="tw-tb${st.mode==='one'?' on':''}" data-mode="one">🧊 선택 층 3D</button>
+              <button class="tw-tb${st.mode==='all'?' on':''}" data-mode="all">🏢 전체 층 보기</button>
+              <button class="tw-tb" data-openall="${allOpen?0:1}">${allOpen?'▴ 모두 접기':'▾ 각 층 모두 펼치기'}</button>
+            </div>
+          </div>
+          <div class="tw-main">
+            <div class="tw-left">
+              <div class="tw-sec">건물 3D 디지털 트윈 층별 현황 - ${escapeHtml(b)}</div>
+              ${fls.map(x=>{ const r=stats(bldMap[b][x]), op=!!st.open[b+'|'+x], hasMap=!!evacFor(b,x);
+                return `<div class="tw-fl${x===f?' on':''}${op?' op':''}" data-f="${x}">
+                  <div class="tw-fl-r" data-sel="${x}">
+                    <b class="tw-fl-n">${FL(x)}${hasMap?'<i title="피난안내도 연동">🧭</i>':''}</b>
+                    ${miniSvg(b,x,x===f)}
+                    <div class="tw-fl-i"><div class="tw-fl-p">${r.pct}% 완료 <small>(${r.done}/${r.t})</small></div><div class="tw-bar"><i style="width:${r.pct}%;background:${r.warn?'linear-gradient(90deg,#3B82F6,#FBBF24)':r.pct===100?'#34D399':'linear-gradient(90deg,#2563EB,#5BC8FF)'}"></i></div><div class="tw-cs">${chipsOf(r)}</div></div>
+                    <button class="tw-tg" data-tg="${x}" aria-label="펼치기">${op?'▴':'▾'}</button>
+                  </div>
+                  ${op?`<div class="tw-fl-rooms">${roomCards(b,x)}</div>`:''}
+                </div>`; }).join('')}
+              ${others.map(x=>{ const r=stats([].concat(...Object.values(bldMap[x]))); const fl=floorsOf(x).map(FL); return `<button class="tw-ob" data-bld="${escapeHtml(x)}">🏢 <b>${escapeHtml(x)}</b> <span>(${escapeHtml(fl.slice(0,3).join('·'))}${fl.length>3?' 외':''}: ${r.t}개소 ${r.pct}% 완료)</span><em>›</em></button>`; }).join('')}
+            </div>
+            <div class="tw-right">
+              <div class="tw-rh">
+                <b>${st.mode==='one' ? `${FL(f)} 3D 디지털 트윈 공간 모델 (${escapeHtml(b)})` : `${escapeHtml(b)} 전체 층 3D 디지털 트윈 (${fls.length}개 층)`}</b>
+                <span>${st.mode==='one' ? `${FL(f)} 점검 현황: 총 ${fsx.t}개소 • <em class="ok">완료 ${fsx.done}</em> | <em class="run">진행중 ${fsx.run}</em> | <em class="warn">주의 ${fsx.warn}</em>${fsx.wait?` | <em>미점검 ${fsx.wait}</em>`:''}` : `총 ${bs.t}개소 • <em class="ok">완료 ${bs.done}</em> | <em class="run">진행중 ${bs.run}</em> | <em class="warn">주의 ${bs.warn}</em>`}</span>
+              </div>
+              <div class="tw-stage">
+                <div class="tw-tag">${escapeHtml(current.siteName||'')} ${b===NB?'':escapeHtml(b)}${st.mode==='one'&&map?' · <span class="tw-ev">🧭 피난안내도 연동</span>':''}</div>
+                <div class="tw-ctl"><button data-zoom="1.25" title="확대">＋</button><button data-zoom="0.8" title="축소">－</button><button data-zoom="0" title="원래 크기">⤢</button>${(st.mode==='one'?map:nMaps)?`<button data-plan="1" class="${st.plan?'on':''}" title="도면 표시">🗺</button>`:''}</div>
+                <div class="tw-sc${st.mode==='all'?' all':''}">${st.mode==='one' ? svgOne(b,f) : svgAll(b)}</div>
+                <div class="tw-zl">3D VIEW • ${st.mode==='one'?'선택 층':'전체 층 · 층을 누르면 해당 층으로 이동'} • ZOOM ${Math.round(st.zoom*100)}%</div>
+              </div>
+              ${st.mode==='one' && !map ? `<button class="tw-evadd">🧭 이 층 피난안내도를 등록하면 실제 도면 위에 설비실 위치가 표시됩니다</button>` : ''}
+              ${st.mode==='one'
+                ? `<div class="tw-rcs">${roomCards(b,f)}</div><div class="tw-cs tw-foot">${chipsOf(fsx)}</div>`
+                : `<div class="tw-cs tw-foot">${chipsOf(bs)}</div>`}
+            </div>
+          </div>
+          ${noFloor?`<div class="tw-note">※ 층 표기가 없는 위치 ${noFloor}개소는 3D 뷰에서 제외됩니다 (층별 설비 리스트·설비별 목록에서 확인)</div>`:''}`;
+        bind(root);
+      }
+      function bind(root){
+        const q = (sel,fn) => root.querySelectorAll(sel).forEach(el=>el.addEventListener('click', ev=>{ ev.stopPropagation(); fn(el,ev); }));
+        q('[data-bld]', el=>{ st.bld = el.getAttribute('data-bld'); st.floor = null; render(); });
+        q('[data-mode]', el=>{ st.mode = el.getAttribute('data-mode'); render(); });
+        q('[data-openall]', el=>{ const on = el.getAttribute('data-openall')==='1'; floorsOf(st.bld).forEach(x=>{ st.open[st.bld+'|'+x]=on; }); render(); });
+        q('[data-tg]', el=>{ const k = st.bld+'|'+el.getAttribute('data-tg'); st.open[k] = !st.open[k]; render(); });
+        q('[data-sel]', el=>{ st.floor = Number(el.getAttribute('data-sel')); st.mode = 'one'; render(); });
+        q('.tw-sc .tw-pl', el=>{ if(st.mode!=='all') return; st.floor = Number(el.getAttribute('data-f')); st.mode='one'; render(); });
+        q('[data-zoom]', el=>{ const z = Number(el.getAttribute('data-zoom')); st.zoom = z ? Math.max(.6, Math.min(3, st.zoom*z)) : 1; render(); });
+        q('[data-plan]', ()=>{ st.plan = !st.plan; render(); });
+        q('.tw-evadd', ()=>evacOpenProgram());
+        q('.tw-eq', el=>{ const ov=document.getElementById('site-struct-overlay'); if(ov) ov.remove(); showDefectsModal(el.getAttribute('data-catid'), el.getAttribute('data-locid')); });
+        q('.tw-right .tw-pin, .tw-right .tw-lb', el=>{ const n = el.getAttribute('data-room'); const c = [...root.querySelectorAll('.tw-rcs .tw-rc')].find(x=>x.getAttribute('data-room')===n);
+          if(c){ root.querySelectorAll('.tw-rc.hi').forEach(x=>x.classList.remove('hi')); c.classList.add('hi'); c.scrollIntoView({behavior:'smooth',block:'nearest'}); } });
+        const cache = window.__twImg = window.__twImg || {};
+        root.querySelectorAll('image[data-img]').forEach(async im=>{ const k=im.getAttribute('data-img'); try{ if(!(k in cache)) cache[k] = await sGet(k,false); if(cache[k]) im.setAttribute('href', cache[k]); }catch(e){} });
+      }
+      setTimeout(render, 0);
+      return `<div id="tw-root" class="tw"></div>`;
     }
 
     // 설비별 위치 목록
@@ -7964,7 +8066,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         <!-- 탭 전환 -->
         <div class="st-tabs" id="struct-tab-wrap">
           <button id="stab-floor" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4zM8 2v16M16 6v16"/></svg><span>층별 설비 리스트</span></button>
-          <button id="stab-iso">📐 <span>입체 뷰 (3D)</span></button>
+          <button id="stab-iso">🧊 <span>3D 디지털 트윈</span></button>
           <button id="stab-cat">📋 <span>설비별 목록</span></button>
           <button id="stab-evac">🦺 <span>피난안내도${Object.keys(current.floorMaps||{}).length?' '+Object.keys(current.floorMaps).length:''}</span></button>
         </div>
@@ -7982,9 +8084,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         </div>
 
         <!-- 입체 뷰 -->
-        <div id="struct-iso-view" style="display:none;background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.08);">
-          <div style="font-size:13px;font-weight:700;margin-bottom:2px;">🏗 건물 입체 점검 현황</div>
-          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">층을 탭하면 해당 층 점검 위치가 펼쳐집니다 · 위치를 탭하면 점검 화면으로 이동합니다</div>
+        <div id="struct-iso-view" style="display:none;">
           ${buildIsoView()}
         </div>
 
@@ -18754,7 +18854,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v270";
+  const APP_VERSION = "v271";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

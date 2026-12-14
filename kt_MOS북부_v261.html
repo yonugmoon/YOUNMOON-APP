@@ -1397,6 +1397,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .e3-dots span{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3);}
   .e3-dots span.on{background:#fff;width:16px;border-radius:4px;}
   @media (max-width:520px){ .e3-nav{position:fixed;bottom:22px;z-index:2} .e3-nav.prev{left:calc(50% - 60px)} .e3-nav.next{right:calc(50% - 60px)} .e3-scene{height:calc(100vh - 190px)} }
+  /* v261: 34종·사용법 — 바(펼치기) */
+  .hx-acc .hx-accp{grid-column:1/-1;}
+  .hx-acc .hx-accp .hx-eq{margin:0;}
+  .hx-acc .hx-accp .hx-guide h3, .hx-acc .hx-accp .hx-guide>p{display:none;}
+  .hx-acc .hx-doc.on{border-color:#93C5FD;box-shadow:0 0 0 2px rgba(59,130,246,.15);}
   /* ── 34종 옆 사용법 안내 ── */
   .hx-eq-row{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start;}
   .hx-guide{background:linear-gradient(160deg,#F2FBFA 0%,#FFFFFF 70%);border:1px solid #CDEDEA;border-radius:16px;padding:18px 16px 14px;}
@@ -6013,17 +6018,26 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           </section>
 
           <section class="hx-sec" id="hx-equip">
-            <div class="hx-eq">
-              <div class="hx-eq-row">
-                <div>
-                  <div class="hx-eq-head">
-                    <h3>정보통신설비 34종</h3>
-                    <p>아이콘을 누르면 3D 카드로 설비 설명과 점검 항목이 나옵니다</p>
-                  </div>
-                  <div class="eq-grid" id="eq-grid">${buildEquipCells()}</div>
-                </div>
-                ${buildGuidePanel()}
-              </div>
+            <div class="hx-sec-head"><h2>설비·사용법 안내</h2></div>
+            <div class="hx-docs hx-acc">
+              <button type="button" class="hx-doc" data-acc="eq" style="background:linear-gradient(135deg,#EEF6FF 0%,#FFFFFF 60%);">
+                <span class="bar" style="background:#1D4ED8;"></span>
+                <span class="ghost">🗂</span>
+                <span class="ico" style="background:#DBEAFE;">🗂</span>
+                <span class="txt"><h3 style="color:#1D4ED8;">정보통신설비 34종</h3>
+                  <p>아이콘을 누르면 3D 카드로 설비 설명과 점검 항목이 나옵니다</p></span>
+                <span class="hx-open" style="background:#1D4ED8;">펼치기 ▾</span>
+              </button>
+              <button type="button" class="hx-doc" data-acc="gd" style="background:linear-gradient(135deg,#ECFBF8 0%,#FFFFFF 60%);">
+                <span class="bar" style="background:#0B7B74;"></span>
+                <span class="ghost">📖</span>
+                <span class="ico" style="background:#CCF0EC;">📖</span>
+                <span class="txt"><h3 style="color:#0B7B74;">사용법 안내</h3>
+                  <p>처음이라면 순서대로 따라 해 보세요 · 점검 화면 사용법 따라하기</p></span>
+                <span class="hx-open" style="background:#0B7B74;">펼치기 ▾</span>
+              </button>
+              <div class="hx-accp" id="acc-eq" hidden><div class="hx-eq"><div class="eq-grid" id="eq-grid">${buildEquipCells()}</div></div></div>
+              <div class="hx-accp" id="acc-gd" hidden>${buildGuidePanel()}</div>
             </div>
           </section>
 
@@ -6054,6 +6068,15 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     document.querySelectorAll('.eq-cell').forEach(b=>{
       b.addEventListener('click', ()=> showEquipInfo(b.dataset.eqid));
     });
+    // v261: 34종·사용법 — 바를 누르면 펼치고 접는다 (열림 상태 기억)
+    { let st={}; try{ st=JSON.parse(localStorage.getItem('hx-acc')||'{}'); }catch(e){}
+      document.querySelectorAll('.hx-acc [data-acc]').forEach(b=>{
+        const k=b.dataset.acc, p=document.getElementById('acc-'+k), lab=b.querySelector('.hx-open');
+        const set=(on)=>{ p.hidden=!on; b.classList.toggle('on',on); b.setAttribute('aria-expanded',on); lab.textContent=on?'접기 ▴':'펼치기 ▾'; };
+        set(!!st[k]);
+        b.addEventListener('click', ()=>{ const on=p.hidden; set(on); st[k]=on; try{ localStorage.setItem('hx-acc',JSON.stringify(st)); }catch(e){}
+          if(on) setTimeout(()=>p.scrollIntoView({behavior:'smooth',block:'nearest'}),50); });
+      }); }
     const tb = document.getElementById('hx-tour');
     if(tb) tb.addEventListener('click', ()=>{ if(window.__startTour) window.__startTour(); });
   }
@@ -18126,7 +18149,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v260";
+  const APP_VERSION = "v261";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

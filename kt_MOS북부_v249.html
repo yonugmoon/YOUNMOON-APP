@@ -8577,7 +8577,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const TOOLS=()=>{ const t=[]; if(S.cur=='mobile'||S.cur=='sound') t.push(['pt','📍 측정점']); if(S.cur=='mobile') t.push(['ant','📡 안테나']); if(S.cur=='sound') t.push(['spk','🔈 스피커']); if(S.cur=='cctv') t.push(['cam','📹 카메라']);
       t.push(['wall','🧱 벽'],['pill','▮ 기둥'],['vert','⇅ EV·계단'],['outline','⬠ 건물 윤곽'],['scale','📏 축척'],['del','🗑 지우기']); return t; };
     const HINT={pt:'도면을 누르면 그 자리에 측정값을 넣습니다. 이미 있는 점을 누르면 값을 고치거나 지웁니다.',ant:'중계기 안테나 위치를 누르세요(3D 장면에 표시).',spk:'스피커 위치를 누르세요.',
-      cam:'빈 곳을 누르면 새 카메라를 넣습니다. 이미 있는 카메라를 누르면 선택되어 손잡이·버튼으로 방향과 화각을 바꿀 수 있습니다.',wall:'벽의 시작점과 끝점을 차례로 누르세요. CCTV 시야를 가립니다.',pill:'기둥 위치를 누르세요(0.7m 각). CCTV 시야를 가립니다.',
+      cam:'빈 곳을 누르면 새 카메라를 넣습니다. 이미 있는 카메라를 누르면 선택되고, 그다음 도면을 누르거나 끌면 그쪽으로 방향이 바뀝니다.',wall:'벽의 시작점과 끝점을 차례로 누르세요. CCTV 시야를 가립니다.',pill:'기둥 위치를 누르세요(0.7m 각). CCTV 시야를 가립니다.',
       vert:'엘리베이터·계단 위치를 누르면 이름과 이 층에서 잰 값을 넣습니다. 층 쌓기에서 같은 이름끼리 이어집니다.',outline:'건물 바깥 벽 모서리를 차례로 누르고 「윤곽 완료」를 누르세요. 윤곽 밖은 칠하지 않습니다.',
       scale:'거리를 아는 두 점(예: 기둥과 기둥)을 차례로 누르면 실제 거리(m)를 묻습니다.',del:'지울 점·카메라·벽·기둥을 누르세요.'};
     function cvXY(e){ const r=cv.getBoundingClientRect(); return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]; }
@@ -8722,10 +8722,10 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       [Lh,Rh].forEach(p=>{ ctx.save(); ctx.translate(p[0],p[1]); ctx.rotate(Math.PI/4); ctx.fillStyle='#EA580C'; ctx.strokeStyle='#fff'; ctx.lineWidth=Math.max(2,r0*.3); const s=r0*1.05; ctx.fillRect(-s,-s,2*s,2*s); ctx.strokeRect(-s,-s,2*s,2*s); ctx.restore(); });
       ctx.restore(); camHandles.pos={i:S.sel,d:D,l:Lh,r:Rh}; }
     function camBar(){ const c=FL.cams[S.sel]; if(!c) return ''; const B=(k,l,ttl)=>`<button class="fm-tool" data-cb="${k}"${ttl?` title="${ttl}"`:''}>${l}</button>`, f=isFish(c);
-      return `<b>${esc(c.name)}</b> 선택됨 · ${f?'어안(전방위)':'파란 <b>⟳</b> 손잡이를 끌면 방향, 주황 <b>◆</b>를 끌면 화각이 바뀝니다.'} 카메라를 한 번 더 누르면 정보 창이 열립니다.
+      return `<b>${esc(c.name)}</b> 선택됨 · ${f?'어안(전방위)':'<b>도면을 누르거나 끌면</b> 그쪽으로 방향이 바뀝니다. 주황 <b>◆</b>를 끌면 화각이 바뀝니다.'} 카메라를 한 번 더 누르면 정보 창이 열립니다.
         ${f?'':`<div class="fm-cbar">방향 ${B('d-15','⟲15°')}${B('d-5','⟲5°')}<b class="v">${(((+c.dir||0)%360)+360)%360}°</b>${B('d+5','⟳5°')}${B('d+15','⟳15°')}</div>
         <div class="fm-cbar">화각 ${B('f-5','−5°')}<b class="v">${c.fov}°</b>${B('f+5','+5°')} ${srcTag(c.fovSrc)}</div>`}
-        <div class="fm-cbar">${f?'':B('aim','🎯 정중앙 눌러 방향')+B('fov','📐 화각 재기')}${B('edit','✏️ 정보')}${S.bak&&S.bak.i===S.sel?B('undo','↶ 되돌리기','선택했을 때 값으로'):''}</div>`; }
+        <div class="fm-cbar">${f?'':B('aim','🎯 정중앙 눌러 방향')+B('fov','📐 화각 재기')}${B('edit','✏️ 정보')}${S.bak&&S.bak.i===S.sel?B('undo','↶ 되돌리기','선택했을 때 값으로'):''}${B('off','✖ 선택 해제')}</div>`; }
     function aimTap(x,y){ const a=S.aim,c=FL.cams[a.i]; if(!c){ S.aim=null; render(); return; }
       const ang=((Math.atan2(y-c.y,x-c.x)*180/Math.PI)+360)%360, dm=Math.hypot(x-c.x,y-c.y)/pxPerM(), rel=g=>((g-c.dir+540)%360)-180;
       if(dm<.3) return;
@@ -8775,13 +8775,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     function onCanvas(e){ if(!S.edit||S.view!=='flat') return; const [x,y]=cvXY(e), T=S.tool;
       if(S.justDragged){ S.justDragged=false; return; }
       if(S.aim&&T==='cam'){ if(S.aim.step==='c'||S.aim.step==='l'||S.aim.step==='r') aimTap(x,y); return; }
-      if(T!=='outline'&&T!=='scale'&&T!=='del'&&!inB(x,y)){ alert('건물 윤곽 안쪽을 눌러 주세요.'); return; }
+      if(T!=='outline'&&T!=='scale'&&T!=='del'&&!(T==='cam'&&(S.aim||FL.cams[S.sel]))&&!inB(x,y)){ alert('건물 윤곽 안쪽을 눌러 주세요.'); return; }
       if(T==='pt'){ const k=S.cur, hitp=FL[k].findIndex(p=>Math.hypot(p.x-x,p.y-y)<Math.max(18,26*W/cv.getBoundingClientRect().width));
         if(hitp>=0){ const p=FL[k][hitp], v=askVals(k,p.v); if(v===undefined) return; if(v===null){ if(confirm('이 측정점을 지울까요?')) FL[k].splice(hitp,1); } else { p.v=v; const w=prompt('위치 이름',p.w||''); if(w!=null) p.w=w.trim(); } touch(); render(); return; }
         const v=askVals(k,null); if(!v) return; const w=prompt('위치 이름 (예: 비상 EV 앞)','')||''; FL[k].push({x:Math.round(x),y:Math.round(y),v,w:w.trim()}); S.sel=FL[k].length-1; touch(); render(); return; }
       if(T==='cam'){ const hc=FL.cams.findIndex(c=>Math.hypot(c.x-x,c.y-y)<Math.max(18,26*W/cv.getBoundingClientRect().width));
         if(hc>=0){ if(S.sel===hc) openCam(hc,x,y); else selCam(hc); return; }
-        if(FL.cams[S.sel]){ S.sel=-1; S.bak=null; render(); return; }   // 선택 중 빈 곳 = 선택 풀기
+        if(FL.cams[S.sel]){ const c=FL.cams[S.sel]; if(!isFish(c)){ c.dir=Math.round(((Math.atan2(y-c.y,x-c.x)*180/Math.PI)+360)%360); touch(); render(); } return; }   // 선택 중 빈 곳 = 그쪽으로 방향
         openCam(-1,x,y); return; }
       if(T==='ant'){ FL.ants.push({x:Math.round(x),y:Math.round(y)}); touch(); render(); return; }
       if(T==='spk'){ FL.spk.push({x:Math.round(x),y:Math.round(y)}); touch(); render(); return; }
@@ -8833,11 +8833,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       bindUI();
       cv=q('#fm-cv'); cv.width=W; cv.height=H; ctx=cv.getContext('2d'); cv.onclick=onCanvas;
       cv.onpointerdown=e=>{ const h=camHandles.pos; if(!(S.edit&&S.tool==='cam'&&!S.aim&&h&&h.i===S.sel)) return; const [x,y]=cvXY(e), tol=Math.max(R0()*2.4,32*W/cv.getBoundingClientRect().width);
-        const k=['d','l','r'].map(n=>[n,Math.hypot(h[n][0]-x,h[n][1]-y)]).filter(z=>z[1]<tol).sort((a,b)=>a[1]-b[1]).map(z=>z[0])[0]; if(!k) return; e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(er){} S.drag={k,moved:false}; };
-      cv.onpointermove=e=>{ if(!S.drag) return; const c=FL.cams[S.sel]; if(!c) return; const [x,y]=cvXY(e), ang=((Math.atan2(y-c.y,x-c.x)*180/Math.PI)+360)%360;
+        let k=['d','l','r'].map(n=>[n,Math.hypot(h[n][0]-x,h[n][1]-y)]).filter(z=>z[1]<tol).sort((a,b)=>a[1]-b[1]).map(z=>z[0])[0], grab=!!k;
+        if(!k){ if(FL.cams.some(c=>Math.hypot(c.x-x,c.y-y)<tol*.8)) return; k='d'; }
+        e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(er){} S.drag={k,moved:false,grab,x0:e.clientX,y0:e.clientY}; };
+      cv.onpointermove=e=>{ if(!S.drag) return; const c=FL.cams[S.sel]; if(!c) return; if(!S.drag.grab&&!S.drag.moved&&Math.hypot(e.clientX-S.drag.x0,e.clientY-S.drag.y0)<8) return; const [x,y]=cvXY(e), ang=((Math.atan2(y-c.y,x-c.x)*180/Math.PI)+360)%360;
         if(S.drag.k==='d') c.dir=Math.round(ang); else { const rl=((ang-(+c.dir||0)+540)%360)-180; c.fov=Math.max(10,Math.min(180,Math.round(Math.abs(rl)*2))); c.fovSrc='실측'; }
         S.drag.moved=true; S.ver++; if(!S.raf) S.raf=requestAnimationFrame(()=>{ S.raf=0; fo.key=''; drawMain(); const hb=q('.fm-hint .fm-cbar b.v'); if(hb&&S.drag&&S.drag.k==='d') hb.textContent=c.dir+'°'; }); };
-      cv.onpointerup=cv.onpointercancel=e=>{ if(!S.drag) return; const mv=S.drag.moved; S.drag=null; S.justDragged=true; setTimeout(()=>{ S.justDragged=false; },400); if(mv){ touch(); render(); } };
+      cv.onpointerup=cv.onpointercancel=e=>{ if(!S.drag) return; const mv=S.drag.moved; S.drag=null; if(mv){ S.justDragged=true; setTimeout(()=>{ S.justDragged=false; },400); } if(mv){ touch(); render(); } };
       drawMain();
       if(S.view==='iso') scene3D(); if(S.view==='stack') renderStack();
     }
@@ -8847,7 +8849,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const ed=q('.fm-edit'); if(ed){ ed.onclick=e=>{const ab=e.target.closest('[data-aim]');if(ab&&S.aim){const k=ab.dataset.aim;if(k==='skip'){S.aim.step='ask';S.aim.msg='방향은 그대로 둡니다';}else if(k==='fov')S.aim.step='l';else if(k==='fok'){aimApply();return;}else if(k==='undo'){undoCam();return;}else S.aim=null;render();return;}
         const cb=e.target.closest('[data-cb]');if(cb){const c=FL.cams[S.sel];if(!c)return;const k=cb.dataset.cb;
           if(k==='aim'){S.aim={i:S.sel,step:'c'};render();return;} if(k==='fov'){S.aim={i:S.sel,step:'l'};render();return;}
-          if(k==='edit'){openCam(S.sel);return;} if(k==='undo'){undoCam();return;}
+          if(k==='edit'){openCam(S.sel);return;} if(k==='undo'){undoCam();return;} if(k==='off'){S.sel=-1;S.bak=null;render();return;}
           if(/^d[+-]\d+$/.test(k)){c.dir=((((+c.dir||0)+(+k.slice(1)))%360)+360)%360;touch();render();}
           else if(/^f[+-]\d+$/.test(k)){c.fov=Math.max(10,Math.min(180,(+c.fov||90)+(+k.slice(1))));c.fovSrc='실측';touch();render();}
           return;}const b=e.target.closest('[data-t]');if(b){S.tool=b.dataset.t;S.pend=null;S.aim=null;render();}};
@@ -17518,7 +17520,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v248";
+  const APP_VERSION = "v249";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

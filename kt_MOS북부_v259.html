@@ -16728,12 +16728,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         const tw = (s, sz)=>{ let w=0; for(const ch of String(s)) w += /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u4E00-\u9FFF\uFF00-\uFFEF]/.test(ch) ? sz*10 : /[A-Z0-9]/.test(ch) ? sz*6.2 : sz*5.4; return w; };
         const rowH = (r, sz, mn)=>{ let ln=1; cols.forEach((_,i)=>{ const v=String(r[i]||""); if(v) ln=Math.max(ln, Math.ceil(tw(v,sz)/Math.max(200,grid[i]-190))); }); return Math.max(mn, ln*Math.round(sz*13.8)+60); };
         const IMG_IDEAL = 4800, IMG_MIN = 2000;
-        // 행이 많으면 글자·행 높이를 한 단계씩 줄여 한 장에 맞춘다 (8pt → 7pt → 6pt)
-        let dsz = 16, dmin = 300, dataH = 0;
-        for(const [sz, mn] of [[16,300],[14,270],[12,240]]){ dsz = sz; dmin = mn; dataH = e.rows.reduce((s,r)=>s+rowH(r,sz,mn),0); if(dataH + IMG_MIN <= AVAIL - FIXED) break; }
-        const spill = dataH + IMG_MIN > AVAIL - FIXED;     // 그래도 넘치면(50행 이상) 현황표 다음 쪽에 계통 상세도
-        const imgArea = spill ? IMG_IDEAL : Math.max(IMG_MIN, Math.min(IMG_IDEAL, AVAIL - FIXED - dataH));
-        const nFill = spill ? 0 : Math.max(0, Math.floor((AVAIL - FIXED - dataH - imgArea) / 300));
+        // v259: 글자는 줄이지 않는다(8pt 고정). 빈 행은 넣지 않고, 남는 높이는 모두 계통 상세도 그림 칸에 준다.
+        //       행이 많아 그림 칸(최소 높이)이 안 들어가면 2쪽: 현황표 / 계통 상세도·작성 방법
+        const dsz = 16, dmin = 300;
+        const dataH = e.rows.reduce((s,r)=>s+rowH(r,dsz,dmin),0);
+        const spill = dataH + IMG_MIN > AVAIL - FIXED;
+        const imgArea = spill ? IMG_IDEAL : AVAIL - FIXED - dataH;
+        const nFill = 0;
         let r2 = uRow(340, uc(TW, uP("설비(시스템) 구성",{sz:20,b:true}), {first:1, last:1, span:L, bg:"E5E5E5", top:S12}), {hd:1});
         r2 += uRow(340, cols.map((t,i)=> uc(grid[i], uP(t,{sz:18,b:true}), {first:i===0, last:i===L-1, bg:"E5E5E5"})).join(""), {hd:1});
         e.rows.forEach((r,ri)=>{ r2 += uRow(dmin, cols.map((_,i)=> uc(grid[i], uP(r[i]||"",{sz:dsz}), {first:i===0, last:i===L-1, bot: spill&&ri===e.rows.length-1?S12:undefined})).join("")); });
@@ -16741,7 +16742,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         if(spill){ body += uTbl(grid, r2); body += PAGE_TOP; r2 = ""; }   // 넘치는 표: 계통 상세도는 새 쪽에서 (제목 행만 남는 일 없음)
         // 설비 계통 상세도 — 같은 표 안 (전체 너비 병합)
         r2 += uRow(340, uc(TW, uP("설비 계통 상세도",{sz:20,b:true}), {first:1, last:1, span:L, bg:"E5E5E5", top:S12}));
-        const imgArea2 = spill ? 8000 : imgArea;
+        const imgArea2 = spill ? AVAIL - 340 - 454 - 300 - 600 : imgArea;   // 2쪽째: 그림 칸을 쪽 높이만큼
         const dims = (e.imgs || []).map(id=> UNIV_IMG[id]).filter(Boolean);
         let runs = "";
         if(dims.length){
@@ -18113,7 +18114,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v258";
+  const APP_VERSION = "v259";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

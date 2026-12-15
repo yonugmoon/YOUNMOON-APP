@@ -6816,6 +6816,57 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     return head + `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:jc w:val="center"/><w:tblBorders><w:top ${B}/><w:left ${B}/><w:bottom ${B}/><w:right ${B}/><w:insideH ${B}/><w:insideV ${B}/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${G.map(g=>`<w:gridCol w:w="${g}"/>`).join("")}</w:tblGrid>${rows}</w:tbl>` + note;
   }
 
+  /* v292: 양식 12~18쪽 표 자동 채움 — 「2. 설비별 점검결과」(대상설비|점검결과|비고), 「점검표_종합」(대상설비|대상|점검결과 ×2)
+     설비명은 띄어쓰기·괄호를 빼고 맞춤. 선택 건물 중 부적합 1건이라도 → ×, 적합만 → ○, 점검 안 한 설비 → ― */
+  const urepKey = n=> String(n||"").replace(/\([^)]*\)/g,"").replace(/[\s·∙]/g,"");
+  function urepEqMap(picks){
+    const M = new Map();
+    picks.forEach(b=> (b.d.categories||[]).forEach(c=>{
+      const k = urepKey(c.name); const o = M.get(k) || {ok:0, bad:0, notes:[]}; M.set(k, o);
+      (c.locations||[]).forEach(l=>(l.items||[]).forEach(it=>{
+        if(it.result==="양호") o.ok++;
+        else if(it.result==="불량"){ o.bad++; const ln = String(l.name||"").trim(); o.notes.push((ln.startsWith(b.name) ? ln : `${b.name} ${ln}`).replace(/\s+/g," ").trim() + " · " + String(it.note||it.name||"").split("\n")[0].trim()); }
+      }));
+    }));
+    return M;
+  }
+  function urepSetCell(tc, lines){
+    lines = (Array.isArray(lines) ? lines : [lines]).map(t=> escapeXml(String(t==null?"":t)));
+    const body = lines.join(`</w:t><w:br/><w:t xml:space="preserve">`);
+    if(/<w:t(?:\s[^>]*)?>[^<]*<\/w:t>/.test(tc)){
+      let first = true;
+      return tc.replace(/<w:t(?:\s[^>]*)?>[^<]*<\/w:t>/g, ()=>{ if(first){ first = false; return `<w:t xml:space="preserve">${body}</w:t>`; } return `<w:t></w:t>`; });
+    }
+    if(!lines.join("")) return tc;
+    const rp = (/<w:pPr>[\s\S]*?(<w:rPr>[\s\S]*?<\/w:rPr>)[\s\S]*?<\/w:pPr>/.exec(tc) || [])[1] || "";
+    return tc.replace(/<\/w:p>/, `<w:r>${rp}<w:t xml:space="preserve">${body}</w:t></w:r></w:p>`);
+  }
+  function urepFillTable(tbl, M, kind){
+    const T0 = el=>{ let t="", m; const re=/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g; while((m=re.exec(el||""))) t+=m[1]; return t; };
+    let nFill = 0;
+    const out = tbl.replace(/<w:tr(?:\s[^>]*)?>[\s\S]*?<\/w:tr>/g, tr=>{
+      const cells = tr.match(/<w:tc(?:\s[^>]*)?>[\s\S]*?<\/w:tc>/g) || [];
+      const groups = kind==="res" ? (cells.length===3 ? [[0,1,2]] : []) : (cells.length===6 ? [[0,1,2],[3,4,5]] : []);
+      if(!groups.length) return tr;
+      const rep = cells.slice();
+      groups.forEach(([a,b,c])=>{
+        const k = urepKey(T0(cells[a])); if(!k || k==="대상설비") return;
+        const o = M.get(k), has = !!o, bad = has && o.bad > 0;
+        if(kind==="res"){
+          rep[b] = urepSetCell(cells[b], !has ? "[ ― ]" : bad ? "[ × ]" : "[ ○ ]");
+          const ns = has ? o.notes : [];
+          rep[c] = urepSetCell(cells[c], ns.length ? ns.slice(0,3).concat(ns.length>3 ? [`외 ${ns.length-3}건`] : []) : "");
+        } else {
+          rep[b] = urepSetCell(cells[b], has ? "[ v ]" : "[ - ]");
+          rep[c] = urepSetCell(cells[c], !has ? "-" : bad ? "X" : "○");
+        }
+        nFill++;
+      });
+      let i = 0; return tr.replace(/<w:tc(?:\s[^>]*)?>[\s\S]*?<\/w:tc>/g, ()=> rep[i++]);
+    });
+    return {xml:out, n:nFill};
+  }
+
   // 결과서 만들기
   async function urepBuild(U, picks, info, pr){
     const tpl = await urepTplGet(); if(!tpl) throw new Error("결과서 양식(.docx)을 먼저 불러오세요.");
@@ -6865,7 +6916,14 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       out += urepPB + X.renumber(urepImgPara(X.addImage(pSum,"png"), cx, cy, "종합요약"));
       out += urepPB + urepBldgTable(picks, A);
       // 2. 점검결과 종합 ~ 점검표_종합
-      const mid = E.slice(i2, iG1); mid[0] = /<w:pageBreakBefore/.test(mid[0]) ? mid[0] : (/<w:pPr>/.test(mid[0]) ? addPB(mid[0]) : urepPB + mid[0]);
+      const EQ = urepEqMap(picks);
+      const mid = E.slice(i2, iG1).map(el=>{
+        if(!/^\s*<w:tbl[\s>]/.test(el)) return el;
+        const t = X.norm(T0(el));
+        if(/대상설비대상점검결과대상설비대상점검결과/.test(t)) return urepFillTable(el, EQ, "sum").xml;
+        if(/^대상설비점검결과비고/.test(t)) return urepFillTable(el, EQ, "res").xml;
+        return el; });
+      mid[0] = /<w:pageBreakBefore/.test(mid[0]) ? mid[0] : (/<w:pPr>/.test(mid[0]) ? addPB(mid[0]) : urepPB + mid[0]);
       out += mid.join("");
       // 건물별
       for(let i=0;i<picks.length;i++){
@@ -19886,7 +19944,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v291";
+  const APP_VERSION = "v292";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

@@ -556,6 +556,78 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   @keyframes m25w{0%{transform:scale(.45);opacity:.85}100%{transform:scale(1.45);opacity:0}}
   @keyframes m25f{to{stroke-dashoffset:-52}}
   @media (prefers-reduced-motion:reduce){.m25-pulse,.m25-w1,.m25-w2,.m25-w3,.m25-flow{animation:none}}
+  /* v283: 2.5D 장면 — 정밀 게이지 + 측정 개소 목록 */
+  .m25-card{margin-top:8px;border-radius:22px;background:linear-gradient(180deg,#0E1626 0%,#0B1220 100%);border:1px solid #1E293B;box-shadow:0 10px 30px rgba(2,6,23,.28)}
+  .m25-stage{margin:0;aspect-ratio:16/10;border-radius:22px 22px 0 0;overflow:hidden}
+  .m25-ov{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+  .m25-ttl{flex:1;min-width:0;background:rgba(15,23,42,.82);border:1px solid rgba(148,163,184,.25);border-radius:14px;padding:8px 12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .m25-chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px}
+  .m25-chips span{font-size:11px;font-weight:700;color:#CBD5E1;background:rgba(51,65,85,.7);border:1px solid rgba(148,163,184,.25);border-radius:7px;padding:2px 7px}
+  .m25-chips span.b{color:#C7D2FE;background:rgba(67,56,202,.35);border-color:rgba(129,140,248,.45)}
+  .m25-loc-t{font-size:15px;font-weight:800;color:#F8FAFC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m25-nav{display:flex;align-items:center;gap:6px;pointer-events:auto}
+  .m25-nav span{font-size:11.5px;color:#94A3B8;font-variant-numeric:tabular-nums;margin-right:2px;white-space:nowrap}
+  .m25-nav button{width:38px;height:38px;border-radius:12px;border:1px solid rgba(148,163,184,.3);background:rgba(15,23,42,.85);color:#F1F5F9;font-size:22px;line-height:1;cursor:pointer;font-family:inherit}
+  .m25-stage .m25-stamp{position:absolute;right:10px;bottom:10px;padding:5px 10px;border-radius:9px;background:rgba(15,23,42,.82);border:1px solid rgba(148,163,184,.25);color:#CBD5E1;font-size:11px}
+  .m25-diag{padding:16px 16px 16px;border-top:1px solid rgba(148,163,184,.14)}
+  .m25-dh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .m25-dh .k{font-size:12px;color:#94A3B8;margin-bottom:4px}
+  .m25-dh .v{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:36px;font-weight:900;letter-spacing:-.5px;font-variant-numeric:tabular-nums;line-height:1.1}
+  .m25-dh .v small{font-size:16px;font-weight:700;color:#94A3B8;margin-left:-4px}
+  .m25-dh .v em{font-style:normal;font-size:12px;font-weight:800;border:1px solid;border-radius:999px;padding:3px 10px;letter-spacing:0}
+  .m25-std{text-align:right;flex-shrink:0}.m25-std .k{font-size:11px;color:#94A3B8}.m25-std .x{font-size:15px;font-weight:800;color:#F1F5F9;white-space:nowrap}
+  .m25-gauge{margin-top:14px;background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.16);border-radius:16px;padding:12px 14px 10px}
+  .m25-gl{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;font-weight:800;margin-bottom:9px;flex-wrap:wrap}
+  .m25-gt{position:relative;height:12px;border-radius:99px;background:#1E293B;overflow:visible}
+  .m25-gt span{position:absolute;top:0;bottom:0;opacity:.92}
+  .m25-gt span:first-child{border-radius:99px 0 0 99px}.m25-gt span:last-of-type{border-radius:0 99px 99px 0}
+  .m25-gk{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fff;border:4px solid var(--gc);box-shadow:0 0 0 4px rgba(255,255,255,.12),0 0 14px var(--gc);transition:left .4s}
+  .m25-gx{position:relative;height:16px;margin-top:8px;font-size:10.5px;color:#94A3B8}
+  .m25-gx span{position:absolute;top:0;white-space:nowrap}.m25-gx span.em{color:#FCA5A5;font-weight:800}
+  .m25-info{margin-top:12px;background:rgba(30,41,59,.55);border:1px solid rgba(148,163,184,.2);border-radius:14px;padding:11px 13px}
+  .m25-info .t{font-size:13px;font-weight:800;margin-bottom:5px}
+  .m25-info .d{font-size:12.5px;line-height:1.65;color:#CBD5E1}.m25-info .d b{color:#F8FAFC}
+  .m25-st3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(148,163,184,.14)}
+  .m25-st3 div{background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.16);border-radius:12px;padding:9px 10px;min-width:0}
+  .m25-st3 span{display:block;font-size:10.5px;color:#94A3B8;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m25-st3 b{font-size:16px;font-weight:900;color:#F1F5F9;font-variant-numeric:tabular-nums;white-space:nowrap}.m25-st3 b small{font-size:11px;color:#94A3B8;font-weight:700}
+  .m25l{margin-top:14px;background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:14px 12px}
+  .m25l-h{display:flex;align-items:center;gap:8px}.m25l-h b{font-size:16px;color:#0F172A}
+  .m25l-h .n{font-size:11.5px;font-weight:800;color:#4338CA;background:#EEF2FF;border-radius:99px;padding:2px 9px}
+  .m25l-sub{font-size:11.5px;color:#64748B;margin:4px 0 10px}
+  .m25l-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .m25l-q{flex:1 1 150px;display:flex;align-items:center;gap:6px;border:1px solid #E2E8F0;border-radius:11px;padding:0 10px;height:38px;color:#94A3B8;background:#fff}
+  .m25l-q svg{width:16px;height:16px;flex-shrink:0}.m25l-q input{border:none;outline:none;flex:1;min-width:0;font-size:13px;font-family:inherit;background:none;color:#0F172A}
+  .m25l-tools select{flex:0 1 auto;height:38px;border:1px solid #E2E8F0;border-radius:11px;padding:0 8px;font-size:12.5px;font-weight:700;font-family:inherit;color:#0F172A;background:#fff;max-width:100%}
+  .m25l-seg{display:flex;background:#F1F5F9;border-radius:11px;padding:3px;gap:2px;overflow-x:auto;max-width:100%}
+  .m25l-seg button{border:none;background:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap;color:#0F172A}
+  .m25l-seg button.on{background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.14)}
+  .m25l-bcs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;-webkit-overflow-scrolling:touch}
+  .m25l-bc{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:1px solid #E2E8F0;background:#fff;border-radius:11px;padding:7px 11px;font-size:12.5px;font-weight:700;color:#334155;font-family:inherit;cursor:pointer}
+  .m25l-bc b{font-size:11px;background:#F1F5F9;color:#64748B;border-radius:6px;padding:1px 6px}
+  .m25l-bc.on{background:#0F172A;border-color:#0F172A;color:#fff}.m25l-bc.on b{background:#334155;color:#E2E8F0}
+  .m25l-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .m25l-it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;text-align:left;border:1.5px solid #E2E8F0;background:#fff;border-radius:16px;padding:12px 14px;font-family:inherit;cursor:pointer;color:#0F172A}
+  .m25l-it.on{border-color:#F59E0B;background:#FFFBEB;box-shadow:0 0 0 3px rgba(245,158,11,.18)}
+  .m25l-tg{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;color:#475569}
+  .m25l-tg i{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .m25l-tg .b{font-weight:700}.m25l-tg .c{background:#F1F5F9;border-radius:6px;padding:1px 6px}
+  .m25l-n{font-size:14.5px;font-weight:800;margin-top:4px;word-break:keep-all}
+  .m25l-v{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .m25l-v b{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}.m25l-v b small{font-size:11px;color:#94A3B8;margin-left:1px}
+  .m25l-v em{font-style:normal;font-size:11px;font-weight:800;border:1px solid;border-radius:7px;padding:1px 7px}
+  .m25l-bar{grid-column:1/-1;height:6px;background:#F1F5F9;border-radius:99px;overflow:hidden;margin-top:4px}
+  .m25l-bar span{display:block;height:100%;border-radius:99px}
+  .m25l-empty{text-align:center;color:#94A3B8;font-size:12.5px;padding:18px 0}
+  @media (min-width:900px){
+    #mdash-modal .m25-card{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+    #mdash-modal .m25-stage{aspect-ratio:auto;min-height:420px;border-radius:22px 0 0 22px}
+    #mdash-modal .m25-diag{border-top:none;border-left:1px solid rgba(148,163,184,.14);display:flex;flex-direction:column;justify-content:center}
+    #mdash-modal .m25l-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  }
+  @media (max-width:380px){.m25-dh .v{font-size:30px}.m25-st3 b{font-size:14px}.m25-loc-t{font-size:13.5px}}
+  @media (prefers-reduced-motion:reduce){.m25-gk{transition:none}}
+
   #mdash-modal .mdo-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;}
   #mdash-modal .mdo-p{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:12px 14px;box-shadow:0 1px 2px rgba(15,23,42,.04);min-width:0;opacity:0;animation:mdvIn .5s ease forwards;}
   #mdash-modal .mdo-p.s4{grid-column:span 4;} #mdash-modal .mdo-p.s6{grid-column:span 6;} #mdash-modal .mdo-p.s12{grid-column:span 12;}
@@ -9704,13 +9776,82 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       return `<b>${v}</b> — 사내 참고기준(${rt})보다 <b>${d}</b>. 공간·환경 차이에 따른 편차로, 점검 판정은 적합입니다.`; }
     return `<b>${v}</b> — 사내 참고기준(${rt}) 이내로 <b>양호</b>합니다.`;
   }
+  /* ── v283: 2.5D 장면 — 장면 + 정밀 게이지 + 측정 개소별 시각화 목록 ── */
+  let md25Q = '', md25Sort = 'base', md25Gf = 'all', md25Bf = 'all';
+  const M25G = { g1:{lab:'우수',main:'#10B981',glow:'#34D399',bg:'#ECFDF5',fg:'#047857'}, g2:{lab:'양호',main:'#3B82F6',glow:'#60A5FA',bg:'#EFF6FF',fg:'#1D4ED8'},
+                 g3:{lab:'관찰',main:'#F59E0B',glow:'#FBBF24',bg:'#FFFBEB',fg:'#B45309'}, ok:{lab:'범위 이내',main:'#10B981',glow:'#34D399',bg:'#ECFDF5',fg:'#047857'},
+                 out:{lab:'기준 밖',main:'#F97316',glow:'#FB923C',bg:'#FFF7ED',fg:'#C2410C'}, bad:{lab:'부적합',main:'#EF4444',glow:'#F87171',bg:'#FEF2F2',fg:'#B91C1C'},
+                 none:{lab:'기준 없음',main:'#0EA5E9',glow:'#38BDF8',bg:'#F0F9FF',fg:'#0369A1'} };
+  function md25Kind(rg){ if(!rg||rg.ac) return 'none'; if(rg.max!=null&&rg.min==null) return 'max'; if(rg.min!=null&&rg.max==null) return 'min'; if(rg.min!=null&&rg.max!=null) return 'range'; return 'none'; }
+  function md25Grade(r, a){
+    if(r.result==='불량') return 'bad';
+    if(!mdApplies(r.value,a.rg)) return 'none';
+    if(mdIsOver(r,a.rg)) return 'out';
+    if(md25Kind(a.rg)==='max' && a.rg.max>0){ const v=r.value, m=a.rg.max; return v<m*0.1?'g1':v<m*0.25?'g2':'g3'; }
+    return 'ok';
+  }
+  function md25Scale(a, vals){
+    const rg=a.rg, k=md25Kind(rg), vs=vals.filter(v=>v!=null);
+    if(k==='max'){ const m=rg.max, hi=Math.max(m, ...vs.map(v=>v*1.08)); const lo=Math.min(0, ...vs);
+      return {k, lo, hi, segs:[[lo,m*0.1,'g1'],[m*0.1,m*0.25,'g2'],[m*0.25,m,'g3']].concat(hi>m?[[m,hi,'out']]:[]),
+        ticks:[0,.25,.5,.75,1].map(f=>[m*f, f===1?`${mdTick(m)}${a.unit||''} 한계`:mdTick(m*f)+(f===0?(a.unit||''):''), f===1]) }; }
+    if(k==='range'){ const w=(rg.max-rg.min)||1; let lo=Math.min(rg.min-w*0.5, ...vs), hi=Math.max(rg.max+w*0.5, ...vs);
+      return {k, lo, hi, segs:[[lo,rg.min,'out'],[rg.min,rg.max,'ok'],[rg.max,hi,'out']],
+        ticks:[[lo,mdTick(+lo.toFixed(1)),0],[rg.min,'하한 '+mdTick(rg.min),1],[rg.max,'상한 '+mdTick(rg.max),1],[hi,mdTick(+hi.toFixed(1))+(a.unit||''),0]] }; }
+    if(k==='min'){ const sp=Math.max(Math.abs(rg.min)*0.3, ...vs.map(v=>Math.abs(v-rg.min)*1.15), 1); let lo=Math.min(rg.min-sp*0.6, ...vs), hi=Math.max(rg.min+sp, ...vs);
+      return {k, lo, hi, segs:[[lo,rg.min,'out'],[rg.min,hi,'ok']],
+        ticks:[[lo,mdTick(+lo.toFixed(1)),0],[rg.min,'기준 '+mdTick(rg.min)+(a.unit||''),1],[hi,mdTick(+hi.toFixed(1)),0]] }; }
+    if(!vs.length) return null;
+    let lo=Math.min(...vs), hi=Math.max(...vs); if(hi<=lo){ lo-=1; hi+=1; }
+    return {k, lo, hi, segs:[[lo,hi,'none']], ticks:[[lo,mdTick(+lo.toFixed(2)),0],[hi,mdTick(+hi.toFixed(2))+(a.unit||''),0]]};
+  }
+  function md25Pct(sc, v){ if(!sc||v==null) return 0; return Math.max(0, Math.min(100, (v-sc.lo)/(sc.hi-sc.lo)*100)); }
+  function md25Better(a){ const k=md25Kind(a.rg), rg=a.rg;
+    if(k==='max') return (x,y)=>x-y; if(k==='min') return (x,y)=>y-x;
+    if(k==='range'){ const c=(rg.min+rg.max)/2; return (x,y)=>Math.abs(x-c)-Math.abs(y-c); } return null; }
+  function md25Margin(r, a){ const k=md25Kind(a.rg), rg=a.rg, v=r.value; if(v==null||!mdApplies(v,rg)) return null;
+    if(k==='max') return {d:rg.max-v, pct:rg.max?((rg.max-v)/rg.max*100):null};
+    if(k==='min') return {d:v-rg.min, pct:null};
+    if(k==='range') return {d:Math.min(v-rg.min, rg.max-v), pct:((Math.min(v-rg.min, rg.max-v))/((rg.max-rg.min)/2)*100)};
+    return null; }
+  function md25Std(a){ const rg=a.rg, u=a.unit||'', k=md25Kind(rg);
+    if(k==='max') return `${mdFmt(rg.max,1)} ${u} 이하`; if(k==='min') return `${mdFmt(rg.min)} ${u} 이상`;
+    if(k==='range') return `${mdFmt(rg.min)}~${mdFmt(rg.max)} ${u}`; return rg&&rg.label?rg.label:'숫자 기준 없음'; }
+  function md25Parts(r){ const loc=String(r.loc||'위치 미입력'); const bld=r.bld&&r.bld!=='(건물 미지정)'?r.bld:'';
+    let rest=loc; if(bld) rest=rest.replace(bld,'');
+    const fl=r.floor!=null?r.floorLabel:''; 
+    if(fl) rest=rest.replace(/(지하|B)\s*\d+\s*(층|F)|\d+\s*(층|F)|옥상|옥탑/i,'');
+    rest=rest.replace(/^[\s·,\-_]+|[\s·,\-_]+$/g,'').replace(/\s{2,}/g,' ');
+    const sub = fl ? `${fl}${rest?`(${rest})`:''}` : (rest||loc);
+    return {bld, sub, full:(bld?bld+' ':'')+sub}; }
+  const md25CatS=c=>String(c||'').replace(/\s*(시스템|설비|시설)\s*$/,'').replace(/\(.*?\)/g,'').trim();
+  function md25ListHTML(rows, a, sc){
+    const q=md25Q.trim().toLowerCase();
+    let idx=rows.map((r,i)=>i);
+    if(md25Bf!=='all') idx=idx.filter(i=>(md25Parts(rows[i]).bld||'기타')===md25Bf);
+    if(md25Gf!=='all') idx=idx.filter(i=>md25Grade(rows[i],a)===md25Gf);
+    if(q) idx=idx.filter(i=>[rows[i].loc,rows[i].bld,rows[i].catName].join(' ').toLowerCase().includes(q));
+    const bt=md25Better(a);
+    if(md25Sort==='asc') idx.sort((x,y)=>(rows[x].value??Infinity)-(rows[y].value??Infinity));
+    else if(md25Sort==='desc') idx.sort((x,y)=>(rows[y].value??-Infinity)-(rows[x].value??-Infinity));
+    else if(md25Sort==='state'){ const o={bad:0,out:1,g3:2,none:3,ok:4,g2:5,g1:6}; idx.sort((x,y)=>o[md25Grade(rows[x],a)]-o[md25Grade(rows[y],a)]); }
+    else if(md25Sort==='good' && bt) idx.sort((x,y)=>bt(rows[x].value??0, rows[y].value??0));
+    if(!idx.length) return `<div class="m25l-empty">조건에 맞는 측정 개소가 없습니다.</div>`;
+    return idx.map(i=>{ const r=rows[i], g=M25G[md25Grade(r,a)], p=md25Parts(r), v=r.raw!=null&&r.raw!==''?r.raw:mdFmt(r.value);
+      return `<button type="button" class="m25l-it${i===md25Loc?' on':''}" data-m25l="${i}">
+        <div class="m25l-t"><div class="m25l-tg"><i style="background:${g.glow}"></i>${p.bld?`<span class="b">${escapeHtml(p.bld)}</span>`:''}${r.catName?`<span class="c">${escapeHtml(md25CatS(r.catName))}</span>`:''}</div>
+          <div class="m25l-n">${escapeHtml(p.sub)}</div></div>
+        <div class="m25l-v"><b>${escapeHtml(String(v))}<small>${escapeHtml(a.unit||'')}</small></b><em style="background:${g.bg};color:${g.fg};border-color:${g.glow}">${g.lab}</em></div>
+        <div class="m25l-bar"><span style="width:${Math.max(3,md25Pct(sc,r.value)).toFixed(1)}%;background:${g.glow}"></span></div>
+      </button>`; }).join('');
+  }
   function md25HTML(names, A){
     const list=names.map(n=>({n, a:A[n], sc:md25SceneOf(n,A[n])})).filter(x=>x.sc && x.a.vals.length);
     if(!list.length) return '';
     let cur=list.find(x=>x.n===md25Sel); if(!cur){ cur=list[0]; md25Sel=cur.n; md25Loc=0; }
-    const a=cur.a, sc=cur.sc, rows=a.vals.slice().sort((x,y)=>{ const o={bad:0,dev:1,ok:2,none:3}; return o[md25Lv(x,a)]-o[md25Lv(y,a)]; });
+    const a=cur.a, sc=cur.sc, rows=a.vals.slice();
     if(md25Loc>=rows.length) md25Loc=0;
-    const r=rows[md25Loc], lv=md25Lv(r,a), c=MD25_COL[lv], u=a.unit||'';
+    const r=rows[md25Loc], gk=md25Grade(r,a), g=M25G[gk], u=a.unit||'';
     const val=`${String(r.raw!=null&&r.raw!==''?r.raw:mdFmt(r.value))}${u}`;
     const [tx,ty]=sc.tag;
     const scCnt={}; list.forEach(x=>scCnt[x.sc.id]=(scCnt[x.sc.id]||0)+1);
@@ -9718,32 +9859,87 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const tabs=list.map(x=>{ const il=md25ItemLv(x.a), rep=x.a.rep!=null?mdFmt(x.a.rep):'-';
       const lab = scCnt[x.sc.id]>1 ? hint(x.n) : x.sc.t;
       return `<button class="m25-tab${x.n===cur.n?' on':''}" data-m25i="${escapeHtml(x.n)}" title="${escapeHtml(mdShort(x.n))}"><i style="background:${MD25_COL[il].glow}"></i><span>${escapeHtml(lab)}</span><b>${escapeHtml(rep)}<small>${escapeHtml(x.a.unit||'')}</small></b></button>`; }).join('');
-    const locCnt={}; rows.forEach(x=>locCnt[x.loc]=(locCnt[x.loc]||0)+1);
-    const catS=c=>String(c||'').replace(/\s*(시스템|설비|시설)\s*$/,'').replace(/\(.*?\)/g,'').trim();
-    const chips=rows.map((x,i)=>`<button class="m25-loc${i===md25Loc?' on':''}" data-m25l="${i}"><i style="background:${MD25_COL[md25Lv(x,a)].glow}"></i>${escapeHtml(x.loc||'위치 미입력')}${locCnt[x.loc]>1&&x.catName?`<small>${escapeHtml(catS(x.catName))}</small>`:''} · ${escapeHtml(String(x.raw!=null&&x.raw!==''?x.raw:mdFmt(x.value)))}</button>`).join('');
+    const p=md25Parts(r);
+    const scl=md25Scale(a, rows.map(x=>x.value));
+    const vPct=md25Pct(scl, r.value);
+    const segH = scl ? scl.segs.map(([s0,s1,k])=>`<span style="left:${md25Pct(scl,s0)}%;width:${Math.max(0,md25Pct(scl,s1)-md25Pct(scl,s0))}%;background:${M25G[k].main}"></span>`).join('') : '';
+    const tickH = scl ? scl.ticks.map(([v,t,em])=>{ const pc=md25Pct(scl,v); return `<span class="${em?'em':''}" style="left:${pc}%;transform:translateX(${pc<4?'0':pc>96?'-100%':'-50%'})">${escapeHtml(String(t))}</span>`; }).join('') : '';
+    const kind=md25Kind(a.rg);
+    const legH = kind==='max' ? [['g1',`우수 (<${mdTick(a.rg.max*0.1)}${u})`],['g2',`양호 (${mdTick(a.rg.max*0.1)}~${mdTick(a.rg.max*0.25)}${u})`],['g3',`관찰 (${mdTick(a.rg.max*0.25)}~${mdTick(a.rg.max)}${u})`]]
+      : kind==='range' ? [['out','하한 미만'],['ok',`범위 이내 (${mdTick(a.rg.min)}~${mdTick(a.rg.max)}${u})`],['out','상한 초과']]
+      : kind==='min' ? [['out','기준 미달'],['ok',`기준 충족 (${mdTick(a.rg.min)}${u} 이상)`]] : [['none','측정값 분포']];
+    const legStr = legH.map(([k,t])=>`<span style="color:${M25G[k].glow}">${escapeHtml(t)}</span>`).join('');
+    const mg=md25Margin(r,a), judge=r.result==='불량'?'부적합':'적합';
+    const infoT = r.result==='불량' ? `점검자 판정 부적합` : mg ? (mg.d>=0 ? `기준치 대비 여유 ${mdFmt(mg.d)}${u} — 판정 ${judge}` : `기준치보다 ${mdFmt(-mg.d)}${u} ${kind==='min'?'낮음':kind==='range'?'벗어남':'높음'} — 판정 ${judge}`) : `숫자 참고기준 없음 — 값만 표시`;
+    const adv = gk==='g3' ? (sc.id==='ground' ? ` 관찰 구간(${mdTick(a.rg.max*0.25)}${u} 이상)에 있으므로 정기 점검 때 단자 체결과 접지선 상태를 함께 확인하세요.` : ` 관찰 구간에 있으므로 다음 점검 때 같은 위치를 다시 측정해 추이를 확인하세요.`)
+      : gk==='out' ? ' 다음 점검 때 같은 위치를 다시 측정해 추이를 확인하세요.' : '';
+    // 통계 3칸
+    const bt=md25Better(a); let rankT='—';
+    if(bt && r.value!=null && mdApplies(r.value,a.rg)){ const vs=rows.filter(x=>x.value!=null&&mdApplies(x.value,a.rg)).map(x=>x.value).sort(bt); const k=vs.findIndex(v=>bt(v,r.value)>=0); rankT=`상위 ${k+1}위<small> / ${vs.length}</small>`; }
+    const same=rows.filter(x=>(x.bld||'')===(r.bld||'') && x.value!=null).map(x=>x.value); const avg=same.length?same.reduce((s,v)=>s+v,0)/same.length:null;
+    const s1L = mg&&mg.pct!=null ? '기준 여유율' : '기준 여유';
+    const s1V = !mg ? '—' : mg.pct!=null ? `${mg.pct>=0?'':'-'}${Math.abs(mg.pct).toFixed(1)}%` : `${mdFmt(mg.d)}${escapeHtml(u)}`;
+    const s1C = !mg ? '#CBD5E1' : mg.d>=0 ? '#34D399' : '#FB923C';
+    // 건물 칩
+    const bc={}; rows.forEach(x=>{ const b=md25Parts(x).bld||'기타'; bc[b]=(bc[b]||0)+1; });
+    const bChips=[['all','전체',rows.length]].concat(Object.keys(bc).sort((x,y)=>bc[y]-bc[x]).map(b=>[b,b,bc[b]])).map(([k,l,n])=>`<button type="button" class="m25l-bc${md25Bf===k?' on':''}" data-m25b="${escapeHtml(k)}">${escapeHtml(l)}<b>${n}</b></button>`).join('');
+    const gHave=[...new Set(rows.map(x=>md25Grade(x,a)))]; const gOrd=['bad','out','g3','g2','g1','ok','none'].filter(k=>gHave.includes(k));
+    if(md25Gf!=='all' && !gHave.includes(md25Gf)) md25Gf='all';
+    if(md25Bf!=='all' && !bc[md25Bf]) md25Bf='all';
+    const gSeg=[['all','전체']].concat(gOrd.map(k=>[k,M25G[k].lab])).map(([k,l])=>`<button type="button" class="${md25Gf===k?'on':''}" data-m25g="${k}" style="${k==='all'?'':'color:'+M25G[k].fg}">${l}</button>`).join('');
     return `<div class="m25" id="m25">
-      <div class="m25-hd"><b>🧊 2.5D 측정 장면</b><span>${escapeHtml(mdShort(cur.n))} · ${a.vals.length}곳 · 참고기준 ${escapeHtml(mdRangeText(a.rg,u))}</span></div>
       <div class="m25-tabs">${tabs}</div>
       <div class="m25-card">
-        <div class="m25-hudrow"><div class="m25-hud"><div class="k">측정 위치 · ${escapeHtml(sc.eq)}</div><div class="x">${escapeHtml(r.loc||'위치 미입력')}${r.catName?`<small>${escapeHtml(r.catName)}</small>`:''}</div></div>
-          <div class="m25-hud r"><div class="k">${escapeHtml(sc.t)}</div><div class="x"><i style="background:${c.glow}"></i>${escapeHtml(val)} · ${c.lab}</div></div></div>
         <div class="m25-stage"><img src="${MD25_IMG[sc.id]}" alt="${escapeHtml(sc.t)} 측정 장면">
           <svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice"><defs><filter id="m25S" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="m25B" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter></defs>
-          ${md25Overlay(sc.id, c)}
-          <g transform="translate(${tx},${ty-92})"><rect x="-92" y="-50" width="184" height="50" rx="14" fill="rgba(15,23,42,.9)" stroke="${c.glow}" stroke-width="2.4"/><text x="0" y="-16" text-anchor="middle" font-size="27" font-weight="800" fill="${c.glow}">${escapeHtml(val)}</text><line x1="0" y1="0" x2="0" y2="78" stroke="${c.glow}" stroke-width="2" stroke-dasharray="4 4"/></g>
-          </svg></div>
-        <div class="m25-stamp">점검일 측정값${mdData&&mdData.date?' · '+escapeHtml(mdData.date):''}</div>
-        <div class="m25-msg">${md25Msg(sc,r,a)}</div>
+          ${md25Overlay(sc.id, g)}
+          <g transform="translate(${tx},${ty-92})"><rect x="-96" y="-56" width="192" height="56" rx="14" fill="rgba(15,23,42,.92)" stroke="${g.glow}" stroke-width="3"/><text x="0" y="-17" text-anchor="middle" font-size="31" font-weight="800" fill="${g.glow}">${escapeHtml(val)}</text><line x1="0" y1="0" x2="0" y2="78" stroke="${g.glow}" stroke-width="2" stroke-dasharray="4 4"/></g>
+          </svg>
+          <div class="m25-ov">
+            <div class="m25-ttl"><div class="m25-chips">${p.bld?`<span class="b">${escapeHtml(p.bld)}</span>`:''}${r.catName?`<span>${escapeHtml(md25CatS(r.catName))}</span>`:''}</div><div class="m25-loc-t">${escapeHtml(p.full)}</div></div>
+            <div class="m25-nav"><span>${md25Loc+1} / ${rows.length}</span><button type="button" data-m25nav="-1" aria-label="이전 위치">‹</button><button type="button" data-m25nav="1" aria-label="다음 위치">›</button></div>
+          </div>
+          <div class="m25-stamp">점검일 측정값${mdData&&mdData.date?' · '+escapeHtml(mdData.date):''}</div>
+        </div>
+        <div class="m25-diag">
+          <div class="m25-dh"><div><div class="k">${escapeHtml(sc.t)} 정밀 진단</div><div class="v" style="color:#fff">${escapeHtml(String(r.raw!=null&&r.raw!==''?r.raw:mdFmt(r.value)))}<small>${escapeHtml(u)}</small><em style="color:${g.glow};border-color:${g.glow};background:${g.main}22">${g.lab}${gk==='bad'||gk==='none'?'':' · '+judge}</em></div></div>
+            <div class="m25-std"><div class="k">사내 기준</div><div class="x">${escapeHtml(md25Std(a))}</div></div></div>
+          ${scl?`<div class="m25-gauge"><div class="m25-gl">${legStr}</div><div class="m25-gt">${segH}<i class="m25-gk" style="left:${vPct}%;--gc:${g.glow}"></i></div><div class="m25-gx">${tickH}</div></div>`:''}
+          <div class="m25-info"><div class="t" style="color:${gk==='g3'?'#FBBF24':g.glow}">ⓘ ${escapeHtml(infoT)}</div><div class="d">${md25Msg(sc,r,a)}${adv}</div></div>
+          <div class="m25-st3">
+            <div><span>${s1L}</span><b style="color:${s1C}">${s1V}</b></div>
+            <div><span>전체 순위</span><b>${rankT}</b></div>
+            <div><span>동일 건물 평균</span><b style="color:#7DD3FC">${avg==null?'—':mdFmt(avg)+escapeHtml(u)}</b></div>
+          </div>
+        </div>
       </div>
-      <div class="m25-locs">${chips}</div>
-      <div class="m25-lg"><span><i style="background:#34D399"></i>범위 이내</span><span><i style="background:#FBBF24"></i>참고범위 밖(환경 편차)</span><span><i style="background:#F87171"></i>부적합 판정</span><span><i style="background:#38BDF8"></i>숫자 기준 없음</span></div>
+      <div class="m25l">
+        <div class="m25l-h"><b>측정 개소별 시각화 목록</b><span class="n">${rows.length}개소</span></div>
+        <div class="m25l-sub">카드를 누르면 위 2.5D 장면과 정밀 게이지가 바로 바뀝니다.</div>
+        <div class="m25l-tools">
+          <label class="m25l-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" id="m25q" placeholder="건물·층·설비 검색" value="${escapeHtml(md25Q)}"></label>
+          <select id="m25s"><option value="base"${md25Sort==='base'?' selected':''}>기본 정렬 (점검순)</option><option value="state"${md25Sort==='state'?' selected':''}>상태순 (주의 먼저)</option>${bt?`<option value="good"${md25Sort==='good'?' selected':''}>기준 여유 큰 순</option>`:''}<option value="asc"${md25Sort==='asc'?' selected':''}>값 낮은 순</option><option value="desc"${md25Sort==='desc'?' selected':''}>값 높은 순</option></select>
+          <div class="m25l-seg">${gSeg}</div>
+        </div>
+        <div class="m25l-bcs">${bChips}</div>
+        <div class="m25l-list" id="m25list">${md25ListHTML(rows,a,scl)}</div>
+      </div>
     </div>`;
   }
   function md25Bind(root, names, A){
     const box=root.querySelector('#m25'); if(!box) return;
-    const re=()=>{ const t=document.createElement('div'); t.innerHTML=md25HTML(names,A); const nb=t.firstElementChild; if(nb){ box.replaceWith(nb); md25Bind(root,names,A); } };
-    box.querySelectorAll('[data-m25i]').forEach(b=>b.onclick=()=>{ md25Sel=b.dataset.m25i; md25Loc=0; re(); });
-    box.querySelectorAll('[data-m25l]').forEach(b=>b.onclick=()=>{ md25Loc=+b.dataset.m25l; re(); });
+    const re=(scrollTop)=>{ const t=document.createElement('div'); t.innerHTML=md25HTML(names,A); const nb=t.firstElementChild; if(nb){ box.replaceWith(nb); md25Bind(root,names,A);
+      if(scrollTop){ const cd=nb.querySelector('.m25-card'); if(cd){ const rc=cd.getBoundingClientRect(); if(rc.top<0||rc.top>window.innerHeight*0.6) cd.scrollIntoView({behavior:'smooth',block:'start'}); } } } };
+    const cur=()=>{ const x=names.find(n=>n===md25Sel); return x?A[x]:null; };
+    box.querySelectorAll('[data-m25i]').forEach(b=>b.onclick=()=>{ md25Sel=b.dataset.m25i; md25Loc=0; md25Gf='all'; md25Bf='all'; md25Q=''; re(); });
+    box.querySelectorAll('[data-m25nav]').forEach(b=>b.onclick=()=>{ const a=cur(); const n=a?a.vals.length:1; md25Loc=(md25Loc+(+b.dataset.m25nav)+n)%n; re(); });
+    const bindList=()=>box.querySelectorAll('#m25list [data-m25l]').forEach(b=>b.onclick=()=>{ md25Loc=+b.dataset.m25l; re(true); });
+    bindList();
+    const relist=()=>{ const a=cur(); if(!a) return; const L=box.querySelector('#m25list'); L.innerHTML=md25ListHTML(a.vals.slice(), a, md25Scale(a, a.vals.map(x=>x.value))); bindList(); };
+    const q=box.querySelector('#m25q'); if(q) q.oninput=()=>{ md25Q=q.value; relist(); };
+    const s=box.querySelector('#m25s'); if(s) s.onchange=()=>{ md25Sort=s.value; relist(); };
+    box.querySelectorAll('[data-m25g]').forEach(b=>b.onclick=()=>{ md25Gf=b.dataset.m25g; box.querySelectorAll('[data-m25g]').forEach(x=>x.classList.toggle('on',x===b)); relist(); });
+    box.querySelectorAll('[data-m25b]').forEach(b=>b.onclick=()=>{ md25Bf=b.dataset.m25b; box.querySelectorAll('[data-m25b]').forEach(x=>x.classList.toggle('on',x===b)); relist(); });
   }
   function mdItemGridHTML(names, items, A){
     let h=`<div class="mdv-grid">`;
@@ -10506,7 +10702,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     if(mdView==='scene' && names.length && m25Str){
       const scN=names.filter(n=>md25SceneOf(n,A[n]) && A[n].vals.length).length;
       h = `<div class="mdv-alerts">${alertH}</div>`
-        + `<div class="m25-intro">🧊 <b>2.5D 측정 장면</b> · 측정 항목 ${scN}개를 설비 장면 위에 표시합니다. 위 탭에서 항목을, 아래 칩에서 위치를 고르세요. 색: <i style="background:#34D399"></i>범위 이내 <i style="background:#FBBF24"></i>참고범위 밖 <i style="background:#F87171"></i>부적합 <i style="background:#38BDF8"></i>기준 없음</div>`
+        + `<div class="m25-intro">🧊 <b>2.5D 측정 장면</b> · 측정 항목 ${scN}개를 설비 장면 위에 표시합니다. 위 탭에서 항목을, 아래 목록 카드나 ‹ › 버튼으로 위치를 고르세요. 색: <i style="background:#34D399"></i>범위 이내 <i style="background:#FBBF24"></i>참고범위 밖 <i style="background:#F87171"></i>부적합 <i style="background:#38BDF8"></i>기준 없음</div>`
         + `<div class="m25p solo big">${m25Str}</div>`; }
     ov.innerHTML = `<div class="mdv">
       <div class="mdv-top">
@@ -19141,7 +19337,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v282";
+  const APP_VERSION = "v283";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

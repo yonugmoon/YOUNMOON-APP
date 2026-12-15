@@ -8875,6 +8875,25 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   }
   function mdShort(n){ return String(n||'').replace(/^\(추가\)\s*/,''); }
   /* 현재 점검 → 측정값 행 */
+  /* v286: 「AC 및 DC 입력 전원」 측정값을 AC / DC 두 항목으로 나눈다
+     (DC 48V 등이 AC 220V와 같이 평균되어 AC 평균이 낮아지는 문제)
+     - 값에 'DC'가 적혀 있거나 절댓값 150V 미만 → DC, 그 외 → AC */
+  function mdSplitACDC(rows){
+    (rows||[]).forEach(r=>{
+      if(r._acdc) return;
+      const nm=String(r.itemName||''), ups=/충전\s*전압|배터리\s*전압/.test(nm) && r.unit==='V';
+      if(!ups && !/AC\s*(및|·|\/|,|&)?\s*DC/i.test(nm)) return;
+      const raw=String(r.raw||''), v=r.value;
+      const isDC = /dc/i.test(raw) ? true : /ac/i.test(raw) ? false : (v!=null && Math.abs(v)<150);
+      const kind = isDC ? 'DC' : 'AC';
+      if(ups){ r.itemName = isDC ? '충전·배터리 전압(DC) 측정' : '입출력 전압(AC) 측정'; r._acdc=kind; r._rg=undefined; return; }
+      r.itemName = String(r.itemName).replace(/AC\s*(및|·|\/|,|&)?\s*DC/i, kind);
+      const parts = String(r.std||'').split(/\s*,\s*/); const p = parts.find(x=>new RegExp('^'+kind,'i').test(x.trim()));
+      r.std = p ? p.trim() : (isDC ? 'DC 정격±1%' : 'AC 220V±10%');
+      r._acdc = kind; r._rg = undefined;
+    });
+    return rows;
+  }
   function mdRowsFromInspection(insp){
     const rows=[];
     (insp.categories||[]).forEach(cat=>(cat.locations||[]).forEach(loc=>{
@@ -8893,6 +8912,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       });
     }));
     rows.push(...vqRows(insp));
+    mdSplitACDC(rows);
     let total=0;
     const catStat=(insp.categories||[]).map(cat=>{ let good=0,bad=0,na=0;
       (cat.locations||[]).forEach(loc=>{ if(loc.pending) return; (loc.items||[]).forEach(it=>{ total++; if(mdGoodRes(it.result)) good++; else if(it.result==='불량') bad++; else na++; }); });
@@ -8925,6 +8945,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       catStat.push({label:lb,good:+txt(row.getCell(2).value)||0,bad:+txt(row.getCell(3).value)||0,na:0}); } }
     if(!catStat.length){ const by={}; rows.forEach(x=>{ const k=x.catName||'(설비)'; by[k]=by[k]||{label:k,good:0,bad:0,na:0}; if(mdGoodRes(x.result)) by[k].good++; else if(x.result==='불량') by[k].bad++; else by[k].na++; }); catStat=Object.values(by); }
     let title=''; const wsD=wb.getWorksheet('대시보드'); if(wsD){ title=txt(wsD.getCell(1,2).value).replace(/^📈\s*/,'').replace(/\s*측정 대시보드.*$/,''); }
+    mdSplitACDC(rows);
     return { rows, catStat, title: title || file.name.replace(/\.xlsx?$/i,''), date:'', type:'', inspector:'', source:'엑셀 · '+file.name };
   }
   function mdStats(vals){
@@ -10853,6 +10874,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     let ov=document.getElementById('mdash-modal');
     if(!ov){ ov=document.createElement('div'); ov.id='mdash-modal'; ov.className='overlay top-layer'; ov.style.cssText='align-items:stretch;justify-content:center;padding:0;'; document.body.appendChild(ov); }
     const D=mdData;
+    mdSplitACDC(D.rows);
     D.rows.forEach(r=>{ if(r._rg===undefined) r._rg=mdRange(r.itemName,r.std,r.fk); });
     const bldAll=[...new Set(D.rows.map(r=>r.bld))]; if(mdBld!=='전체' && !bldAll.includes(mdBld)) mdBld='전체';
     const rows = mdBld==='전체' ? D.rows : D.rows.filter(r=>r.bld===mdBld);
@@ -19523,7 +19545,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v285";
+  const APP_VERSION = "v286";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

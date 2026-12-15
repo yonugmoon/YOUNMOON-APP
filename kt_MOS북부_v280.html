@@ -1595,6 +1595,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     .tw-rh b{font-size:13.5px;}
   }
 
+  /* v280: 사진 보기 — 비고·불량 위치·부적합 버튼을 오른쪽 세로로 (왼쪽 아래 동산보드를 가리지 않게) */
+  .pv-side{position:fixed;right:max(10px, env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:8px;align-items:stretch;width:128px;}
+  .pv-sbtn{display:block;width:100%;box-sizing:border-box;border:2px solid;border-radius:14px;padding:9px 6px;font-size:13px;line-height:1.2;font-weight:800;text-align:center;white-space:nowrap;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4);font-family:inherit;}
+  .pv-sbtn:disabled{opacity:.6}
   /* ═════ v277: 홈 — 글래스모피즘 다크 (시안 이미지) ═════ */
   body:has(.gh){background:#070B14;} #app:has(.gh){background:transparent;}
   .gh-bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 60% at 50% 0%,#1A2740 0%,#0C1322 55%,#070B14 100%);pointer-events:none;}
@@ -15873,8 +15877,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const ry = by + i * rowH;
       ctx.strokeRect(bx,          ry, labelW,          rowH);
       ctx.strokeRect(bx + labelW, ry, boardW - labelW, rowH);
-      fitText(ctx, r[0], bx + 4,          ry + rowH/2, labelW - 8,          baseFont, true);
-      fitText(ctx, r[1], bx + labelW + 4, ry + rowH/2, boardW - labelW - 8, baseFont, false);
+      boardCell(ctx, r[0], r[1], bx, ry, {rowH, labelW, boardW, baseFont});
     });
 
     return canvas.toDataURL("image/jpeg", 0.82);
@@ -15975,8 +15978,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       ctx.fillRect(g.bx, ry, g.boardW, g.rowH);
       ctx.strokeRect(g.bx,           ry, g.labelW,           g.rowH);
       ctx.strokeRect(g.bx + g.labelW, ry, g.boardW - g.labelW, g.rowH);
-      fitText(ctx, r[0], g.bx + 4,            ry + g.rowH/2, g.labelW - 8,            g.baseFont, true);
-      fitText(ctx, r[1], g.bx + g.labelW + 4, ry + g.rowH/2, g.boardW - g.labelW - 8, g.baseFont, false);
+      boardCell(ctx, r[0], r[1], g.bx, ry, g);
     });
     return c.toDataURL("image/jpeg", 0.82);
   }
@@ -16203,6 +16205,54 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     };
   }
 
+  /* v280: 동산보드 한 줄 — 항목 이름은 모두 같은 크기(가장 긴 「적합/부적합」에 맞춤),
+     값도 모두 같은 크기로 쓰고, 길면 줄이지 않고 두 줄로 나눈다(그래도 넘치면 그 칸만 조금 줄임) */
+  function boardFontSizes(ctx, g){
+    const key = g.rowH+":"+g.labelW+":"+g.boardW;
+    if(boardFontSizes._k === key) return boardFontSizes._v;
+    let lf = g.baseFont;
+    const labW = g.labelW - 8;
+    const widest = ["국소명","건물명","상세위치","설비명","적합/부적합","비고"];
+    while(lf > 8){ ctx.font = "bold "+lf+"px sans-serif"; if(widest.every(t=>ctx.measureText(t).width <= labW)) break; lf--; }
+    const vf = Math.max(lf, Math.round(g.baseFont*0.92));
+    boardFontSizes._k = key; boardFontSizes._v = {lf, vf};
+    return boardFontSizes._v;
+  }
+  function boardCell(ctx, label, value, bx, ry, g){
+    const {lf, vf} = boardFontSizes(ctx, g);
+    const yMid = ry + g.rowH/2;
+    ctx.save(); ctx.fillStyle = "#000";
+    ctx.font = "bold "+lf+"px sans-serif"; ctx.textBaseline = "middle";
+    if(label) ctx.fillText(label, bx + 4, yMid);
+    ctx.restore();
+    if(!value) return;
+    const x = bx + g.labelW + 4, maxW = g.boardW - g.labelW - 8;
+    const text = String(value);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x - 2, ry + 1, maxW + 4, g.rowH - 2); ctx.clip();
+    ctx.fillStyle = "#000"; ctx.textBaseline = "middle";
+    ctx.font = vf+"px sans-serif";
+    if(ctx.measureText(text).width <= maxW){ ctx.fillText(text, x, yMid); ctx.restore(); return; }
+    // 조금만 넘치면(85%까지) 한 줄 유지
+    for(let fp=vf-1; fp>=Math.round(vf*0.85); fp--){ ctx.font = fp+"px sans-serif"; if(ctx.measureText(text).width <= maxW){ ctx.fillText(text, x, yMid); ctx.restore(); return; } }
+    // 두 줄: 줄 높이가 칸에 들어가는 크기로
+    let f2 = Math.min(vf, Math.floor((g.rowH - 2) / 2.15));
+    const split = (fp)=>{ ctx.font = fp+"px sans-serif"; const ch = Array.from(text); let a = "";
+      for(let i=0;i<ch.length;i++){ if(ctx.measureText(a+ch[i]).width > maxW){ break; } a += ch[i]; }
+      if(a.length < ch.length){
+        const sp = a.lastIndexOf(" ");
+        if(sp > a.length*0.4) a = a.slice(0, sp);                       // 띄어쓰기에서 끊기
+        else if(text.indexOf(" ") < 0){                                     // 띄어쓰기 없는 이름은 반으로 고르게
+          const half = Math.ceil(ch.length/2); if(half <= a.length) a = ch.slice(0, half).join("");
+        }
+      }
+      return [a, ch.slice(a.length).join("").trim()]; };
+    let ln = split(f2);
+    while(f2 > 7 && ctx.measureText(ln[1]).width > maxW){ f2--; ln = split(f2); }
+    const gap = f2 * 0.56;
+    ctx.fillText(ln[0], x, yMid - gap); ctx.fillText(ln[1], x, yMid + gap);
+    ctx.restore();
+  }
   function fitText(ctx, text, x, yMid, maxWidth, baseFontPx, bold){
     if(!text) return;
     let fontPx = baseFontPx;
@@ -16408,23 +16458,11 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const ov = document.createElement("div");
     ov.className = "overlay center photo-view-overlay";
     const isBad = loc && key && (loc.badPhotos||[]).includes(key);
-    const toggleBtn = (loc && key) ? `
-      <button id="pv-bad-toggle" style="position:fixed;left:50%;transform:translateX(-50%);bottom:26px;z-index:2;
-        background:${isBad?'#E5484D':'rgba(255,255,255,.92)'};color:${isBad?'#fff':'#E5484D'};
-        border:2px solid #E5484D;border-radius:999px;padding:12px 22px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);">
-        ${isBad?'⚠️ 부적합 해제':'⚠️ 부적합으로 표시'}
-      </button>` : '';
-    const markBtn = (loc && key) ? `
-      <button id="pv-mark" style="position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:2;
-        background:rgba(255,255,255,.92);color:#C2142E;border:2px solid #E5484D;border-radius:999px;padding:10px 20px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);">
-        ⭕ 불량 위치 동그라미 표시
-      </button>` : '';
-    const noteBtn = (loc && key) ? `
-      <button id="pv-note" style="position:fixed;left:50%;transform:translateX(-50%);bottom:138px;z-index:2;
-        background:rgba(255,255,255,.92);color:#1F3A5F;border:2px solid #3B6FB6;border-radius:999px;padding:10px 20px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);">
-        📝 비고 수정
-      </button>` : '';
-    ov.innerHTML = `<img class="photo-view" src="${dataUrl}">${noteBtn}${markBtn}${toggleBtn}`;
+    const pvB = (id, bg, fg, bd, label)=>`<button id="${id}" class="pv-sbtn" style="background:${bg};color:${fg};border-color:${bd};">${label}</button>`;
+    const noteBtn = (loc && key) ? pvB("pv-note","rgba(255,255,255,.94)","#1F3A5F","#3B6FB6","📝 비고 수정") : '';
+    const markBtn = (loc && key) ? pvB("pv-mark","rgba(255,255,255,.94)","#C2142E","#E5484D","⭕ 불량 위치") : '';
+    const toggleBtn = (loc && key) ? pvB("pv-bad-toggle", isBad?'#E5484D':'rgba(255,255,255,.94)', isBad?'#fff':'#E5484D', "#E5484D", isBad?'⚠️ 부적합 해제':'⚠️ 부적합 표시') : '';
+    ov.innerHTML = `<img class="photo-view" src="${dataUrl}">${(loc&&key)?`<div class="pv-side">${noteBtn}${markBtn}${toggleBtn}</div>`:''}`;
     ov.onclick = (e)=>{ if(e.target===ov || e.target.classList.contains('photo-view')) ov.remove(); };
     document.body.appendChild(ov);
     const nb = ov.querySelector("#pv-note");
@@ -19081,7 +19119,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v279";
+  const APP_VERSION = "v280";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

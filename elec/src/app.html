@@ -67,6 +67,10 @@ th{color:var(--sub);font-weight:600;background:#F8F9FB}
 .muted{color:var(--sub);font-size:12px}
 .photo{width:100%;aspect-ratio:3/2;border:2px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--sub);background:#FAFBFD center/contain no-repeat;cursor:pointer;font-size:13px}
 .photo.has{border-style:solid;border-color:var(--ok)}
+.pbtn{display:flex;gap:6px;margin-top:6px}
+.pbtn label,.pbtn button{flex:1;text-align:center;padding:10px 4px;font-size:14px}
+.pbtn input{display:none}
+.bulk input{display:none}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1B2333;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:99;opacity:0;transition:.25s;pointer-events:none}
 .toast.on{opacity:.95}
@@ -79,7 +83,7 @@ canvas.sig{width:100%;height:180px;border:1px solid var(--line);border-radius:10
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:8px}
 .legend span i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
 svg text{font-size:10px;fill:var(--sub)}
-@media(max-width:640px){.two{grid-template-columns:1fr}.hide-m{display:none}}
+@media(max-width:640px){.hide-m{display:none}.photo{font-size:11px;padding:4px;text-align:center}.pbtn{flex-wrap:wrap}.pbtn label,.pbtn button{min-width:calc(50% - 3px);padding:9px 2px;font-size:13px}.pbtn button{min-width:100%}}
 </style>
 </head>
 <body>
@@ -318,6 +322,11 @@ function viewEditor(){
  h+= ({s1:edS1,s2:edS2,s6:edS6,s7:edS7,mt:edMt})[S.sheet](i,site,m);
  return h;
 }
+function photoBox(path,label,id){
+ return `<div><div class="muted"><b>${label}</b> ${id?'<span style="color:var(--ok)">✔ 등록됨</span>':""}</div>
+ <label class="photo ${id?"has":""}" data-photo="${path}">${id?"":`${label} 없음<br>탭하여 앨범 선택`}<input type="file" accept="image/*" data-file="${path}" hidden></label>
+ <div class="pbtn"><label class="btn s">📷 촬영<input type="file" accept="image/*" capture="environment" data-file="${path}"></label><label class="btn s g">🖼️ 앨범<input type="file" accept="image/*" data-file="${path}"></label>${id?`<button type="button" class="btn s r" data-delphoto="${path}">삭제</button>`:""}</div></div>`;
+}
 function sheetDate(key){ const i=S.cur; return `<label class="f">이 별지 점검일자 (다르면 입력)<input type="date" data-k="sheetDates.${key}" value="${esc(i.sheetDates?.[key]||"")}" placeholder="${i.date}"></label>`; }
 function edS1(i,site,m){
  const s=i.s1;
@@ -366,10 +375,11 @@ function edS6(i,site,m){
 function edS7(i,site,m){
  let h=`<div class="card"><h2>별지7호 적외선 열화상</h2><div class="row">${sheetDate("s7")}</div><p class="muted">판정(3상 비교법): 온도차 5℃ 이하 정상 · 5℃ 초과~10℃ 요주의 · 10℃ 이상 이상. 대상은 최대 10개소(양식 기준)입니다.</p></div>`;
  if(!(site.thermo||[]).length) h+=`<div class="card muted">국사 정보에 열화상 측정대상을 등록하세요.</div>`;
+ else h+=`<div class="card"><label class="btn bulk" style="display:block;text-align:center">🖼️ 앨범에서 여러 장 한번에 불러오기<input type="file" accept="image/*" multiple data-bulk="1"></label><p class="muted" style="margin-bottom:0">선택한 순서(촬영시각 순)대로 <b>빈 칸</b>에 1번 실화상 → 1번 열화상 → 2번 실화상 … 순서로 채웁니다. 잘못 들어간 사진은 해당 칸에서 다시 선택하세요.</p></div>`;
  (site.thermo||[]).slice(0,10).forEach((t,r)=>{ const x=getPath(i,`s7.t.${r}`)||{}; const d=tdiff(x); const j=judgeT(d);
   h+=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">${r+1}. ${esc(t.name)} <span class="muted">${esc(t.volt)}</span></h2><span class="pill ${cls(j)}" id="tj${r}">${d==null?"-":`ΔT ${d}℃ ${j}`}</span></div>
   <div class="row" style="margin-top:8px"><label class="f">Point 1 [℃]${inp(`s7.t.${r}.t1`,x.t1,{num:1,need:1})}</label><label class="f">Point 2 [℃]${inp(`s7.t.${r}.t2`,x.t2,{num:1,need:1})}</label><label class="f">Point 3 [℃]${inp(`s7.t.${r}.t3`,x.t3,{num:1,need:1})}</label><label class="f">측정조건${inp(`s7.t.${r}.cond`,x.cond,{ph:"부하율, 주위온도"})}</label></div>
-  <div class="two" style="margin-top:10px"><div><div class="muted">실화상</div><div class="photo" data-photo="s7.t.${r}.pReal">${x.pReal?"":"📷 촬영/선택"}</div></div><div><div class="muted">열화상</div><div class="photo" data-photo="s7.t.${r}.pTher">${x.pTher?"":"🌡️ 촬영/선택"}</div></div></div>
+  <div class="two" style="margin-top:10px">${photoBox(`s7.t.${r}.pReal`,"실화상",x.pReal)}${photoBox(`s7.t.${r}.pTher`,"열화상",x.pTher)}</div>
   <label class="f" style="margin-top:8px">종합의견 (비우면 판정 문구 자동)${inp(`s7.t.${r}.opinion`,x.opinion)}</label></div>`; });
  return h;
 }
@@ -408,7 +418,14 @@ function afterEditor(){
 document.addEventListener("input",e=>{ const k=e.target.dataset?.k; if(!k||!S.cur) return; let v=e.target.value; setPath(S.cur,k,v); e.target.classList.remove("need"); saveInspSoon(); liveUpdate(k); });
 document.addEventListener("change",e=>{ const k=e.target.dataset?.k; if(!k||!S.cur) return; if(e.target.tagName==="SELECT"||e.target.type==="date"){ setPath(S.cur,k,e.target.value); saveInspSoon(); liveUpdate(k); } });
 document.addEventListener("click",e=>{ const b=e.target.closest(".chips button"); if(b&&S.cur){ const box=b.parentElement; const path=box.dataset.chip; const val=b.classList.contains("on")?"":b.dataset.val; setPath(S.cur,path,val); box.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b&&val!=="")); saveInspSoon(); liveUpdate(path); return; }
- const ph=e.target.closest(".photo[data-photo]"); if(ph&&S.cur) pickPhoto(ph.dataset.photo); });
+ const dp=e.target.closest("[data-delphoto]"); if(dp&&S.cur) delPhoto(dp.dataset.delphoto); });
+document.addEventListener("change",async e=>{ const t=e.target; if(!S.cur||t.type!=="file") return;
+ const files=[...t.files]; t.value=""; if(!files.length) return;
+ if(t.dataset.file){ await savePhoto(t.dataset.file,files[0]); render(); toast("사진 저장됨"); return; }
+ if(t.dataset.bulk){ const site=siteOf(S.cur.siteId); files.sort((a,b)=>(a.lastModified-b.lastModified)||a.name.localeCompare(b.name));
+  const empty=[]; (site.thermo||[]).slice(0,10).forEach((_,r)=>["pReal","pTher"].forEach(k=>{ if(!getPath(S.cur,`s7.t.${r}.${k}`)) empty.push(`s7.t.${r}.${k}`); }));
+  let n=0; for(const f of files){ if(!empty.length) break; toast(`사진 저장 중… ${++n}/${Math.min(files.length,n+empty.length-1)}`); await savePhoto(empty.shift(),f); }
+  render(); toast(`${n}장 불러옴${files.length>n?` (빈 칸이 없어 ${files.length-n}장 제외)`:""}`); } });
 function liveUpdate(k){
  const p=progress(S.cur); $("#pbar")&&($("#pbar").style.width=p.pct+"%"); $("#ppct")&&($("#ppct").textContent=p.pct+"%");
  Object.entries(p.sheets).forEach(([key,sp])=>{ const el=$("#pg_"+key); if(el&&!sp.opt) el.textContent=`${sp.done}/${sp.req}`; });
@@ -419,12 +436,12 @@ function liveUpdate(k){
 }
 
 /* ================= 사진 / 서명 ================= */
-function pickPhoto(path){
- const f=document.createElement("input"); f.type="file"; f.accept="image/*"; f.setAttribute("capture","environment");
- f.onchange=async()=>{ const file=f.files[0]; if(!file) return; const blob=await compress(file,1600,.82); const id=uid(); await DB.put("photos",{id,blob});
-  const old=getPath(S.cur,path); if(old) await DB.del("photos",old); setPath(S.cur,path,id); await saveInspNow(); render(); toast("사진 저장됨"); };
- f.click();
+async function savePhoto(path,file){
+ let blob; try{ blob=await compress(file,1600,.82); }catch(e){ alert("이 사진 형식은 읽을 수 없습니다 (JPG/PNG로 저장 후 다시 선택해 주세요)"); return; }
+ const id=uid(); await DB.put("photos",{id,blob});
+ const old=getPath(S.cur,path); if(old) await DB.del("photos",old); setPath(S.cur,path,id); await saveInspNow();
 }
+async function delPhoto(path){ if(!confirm("사진을 삭제할까요?")) return; const old=getPath(S.cur,path); if(old) await DB.del("photos",old); setPath(S.cur,path,""); await saveInspNow(); render(); }
 function loadImg(src){ return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=src; }); }
 async function compress(file,max,q){ const url=URL.createObjectURL(file); const im=await loadImg(url); URL.revokeObjectURL(url);
  const sc=Math.min(1,max/Math.max(im.width,im.height)); const c=document.createElement("canvas"); c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);

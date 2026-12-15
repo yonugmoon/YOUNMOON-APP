@@ -18127,12 +18127,15 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       let r1 = uRow(558, uc(1511, uP("건물명",{sz:22,b:true}), {first:1, bg:"D9D9D9", top:S12, bot:S12}) + uc(4609, uP(bName,{sz:22,b:true}), {span:2, top:S12, bot:S12})
                        + uc(1818, uP("관리번호",{sz:22,b:true}), {bg:"D9D9D9", top:S12, bot:S12}) + uc(1814, uP(bNo,{sz:22,b:true}), {last:1, top:S12, bot:S12}));
       r1 += uRow(398, uc(4877, uP("대상설비",{sz:20}), {first:1, span:2, bg:"E5E5E5"}) + uc(1243, uP("점검결과",{sz:20}), {bg:"E5E5E5"}) + uc(3632, uP("비고",{sz:20}), {last:1, span:2, bg:"E5E5E5"}));
-      if(!cats.length) r1 += uRow(454, uc(TW, uP("점검한 설비가 없습니다.",{sz:18}), {first:1, last:1, span:5, bot:S12}));
-      cats.forEach((c, i)=>{
-        const bot = i===cats.length-1 ? S12 : DOT;
-        const note = univNoteOf(current, c).split("\n").filter(t=>t.trim());
-        r1 += uRow(454, uc(4877, uP(c.name,{sz:20}), {first:1, span:2, bot}) + uc(1243, uP(univResSym(c),{sz:20}), {bot})
-                      + uc(3632, note.length ? note.map(t=>uP(t,{sz:16, jc:"left"})).join("") : uP(""), {last:1, span:2, bot}));
+      /* v287: 설비 현황 체크 — 없는 설비도 24종 모두 나열, 점검한(있는) 설비만 [ ○ ] */
+      const listAll = Object.keys(UNIV_INV.eq).map(Number).sort((a,b)=>a-b).map(k=>({name:UNIV_INV.eq[k], c:cats.find(c=>univEqNo(c.name)===k)||null}));
+      cats.forEach(c=>{ if(!univEqNo(c.name)) listAll.push({name:c.name, c}); });
+      listAll.forEach((o, i)=>{
+        const bot = i===listAll.length-1 ? S12 : DOT;
+        const c = o.c, sym = c ? "[ ○ ]" : "";
+        const note = c ? univNoteOf(current, c).split("\n").filter(t=>t.trim()) : [];
+        r1 += uRow(400, uc(4877, uP(o.name,{sz:19}), {first:1, span:2, bot}) + uc(1243, uP(sym,{sz:19}), {bot})
+                      + uc(3632, note.length ? note.map(t=>uP(t,{sz:16, jc:"left"})).join("") : uP("",{sz:16}), {last:1, span:2, bot}));
       });
       body += uTbl(G1, r1);
 
@@ -18154,7 +18157,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         const L = cols.length;
         /* v258: 설비 현황 1장 고정 — 현황표·계통 상세도·작성 방법을 한 표로 묶고(표 사이 빈 줄·이중 선 없음)
            쪽 높이(본문 영역)에서 남는 만큼만 빈 행·그림 칸 높이를 계산해 한 쪽에 들어가게 한다 */
-        const AVAIL = 16838 - 1440 - 1134 - 520;        // A4 본문 높이(유지보수 여백) − 여유
+        // v287: Word(맑은 고딕 줄 높이)·결과서 양식 여백 차이로 그림 칸이 다음 쪽으로 밀리던 문제 → 여유를 넉넉히
+        const AVAIL = 16838 - 1440 - 1134 - 520 - 1500;  // A4 본문 높이(유지보수 여백) − 여유
         const FIXED = 440 + 340 + 340 + 340 + 454 + 300; // 제목·머리 2행·상세도 제목·작성방법 2행
         const tw = (s, sz)=>{ let w=0; for(const ch of String(s)) w += /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u4E00-\u9FFF\uFF00-\uFFEF]/.test(ch) ? sz*10 : /[A-Z0-9]/.test(ch) ? sz*6.2 : sz*5.4; return w; };
         const rowH = (r, sz, mn)=>{ let ln=1; cols.forEach((_,i)=>{ const v=String(r[i]||""); if(v) ln=Math.max(ln, Math.ceil(tw(v,sz)/Math.max(200,grid[i]-190))); }); return Math.max(mn, ln*Math.round(sz*13.8)+60); };
@@ -18166,8 +18170,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         const spill = dataH + IMG_MIN > AVAIL - FIXED;
         const imgArea = spill ? IMG_IDEAL : AVAIL - FIXED - dataH;
         const nFill = 0;
-        let r2 = uRow(340, uc(TW, uP("설비(시스템) 구성",{sz:20,b:true}), {first:1, last:1, span:L, bg:"E5E5E5", top:S12}), {hd:1});
-        r2 += uRow(340, cols.map((t,i)=> uc(grid[i], uP(t,{sz:18,b:true}), {first:i===0, last:i===L-1, bg:"E5E5E5"})).join(""), {hd:1});
+        let r2 = uRow(340, uc(TW, uP("설비(시스템) 구성",{sz:20,b:true}), {first:1, last:1, span:L, bg:"E5E5E5", top:S12}));
+        r2 += uRow(340, cols.map((t,i)=> uc(grid[i], uP(t,{sz:18,b:true}), {first:i===0, last:i===L-1, bg:"E5E5E5"})).join(""));
         e.rows.forEach((r,ri)=>{ r2 += uRow(dmin, cols.map((_,i)=> uc(grid[i], uP(r[i]||"",{sz:dsz}), {first:i===0, last:i===L-1, bot: spill&&ri===e.rows.length-1?S12:undefined})).join("")); });
         for(let k=0;k<nFill;k++) r2 += uRow(300, cols.map((_,i)=> uc(grid[i], uP("",{sz:dsz}), {first:i===0, last:i===L-1})).join(""), {rule:"exact"});
         if(spill){ body += uTbl(grid, r2); body += PAGE_TOP; r2 = ""; }   // 넘치는 표: 계통 상세도는 새 쪽에서 (제목 행만 남는 일 없음)
@@ -19545,7 +19549,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v286";
+  const APP_VERSION = "v287";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

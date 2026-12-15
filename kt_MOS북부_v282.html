@@ -1595,6 +1595,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     .tw-rh b{font-size:13.5px;}
   }
 
+  /* v282: 설비별 목록 접기/펼치기 */
+  .cl-grp>summary::-webkit-details-marker{display:none}
+  .cl-car{display:inline-block;width:16px;font-size:16px;line-height:1;transition:transform .15s;opacity:.85}
+  .cl-grp[open] .cl-car{transform:rotate(90deg)}
+  .cl-bar{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:11.5px;color:var(--muted)}
+  .cl-bar span{flex:1;min-width:0}
+  .cl-bar button{border:1px solid var(--border);background:#fff;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;color:#1A2540;cursor:pointer;white-space:nowrap;font-family:inherit}
   /* v280: 사진 보기 — 비고·불량 위치·부적합 버튼을 오른쪽 세로로 (왼쪽 아래 동산보드를 가리지 않게) */
   .pv-side{position:fixed;right:max(10px, env(safe-area-inset-right));bottom:calc(max(130px, 18vh) + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:8px;align-items:stretch;width:128px;}
   .pv-sbtn{display:block;width:100%;box-sizing:border-box;border:2px solid;border-radius:14px;padding:9px 6px;font-size:13px;line-height:1.2;font-weight:800;text-align:center;white-space:nowrap;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4);font-family:inherit;}
@@ -8210,13 +8217,17 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const html = Object.values(catGroups).map(({cat,locs})=>{
         const catDone = locs.filter(l=>l.prog.status==='완료'||l.prog.status==='불량포함').length;
         const catPct  = Math.round(catDone/locs.length*100);
+        const catBad = locs.filter(l=>l.prog.status==='불량포함').length;
+        const isOpen = !!(window.__catOpen && window.__catOpen[cat.id]);
         return `
-        <div style="border:1.5px solid var(--border);border-radius:10px;margin-bottom:8px;overflow:hidden;">
-          <div style="background:#1A2540;color:#fff;padding:9px 12px;display:flex;align-items:center;gap:8px;">
-            <span style="font-size:13px;font-weight:700;flex:1;">${escapeHtml(cat.name)}</span>
-            <span style="font-size:11px;opacity:.75;">${locs.length}개 위치</span>
+        <details class="cl-grp" data-catid="${cat.id}" ${isOpen?'open':''} style="border:1.5px solid var(--border);border-radius:10px;margin-bottom:8px;overflow:hidden;">
+          <summary class="cl-hd" style="background:#1A2540;color:#fff;padding:10px 12px;display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;">
+            <span class="cl-car" aria-hidden="true">▸</span>
+            <span style="font-size:13px;font-weight:700;flex:1;min-width:0;">${escapeHtml(cat.name)}</span>
+            ${catBad?`<span style="font-size:11px;font-weight:800;color:#ffb4b4;">⚠ ${catBad}</span>`:''}
+            <span style="font-size:11px;opacity:.75;white-space:nowrap;">${locs.length}개 위치</span>
             <span style="font-size:12px;font-weight:800;color:${catPct===100?'#7dffc4':'#fff'};">${catPct}%</span>
-          </div>
+          </summary>
           ${locs.map(({loc,prog})=>{
             const icon = prog.status==='완료'?'✅':prog.status==='불량포함'?'⚠️':prog.status==='진행중'?'🔄':'⏳';
             const items = loc.items||[];
@@ -8239,8 +8250,19 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
               <span style="font-size:12px;font-weight:800;color:var(--accent);">${prog.pct}%</span>
             </div>`;
           }).join('')}
-        </div>`;
+        </details>`;
       }).join('');
+      const catN = Object.keys(catGroups).length;
+      const clBar = `<div class="cl-bar"><span>설비 ${catN}종 · 이름을 누르면 펼쳐집니다</span><button type="button" data-clall="1">모두 펼치기</button><button type="button" data-clall="0">모두 접기</button></div>`;
+      setTimeout(()=>{
+        const root = document.getElementById('struct-cat-view'); if(!root) return;
+        window.__catOpen = window.__catOpen || {};
+        root.querySelectorAll('details.cl-grp').forEach(d=>d.addEventListener('toggle', ()=>{ window.__catOpen[d.dataset.catid] = d.open; }));
+        root.querySelectorAll('[data-clall]').forEach(b=>b.addEventListener('click', ()=>{
+          const op = b.dataset.clall==='1';
+          root.querySelectorAll('details.cl-grp').forEach(d=>{ d.open = op; window.__catOpen[d.dataset.catid] = op; });
+        }));
+      }, 0);
       
       // addEventListener 방식으로 클릭 핸들러 추가
       setTimeout(()=>{
@@ -8256,7 +8278,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         });
       }, 50);
       
-      return html;
+      return clBar + html;
     }
 
     const ov = document.createElement('div');
@@ -19119,7 +19141,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v281";
+  const APP_VERSION = "v282";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

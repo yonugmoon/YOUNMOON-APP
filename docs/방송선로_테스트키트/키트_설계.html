@@ -42,29 +42,20 @@ td.c{text-align:center}
 <div class="panel" id="k2"><div class="hd"><div class="no">2</div><div><div class="t">배선도</div><div class="s">모듈 + 나사식 단자대 위주 — 납땜 최소화 (12V 전원 기준)</div></div></div>
 <svg id="s2" width="900" height="560"></svg>
 <div class="steps">
-<div class="mode"><div><b style="color:#1a2540">S2 아래 = 듣기 모드</b><br>집게에는 T1(모니터 스피커)과 NE1(LIVE)만 연결됨. 고임피던스(≈20kΩ)라 <b>선을 분리하지 않고</b> 물려도 방송에 영향 없음</div>
+<div class="mode"><div><b style="color:#1a2540">S2 아래 = 듣기 모드</b><br>집게에는 T1(모니터 스피커)과 NE1(LIVE)만 연결됨. 고임피던스(약 5~20kΩ)라 <b>선을 분리하지 않고</b> 물려도 방송에 영향 없음</div>
 <div><b style="color:#1a2540">S2 위 = 송출 모드</b><br>앰프 출력 → R1 → S2 → F1 → 집게. 통전 선로에 잘못 물리면 D1(TVS)이 전압을 잡고 <b>F1 퓨즈가 끊어져</b> 앰프 보호</div></div>
-<div class="warn">• 앰프 보드는 <b>출력 코일(LC 필터)이 있는 TPA3116D2 계열</b> 권장 — 코일 없는 보드는 긴 선로에서 과열될 수 있음. R1이 선로 정전용량을 분리합니다.<br>• D1·R1·NE1·R2는 케이스 안 <b>소형 나사 단자대</b>에 고정하면 납땜 없이 조립 가능. 12V 전원 기준 부품이며 24V를 쓰면 D1을 P6KE33CA로 바꾸세요.</div></div></div>
+<div class="warn">• 앰프 보드는 <b>출력 코일(LC 필터)이 있는 보드</b>(예: DFR0803)가 가장 좋고, 코일 없는 보드(예: ZK-502L)도 <b>R1 22Ω을 꼭 넣으면</b> 사용 가능 — R1이 긴 선로의 정전용량으로 흐르는 고주파 전류를 제한합니다.<br>• <b>절연·회선저항을 잴 때는 키트를 빼세요</b> — T1 1차 권선(수백 Ω)이 병렬로 들어가 저항값이 낮게 나옵니다.<br>• D1·R1·NE1·R2는 케이스 안 <b>소형 나사 단자대</b>에 고정하면 납땜 없이 조립 가능. 12V 전원 기준 부품이며 24V를 쓰면 D1을 P6KE33CA로 바꾸세요.</div></div></div>
 
 <!-- ============ 3. 부품표 ============ -->
-<div class="panel" id="k3"><div class="hd"><div class="no">3</div><div><div class="t">부품표 (BOM)</div><div class="s">총 약 3.3~4.3만 원 · 온라인 전자부품몰 검색어 기준</div></div></div>
+<div class="panel" id="k3"><div class="hd"><div class="no">3</div><div><div class="t">부품표 (BOM)</div><div class="s">디바이스마트 기준 합계 33,858원 + 배송비 2,700원 · 2026-12-15 조회 (VAT 포함)</div></div></div>
 <div class="steps" style="border:0">
 <table>
-<tr><th style="width:56px">기호</th><th>부품</th><th>규격 · 검색어</th><th style="width:42px">수량</th><th style="width:96px">예상가</th><th style="width:52px">구분</th></tr>
-<tr><td class="c">U1</td><td>블루투스 앰프 보드</td><td>TPA3116D2 블루투스 앰프 보드, 12~24V, <b>출력 코일 있는 것</b>, AUX·볼륨 노브 포함</td><td class="c">1</td><td>8,000~15,000</td><td class="c"><span class="must">필수</span></td></tr>
-<tr><td class="c">BT1·S1</td><td>배터리 홀더</td><td>AA 8구 배터리 홀더 (스위치·DC 플러그 일체형) + AA 건전지 8개</td><td class="c">1</td><td>6,000</td><td class="c"><span class="must">필수</span></td></tr>
-<tr><td class="c">F1</td><td>퓨즈 + 홀더</td><td>패널형(또는 인라인) 퓨즈홀더 + 유리관 퓨즈 <b>0.5A 속단</b> 5개(예비 포함)</td><td class="c">1</td><td>2,000</td><td class="c"><span class="must">필수</span></td></tr>
-<tr><td class="c">J+·J−</td><td>집게 리드</td><td>바인딩 포스트 빨강·검정 + 악어클립 테스트 리드 1m (빨강·검정)</td><td class="c">1세트</td><td>3,000</td><td class="c"><span class="must">필수</span></td></tr>
-<tr><td class="c">S2</td><td>송출 스위치</td><td>토글 스위치 <b>DPDT(2회로)</b> ON-ON, 125VAC 3A 이상</td><td class="c">1</td><td>1,500</td><td class="c"><span class="rec">권장</span></td></tr>
-<tr><td class="c">D1</td><td>양방향 TVS</td><td>P6KE18CA (리드형, 양방향 18V)</td><td class="c">2</td><td>500</td><td class="c"><span class="rec">권장</span></td></tr>
-<tr><td class="c">R1</td><td>출력 보호 저항</td><td>22Ω 2W 시멘트 저항</td><td class="c">1</td><td>300</td><td class="c"><span class="rec">권장</span></td></tr>
-<tr><td class="c">NE1·R2</td><td>LIVE 표시등</td><td>네온 표시등 AC220V 저항내장형(패널용) — 또는 NE-2 네온 + 220kΩ 1/2W</td><td class="c">1</td><td>1,500</td><td class="c"><span class="rec">권장</span></td></tr>
-<tr><td class="c">T1</td><td>모니터 트랜스</td><td>100V 하이임피던스 스피커 트랜스 (0.5W/1W 탭) — 천장스피커 교체용</td><td class="c">1</td><td>3,000~6,000</td><td class="c"><span class="rec">권장</span></td></tr>
-<tr><td class="c">SP1</td><td>모니터 스피커</td><td>소형 스피커 8Ω 2W (Ø50~66mm)</td><td class="c">1</td><td>2,000</td><td class="c"><span class="rec">권장</span></td></tr>
-<tr><td class="c">—</td><td>케이스·잡자재</td><td>플라스틱 케이스 약 120×80×50mm, 소형 단자대 4P, 전선, 압착단자, 케이블타이</td><td class="c">1</td><td>5,000</td><td class="c"><span class="rec">권장</span></td></tr>
-<tr><th colspan="4" style="text-align:right">합계 (대략)</th><th colspan="2">약 33,000~43,000원</th></tr>
+<tr><th style="width:56px">기호</th><th style="width:96px">부품</th><th>상품명</th><th style="width:84px">상품번호</th><th style="width:40px">수량</th><th style="width:62px">금액(원)</th><th style="width:48px">구분</th></tr>
+<tr><td class="c">U1</td><td>블루투스 앰프 보드</td><td>ZK-502L 2채널 50W 블루투스 모듈 [SZH-BM002] · 볼륨 노브·DC잭</td><td class="c" style="font-size:12.5px">12500853</td><td class="c">1</td><td style="text-align:right">8,250</td><td class="c"><span class="must">필수</span></td></tr><tr><td class="c">BT1·S1</td><td>배터리 홀더</td><td>AA 8구 배터리홀더 <b>스위치</b> 케이스 [VLT-BH021] (12V)</td><td class="c" style="font-size:12.5px">15960494</td><td class="c">1</td><td style="text-align:right">2,860</td><td class="c"><span class="must">필수</span></td></tr><tr><td class="c">—</td><td>건전지</td><td>GP 알카라인 AA 8알 [GP823]</td><td class="c" style="font-size:12.5px">1165996</td><td class="c">1</td><td style="text-align:right">3,080</td><td class="c"><span class="must">필수</span></td></tr><tr><td class="c">F1</td><td>퓨즈홀더</td><td>패널형 퓨즈홀더 FH-303 (5×20mm)</td><td class="c" style="font-size:12.5px">4577</td><td class="c">1</td><td style="text-align:right">583</td><td class="c"><span class="must">필수</span></td></tr><tr><td class="c">F1</td><td>퓨즈</td><td>유리관 퓨즈 5×20 <b>0.5A 속단</b> [N51]</td><td class="c" style="font-size:12.5px">13132180</td><td class="c">10*</td><td style="text-align:right">2,200</td><td class="c"><span class="must">필수</span></td></tr><tr><td class="c">J+·J−</td><td>바인딩 포스트</td><td>SparkFun Binding Post 빨강 PRT-09739 / 검정 PRT-09740</td><td class="c" style="font-size:12.5px">15845897 / 15845896</td><td class="c">2</td><td style="text-align:right">2,860</td><td class="c"><span class="must">필수</span></td></tr><tr><td class="c">—</td><td>집게 리드</td><td>악어클립-바나나 케이블 1M 빨강·검정 세트 [VLT-CAB081]</td><td class="c" style="font-size:12.5px">15960156</td><td class="c">1세트</td><td style="text-align:right">1,760</td><td class="c"><span class="must">필수</span></td></tr><tr><td class="c">S2</td><td>송출 스위치</td><td>토글스위치 MTS-202 2단 6P (<b>DPDT ON-ON</b>) [VLT-TGS003]</td><td class="c" style="font-size:12.5px">15960093</td><td class="c">1</td><td style="text-align:right">1,540</td><td class="c"><span class="rec">권장</span></td></tr><tr><td class="c">D1</td><td>양방향 TVS</td><td>P6KE18CA (600W, 양방향 18V)</td><td class="c" style="font-size:12.5px">1132442</td><td class="c">10*</td><td style="text-align:right">1,980</td><td class="c"><span class="rec">권장</span></td></tr><tr><td class="c">R1</td><td>보호 저항</td><td>2W 5% 22Ω (220J) 금속피막</td><td class="c" style="font-size:12.5px">1232</td><td class="c">10*</td><td style="text-align:right">770</td><td class="c"><span class="rec">권장</span></td></tr><tr><td class="c">—</td><td>단자대</td><td>Coms TB-1504 고정식 단자대 4P</td><td class="c" style="font-size:12.5px">10889523</td><td class="c">1</td><td style="text-align:right">770</td><td class="c"><span class="rec">권장</span></td></tr><tr><td class="c">NE1</td><td>LIVE 네온</td><td>NEON LAMP NE-2(RED) 5파이</td><td class="c" style="font-size:12.5px">10774</td><td class="c">10*</td><td style="text-align:right">1,210</td><td class="c"><span class="rec">권장</span></td></tr><tr><td class="c">R2</td><td>네온 저항</td><td>1/2W 5% <b>100kΩ</b> (104J)</td><td class="c" style="font-size:12.5px">954</td><td class="c">10*</td><td style="text-align:right">385</td><td class="c"><span class="rec">권장</span></td></tr><tr><td class="c">SP1</td><td>모니터 스피커</td><td>40mm 8Ω 2W 스피커 [FQ-024]</td><td class="c" style="font-size:12.5px">1361117</td><td class="c">1</td><td style="text-align:right">1,870</td><td class="c"><span class="rec">권장</span></td></tr><tr><td class="c">T1</td><td>모니터 트랜스</td><td><b>예비 천장스피커에서 트랜스를 떼어 사용</b> (가장 낮은 W 탭) — 없으면 RS코리아 OEP 100V 2W/8Ω (210-6497, 약 17,400원)</td><td class="c" style="font-size:12.5px">—</td><td class="c">1</td><td style="text-align:right">0</td><td class="c"><span class="rec">권장</span></td></tr><tr><td class="c">—</td><td>케이스</td><td>프라임 CCTV 방수 하이박스 소 150×100×80mm</td><td class="c" style="font-size:12.5px">1352281</td><td class="c">1</td><td style="text-align:right">3,740</td><td class="c"><span class="rec">권장</span></td></tr>
+<tr><th colspan="5" style="text-align:right">필수 7항목 (송출 기능)</th><th style="text-align:right">21,593</th><th></th></tr>
+<tr><th colspan="5" style="text-align:right">전체 (T1 재활용 기준)</th><th style="text-align:right">33,858</th><th></th></tr>
 </table>
-<div class="warn">• 가격은 대략적인 값이며 판매처마다 다릅니다.<br>• <b>필수 4종만으로도 송출 테스트는 가능</b>하지만 LIVE 표시·TVS 보호·모니터가 없으므로, 반드시 <b>방송 OFF + A선 분리 후</b> 연결하세요.<br>• 휴대폰 앱이 테스트음 발생기 역할을 하므로 별도 발진기는 필요 없습니다.</div>
+<div class="warn">• 상품번호는 디바이스마트 상품번호입니다 (devicemart.co.kr/goods/view?no=번호). <b>* 표시는 최소 구매 10개</b> — 남는 것은 예비로 보관하세요.<br>• 디바이스마트는 66,000원 미만이면 배송비 2,700원이 붙습니다. 재고·가격은 바뀔 수 있습니다.<br>• 업그레이드: U1을 <b>DFR0803</b>(출력 코일 있음, 29,260원)으로 바꾸면 +21,010원 · T1을 RS코리아에서 사면 약 +17,400원(부가세·배송비 별도 확인).<br>• 필수 항목만으로도 송출 테스트는 되지만 LIVE 표시·TVS 보호가 없으므로 반드시 <b>방송 OFF + A선 분리 후</b> 연결하세요.</div>
 </div></div>
 
 <!-- ============ 4. 듣기 모드 ============ -->
@@ -234,13 +225,13 @@ function pill(s,x,y,t,bg){const w=t.length*14+28;el(s,'rect',{x,y,width:w,height
  el(s,'path',{d:`M744 ${yL} l3 -7 l6 14 l6 -14 l6 14 l3 -7`,fill:'none',stroke:K,'stroke-width':2.2});
  W(768,yL,772,yL);el(s,'circle',{cx:782,cy:yL,r:10,fill:'#ffe0b2',stroke:K,'stroke-width':2});
  el(s,'line',{x1:777,y1:yL-5,x2:777,y2:yL+5,stroke:K,'stroke-width':2.5});el(s,'line',{x1:787,y1:yL-5,x2:787,y2:yL+5,stroke:K,'stroke-width':2.5});W(792,yL,800,yL);
- T(s,712,yL-4,'NE1 LIVE 네온',{fs:13,b:1,a:'end'});T(s,712,yL+13,'+ R2 220kΩ',{fs:11.5,c:'#555',a:'end'});
+ T(s,712,yL-4,'NE1 LIVE 네온',{fs:13,b:1,a:'end'});T(s,712,yL+13,'+ R2 100kΩ',{fs:11.5,c:'#555',a:'end'});
  // T1: 1차 y=410 (레일 사이), 철심, 2차 y=440
  const yT=410;W(730,yT,744,yT);W(786,yT,800,yT);
  for(let i=0;i<3;i++)el(s,'path',{d:`M${744+i*14} ${yT} a7 7 0 0 0 14 0`,fill:'none',stroke:K,'stroke-width':2.5});
  el(s,'line',{x1:742,y1:yT+14,x2:788,y2:yT+14,stroke:K,'stroke-width':2});el(s,'line',{x1:742,y1:yT+18,x2:788,y2:yT+18,stroke:K,'stroke-width':2});
  for(let i=0;i<3;i++)el(s,'path',{d:`M${744+i*14} ${yT+32} a7 7 0 0 1 14 0`,fill:'none',stroke:K,'stroke-width':2.5});
- T(s,712,yT+4,'T1 100V 트랜스',{fs:13,b:1,a:'end'});T(s,712,yT+21,'1차 0.5W 탭 ≈ 20kΩ',{fs:11.5,c:'#555',a:'end'});
+ T(s,712,yT+4,'T1 100V 트랜스',{fs:13,b:1,a:'end'});T(s,712,yT+21,'1차 0.5~2W 탭 (5~20kΩ)',{fs:11.5,c:'#555',a:'end'});
  T(s,812,yT+4,'1차',{fs:11,c:'#777'});T(s,812,yT+38,'2차 8Ω',{fs:11,c:'#777'});
  // 2차 → SP1
  W(744,yT+32,744,486);W(744,486,706,486);W(786,yT+32,786,506);W(786,506,706,506);

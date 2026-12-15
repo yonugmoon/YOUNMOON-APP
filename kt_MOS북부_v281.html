@@ -1596,7 +1596,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   }
 
   /* v280: 사진 보기 — 비고·불량 위치·부적합 버튼을 오른쪽 세로로 (왼쪽 아래 동산보드를 가리지 않게) */
-  .pv-side{position:fixed;right:max(10px, env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:8px;align-items:stretch;width:128px;}
+  .pv-side{position:fixed;right:max(10px, env(safe-area-inset-right));bottom:calc(max(130px, 18vh) + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:8px;align-items:stretch;width:128px;}
   .pv-sbtn{display:block;width:100%;box-sizing:border-box;border:2px solid;border-radius:14px;padding:9px 6px;font-size:13px;line-height:1.2;font-weight:800;text-align:center;white-space:nowrap;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4);font-family:inherit;}
   .pv-sbtn:disabled{opacity:.6}
   /* ═════ v277: 홈 — 글래스모피즘 다크 (시안 이미지) ═════ */
@@ -19119,7 +19119,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v280";
+  const APP_VERSION = "v281";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

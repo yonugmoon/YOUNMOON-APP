@@ -74,6 +74,22 @@ th{color:var(--dim);font-weight:normal}
 .toast.on{opacity:1}
 .prev{font-size:12.5px;color:var(--dim);margin-top:4px}
 .svgwrap{overflow-x:auto;background:#fff;border-radius:12px}
+a.btn{text-decoration:none;display:inline-block}
+.tonegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tb{border:2px solid var(--line);border-radius:12px;background:#fff;padding:12px 10px;text-align:left;color:var(--ink)}
+.tb b{display:block;font-size:15px}.tb span{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.tb.on{background:var(--acc);border-color:var(--brand)}
+.tb.stop{background:var(--brand);color:#fff;border-color:var(--brand);text-align:center}
+.spkrow{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.spkrow .no{width:30px;height:30px;border-radius:50%;background:#e9edf3;display:grid;place-items:center;font-weight:bold;flex:none}
+.seg{display:flex;gap:5px;flex:1}
+.seg button{flex:1;border:2px solid var(--line);border-radius:9px;background:#fff;padding:8px 0;font-weight:bold;font-size:14px;color:var(--ink)}
+.seg button.ok.on{background:#e6f4ea;border-color:var(--ok);color:var(--ok)}
+.seg button.low.on{background:#fff4e0;border-color:var(--wn);color:var(--wn)}
+.seg button.mute.on{background:#fdecea;border-color:var(--ng);color:var(--ng)}
+body.toneon main{padding-bottom:140px}
+body.toneon .toast{bottom:136px}
+#toneFab{position:fixed;right:12px;bottom:78px;z-index:30;display:none;border:0;border-radius:24px;padding:10px 16px;background:var(--ng);color:#fff;font-weight:bold;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 @media print{header,nav,.noprint{display:none!important}main{padding:0}.card{box-shadow:none}}
 </style>
 </head>
@@ -84,6 +100,8 @@ th{color:var(--dim);font-weight:normal}
 <div class="toast" id="toast"></div>
 <input type="file" id="fileIn" accept="image/*" capture="environment" style="display:none">
 <input type="file" id="jsonIn" accept="application/json" style="display:none">
+<audio id="player" preload="none"></audio>
+<button id="toneFab" class="noprint" onclick="stopTone()">■ 테스트음 정지</button>
 
 <script>
 /* ================= 저장소 (IndexedDB) ================= */
@@ -152,9 +170,17 @@ function jIns(val){
   return {s:'ok',t:'양호'};
 }
 function jVis(list){let s=list.length?'ok':'none';for(const x of list){const r=VIS.find(v=>v[0]===x);if(r)s=worst(s,r[1])}return list.length?{s,t:list.join(', ')}:{s:'none',t:''}}
+const SND={ok:'정상',low:'작음',mute:'무음'};
+const spkN=c=>Math.min(num(c&&c.spk)||5,20);
+function sndText(a){return (a||[]).map((v,i)=>v?`${i+1}:${SND[v]}`:'').filter(Boolean).join(' ')}
+function jSnd(a,c){a=a||[];const n=spkN(c),set=a.filter(Boolean).length;if(!set)return {s:'none',t:''};
+  const mute=[],low=[];a.forEach((v,i)=>{if(v==='mute')mute.push(i+1);if(v==='low')low.push(i+1)});
+  let s='ok';const t=[];if(mute.length){s='ng';t.push('무음 '+mute.join(', ')+'번 — 스피커·배선 점검')}
+  if(low.length){s=worst(s,'warn');t.push('작음 '+low.join(', ')+'번 — 탭·트랜스 확인')}
+  if(!t.length)t.push('모두 정상');if(set<n)t.push(`(${set}/${n}개 확인)`);return {s,t:t.join(' · ')}}
 function judgeAll(r,c){
   const a=jV(r.v),b=worst(jIns(r.insA).s,jIns(r.insB).s),o=jOhm(r.ohm,c),vis=r.visual&&r.visual.length?jVis(r.visual).s:(r.visualDone?'ok':'none');
-  return worst(a.s,b,o.s,vis);
+  return worst(a.s,b,o.s,vis,jSnd(r.spkChk,c).s);
 }
 function lastRec(fid,cid){let best=null;for(const r of S.records)if(r.floorId===fid&&(!cid||r.circuitId===cid))if(!best||r.date>best.date)best=r;return best}
 function floorStatus(f){let s='none';for(const c of f.circuits){const r=lastRec(f.id,c.id);if(r)s=worst(s,r.result)}return s}
@@ -176,17 +202,50 @@ function photoHTML(id,markers,opts={}){
   return `<div class="photo ${opts.pick?'pick':''}" ${opts.pick?'onclick="onPick(event)"':''}><img src="${src}">${mk}</div>`;
 }
 
+/* ================= 테스트음 (소리 테스트 키트용 신호 발생기) ================= */
+const TONES=[['sine1k','1kHz 연속','가장 잘 들림 · 기본'],['beep','삐-삐 단속음','스피커 위치 구분이 쉬움'],['sine400','400Hz 연속','저음 · 떨림 확인'],
+  ['pink','핑크노이즈','음질·찢어짐 확인'],['sweep','스윕 100Hz→8kHz','떨리는 부위 찾기']];
+const toneUrl={};let toneNow=null,wakeL=null;
+function wavBlob(f,sr){const n=f.length,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.round(Math.max(-1,Math.min(1,f[i]))*32767),true);
+  return new Blob([b],{type:'audio/wav'})}
+function genTone(k){const sr=44100,A=0.5;let f;
+  if(k==='sine1k'||k==='sine400'){const hz=k==='sine1k'?1000:400;f=new Float32Array(sr);for(let i=0;i<sr;i++)f[i]=A*Math.sin(2*Math.PI*hz*i/sr)} // 1초 = 정수 주기 → 끊김 없이 반복
+  else if(k==='beep'){f=new Float32Array(sr);const on=0.4*sr,fd=0.005*sr;for(let i=0;i<on;i++)f[i]=A*Math.min(1,i/fd,(on-i)/fd)*Math.sin(2*Math.PI*1000*i/sr)}
+  else if(k==='pink'){const n=sr*8;f=new Float32Array(n);let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0,m=1e-9;
+    for(let i=0;i<n;i++){const x=Math.random()*2-1;b0=.99886*b0+x*.0555179;b1=.99332*b1+x*.0750759;b2=.969*b2+x*.153852;b3=.8665*b3+x*.3104856;b4=.55*b4+x*.5329522;b5=-.7616*b5-x*.016898;
+      const y=b0+b1+b2+b3+b4+b5+b6+x*.5362;b6=x*.115926;f[i]=y;m=Math.max(m,Math.abs(y))}
+    for(let i=0;i<n;i++)f[i]=f[i]/m*A}
+  else{const T=8,f0=100,f1=8000,K=Math.log(f1/f0),fd=0.01*sr;f=new Float32Array(sr*(T+1));let ph=0;
+    for(let i=0;i<sr*T;i++){ph+=2*Math.PI*f0*Math.exp(K*i/sr/T)/sr;f[i]=A*Math.min(1,i/fd,(sr*T-i)/fd)*Math.sin(ph)}}
+  return URL.createObjectURL(wavBlob(f,sr))}
+async function playTone(k){const a=$('player');if(toneNow===k&&!a.paused)return stopTone();
+  if(!toneUrl[k])toneUrl[k]=genTone(k);a.src=toneUrl[k];a.loop=true;
+  try{await a.play();toneNow=k}catch(e){toneNow=null;toast('재생 실패 — 다시 눌러 주세요')}
+  try{if(toneNow&&'wakeLock' in navigator&&!wakeL)wakeL=await navigator.wakeLock.request('screen')}catch(_){}
+  refreshTone()}
+function stopTone(){$('player').pause();toneNow=null;if('speechSynthesis' in window)speechSynthesis.cancel();if(wakeL){wakeL.release().catch(()=>{});wakeL=null}refreshTone()}
+function speak(t){if(!('speechSynthesis' in window))return toast('이 기기는 음성 안내를 지원하지 않습니다');
+  const a=$('player'),was=!!toneNow&&!a.paused;if(was)a.pause();speechSynthesis.cancel();let n=0;
+  const say=()=>{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=.95;u.onend=()=>{if(++n<2)setTimeout(say,700);else if(was&&toneNow)a.play().catch(()=>{})};speechSynthesis.speak(u)};say()}
+function toneBtns(keys){const list=keys?TONES.filter(t=>keys.includes(t[0])):TONES;
+  return `<div class="tonegrid">${list.map(([k,l,d])=>`<button class="tb ${toneNow===k?'on':''}" data-tone="${k}" onclick="playTone('${k}')"><b>${toneNow===k?'⏸':'▶'} ${l}</b><span>${d}</span></button>`).join('')}<button class="tb stop" onclick="stopTone()"><b>■ 정지</b></button></div>`}
+function refreshTone(){document.querySelectorAll('[data-tone]').forEach(b=>{const k=b.dataset.tone,on=toneNow===k,t=TONES.find(x=>x[0]===k);b.classList.toggle('on',on);b.querySelector('b').textContent=(on?'⏸ ':'▶ ')+t[1]});
+  const fab=$('toneFab'),t=TONES.find(x=>x[0]===toneNow);fab.style.display=toneNow?'block':'none';document.body.classList.toggle('toneon',!!toneNow);if(t)fab.textContent='■ '+t[1]+' 정지'}
+
 /* ================= 화면: 공통 ================= */
 function go(view,extra={}){V={view,...extra};render();window.scrollTo(0,0)}
 function head(title,sub,back){$('hd').innerHTML=`${back?`<button class="back" onclick="${back}">‹</button>`:''}<h1>${esc(title)}${sub?`<div class="sub">${esc(sub)}</div>`:''}</h1>`}
-function navbar(){const t=[['home','🏢','현황'],['diagram','🗺️','계통도'],['history','📋','이력'],['settings','⚙️','설정']];
+function navbar(){const t=[['home','🏢','현황'],['diagram','🗺️','계통도'],['tone','🔊','테스트음'],['history','📋','이력'],['settings','⚙️','설정']];
   $('nav').innerHTML=t.map(([v,i,l])=>`<button class="${V.view===v?'on':''}" onclick="go('${v}')"><b>${i}</b>${l}</button>`).join('')}
 async function render(){
   // 필요한 사진 미리 로드
   const need=[];if(V.floorId){const f=floorById(V.floorId);if(f&&f.photo)need.push(f.photo)}
   if(D&&D.photo)need.push(D.photo);if(V.recId){const r=S.records.find(x=>x.id===V.recId);if(r){if(r.photo)need.push(r.photo);const f=floorById(r.floorId);if(f&&f.photo)need.push(f.photo)}}
   await Promise.all(need.map(photo));
-  navbar();({home:vHome,setup:vSetup,inspect:vInspect,diagram:vDiagram,history:vHistory,record:vRecord,settings:vSettings}[V.view]||vHome)();
+  navbar();({home:vHome,setup:vSetup,inspect:vInspect,diagram:vDiagram,history:vHistory,record:vRecord,settings:vSettings,tone:vTone}[V.view]||vHome)();refreshTone();
 }
 
 /* ================= 화면: 현황 ================= */
@@ -208,7 +267,7 @@ function vHome(){
       <button class="btn y sm" onclick="startInspect('${f.id}')" ${ready?'':'disabled style="opacity:.4"'}>점검</button></div>`}).join(''):'<div class="muted">아래 버튼으로 층을 추가하세요.</div>'}
   <div class="row" style="margin-top:10px"><button class="btn blk grow" onclick="addFloor()">＋ 층 추가</button></div>
   </div>
-  <div class="card muted">사용 순서: <b>① 층 추가 → ② 등록</b>(단자함 사진 촬영, 회선·측정위치 지정) → <b>③ 점검</b>(전압·절연·회선저항·외관 입력 → 자동 판정)</div>`;
+  <div class="card muted">사용 순서: <b>① 층 추가 → ② 등록</b>(단자함 사진 촬영, 회선·측정위치 지정) → <b>③ 점검</b>(전압·절연·회선저항·소리·외관 입력 → 자동 판정)<br>🔊 소리 테스트 키트는 <b>[테스트음]</b> 탭에서 사용합니다.</div>`;
 }
 async function addFloor(){const n=prompt('층 이름 (예: B1, 1F, 2F)');if(!n)return;
   if(S.floors.some(f=>f.name===n.trim()))return toast('이미 있는 층입니다');
@@ -270,18 +329,18 @@ async function onPick(e){if(!V.pickMode)return;const r=e.currentTarget.getBoundi
   c.pts[V.pickMode]={x:+x.toFixed(4),y:+y.toFixed(4)};const nx={A:'B',B:'G',G:null}[V.pickMode];V.pickMode=c.pts[nx]?null:nx;await save();render()}
 
 /* ================= 화면: 점검 ================= */
-const STEPS=[['v','① 전압'],['ins','② 절연'],['ohm','③ 회선저항'],['vis','④ 외관']];
+const STEPS=[['v','① 전압'],['ins','② 절연'],['ohm','③ 회선저항'],['snd','④ 소리'],['vis','⑤ 외관']];
 function startInspect(fid,cid){const f=floorById(fid);const ready=f.circuits.filter(c=>c.pts&&c.pts.A&&c.pts.B);
-  const c=cid?circ(f,cid):ready[0];D={id:uid(),floorId:fid,circuitId:c.id,step:'v',v:'',insA:'',insB:'',ohm:'',visual:[],visualDone:false,memo:'',photo:null,inspector:S.inspector||''};
+  const c=cid?circ(f,cid):ready[0];D={id:uid(),floorId:fid,circuitId:c.id,step:'v',v:'',insA:'',insB:'',ohm:'',visual:[],visualDone:false,spkChk:[],memo:'',photo:null,inspector:S.inspector||''};
   go('inspect',{floorId:fid})}
 function vInspect(){
   const f=floorById(D.floorId),c=circ(f,D.circuitId);if(!f||!c)return go('home');
   head(f.name+' 점검',c.name+` · 스피커 ${c.spk}개`,"if(confirm('입력 중인 점검을 취소할까요?')){D=null;go('home')}");
   const p=c.pts||{},st=D.step,prev=lastRec(f.id,c.id);
   const A=p.A,B=p.B,G=p.G;let mk=[];
-  if(st==='v'||st==='ohm'){A&&mk.push({...A,c:'#c0392b',k:'R',lb:'빨강 · A선',pulse:1});B&&mk.push({...B,c:'#111',k:'B',lb:'검정 · B선',pulse:1})}
+  if(st==='v'||st==='ohm'||st==='snd'){const cl=st==='snd'?' 집게':'';A&&mk.push({...A,c:'#c0392b',k:'R',lb:'빨강'+cl+' · A선',pulse:1});B&&mk.push({...B,c:'#111',k:'B',lb:'검정'+cl+' · B선',pulse:1})}
   if(st==='ins'){A&&mk.push({...A,c:'#c0392b',k:'R',lb:'빨강 · A선 → 다음 B선'});B&&mk.push({...B,c:'#c0392b',k:'R',lb:'빨강(2차)',dim:1});G&&mk.push({...G,c:'#2e86de',k:'B',lb:'검정 · 철판 나사',pulse:1})}
-  const sd={v:jV(D.v).s,ins:worst(jIns(D.insA).s,jIns(D.insB).s),ohm:jOhm(D.ohm,c).s,vis:D.visual.length?jVis(D.visual).s:(D.visualDone?'ok':'none')};
+  const sd={v:jV(D.v).s,ins:worst(jIns(D.insA).s,jIns(D.insB).s),ohm:jOhm(D.ohm,c).s,snd:jSnd(D.spkChk,c).s,vis:D.visual.length?jVis(D.visual).s:(D.visualDone?'ok':'none')};
   const ready=f.circuits.filter(x=>x.pts&&x.pts.A&&x.pts.B);
   let body='';
   if(st==='v')body=`<div class="guide"><b>CEM-2400: POWER → AC V</b><ol><li>방송실에서 <b>${esc(f.name)} 구역 선택 → 음악/테스트톤 송출</b></li><li>빨강 프로브 → A선${c.labelA?' ('+esc(c.labelA)+')':''}, 검정 → B선${c.labelB?' ('+esc(c.labelB)+')':''}</li><li>값을 읽고 입력 → 측정 후 <b>방송 정지</b></li></ol>
@@ -301,7 +360,15 @@ function vInspect(){
     <button class="btn g sm" onclick="D.ohm='OL';render()">OL</button></div>
     <div id="j_ohm"></div>${prev&&prev.ohm?`<div class="prev">지난 점검(${prev.date.slice(0,10)}): ${esc(prev.ohm)} Ω</div>`:''}
     <button class="btn g sm" style="margin-top:8px" onclick="setBaseline()">📌 이 값을 기준값으로 저장 ${c.baseline?'(현재 '+esc(c.baseline)+'Ω)':''}</button>
-    <div class="warnbox">ℹ️ 측정 후 <b>분리한 선을 원래 단자에 재결선</b>하고 나사를 꽉 조이세요.</div>`}
+    <div class="warnbox">ℹ️ 분리한 A선은 다음 <b>④ 소리</b> 테스트까지 그대로 두세요. 소리 테스트를 하지 않으면 지금 <b>재결선</b>하고 나사를 꽉 조이세요.</div>`}
+  if(st==='snd'){const n=spkN(c),js=jSnd(D.spkChk,c);
+    body=`<div class="guide"><b>소리 테스트 키트 · 송출 모드</b><ol><li><b>방송 OFF</b> · A선 분리 상태에서 빨강 집게 → A선, 검정 집게 → B선</li><li>키트 <b>LIVE 램프 꺼짐</b> 확인 → 아래 테스트음 재생 → 볼륨 최소 → <b>송출 스위치 위</b> → 볼륨 천천히 올림</li><li>복도를 걸으며 스피커마다 판정 (단자함에서 가까운 스피커가 1번)</li></ol></div>
+    <div style="margin-top:10px">${toneBtns(['sine1k','beep','pink'])}</div>
+    <div style="margin-top:10px">${Array.from({length:n},(_,i)=>{const v=D.spkChk[i]||'';return `<div class="spkrow"><div class="no">${i+1}</div><div class="seg">${[['ok','정상'],['low','작음'],['mute','무음']].map(([k,l])=>`<button class="${k} ${v===k?'on':''}" onclick="setSpk(${i},'${k}')">${l}</button>`).join('')}</div></div>`}).join('')}</div>
+    <div class="row" style="margin-top:8px"><button class="btn g sm" onclick="allSpk('ok')">✅ 전체 정상</button><button class="btn g sm" onclick="D.spkChk=[];render()">초기화</button></div>
+    ${js.t?`<div class="judge ${js.s}">${js.s==='ok'?'✅ ':js.s==='warn'?'⚠️ ':'❌ '}${esc(js.t)}</div>`:''}
+    ${prev&&prev.spkChk&&prev.spkChk.some(Boolean)?`<div class="prev">지난 점검(${prev.date.slice(0,10)}): ${esc(sndText(prev.spkChk))}</div>`:''}
+    <div class="warnbox">⚠️ LIVE 램프가 켜져 있으면 송출하지 마세요.<br>ℹ️ 확인 후 <b>테스트음 정지 → 송출 스위치 아래 → 집게 제거 → A선 재결선</b>, 나사를 꽉 조이고 방송실 송출로 최종 확인하세요. 키트가 없으면 A선 재결선 후 방송실 송출로 확인해도 됩니다.</div>`}
   if(st==='vis')body=`<div class="guide">이상 있는 항목만 누르세요. 이상이 없으면 <b>"이상 없음"</b>을 누르세요.</div>
     <div class="ck" style="margin-top:8px">${VIS.map(([v])=>`<label class="${D.visual.includes(v)?'on':''}" onclick="togVis('${v}')">${v}</label>`).join('')}</div>
     <div class="row" style="margin-top:8px"><button class="btn ${D.visualDone&&!D.visual.length?'y':'g'} sm" onclick="D.visual=[];D.visualDone=true;render()">✅ 이상 없음</button></div>
@@ -325,15 +392,17 @@ function upd(k){const f=floorById(D.floorId),c=circ(f,D.circuitId);let j;
   if(k==='v')j=jV(D.v);if(k==='ohm')j=jOhm(D.ohm,c);
   if(k==='ins'){const a=jIns(D.insA),b=jIns(D.insB);j={s:worst(a.s,b.s),t:[a.t&&'A: '+a.t,b.t&&'B: '+b.t].filter(Boolean).join(' / ')}}
   const el=$('j_'+k);if(el)el.innerHTML=j.t?`<div class="judge ${j.s}">${j.s!=='none'?(j.s==='ok'?'✅ ':j.s==='warn'?'⚠️ ':'❌ '):''}${esc(j.t)}</div>`:'';}
-function nextStep(){const i=STEPS.findIndex(s=>s[0]===D.step);D.step=STEPS[Math.min(i+1,3)][0];render()}
+function nextStep(){const i=STEPS.findIndex(s=>s[0]===D.step);D.step=STEPS[Math.min(i+1,STEPS.length-1)][0];render()}
+function setSpk(i,k){const a=D.spkChk||[];a[i]=a[i]===k?'':k;D.spkChk=a;render()}
+function allSpk(k){D.spkChk=Array.from({length:spkN(circ(floorById(D.floorId),D.circuitId))},()=>k);render()}
 function togVis(v){D.visualDone=true;D.visual=D.visual.includes(v)?D.visual.filter(x=>x!==v):[...D.visual,v];render()}
-function switchCircuit(cid){if((D.v||D.ohm||D.insA)&&!confirm('입력값을 버리고 회선을 바꿀까요? (먼저 저장 권장)'))return;startInspect(D.floorId,cid)}
+function switchCircuit(cid){if((D.v||D.ohm||D.insA||(D.spkChk||[]).some(Boolean))&&!confirm('입력값을 버리고 회선을 바꿀까요? (먼저 저장 권장)'))return;startInspect(D.floorId,cid)}
 async function setBaseline(){const c=circ(floorById(D.floorId),D.circuitId);const v=num(D.ohm);if(v===null||isOL(D.ohm))return toast('정상 측정값을 먼저 입력하세요');
   if(!confirm(`${v}Ω을 ${c.name}의 기준값으로 저장할까요?\n(스피커가 모두 정상일 때만 저장하세요)`))return;c.baseline=String(v);await save();render();toast('기준값 저장됨')}
 async function saveRec(){const f=floorById(D.floorId),c=circ(f,D.circuitId);
-  if(!D.v&&!D.ohm&&!D.insA&&!D.insB&&!D.visualDone)return toast('측정값을 하나 이상 입력하세요');
+  if(!D.v&&!D.ohm&&!D.insA&&!D.insB&&!D.visualDone&&!(D.spkChk||[]).some(Boolean))return toast('측정값을 하나 이상 입력하세요');
   const r={id:D.id,date:today(),floorId:f.id,floorName:f.name,circuitId:c.id,circuitName:c.name,spk:c.spk,baselineAt:expectOhm(c).v.toFixed(1),
-    v:D.v,insA:D.insA,insB:D.insB,ohm:D.ohm,visual:D.visual,visualDone:D.visualDone,memo:D.memo,inspector:D.inspector,photo:D.photo};
+    v:D.v,insA:D.insA,insB:D.insB,ohm:D.ohm,spkChk:(D.spkChk||[]).some(Boolean)?Array.from({length:spkN(c)},(_,i)=>D.spkChk[i]||''):[],visual:D.visual,visualDone:D.visualDone,memo:D.memo,inspector:D.inspector,photo:D.photo};
   r.result=judgeAll(r,c);r.ohmNote=jOhm(r.ohm,c).t;S.inspector=D.inspector;S.records.push(r);await save();
   const next=f.circuits.filter(x=>x.pts&&x.pts.A&&x.pts.B&&!S.records.some(q=>q.circuitId===x.id&&q.date.slice(0,10)===r.date.slice(0,10)))[0];
   toast(`저장됨 · ${LBL[r.result]}`);D=null;
@@ -354,8 +423,9 @@ function vDiagram(){
     f.circuits.forEach((c,j)=>{const cy=y+8+j*26,r=lastRec(f.id,c.id),cs=r?r.result:'none',n=Math.min(num(c.spk)||0,12);
       s+=`<line x1="240" y1="${y+20}" x2="270" y2="${cy+6}" stroke="#888" stroke-width="2"/>
       <text x="275" y="${cy+11}" font-size="12" fill="#1a2540">${esc(c.name)}</text><line x1="380" y1="${cy+6}" x2="${390+n*24}" y2="${cy+6}" stroke="${col[cs]}" stroke-width="2"/>`;
-      for(let k=0;k<n;k++)s+=`<circle cx="${400+k*24}" cy="${cy+6}" r="8" fill="#fff" stroke="${col[cs]}" stroke-width="3"/>`;
-      s+=`<text x="${410+n*24}" y="${cy+11}" font-size="11" fill="${col[cs]}" font-weight="bold">${LBL[cs]}${r&&r.ohm?' · '+esc(r.ohm)+'Ω':''}</text>`;});});
+      for(let k=0;k<n;k++){const v=r&&r.spkChk&&r.spkChk[k],cc=v==='mute'?col.ng:v==='low'?col.warn:v==='ok'?col.ok:col[cs];
+        s+=`<circle cx="${400+k*24}" cy="${cy+6}" r="9" fill="${v==='mute'?'#fdecea':'#fff'}" stroke="${cc}" stroke-width="3"/><text x="${400+k*24}" y="${cy+9}" font-size="8" text-anchor="middle" fill="${v==='mute'?col.ng:'#1a2540'}" font-weight="bold">${v==='mute'?'✕':k+1}</text>`;}
+      s+=`<text x="${410+n*24}" y="${cy+11}" font-size="11" fill="${col[cs]}" font-weight="bold">${LBL[cs]}${r&&r.ohm?' · '+esc(r.ohm)+'Ω':''}${r&&r.spkChk&&r.spkChk.includes('mute')?' · 무음 '+r.spkChk.map((v,i)=>v==='mute'?i+1:0).filter(Boolean).join(',')+'번':''}</text>`;});});
   s+=`</svg>`;
   $('app').innerHTML=`<div class="card"><div class="row"><span class="chip ok">정상</span><span class="chip warn">주의</span><span class="chip ng">이상</span><span class="chip">미점검</span><div class="grow"></div>
     <button class="btn g sm noprint" onclick="dlSVG()">⬇ 그림 저장</button><button class="btn g sm noprint" onclick="print()">🖨 인쇄</button></div></div>
@@ -381,17 +451,34 @@ function vRecord(){const r=S.records.find(x=>x.id===V.recId);if(!r)return go('hi
     <table style="margin-top:8px"><tr><th>전압</th><td>${esc(r.v||'-')} V</td><td>${esc(jV(r.v).t)}</td></tr>
     <tr><th>절연 A/B</th><td>${esc(r.insA||'-')} / ${esc(r.insB||'-')} MΩ</td><td>${esc([jIns(r.insA).t,jIns(r.insB).t].filter(Boolean).join(' / '))}</td></tr>
     <tr><th>회선저항</th><td>${esc(r.ohm||'-')} Ω</td><td>${esc(r.ohmNote||'')}</td></tr>
+    <tr><th>소리</th><td>${esc(sndText(r.spkChk)||'-')}</td><td>${esc(jSnd(r.spkChk,{spk:r.spk}).t)}</td></tr>
     <tr><th>외관</th><td colspan="2">${r.visual&&r.visual.length?esc(r.visual.join(', ')):(r.visualDone?'이상 없음':'-')}</td></tr>
     <tr><th>메모</th><td colspan="2">${esc(r.memo||'-')}</td></tr></table></div>
   <div class="card"><h3>사진 비교</h3><div class="cmp"><div><div class="muted">등록 사진</div>${f&&f.photo&&photoCache[f.photo]?`<img src="${photoCache[f.photo]}">`:'<div class="muted">없음</div>'}</div>
     <div><div class="muted">점검 당시</div>${r.photo&&photoCache[r.photo]?`<img src="${photoCache[r.photo]}">`:'<div class="muted">없음</div>'}</div></div></div>
   <button class="btn r sm" onclick="delRec('${r.id}')">기록 삭제</button>`}
 async function delRec(id){if(!confirm('이 점검 기록을 삭제할까요?'))return;S.records=S.records.filter(r=>r.id!==id);await save();go('history')}
-function exportCSV(){const h=['일시','층','회선','스피커수','전압V','절연A_MΩ','절연B_MΩ','회선저항Ω','기준Ω','저항판정','외관','판정','메모','점검자'];
+function exportCSV(){const h=['일시','층','회선','스피커수','전압V','절연A_MΩ','절연B_MΩ','회선저항Ω','기준Ω','저항판정','소리확인','외관','판정','메모','점검자'];
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const rows=[...S.records].sort((a,b)=>a.date.localeCompare(b.date)).map(r=>[r.date,r.floorName,r.circuitName,r.spk,r.v,r.insA,r.insB,r.ohm,r.baselineAt,r.ohmNote,(r.visual||[]).join(' ')||(r.visualDone?'이상없음':''),LBL[r.result],r.memo,r.inspector].map(q).join(','));
+  const rows=[...S.records].sort((a,b)=>a.date.localeCompare(b.date)).map(r=>[r.date,r.floorName,r.circuitName,r.spk,r.v,r.insA,r.insB,r.ohm,r.baselineAt,r.ohmNote,sndText(r.spkChk),(r.visual||[]).join(' ')||(r.visualDone?'이상없음':''),LBL[r.result],r.memo,r.inspector].map(q).join(','));
   dl('﻿'+[h.map(q).join(','),...rows].join('\r\n'),'방송단자함_점검이력_'+today().slice(0,10)+'.csv','text/csv')}
 function dl(text,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+/* ================= 화면: 테스트음 ================= */
+function vTone(){head('테스트음','방송선로 소리 테스트 키트');
+  const names=S.floors.flatMap(f=>f.circuits.map(c=>c.name)),K='docs/방송선로_테스트키트/';
+  const def=V.say||(names[0]?names[0]+' 스피커 시험 방송입니다':'스피커 시험 방송입니다');
+  $('app').innerHTML=`<div class="card"><h3>🔊 테스트음</h3><div class="muted" style="margin-bottom:8px">휴대폰을 키트에 <b>블루투스(또는 AUX)</b>로 연결하고 재생하세요. 같은 버튼을 다시 누르면 멈춥니다.</div>
+    ${toneBtns()}<div class="warnbox">🔈 키트 <b>볼륨을 최소</b>로 두고 재생한 뒤 천천히 올리세요. 휴대폰 볼륨은 최대로 두는 것을 권장합니다.</div></div>
+  <div class="card"><h3>🗣 음성 안내</h3><div class="muted">스피커에서 층·구역 이름이 들리면 어느 회선인지 바로 알 수 있습니다. (2회 반복)</div>
+    <div class="row" style="margin-top:8px"><input class="t" id="sayTxt" list="sayList" value="${esc(def)}" style="flex:1;min-width:0">
+    <datalist id="sayList">${names.map(n=>`<option value="${esc(n)} 스피커 시험 방송입니다">`).join('')}</datalist>
+    <button class="btn y" onclick="V.say=$('sayTxt').value;speak(V.say)">말하기</button></div></div>
+  <div class="card"><h3>🧰 키트 사용 순서</h3>
+    <div class="guide"><b style="color:var(--ink)">① 듣기 모드</b> — 송출 스위치 아래 · 선 분리 없이<ol><li>집게를 회선 두 단자에 물림</li><li>방송실에서 해당 층 송출</li><li>LIVE 램프 + 키트 스피커 소리 → 앰프·간선 정상</li><li>층을 바꿔 송출하며 단자를 옮기면 <b>어느 단자가 몇 층인지</b> 찾기</li></ol></div>
+    <div class="guide" style="margin-top:8px"><b style="color:var(--ink)">② 송출 모드</b> — 방송 OFF · A선 분리<ol><li>LIVE 램프 <b>꺼짐</b> 확인 → A선 분리</li><li>빨강 집게 → A선, 검정 집게 → B선 단자</li><li>테스트음 재생 → 볼륨 최소 → <b>송출 스위치 위</b> → 볼륨 올림</li><li>스피커 1~5번 확인 → 점검 <b>[④ 소리]</b>에 기록</li><li>정지 → 송출 스위치 아래 → 집게 제거 → <b>A선 재결선</b></li></ol></div>
+    <div class="warnbox">⚠️ LIVE 램프가 켜진 선로에는 절대 송출하지 마세요 (퓨즈 끊어짐·앰프 손상). 비상방송 겸용 회선은 소방 담당자에게 먼저 알리세요.</div>
+    <div class="row" style="margin-top:10px">${[['01_키트구성','키트 구성'],['02_배선도','배선도'],['03_부품표','부품표'],['04_사용법_듣기모드','듣기 방법'],['05_사용법_송출모드','송출 방법']].map(([f,l])=>`<a class="btn g sm" href="${K}${f}.png" target="_blank">${l}</a>`).join('')}</div></div>`}
 
 /* ================= 화면: 설정 ================= */
 function vSettings(){head('설정');
@@ -400,6 +487,7 @@ function vSettings(){head('설정');
   <div class="card"><h3>백업 / 복원</h3><div class="muted">데이터는 이 기기의 브라우저에만 저장됩니다. 기기 변경·초기화 전에 백업하세요. (사진 포함)</div>
     <div class="row" style="margin-top:8px"><button class="btn g" onclick="backup()">⬇ 백업 파일 저장</button><button class="btn g" onclick="$('jsonIn').click()">⬆ 백업 복원</button></div></div>
   <div class="card"><h3>판정 기준</h3><table>
+    <tr><th>소리</th><td>스피커별 확인 — 무음 1개 이상 이상 · 작음 주의</td></tr>
     <tr><th>회선저항</th><td>기준 ±15% 정상 · ±25% 주의 · 스피커 탈락 환산 1개 이상/OL/5Ω 미만 이상</td></tr>
     <tr><th>전압</th><td>20V 이상 정상 · 1~20V 주의 · 1V 미만 이상</td></tr>
     <tr><th>절연</th><td>100MΩ 이상/OL 양호 · 1~100MΩ 주의 · 1MΩ 미만 불량</td></tr></table>

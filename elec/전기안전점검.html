@@ -82,7 +82,10 @@ canvas.sig{width:100%;height:180px;border:1px solid var(--line);border-radius:10
 .sv{font-size:12px;color:var(--sub)}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:8px}
 .legend span i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
-svg text{font-size:10px;fill:var(--sub)}
+#vtip{position:fixed;z-index:95;display:none;pointer-events:none;background:#191919;color:#fff;font-size:12px;line-height:1.45;padding:7px 10px;border-radius:8px;white-space:pre;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+@media(max-width:640px){.cg{grid-template-columns:1fr}}
+svg .hit:hover{fill:rgba(25,25,25,.05)}
+@media print{header,nav.tabs,.noprint,details{display:none!important}body{padding:0;background:#fff}.card{box-shadow:none;break-inside:avoid;border:1px solid #ddd}main{max-width:none}}
 @media(max-width:640px){.hide-m{display:none}.photo{font-size:11px;padding:4px;text-align:center}.pbtn{flex-wrap:wrap}.pbtn label,.pbtn button{min-width:calc(50% - 3px);padding:9px 2px;font-size:13px}.pbtn button{min-width:100%}}
 </style>
 </head>
@@ -467,7 +470,7 @@ function viewDash(){
  if(opens.length) h+=`<div class="card"><h2>미조치 정비요청</h2><table><tr><th>국사</th><th>일자</th><th>시설</th><th>내역</th></tr>${opens.map(({i,d})=>`<tr onclick="openInsp('${i.id}','mt')"><td>${esc(siteOf(i.siteId)?.name)}</td><td>${esc(d.date)}</td><td>${esc(d.equip)}</td><td>${esc(d.detail)}</td></tr>`).join("")}</table></div>`;
  return h;
 }
-document.addEventListener("change",e=>{ if(e.target.id==="yearSel"){ S.year=+e.target.value; render(); } });
+document.addEventListener("change",e=>{ if(e.target.id==="yearSel"){ S.year=+e.target.value; render(); } if(e.target.id==="statSite"){ S.statSite=e.target.value; render(); } });
 async function openCell(siteId,y,m){
  const ym=`${y}-${pad(m)}`; let insp=S.insp.find(i=>i.siteId===siteId&&i.ym===ym);
  if(!insp){ if(!confirm(`${siteOf(siteId).name} ${y}년 ${m}월 점검을 시작할까요?`)) return; insp=blankInsp(siteOf(siteId),ym); S.insp.push(insp); await DB.put("insp",insp); }
@@ -816,6 +819,223 @@ async function exportCur(){ await saveInspNow(); const p=progress(S.cur); if(p.p
 async function exportYearZip(siteId,y){ const list=S.insp.filter(i=>i.siteId===siteId&&ymOf(i).y===y).sort((a,b)=>a.ym.localeCompare(b.ym)); if(!list.length) return toast("해당 연도 점검이 없습니다");
  toast("연간 보관본 생성 중…"); const z=new JSZip(); for(const i of list) z.file(fileName(i),await buildXlsx(i)); download(await z.generateAsync({type:"blob"}),`${y}년_${siteOf(siteId).name}_직무고시_점검결과_연간보관.zip`); toast("완료"); }
 
+/* ================= 그래프 (SVG) =================
+   색: 검증된 기본 팔레트 처음 3색(A·B·C상) + 상태색(정상·요주의·이상). 상태색은 판정에만 사용하고 항상 글자 표시와 함께 씀.
+   SVG에 색을 직접 넣어 엑셀 보고서용 PNG로도 그대로 변환됨. */
+const VC={s:["#257de0","#f47230","#00b894"],text:"#191919",sub:"#666666",grid:"#e7e7e7",axis:"#c2c2c2",good:"#0aac23",warn:"#fbb315",bad:"#dc3c3d",surf:"#ffffff"};
+let CW=640; // 그래프 폭: 화면에 맞춤, 엑셀용은 640
+const VFONT='-apple-system,"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+const fmtN=v=>{ if(v==null) return "-"; const a=Math.abs(v); return String(a>=100?Math.round(v):a>=10?Math.round(v*10)/10:Math.round(v*100)/100); };
+function niceStep(range,n=4){ const raw=range/n; const e=Math.pow(10,Math.floor(Math.log10(raw||1))); const f=raw/e; return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e; }
+function axisRange(vals,refs,zero){ const a=vals.concat(refs).filter(v=>v!=null&&isFinite(v)); if(!a.length) return [0,1,0.25];
+ let lo=Math.min(...a), hi=Math.max(...a); if(zero) lo=Math.min(0,lo); if(hi===lo){ hi+=hi?Math.abs(hi)*.1:1; if(!zero) lo-=Math.abs(lo)*.1||1; }
+ const pad=zero?0:(hi-lo)*.15; const st=niceStep((hi+pad)-(lo-pad)); return [Math.floor((lo-pad)/st)*st, Math.ceil((hi+pad)/st)*st, st]; }
+const tipAttr=t=>` data-tip="${esc(t)}"`;
+function svgOpen(W,H){ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" font-family='${VFONT}' style="display:block;max-width:${W}px"><rect width="${W}" height="${H}" fill="${VC.surf}"/>`; }
+function yAxis(m,W,H,lo,hi,st,unit,sy){ let g=""; for(let v=lo; v<=hi+st/2; v+=st){ const y=sy(v); g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="${Math.abs(v-lo)<1e-9?VC.axis:VC.grid}" stroke-width="1"/><text x="${m.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="${VC.sub}">${fmtN(v)}</text>`; }
+ return g+`<text x="${m.l-6}" y="${m.t-16}" text-anchor="end" font-size="11" fill="${VC.sub}">${esc(unit)}</text>`; }
+function legend(series,x,y){ return series.map((s,i)=>`<line x1="${x+i*90}" x2="${x+i*90+16}" y1="${y}" y2="${y}" stroke="${s.color}" stroke-width="2"/><circle cx="${x+i*90+8}" cy="${y}" r="4" fill="${s.color}" stroke="${VC.surf}" stroke-width="2"/><text x="${x+i*90+22}" y="${y+4}" font-size="12" fill="${VC.text}">${esc(s.name)}</text>`).join(""); }
+/* 꺾은선: o={x:[라벨], series:[{name,color,values}], unit, refs:[{v,label}], zero} */
+function lineChart(o){
+ const W=o.w||CW, H=o.h||240, multi=o.series.length>1; const m={l:46,r:multi?78:24,t:multi?44:26,b:28};
+ const vals=o.series.flatMap(s=>s.values); const [lo,hi,st]=axisRange(vals,(o.refs||[]).map(r=>r.v),o.zero);
+ const n=o.x.length, sx=i=>m.l+(n===1?(W-m.l-m.r)/2:i*(W-m.l-m.r)/(n-1)), sy=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+ let g=svgOpen(W,H)+yAxis(m,W,H,lo,hi,st,o.unit,sy);
+ const per=(W-m.l-m.r)/Math.max(1,n-1); o.x.forEach((l,i)=>{ if(per>=30||i%2===0) g+=`<text x="${sx(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="${VC.sub}">${esc(l)}</text>`; });
+ (o.refs||[]).forEach(r=>{ const y=sy(r.v); g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="${VC.sub}" stroke-width="1"/><text x="${W-m.r-2}" y="${y-5}" text-anchor="end" font-size="11" fill="${VC.sub}">${esc(r.label)}</text>`; });
+ // 마우스/터치 영역 (값 확인)
+ o.x.forEach((l,i)=>{ const items=o.series.map(s=>s.values[i]==null?null:`${s.name} ${fmtN(s.values[i])}${o.unitShort||""}`).filter(Boolean); if(!items.length) return;
+  const bw=n===1?(W-m.l-m.r):(W-m.l-m.r)/(n-1); g+=`<rect class="hit" x="${sx(i)-bw/2}" y="${m.t}" width="${bw}" height="${H-m.t-m.b}" fill="transparent"${tipAttr(`${l}\n${items.join("\n")}`)}/>`; });
+ const ends=[];
+ o.series.forEach(s=>{ let d="", pen=false; s.values.forEach((v,i)=>{ if(v==null){ pen=false; return; } d+=`${pen?"L":"M"}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`; pen=true; });
+  g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`;
+  s.values.forEach((v,i)=>{ if(v!=null) g+=`<circle cx="${sx(i)}" cy="${sy(v)}" r="4" fill="${s.color}" stroke="${VC.surf}" stroke-width="2" pointer-events="none"/>`; });
+  const li=s.values.map((v,i)=>v==null?-1:i).filter(i=>i>=0).pop(); if(li!=null) ends.push({s,y:sy(s.values[li]),x:sx(li),v:s.values[li]}); });
+ if(multi){ ends.sort((a,b)=>a.y-b.y); for(let k=1;k<ends.length;k++) if(ends[k].y-ends[k-1].y<14) ends[k].y=ends[k-1].y+14;
+  ends.forEach(e=>g+=`<text x="${W-m.r+8}" y="${e.y+4}" font-size="11" fill="${VC.text}" pointer-events="none">${esc(e.s.name)} ${fmtN(e.v)}</text>`);
+  g+=legend(o.series,m.l,14); }
+ else if(ends[0]) g+=`<text x="${ends[0].x}" y="${ends[0].y-9}" text-anchor="middle" font-size="11" fill="${VC.text}" pointer-events="none">${fmtN(ends[0].v)}${o.unitShort||""}</text>`;
+ return g+`</svg>`;
+}
+/* 세로 막대(월별): o={x, values, unit, refs, labelIdx:[인덱스]} */
+function colChart(o){
+ const W=o.w||CW,H=o.h||230,m={l:46,r:24,t:26,b:28}; const [lo,hi,st]=axisRange(o.values,(o.refs||[]).map(r=>r.v),true);
+ const n=o.x.length, bw=(W-m.l-m.r)/n, sy=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b), base=sy(0);
+ let g=svgOpen(W,H)+yAxis(m,W,H,lo,hi,st,o.unit,sy);
+ const mxI=o.values.reduce((b,v,i)=>v!=null&&(b<0||v>o.values[b])?i:b,-1), lastI=o.values.map((v,i)=>v==null?-1:i).filter(i=>i>=0).pop();
+ o.values.forEach((v,i)=>{ const x=m.l+i*bw+bw*.2, w=bw*.6; g+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="${VC.sub}">${esc(o.x[i])}</text>`; if(v==null) return;
+  const y=sy(v), r=Math.min(4,w/2,base-y); g+=`<path d="M${x},${base}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${base}Z" fill="${VC.s[0]}" pointer-events="none"/>`;
+  if(i===mxI||i===lastI) g+=`<text x="${x+w/2}" y="${y-5}" text-anchor="middle" font-size="11" fill="${VC.text}">${fmtN(v)}</text>`;
+  g+=`<rect class="hit" x="${m.l+i*bw}" y="${m.t}" width="${bw}" height="${H-m.t-m.b}" fill="transparent"${tipAttr(`${o.x[i]}\n${fmtN(v)}${o.unitShort||""}${o.tipExtra?o.tipExtra(v):""}`)}/>`; });
+ (o.refs||[]).forEach(r=>{ const y=sy(r.v); g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="${VC.sub}" stroke-width="1"/><text x="${W-m.r-2}" y="${y-5}" text-anchor="end" font-size="11" fill="${VC.sub}">${esc(r.label)}</text>`; });
+ return g+`</svg>`;
+}
+/* 가로 막대: o={items:[{label,v,status:'good'|'warn'|'bad'|null, tag, tip, show}], unit, refs:[{v,label}]} */
+function barList(o){
+ const rowH=22, W=o.w||CW, m={l:104,r:o.items.some(i=>i.tag)?112:56,t:30,b:22}; const H=m.t+m.b+o.items.length*rowH;
+ const [lo,hi,st]=axisRange(o.items.map(i=>i.v),(o.refs||[]).map(r=>r.v),true); const sx=v=>m.l+(v-lo)/(hi-lo)*(W-m.l-m.r);
+ let g=svgOpen(W,H);
+ for(let v=lo; v<=hi+st/2; v+=st){ const x=sx(v); g+=`<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H-m.b}" stroke="${Math.abs(v)<1e-9?VC.axis:VC.grid}"/><text x="${x}" y="${H-6}" text-anchor="middle" font-size="11" fill="${VC.sub}">${fmtN(v)}</text>`; }
+ g+=`<text x="${W-4}" y="${H-6}" text-anchor="end" font-size="11" fill="${VC.sub}">${esc(o.unit)}</text>`;
+ o.items.forEach((it,k)=>{ const y=m.t+k*rowH, bh=14, by=y+(rowH-bh)/2;
+  g+=`<text x="${m.l-8}" y="${y+rowH/2+4}" text-anchor="end" font-size="12" fill="${VC.text}">${esc(it.label.length>9?it.label.slice(0,8)+"…":it.label)}</text>`;
+  if(it.v!=null){ const x0=sx(0), x1=Math.max(sx(it.v),x0+1), r=Math.min(4,(x1-x0)/2,bh/2); const col=it.status==="bad"?VC.bad:it.status==="warn"?VC.warn:VC.s[0];
+   g+=`<path d="M${x0},${by}H${x1-r}Q${x1},${by} ${x1},${by+r}V${by+bh-r}Q${x1},${by+bh} ${x1-r},${by+bh}H${x0}Z" fill="${col}" pointer-events="none"/>`;
+   if(it.show||it.tag) g+=`<text x="${x1+6}" y="${y+rowH/2+4}" font-size="11" fill="${VC.text}" pointer-events="none">${it.valText??fmtN(it.v)}${it.tag?" "+it.tag:""}</text>`; }
+  else g+=`<text x="${sx(0)+6}" y="${y+rowH/2+4}" font-size="11" fill="${VC.sub}">미측정</text>`;
+  g+=`<rect class="hit" x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent"${tipAttr(it.tip||`${it.label}\n${fmtN(it.v)}`)}/>`; });
+ (o.refs||[]).forEach(r=>{ const x=sx(r.v); g+=`<line x1="${x}" x2="${x}" y1="${m.t-4}" y2="${H-m.b}" stroke="${VC.sub}" stroke-width="1.5"/><text x="${x}" y="${m.t-10}" text-anchor="middle" font-size="11" fill="${VC.sub}">${esc(r.label)}</text>`; });
+ return g+`</svg>`;
+}
+function tableHtml(head,rows){ return `<details><summary class="muted" style="cursor:pointer;margin-top:6px">표로 보기</summary><div class="scroll"><table><tr>${head.map(x=>`<th>${esc(x)}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${esc(x??"-")}</td>`).join("")}</tr>`).join("")}</table></div></details>`; }
+/* 국사·연도별 그래프 묶음 */
+function chartSet(site,y){
+ const M=[...Array(12)].map((_,i)=>`${i+1}월`); const L=S.insp.filter(i=>i.siteId===site.id&&ymOf(i).y===y);
+ const byM=m=>L.find(i=>ymOf(i).m===m); const out=[]; const g=(i,p)=>num(getPath(i,p));
+ const mv=p=>M.map((_,k)=>{ const i=byM(k+1); return i?g(i,p):null; });
+ const any=a=>a.some(v=>v!=null);
+ // 1. 전압·전류·전력·역률 (별지1, 매월)
+ const V=["A","B","C"].map((ph,k)=>({name:ph+"상",color:VC.s[k],values:mv(`s1.pts.0.${ph}.v`)}));
+ if(V.some(s=>any(s.values))) out.push({sheet:"별지1",title:"3상 전압 추이",sub:`측정개소: ${(site.meas||[])[0]?.name||"측정개소 1"} · 허용범위 ${Math.round((+site.rcvV||380)*0.9)}~${Math.round((+site.rcvV||380)*1.1)}V (±10%)`,
+  svg:lineChart({x:M,series:V,unit:"[V]",unitShort:"V"}),
+  head:["월",...V.map(s=>s.name)],rows:M.map((x,k)=>[x,...V.map(s=>fmtN(s.values[k]))])});
+ const A=["A","B","C"].map((ph,k)=>({name:ph+"상",color:VC.s[k],values:mv(`s1.pts.0.${ph}.a`)}));
+ if(A.some(s=>any(s.values))){ const ub=M.map((_,k)=>{ const a=A.map(s=>s.values[k]); if(a.some(v=>v==null)) return null; const av=(a[0]+a[1]+a[2])/3; return av?Math.round(Math.max(...a.map(v=>Math.abs(v-av)))/av*1000)/10:null; });
+  out.push({sheet:"별지1",title:"3상 부하전류 추이",sub:"상간 전류 차이가 크면 부하 재배분 검토",svg:lineChart({x:M,series:A,unit:"[A]",unitShort:"A",zero:true}),head:["월",...A.map(s=>s.name),"불평형률(%)"],rows:M.map((x,k)=>[x,...A.map(s=>fmtN(s.values[k])),fmtN(ub[k])])});
+  if(any(ub)) out.push({sheet:"별지1",title:"전류 불평형률",sub:"기준 30% 이하 적합",svg:lineChart({x:M,series:[{name:"불평형률",color:VC.s[0],values:ub}],unit:"[%]",unitShort:"%",zero:true,refs:[{v:30,label:"기준 30%"}]}),head:["월","불평형률(%)"],rows:M.map((x,k)=>[x,fmtN(ub[k])])}); }
+ const kw=mv("s1.maxKW"); if(any(kw)) out.push({sheet:"별지1",title:"월별 최대전력",sub:`수전용량 ${site.rcvKW||"-"}kW 대비`,svg:colChart({x:M,values:kw,unit:"[kW]",unitShort:"kW",refs:site.rcvKW?[{v:+site.rcvKW,label:`수전용량 ${site.rcvKW}kW`}]:[],tipExtra:v=>site.rcvKW?` (${Math.round(v/site.rcvKW*100)}%)`:""}),head:["월","최대전력(kW)","수전용량 대비"],rows:M.map((x,k)=>[x,fmtN(kw[k]),kw[k]!=null&&site.rcvKW?Math.round(kw[k]/site.rcvKW*100)+"%":"-"])});
+ const pf=[{name:"주간",color:VC.s[0],values:mv("s1.pfDay")},{name:"심야",color:VC.s[1],values:mv("s1.pfNight")}].filter(s=>any(s.values));
+ if(pf.length) out.push({sheet:"별지1",title:"역률 추이",sub:"기준 90% 이상 적합",svg:lineChart({x:M,series:pf,unit:"[%]",unitShort:"%",refs:[{v:90,label:"기준 90%"}]}),head:["월",...pf.map(s=>s.name)],rows:M.map((x,k)=>[x,...pf.map(s=>fmtN(s.values[k]))])});
+ // 2. 별지2 (최근 측정)
+ const latest=key=>[...L].sort((a,b)=>b.ym.localeCompare(a.ym)).find(i=>Object.values(i.s2?.[key]||{}).some(v=>num(v)!=null));
+ const P=site.panels||[]; const std=site.insStd||1;
+ const iI=latest("ins"); if(iI){ const it=P.map((p,k)=>{ const v=g(iI,`s2.ins.${k}`), s=p.std||std, bad=v!=null&&v<s; return {label:p.name,v,status:bad?"bad":null,tag:bad?"✕ 불량":"",tip:`${p.name} (${p.group})\n${fmtN(v)}㏁ · 기준 ${fstd(s)}㏁ 이상 → ${judgeIns(v,s)||"미측정"}`}; });
+  const mn=Math.min(...it.filter(x=>x.v!=null).map(x=>x.v)); it.forEach(x=>{ if(x.v===mn) x.show=true; });
+  out.push({sheet:"별지2",title:"분전반 절연저항",sub:`${iI.ym.replace("-",".")} 측정 · 기준선 이하(왼쪽)는 불량 · 최저값 표시`,svg:barList({items:it,unit:"[㏁]",refs:[{v:+std,label:`기준 ${fstd(std)}㏁`}]}),head:["패널","구분","측정(㏁)","판정"],rows:P.map((p,k)=>[p.name,p.group,fmtN(it[k].v),judgeIns(it[k].v,p.std||std)])}); }
+ const iL=latest("leak"); if(iL){ const it=P.map((p,k)=>{ const v=g(iL,`s2.leak.${k}`), bad=v!=null&&v>1; return {label:p.name,v,status:bad?"bad":null,tag:bad?"✕ 불량":"",tip:`${p.name} (${p.group})\n${fmtN(v)}㎃ · 기준 1㎃ 이하 → ${judgeLeak(v)||"미측정"}`}; });
+  const mx=Math.max(...it.filter(x=>x.v!=null).map(x=>x.v)); it.forEach(x=>{ if(x.v===mx) x.show=true; });
+  out.push({sheet:"별지2",title:"분전반 누설전류",sub:`${iL.ym.replace("-",".")} 측정 · 기준선 초과(오른쪽)는 불량 · 최대값 표시`,svg:barList({items:it,unit:"[㎃]",refs:[{v:1,label:"기준 1㎃"}]}),head:["패널","구분","측정(㎃)","판정"],rows:P.map((p,k)=>[p.name,p.group,fmtN(it[k].v),judgeLeak(it[k].v)])}); }
+ const iG=latest("gnd"); const G=site.grounds||[]; if(iG&&G.length){ const it=G.map((gr,k)=>{ const v=g(iG,`s2.gnd.${k}`); const pct=v==null?null:Math.round(v/gr.std*1000)/10; const bad=v!=null&&v>gr.std; return {label:gr.name,v:pct,status:bad?"bad":null,show:true,tag:v==null?"":`(${fmtN(v)}Ω)${bad?" ✕ 불량":""}`,tip:`${gr.name}\n${fmtN(v)}Ω · 기준 ${gr.std}Ω 이하\n기준 대비 ${fmtN(pct)}%`}; });
+  out.push({sheet:"별지2",title:"접지저항 (기준치 대비 %)",sub:`${iG.ym.replace("-",".")} 측정 · 접지마다 기준이 달라 기준치를 100%로 환산`,svg:barList({items:it,unit:"[%]",refs:[{v:100,label:"기준 100%"}]}),head:["측정대상","측정(Ω)","기준(Ω 이하)","기준 대비","판정"],rows:G.map((gr,k)=>[gr.name,fmtN(g(iG,`s2.gnd.${k}`)),gr.std,it[k].v==null?"-":it[k].v+"%",judgeGnd(g(iG,`s2.gnd.${k}`),gr.std)])}); }
+ // 3. 별지7 열화상 온도차
+ const T=site.thermo||[]; const iT=[...L].sort((a,b)=>b.ym.localeCompare(a.ym)).find(i=>(i.s7?.t||[]).some(t=>tdiff(t||{})!=null));
+ if(iT&&T.length){ const it=T.slice(0,10).map((t,k)=>{ const d=tdiff(iT.s7.t[k]||{}); const j=judgeT(d); return {label:`${k+1}.${t.name}`,v:d,status:j==="이상"?"bad":j==="요주의"?"warn":null,tag:j==="이상"?"✕ 이상":j==="요주의"?"▲ 요주의":"",tip:`${k+1}. ${t.name}\n온도차 ${fmtN(d)}℃ → ${j||"미측정"}`}; });
+  const mx=Math.max(...it.filter(x=>x.v!=null).map(x=>x.v)); it.forEach(x=>{ if(x.v===mx) x.show=true; });
+  out.push({sheet:"별지7",title:"열화상 온도차 (3상 비교법)",sub:`${iT.ym.replace("-",".")} 측정 · 5℃ 이하 정상 · 5~10℃ 요주의 · 10℃ 이상 이상`,svg:barList({items:it,unit:"[℃]",refs:[{v:5,label:"요주의 5℃"},{v:10,label:"이상 10℃"}]}),head:["대상","Point1","Point2","Point3","온도차(℃)","판정"],rows:T.slice(0,10).map((t,k)=>{ const x=iT.s7.t[k]||{}; return [`${k+1}. ${t.name}`,x.t1,x.t2,x.t3,fmtN(it[k].v),judgeT(it[k].v)]; })});
+  // 분기별 최대 온도차 추이
+  const Q=[3,6,9,12]; const qs=Q.map(m=>{ const i=byM(m); if(!i) return null; const d=T.map((_,k)=>tdiff(i.s7?.t?.[k]||{})).filter(v=>v!=null); return d.length?Math.max(...d):null; });
+  if(qs.filter(v=>v!=null).length>1) out.push({sheet:"별지7",title:"분기별 최대 온도차",sub:"전체 측정대상 중 가장 큰 온도차",svg:lineChart({x:Q.map(m=>m+"월"),series:[{name:"최대 온도차",color:VC.s[0],values:qs}],unit:"[℃]",unitShort:"℃",zero:true,refs:[{v:5,label:"요주의 5℃"},{v:10,label:"이상 10℃"}]}),head:["분기","최대 온도차(℃)"],rows:Q.map((m,k)=>[m+"월",fmtN(qs[k])])}); }
+ // 4. 별지6 발전기 (분기) — 단위가 달라 각각 따로 그림
+ const Q=[3,6,9,12], qx=Q.map(m=>m+"월");
+ [["s6.batV","축전지 전압","[V]","V"],["s6.outV","발전기 출력전압","[V]","V"],["s6.ins","발전기 절연저항","[㏁]","㏁"],["s6.gndN","발전기 접지저항(중성점)","[Ω]","Ω"]].forEach(([p,t,u,us])=>{
+  const v=Q.map(m=>{ const i=byM(m); return i?g(i,p):null; }); if(!any(v)) return;
+  out.push({sheet:"별지6",title:t,sub:"분기 점검값",small:true,svg:lineChart({x:qx,series:[{name:t,color:VC.s[0],values:v}],unit:u,unitShort:us,w:CW<640?CW:320,h:190}),head:["분기",t],rows:qx.map((x,k)=>[x,fmtN(v[k])])}); });
+ return out;
+}
+function chartsHtml(site,y){
+ CW=Math.max(320,Math.min(640,Math.floor(innerWidth-56))); const C=chartSet(site,y); CW=640; if(!C.length) return `<div class="card muted">${esc(site.name)}: ${y}년 측정값이 아직 없습니다.</div>`;
+ const grp={"별지1":"전기설비 측정 (별지1호 · 매월)","별지2":"저압 절연·누설·접지 (별지2호)","별지7":"적외선 열화상 (별지7호)","별지6":"발전설비 (별지6호 · 분기)"}; let h="", cur="";
+ C.forEach(c=>{ if(c.sheet!==cur){ if(cur) h+=`</div>`; cur=c.sheet; h+=`<h3 style="margin:16px 4px 8px">${grp[c.sheet]}</h3><div class="${c.sheet==="별지6"?"two cg":""}">`; }
+  h+=`<div class="card"><h2 style="margin-bottom:2px">${esc(c.title)}</h2><div class="muted" style="margin-bottom:8px">${esc(c.sub)}</div>${c.svg}${tableHtml(c.head,c.rows)}</div>`; });
+ return h+`</div>`;
+}
+let rzT; addEventListener("resize",()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ if(S.view==="stats") render(); },300); });
+/* 터치/마우스 값 표시 */
+(function(){ const tip=document.createElement("div"); tip.id="vtip"; document.body.appendChild(tip);
+ const show=(e,t)=>{ tip.textContent=t; tip.style.display="block"; const r=tip.getBoundingClientRect(); let x=e.clientX+14, y=e.clientY+14; if(x+r.width>innerWidth-8) x=e.clientX-r.width-14; if(y+r.height>innerHeight-80) y=e.clientY-r.height-14; tip.style.left=x+"px"; tip.style.top=y+"px"; };
+ document.addEventListener("pointermove",e=>{ const el=e.target.closest?.("[data-tip]"); if(el) show(e,el.dataset.tip); else tip.style.display="none"; });
+ document.addEventListener("pointerdown",e=>{ const el=e.target.closest?.("[data-tip]"); if(el) show(e,el.dataset.tip); else tip.style.display="none"; });
+})();
+async function svgToPng(svg,scale=2){ const W=+svg.match(/viewBox="0 0 (\d+) (\d+)"/)[1], H=+svg.match(/viewBox="0 0 (\d+) (\d+)"/)[2];
+ const s=svg.replace(/ width="100%"/,` width="${W}" height="${H}"`).replace(/<rect class="hit"[^>]*\/>/g,"");
+ const im=await loadImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s)); const c=document.createElement("canvas"); c.width=W*scale; c.height=H*scale; const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height);
+ const b=await new Promise(r=>c.toBlob(r,"image/png")); return {bytes:new Uint8Array(await b.arrayBuffer()),w:W,h:H}; }
+
+/* ================= 국사 비교 · 연도 비교 ================= */
+const VC8=["#257de0","#f47230","#00b894","#f2a600","#ee7fac","#008a17","#6a4ce2","#ec4647"]; // 검증된 기본 8색 (순서 고정)
+const MON=[...Array(12)].map((_,i)=>`${i+1}월`);
+function monthVals(site,y,fn){ return MON.map((_,k)=>{ const i=S.insp.find(x=>x.siteId===site.id&&x.ym===`${y}-${pad(k+1)}`); if(!i) return null; const v=fn(i); return v==null||!isFinite(v)?null:v; }); }
+const avgOf=a=>{ const b=a.filter(v=>v!=null); return b.length?Math.round(b.reduce((s,v)=>s+v,0)/b.length*10)/10:null; };
+const maxOf=a=>{ const b=a.filter(v=>v!=null); return b.length?Math.max(...b):null; };
+const minOf=a=>{ const b=a.filter(v=>v!=null); return b.length?Math.min(...b):null; };
+function unbal(i){ const a=["A","B","C"].map(p=>num(getPath(i,`s1.pts.0.${p}.a`))); if(a.some(v=>v==null)) return null; const av=(a[0]+a[1]+a[2])/3; return av?Math.round(Math.max(...a.map(v=>Math.abs(v-av)))/av*1000)/10:null; }
+function insVals(i){ return Object.values(i.s2?.ins||{}).map(num).filter(v=>v!=null); }
+function leakVals(i){ return Object.values(i.s2?.leak||{}).map(num).filter(v=>v!=null); }
+function tVals(i){ return (i.s7?.t||[]).map(t=>tdiff(t||{})).filter(v=>v!=null); }
+/* 국사·연도 핵심지표 */
+function kpi(site,y){
+ const L=S.insp.filter(i=>i.siteId===site.id&&ymOf(i).y===y); const now=new Date();
+ const lastM= y<now.getFullYear()?12:(y>now.getFullYear()?0:now.getMonth()+1); const st=site.startYm||"0000-00";
+ let plan=0; for(let m=1;m<=lastM;m++) if(`${y}-${pad(m)}`>=st) plan++;
+ const done=L.filter(i=>progress(i).pct>=100).length; const f=L.flatMap(findings); const defs=L.flatMap(i=>i.defects||[]);
+ const kw=monthVals(site,y,i=>num(i.s1?.maxKW)); const cap=+site.rcvKW||null;
+ return { n:L.length, plan, done, rate: plan?Math.round(Math.min(done,plan)/plan*100):null, find:f.length, defs:defs.length, fixRate: defs.length?Math.round(defs.filter(d=>d.status==="조치완료").length/defs.length*100):null,
+  kwMax:maxOf(kw), util: cap&&maxOf(kw)!=null?Math.round(maxOf(kw)/cap*100):null, pf:avgOf(monthVals(site,y,i=>num(i.s1?.pfDay))), ub:maxOf(monthVals(site,y,unbal)),
+  insMin:minOf(L.flatMap(insVals)), insAvg:avgOf(L.flatMap(insVals)), leakMax:maxOf(L.flatMap(leakVals)), tMax:maxOf(L.flatMap(tVals)), kw };
+}
+function yearsAll(){ const now=new Date().getFullYear(); return [...new Set([now,...S.insp.map(i=>ymOf(i).y)])].sort((a,b)=>a-b); }
+/* 국사 비교 그래프 묶음 */
+function cmpSet(y){
+ const sites=S.sites, K=sites.map(s=>({s,k:kpi(s,y)})), out=[];
+ const bars=(title,sub,unit,key,o={})=>{ const items=K.map(({s,k})=>{ const v=k[key]; const st=o.status?o.status(v):null; return {label:s.name,v,status:st,show:true,tag:st==="bad"?"✕":st==="warn"?"▲":"",tip:`${s.name}\n${title}: ${fmtN(v)}${o.us||""}`}; });
+  if(items.every(i=>i.v==null)) return; if(o.sort) items.sort((a,b)=>(o.sort*((b.v??-1e9)-(a.v??-1e9))));
+  out.push({sheet:"비교",title,sub,svg:barList({items,unit,refs:o.refs||[]}),head:["국사",title],rows:items.map(i=>[i.label,fmtN(i.v)])}); };
+ bars("점검 이행률","현재월까지 계획 대비 완료 (높을수록 좋음)","[%]","rate",{us:"%",sort:1,refs:[{v:100,label:"100%"}]});
+ bars("요주의·부적합 건수","해당 연도 누적 (낮을수록 좋음)","[건]","find",{us:"건",sort:1});
+ bars("정비요청 조치율","조치완료 / 정비요청","[%]","fixRate",{us:"%",sort:1,refs:[{v:100,label:"100%"}]});
+ bars("최대전력 이용률","연중 최대전력 / 수전용량 · 80% 초과 요주의","[%]","util",{us:"%",sort:1,refs:[{v:80,label:"80%"}],status:v=>v!=null&&v>100?"bad":v!=null&&v>80?"warn":null});
+ bars("평균 역률 (주간)","기준 90% 이상","[%]","pf",{us:"%",sort:-1,refs:[{v:90,label:"기준 90%"}],status:v=>v!=null&&v<90?"bad":null});
+ bars("최대 전류 불평형률","기준 30% 이하","[%]","ub",{us:"%",sort:1,refs:[{v:30,label:"기준 30%"}],status:v=>v!=null&&v>30?"bad":null});
+ bars("최저 절연저항","분전반 중 최저값 · 기준 1.0㏁ 이상","[㏁]","insMin",{us:"㏁",sort:-1,refs:[{v:1,label:"기준 1.0㏁"}],status:v=>v!=null&&v<1?"bad":null});
+ bars("최대 누설전류","분전반 중 최대값 · 기준 1㎃ 이하","[㎃]","leakMax",{us:"㎃",sort:1,refs:[{v:1,label:"기준 1㎃"}],status:v=>v!=null&&v>1?"bad":null});
+ bars("최대 열화상 온도차","측정대상 중 최대값","[℃]","tMax",{us:"℃",sort:1,refs:[{v:5,label:"요주의 5℃"},{v:10,label:"이상 10℃"}],status:v=>v!=null&&v>=10?"bad":v!=null&&v>5?"warn":null});
+ // 월별 이용률 추이 (국사별 꺾은선, 최대 8개 국사)
+ const ser=K.filter(({k})=>k.kw.some(v=>v!=null)&&(+k.kwMax>=0)).slice(0,8).map(({s,k},ix)=>({name:s.name,color:VC8[ix],values:k.kw.map(v=>v!=null&&+s.rcvKW?Math.round(v/s.rcvKW*1000)/10:null)}));
+ if(ser.length) out.push({sheet:"비교",title:"월별 최대전력 이용률 추이",sub:`수전용량 대비 % · 국사 ${ser.length}곳${K.length>8?" (앞 8곳)":""}`,svg:lineChart({x:MON,series:ser,unit:"[%]",unitShort:"%",zero:true,refs:[{v:80,label:"80%"}],h:260}),head:["월",...ser.map(s=>s.name)],rows:MON.map((m,k)=>[m,...ser.map(s=>fmtN(s.values[k]))])});
+ return {out,K};
+}
+/* 연도 비교 그래프 묶음 */
+function yoySet(site,years){
+ const ys=[...years].sort((a,b)=>a-b), col=y=>VC8[ys.indexOf(y)%8], out=[];
+ const lines=(title,sub,unit,us,fn,o={})=>{ const ser=ys.map(y=>({name:`${y}년`,color:col(y),values:monthVals(site,y,fn)})).filter(s=>s.values.some(v=>v!=null)); if(!ser.length) return;
+  out.push({sheet:"연도",title,sub,svg:lineChart({x:o.x||MON,series:o.q?ser.map(s=>({...s,values:[2,5,8,11].map(k=>s.values[k])})):ser,unit,unitShort:us,zero:o.zero,refs:o.refs||[],h:250}),head:["월",...ser.map(s=>s.name)],rows:(o.q?[3,6,9,12]:MON.map((_,k)=>k+1)).map(m=>[`${m}월`,...ser.map(s=>fmtN(s.values[m-1]))])}); };
+ lines("월별 최대전력","연도별 같은 달 비교","[kW]","kW",i=>num(i.s1?.maxKW),{zero:true,refs:site.rcvKW?[{v:+site.rcvKW,label:`수전용량 ${site.rcvKW}kW`}]:[]});
+ lines("월별 역률 (주간)","기준 90% 이상","[%]","%",i=>num(i.s1?.pfDay),{refs:[{v:90,label:"기준 90%"}]});
+ lines("월별 전류 불평형률","기준 30% 이하","[%]","%",unbal,{zero:true,refs:[{v:30,label:"기준 30%"}]});
+ lines("분기별 최저 절연저항","분전반 중 최저값","[㏁]","㏁",i=>minOf(insVals(i)),{q:1,x:["3월","6월","9월","12월"],refs:[{v:+(site.insStd||1),label:`기준 ${fstd(site.insStd||1)}㏁`}]});
+ lines("분기별 최대 열화상 온도차","측정대상 중 최대값","[℃]","℃",i=>maxOf(tVals(i)),{q:1,x:["3월","6월","9월","12월"],zero:true,refs:[{v:5,label:"요주의 5℃"},{v:10,label:"이상 10℃"}]});
+ lines("분기별 축전지 전압 (발전기)","분기 점검값","[V]","V",i=>num(i.s6?.batV),{q:1,x:["3월","6월","9월","12월"]});
+ // 연간 지표 누적 추이 (x=연도)
+ const K=ys.map(y=>kpi(site,y)), yx=ys.map(y=>`${y}`);
+ [["최저 절연저항 (연간)","[㏁]","㏁","insMin",[{v:+(site.insStd||1),label:`기준 ${fstd(site.insStd||1)}㏁`}]],["요주의·부적합 건수 (연간)","[건]","건","find",[]],["최대전력 (연간)","[kW]","kW","kwMax",site.rcvKW?[{v:+site.rcvKW,label:"수전용량"}]:[]]].forEach(([t,u,us,key,refs])=>{
+  const v=K.map(k=>k[key]); if(v.every(x=>x==null)) return;
+  out.push({sheet:"연도",title:t,sub:"연도별 누적 추이",small:true,svg:lineChart({x:yx,series:[{name:t,color:VC8[0],values:v}],unit:u,unitShort:us,zero:key!=="insMin",refs,w:CW<640?CW:320,h:190}),head:["연도",t],rows:yx.map((x,k)=>[x,fmtN(v[k])])}); });
+ // 분전반별 절연저항 변화율 (가장 앞 연도 → 가장 뒤 연도)
+ if(ys.length>1){ const a=ys[0], b=ys[ys.length-1]; const panelMin=(y,k)=>minOf(S.insp.filter(i=>i.siteId===site.id&&ymOf(i).y===y).map(i=>num(i.s2?.ins?.[k])));
+  const it=(site.panels||[]).map((p,k)=>{ const va=panelMin(a,k), vb=panelMin(b,k); const ch=va&&vb!=null?Math.round((vb-va)/va*100):null; return {label:p.name,v:ch==null?null:Math.abs(ch),dir:ch,status:ch!=null&&ch<=-50?"bad":ch!=null&&ch<=-30?"warn":null,show:true,valText:ch==null?"":(ch>0?"+":ch<0?"−":"")+Math.abs(ch)+"%",tag:ch<=-50?"✕":ch<=-30?"▲":"",tip:`${p.name}\n${a}년 ${fmtN(va)}㏁ → ${b}년 ${fmtN(vb)}㏁\n변화 ${ch==null?"-":ch+"%"}`}; }).filter(x=>x.v!=null);
+  if(it.length) out.push({sheet:"연도",title:`분전반별 절연저항 변화율 (${a}→${b}년)`,sub:"각 연도 최저값 기준 · 막대 길이 = 변화 크기 · 30% 이상 감소 ▲, 50% 이상 감소 ✕ (추적관리)",svg:barList({items:it,unit:"[%]",refs:[{v:30,label:"30%"},{v:50,label:"50%"}]}),head:["패널",`${a}년(㏁)`,`${b}년(㏁)`,"변화(%)"],rows:it.map(x=>{ const k=(site.panels||[]).findIndex(p=>p.name===x.label); return [x.label,fmtN(panelMin(a,k)),fmtN(panelMin(b,k)),x.dir]; })}); }
+ return {out,K,ys};
+}
+function cardsHtml(C,grpTitle){ let h="",cur=null; const wrapSmall=C.some(c=>c.small);
+ C.forEach(c=>{ const g=c.small?"small":"big"; if(g!==cur){ if(cur) h+=`</div>`; cur=g; h+=`<div class="${g==="small"?"two cg":""}">`; }
+  h+=`<div class="card"><h2 style="margin-bottom:2px">${esc(c.title)}</h2><div class="muted" style="margin-bottom:8px">${esc(c.sub)}</div>${c.svg}${tableHtml(c.head,c.rows)}</div>`; });
+ return h+(cur?`</div>`:""); }
+function viewCompare(y){
+ CW=Math.max(320,Math.min(640,Math.floor(innerWidth-56))); const {out,K}=cmpSet(y); CW=640;
+ let h=`<div class="card"><h2>국사 비교표 · ${y}년</h2><div class="scroll"><table style="white-space:nowrap"><tr><th>국사</th><th>이행률</th><th>요주의·부적합</th><th>조치율</th><th>최대전력</th><th>이용률</th><th>평균역률</th><th>최대불평형</th><th>최저절연</th><th>최대누설</th><th>최대온도차</th></tr>${K.map(({s,k})=>`<tr><td><b>${esc(s.name)}</b></td><td>${k.rate??"-"}%</td><td>${k.find}</td><td>${k.fixRate==null?"-":k.fixRate+"%"}</td><td>${fmtN(k.kwMax)}kW</td><td>${k.util==null?"-":k.util+"%"}</td><td>${fmtN(k.pf)}</td><td>${fmtN(k.ub)}%</td><td>${fmtN(k.insMin)}㏁</td><td>${fmtN(k.leakMax)}㎃</td><td>${fmtN(k.tMax)}℃</td></tr>`).join("")}</table></div><p class="muted">막대는 좋은 순서(또는 위험한 순서)로 정렬됩니다. ✕ 기준 초과 · ▲ 요주의</p></div>`;
+ if(S.sites.length<2) h+=`<div class="card muted">국사를 2곳 이상 등록하면 국사끼리 비교할 수 있습니다.</div>`;
+ return h+cardsHtml(out);
+}
+function viewYoy(){
+ const all=yearsAll(); const site=siteOf(S.statSite)||S.sites[0]; if(!site) return "";
+ if(!S.cmpYears||!S.cmpYears.length) S.cmpYears=all.slice(-3);
+ CW=Math.max(320,Math.min(640,Math.floor(innerWidth-56))); const {out,K,ys}=yoySet(site,S.cmpYears.filter(y=>all.includes(y))); CW=640;
+ let h=`<div class="card noprint"><h2>비교할 연도 선택</h2><div class="row">${all.map(y=>`<label style="display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:20px;padding:6px 12px"><input type="checkbox" data-cy="${y}" ${S.cmpYears.includes(y)?"checked":""} style="width:auto">${y}년</label>`).join("")}</div><p class="muted">기록이 있는 연도만 나옵니다. 올해와 작년을 함께 고르면 같은 달끼리 겹쳐 비교됩니다.</p></div>`;
+ h+=`<div class="card"><h2>${esc(site.name)} · 연도별 요약</h2><div class="scroll"><table style="white-space:nowrap"><tr><th>연도</th><th>점검</th><th>이행률</th><th>요주의·부적합</th><th>조치율</th><th>최대전력</th><th>평균역률</th><th>최저절연</th><th>최대온도차</th></tr>${ys.map((y,ix)=>{ const k=K[ix]; return `<tr><td><b>${y}</b></td><td>${k.n}</td><td>${k.rate??"-"}%</td><td>${k.find}</td><td>${k.fixRate==null?"-":k.fixRate+"%"}</td><td>${fmtN(k.kwMax)}kW</td><td>${fmtN(k.pf)}</td><td>${fmtN(k.insMin)}㏁</td><td>${fmtN(k.tMax)}℃</td></tr>`; }).join("")}</table></div></div>`;
+ return h+(out.length?cardsHtml(out):`<div class="card muted">선택한 연도에 측정값이 없습니다.</div>`);
+}
+document.addEventListener("change",e=>{ const y=e.target.dataset?.cy; if(!y) return; const n=+y; S.cmpYears=e.target.checked?[...new Set([...(S.cmpYears||[]),n])]:(S.cmpYears||[]).filter(x=>x!==n); render(); });
+
 /* ================= 통계 · 보고서 ================= */
 function statsData(y){
  return S.sites.map(s=>{ const L=S.insp.filter(i=>i.siteId===s.id&&ymOf(i).y===y); const done=L.filter(i=>progress(i).pct>=100).length; const f=L.flatMap(findings); const defs=L.flatMap(i=>i.defects||[]); const fixed=defs.filter(d=>d.status==="조치완료").length;
@@ -826,28 +1046,38 @@ function statsData(y){
  });
 }
 function viewStats(){
+ if(!S.sites.find(x=>x.id===S.statSite)) S.statSite=S.sites[0]?.id; S.statMode=S.statMode||"site";
  const y=S.year; const now=new Date(); const years=[...new Set([now.getFullYear(),...S.insp.map(i=>ymOf(i).y)])].sort(); const D=statsData(y);
- let h=`<div class="row" style="margin-bottom:10px"><select id="yearSel" style="width:auto">${years.map(x=>`<option ${x===y?"selected":""}>${x}</option>`).join("")}</select><span class="muted">년 누적 통계</span><span class="grow"></span><button class="btn s" onclick="exportStats()">📥 통계보고서 엑셀</button></div>`;
- h+=`<div class="card"><h2>국사별 요약</h2><div class="scroll"><table><tr><th>국사</th><th>점검</th><th>완료</th><th>이행률</th><th>요주의·부적합</th><th>정비요청(조치)</th><th>최저 절연저항</th><th>최대전력</th><th>평균역률</th><th>보관본</th></tr>${D.map(d=>`<tr><td><b>${esc(d.site.name)}</b></td><td>${d.n}</td><td>${d.done}</td><td>${Math.round(d.done/12*100)}%</td><td>${d.f}</td><td>${d.defs} (${d.fixed})</td><td>${d.insMin??"-"}${d.insMin!=null?"㏁":""}</td><td>${d.kwMax||"-"}${d.kwMax?"kW":""}</td><td>${d.pfAvg??"-"}</td><td><button class="btn s g" onclick="exportYearZip('${d.site.id}',${y})">ZIP</button></td></tr>`).join("")}</table></div><p class="muted">ZIP: 해당 연도 월별 점검결과 엑셀(원본 양식)을 한 번에 내려받아 국사 보관용으로 사용</p></div>`;
- D.forEach(d=>{ const mx=Math.max(d.site.rcvKW||0,d.kwMax,1); const W=600,H=150,bw=W/12;
-  h+=`<div class="card"><h2>${esc(d.site.name)} · 월별 최대전력 (수전용량 ${esc(d.site.rcvKW||"-")}kW)</h2><svg viewBox="0 0 ${W} ${H+20}" width="100%">${d.kw.map((v,i)=>{ const bh=v==null?0:v/mx*H; return `<rect x="${i*bw+6}" y="${H-bh}" width="${bw-12}" height="${bh}" rx="3" fill="${v!=null&&d.site.rcvKW&&v/d.site.rcvKW>.8?"#E09B13":"#2F6FEB"}"/>${v!=null?`<text x="${i*bw+bw/2}" y="${H-bh-3}" text-anchor="middle">${v}</text>`:""}<text x="${i*bw+bw/2}" y="${H+14}" text-anchor="middle">${i+1}월</text>`; }).join("")}${d.site.rcvKW?`<line x1="0" x2="${W}" y1="${H-d.site.rcvKW/mx*H}" y2="${H-d.site.rcvKW/mx*H}" stroke="#D64545" stroke-dasharray="4 3"/>`:""}</svg>
-  ${d.findings.length?`<h3>요주의·부적합 항목</h3><table>${d.findings.map(f=>`<tr><td>${esc(dotDate(f.date))}</td><td>${esc(f.equip)}</td><td>${esc(f.item)}</td><td>${esc(f.detail)}</td><td><span class="pill ${f.level==="요주의"?"p-warn":"p-bad"}">${f.level}</span></td></tr>`).join("")}</table>`:""}</div>`; });
+ let h=`<div class="row" style="margin-bottom:10px"><select id="yearSel" style="width:auto">${years.map(x=>`<option ${x===y?"selected":""}>${x}</option>`).join("")}</select><span class="muted">년</span><select id="statSite" style="width:auto;${S.statMode==="cmp"?"display:none":""}">${S.sites.map(x=>`<option value="${x.id}" ${x.id===S.statSite?"selected":""}>${esc(x.name)}</option>`).join("")}</select><span class="grow"></span><button class="btn s g noprint" onclick="window.print()">🖨️ 인쇄·PDF</button><button class="btn s noprint" onclick="exportStats()">📥 통계보고서 엑셀</button></div>`;
+ h+=`<div class="stabs noprint" style="top:46px">${[["site","📊 국사 상세"],["cmp","🏢 국사 비교"],["yoy","📅 연도 비교"]].map(([k,t])=>`<button class="${S.statMode===k?"on":""}" onclick="S.statMode='${k}';render()">${t}</button>`).join("")}</div>`;
+ if(S.statMode==="cmp") return h+viewCompare(y);
+ if(S.statMode==="yoy") return h+viewYoy();
+ h+=`<div class="card"><h2>국사별 요약</h2><div class="scroll"><table style="white-space:nowrap"><tr><th>국사</th><th>점검</th><th>완료</th><th>이행률</th><th>요주의·부적합</th><th>정비요청(조치)</th><th>최저 절연저항</th><th>최대전력</th><th>평균역률</th><th>보관본</th></tr>${D.map(d=>`<tr><td><b>${esc(d.site.name)}</b></td><td>${d.n}</td><td>${d.done}</td><td>${Math.round(d.done/12*100)}%</td><td>${d.f}</td><td>${d.defs} (${d.fixed})</td><td>${d.insMin??"-"}${d.insMin!=null?"㏁":""}</td><td>${d.kwMax||"-"}${d.kwMax?"kW":""}</td><td>${d.pfAvg??"-"}</td><td><button class="btn s g" onclick="exportYearZip('${d.site.id}',${y})">ZIP</button></td></tr>`).join("")}</table></div><p class="muted">ZIP: 해당 연도 월별 점검결과 엑셀(원본 양식)을 한 번에 내려받아 국사 보관용으로 사용</p></div>`;
+ const sel=D.find(d=>d.site.id===S.statSite)||D[0];
+ if(sel){ h+=`<h2 style="margin:18px 4px 4px">${esc(sel.site.name)} · ${y}년 측정값 그래프</h2><p class="muted" style="margin:0 4px 8px">그래프를 누르거나 손가락을 대면 값이 표시됩니다.</p>`+chartsHtml(sel.site,y);
+  if(sel.findings.length) h+=`<div class="card"><h2>요주의·부적합 항목</h2><table>${sel.findings.map(f=>`<tr><td>${esc(dotDate(f.date))}</td><td>${esc(f.equip)}</td><td>${esc(f.item)}</td><td>${esc(f.detail)}</td><td><span class="pill ${f.level==="요주의"?"p-warn":"p-bad"}">${f.level}</span></td></tr>`).join("")}</table></div>`; }
  // 절연저항 연도별 추이
  const rows=[]; S.sites.forEach(s=>(s.panels||[]).forEach((p,ix)=>{ const byY={}; S.insp.filter(i=>i.siteId===s.id).forEach(i=>{ const v=num(i.s2?.ins?.[ix]); if(v!=null){ const yy=ymOf(i).y; byY[yy]=byY[yy]==null?v:Math.min(byY[yy],v); } }); if(Object.keys(byY).length) rows.push({s,p,byY}); }));
  if(rows.length){ const ys=[...new Set(rows.flatMap(r=>Object.keys(r.byY)))].sort();
-  h+=`<div class="card"><h2>분전반 절연저항 추이 (연도별 최저값, ㏁)</h2><div class="scroll"><table><tr><th>국사</th><th>패널</th>${ys.map(x=>`<th>${x}</th>`).join("")}<th>변화</th></tr>${rows.map(r=>{ const v=ys.map(x=>r.byY[x]); const f=v.filter(x=>x!=null); const ch=f.length>1?Math.round((f[f.length-1]-f[0])/f[0]*100):null; return `<tr><td>${esc(r.s.name)}</td><td>${esc(r.p.name)}</td>${v.map(x=>`<td>${x??"-"}</td>`).join("")}<td>${ch==null?"-":`<span class="pill ${ch<=-50?"p-bad":ch<0?"p-warn":"p-ok"}">${ch}%</span>`}</td></tr>`; }).join("")}</table></div><p class="muted">50% 이상 감소하면 빨간색으로 표시됩니다.</p></div>`; }
+  h+=`<div class="card"><h2>분전반 절연저항 추이 (연도별 최저값, ㏁)</h2><div class="scroll"><table><tr><th>국사</th><th>패널</th>${ys.map(x=>`<th>${x}</th>`).join("")}<th>변화</th></tr>${rows.map(r=>{ const v=ys.map(x=>r.byY[x]); const f=v.filter(x=>x!=null); const ch=f.length>1?Math.round((f[f.length-1]-f[0])/f[0]*100):null; return `<tr><td>${esc(r.s.name)}</td><td>${esc(r.p.name)}</td>${v.map(x=>`<td>${x==null?"-":fmtN(x)}</td>`).join("")}<td>${ch==null?"-":`<span class="pill ${ch<=-50?"p-bad":ch<0?"p-warn":"p-ok"}">${ch}%</span>`}</td></tr>`; }).join("")}</table></div><p class="muted">50% 이상 감소하면 빨간색으로 표시됩니다.</p></div>`; }
  return h;
 }
 function xlsxSimple(sheets){ // 통계보고서용 간단한 엑셀 생성
  const z=new JSZip(); const x=s=>esc(s);
- z.file("[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`);
+ z.file("[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>${sheets.map((s,i)=>s.images?.length?`<Override PartName="/xl/drawings/drawing${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`:"").join("")}<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`);
  z.file("_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
  z.file("xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${NS}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${x(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`);
  z.file("xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
  z.file("xl/styles.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}"><fonts count="3"><font><sz val="10"/><name val="맑은 고딕"/></font><font><b/><sz val="10"/><name val="맑은 고딕"/></font><font><b/><sz val="14"/><name val="맑은 고딕"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCE3EE"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf borderId="1" applyBorder="1"><alignment vertical="center" wrapText="1"/></xf><xf fontId="2" applyFont="1"/></cellXfs></styleSheet>`);
  sheets.forEach((s,i)=>{ const colL=n=>{ let r=""; n++; while(n){ const k=(n-1)%26; r=String.fromCharCode(65+k)+r; n=Math.floor((n-1)/26);} return r; };
-  const rows=s.rows.map((row,ri)=>`<row r="${ri+1}">${row.map((v,ci)=>{ const ref=colL(ci)+(ri+1); const st= ri===0?3:(ri===s.head?1:(ri>s.head?2:0)); if(v===null||v===undefined||v==="") return `<c r="${ref}" s="${st}"/>`; return typeof v==="number"?`<c r="${ref}" s="${st}"><v>${v}</v></c>`:`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`; }).join("")}</row>`).join("");
-  z.file(`xl/worksheets/sheet${i+1}.xml`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}"><cols>${(s.widths||[]).map((w,ci)=>`<col min="${ci+1}" max="${ci+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${rows}</sheetData></worksheet>`); });
+  const rows=s.rows.map((row,ri)=>`<row r="${ri+1}">${row.map((v,ci)=>{ const ref=colL(ci)+(ri+1); const st= ri===0?3:(ri===s.head?1:(ri>s.head&&ri<(s.tableEnd??1e9)?2:0)); if(v===null||v===undefined||v==="") return `<c r="${ref}" s="${st}"/>`; return typeof v==="number"?`<c r="${ref}" s="${st}"><v>${v}</v></c>`:`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`; }).join("")}</row>`).join("");
+  const RN="http://schemas.openxmlformats.org/officeDocument/2006/relationships"; let dr="";
+  if(s.images?.length){ dr=`<drawing r:id="rId1"/>`; const E=9525;
+   z.file(`xl/worksheets/_rels/sheet${i+1}.xml.rels`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RN}/drawing" Target="../drawings/drawing${i+1}.xml"/></Relationships>`);
+   z.file(`xl/drawings/_rels/drawing${i+1}.xml.rels`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${s.images.map((im,k)=>`<Relationship Id="rId${k+1}" Type="${RN}/image" Target="../media/s${i+1}_${k+1}.png"/>`).join("")}</Relationships>`);
+   s.images.forEach((im,k)=>z.file(`xl/media/s${i+1}_${k+1}.png`,im.bytes));
+   z.file(`xl/drawings/drawing${i+1}.xml`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="${RN}">${s.images.map((im,k)=>`<xdr:oneCellAnchor><xdr:from><xdr:col>${im.col||0}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${im.row}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="${im.w*E}" cy="${im.h*E}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${k+2}" name="그래프 ${k+1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${k+1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${im.w*E}" cy="${im.h*E}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`).join("")}</xdr:wsDr>`); }
+  z.file(`xl/worksheets/sheet${i+1}.xml`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}" xmlns:r="${RN}"><sheetFormatPr defaultRowHeight="15" customHeight="1"/>${s.widths?.length?`<cols>${s.widths.map((w,ci)=>`<col min="${ci+1}" max="${ci+1}" width="${w}" customWidth="1"/>`).join("")}</cols>`:""}<sheetData>${rows}</sheetData>${dr}</worksheet>`); });
  return z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
 }
 async function exportStats(){
@@ -857,7 +1087,18 @@ async function exportStats(){
  const kw={name:"최대전력",head:2,widths:[16,...Array(12).fill(8)],rows:[[`${y}년 월별 최대전력(kW)`],[""],["국사",...[...Array(12)].map((_,i)=>`${i+1}월`)],...D.map(d=>[d.site.name,...d.kw])]};
  const fd={name:"요주의·부적합",head:2,widths:[16,12,18,16,30,10],rows:[[`${y}년 요주의·부적합 내역`],[""],["국사","일자","설비","항목","내용","구분"],...D.flatMap(d=>d.findings.map(f=>[d.site.name,dotDate(f.date),f.equip,f.item,f.detail,f.level]))]};
  const df={name:"정비요청 조치현황",head:2,widths:[16,12,16,16,30,20,20,10],rows:[["정비요청(미정비내역) 조치 현황"],[""],["국사","일자","시설","항목","내역","조치방안","조치결과","조치여부"],...S.insp.filter(i=>ymOf(i).y===y).flatMap(i=>(i.defects||[]).map(d=>[siteOf(i.siteId)?.name,dotDate(d.date),d.equip,d.item,d.detail,d.plan,d.result,d.status]))]};
- download(await xlsxSimple([sum,mon,kw,fd,df]),`${y}년_전기안전점검_통계보고서.xlsx`); toast("통계보고서 출력 완료");
+ toast("그래프 생성 중…"); const gs=[];
+ const chartSheet=async(name,title,C,table)=>{ const sh={name:name.replace(/[\\/?*\[\]:]/g,"").slice(0,31),head:table?2:1e9,widths:table?.widths,rows:[[title],[""]],images:[]};
+  if(table){ sh.rows.push(table.head,...table.rows); sh.tableEnd=sh.rows.length; } let r=sh.rows.length+1;
+  for(const c of C){ const png=await svgToPng(c.svg); const w=c.small?400:600, h=Math.round(png.h*w/png.w);
+   while(sh.rows.length<r) sh.rows.push([]); sh.rows.push([`■ ${c.title}  (${c.sub})`]); sh.images.push({bytes:png.bytes,row:r+2,col:0,w,h}); r+=4+Math.ceil(h/20); }
+  return sh; };
+ for(const st of S.sites){ const C=chartSet(st,y); if(C.length) gs.push(await chartSheet(`그래프_${st.name}`,`${st.name} · ${y}년 측정값 그래프`,C)); }
+ if(S.sites.length>1){ const {out,K}=cmpSet(y); gs.push(await chartSheet("국사 비교",`${y}년 국사 비교분석`,out,{widths:[16,10,12,10,12,10,10,12,12,12,12],head:["국사","이행률(%)","요주의·부적합","조치율(%)","최대전력(kW)","이용률(%)","평균역률","최대불평형(%)","최저절연(㏁)","최대누설(㎃)","최대온도차(℃)"],rows:K.map(({s,k})=>[s.name,k.rate,k.find,k.fixRate,k.kwMax,k.util,k.pf,k.ub,k.insMin,k.leakMax,k.tMax])})); }
+ const ysel=(S.cmpYears&&S.cmpYears.length?S.cmpYears:yearsAll().slice(-3)).filter(x=>yearsAll().includes(x));
+ for(const st of S.sites){ const {out,K,ys}=yoySet(st,ysel); if(!out.length) continue;
+  gs.push(await chartSheet(`연도비교_${st.name}`,`${st.name} · 연도 비교 (${ys.join(", ")}년)`,out,{widths:[10,8,10,12,10,12,10,12,12],head:["연도","점검(건)","이행률(%)","요주의·부적합","조치율(%)","최대전력(kW)","평균역률","최저절연(㏁)","최대온도차(℃)"],rows:ys.map((yy,ix)=>[String(yy),K[ix].n,K[ix].rate,K[ix].find,K[ix].fixRate,K[ix].kwMax,K[ix].pf,K[ix].insMin,K[ix].tMax])})); }
+ download(await xlsxSimple([sum,...gs,mon,kw,fd,df]),`${y}년_전기안전점검_통계보고서.xlsx`); toast("통계보고서 출력 완료");
 }
 
 /* ================= 설정 / 백업 ================= */

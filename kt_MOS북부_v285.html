@@ -635,6 +635,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .m25f-t i.me{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;background:#fff;border-width:3px;box-shadow:0 0 10px var(--dc)}
   .m25f-v{text-align:right;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}.m25f-v small{font-size:10px;color:#94A3B8;margin-left:1px}
   .m25f-ax{position:relative;height:14px;font-size:10px;color:#94A3B8}.m25f-ax span{position:absolute;top:0;white-space:nowrap}.m25f-ax span.em{color:#FCA5A5;font-weight:800}
+  .m25c{margin-top:12px;background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.16);border-radius:16px;padding:12px 12px 10px}
+  .m25c-h{display:flex;align-items:center;gap:7px}.m25c-h .no{font-size:12px;font-weight:900;color:#FB7185}.m25c-h b{font-size:14px;color:#F8FAFC;flex:1}
+  .m25c-h i{font-style:normal;font-size:10.5px;font-weight:800;border-radius:7px;padding:2px 8px;background:#F1F5F9;color:#0F172A}
+  .m25c-h i.base{background:#334155;color:#E2E8F0}.m25c-h i.warn{background:none;color:#FB7185;border:1.5px solid #FB7185}
+  .m25c-s{font-size:10.5px;color:#94A3B8;margin:3px 0 8px}
+  .m25c-f{font-size:10.5px;color:#64748B;margin-top:6px}
+  .m25c svg g[data-m25f]:hover{filter:brightness(1.25)}
   @media (min-width:900px){
     #mdash-modal .m25-card{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
     #mdash-modal .m25-stage{aspect-ratio:auto;min-height:420px;border-radius:22px 0 0 22px}
@@ -9861,6 +9868,141 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         <div class="m25l-bar"><span style="width:${Math.max(3,md25Pct(sc,r.value)).toFixed(1)}%;background:${g.glow}"></span></div>
       </button>`; }).join('');
   }
+  /* ── v285: 측정 항목별 그래프 방식 (간트·캔들·호라이즌·코드·아크·덴드로·카토그램·잔차·이중축) ── */
+  const M25C_MAP = { ground:'cart', temp:'dendro', humid:'gantt', ac:'candle', tv:'horizon', rsrp:'chord', optical:'arc', field:'resid', noise:'resid', access:'dual' };
+  const M25C_INFO = {
+    gantt:['01','간트 차트','층별 측정 범위(최저~최고)와 사내 기준 범위','범위와 기준','기본'],
+    candle:['02','캔들스틱','층별 최저·최고(심지)와 가운데 50%(몸통)','층마다의 등락 범위','중급'],
+    horizon:['03','호라이즌 차트','층별 위치 레벨을 기준 대비 위(분홍)·아래(회색)로 압축','여러 층을 한눈에','심화'],
+    chord:['04','코드 다이어그램','건물 ↔ 판정 등급 연결, 굵기 = 위치 수','서로 오가는 흐름','심화'],
+    arc:['05','아크 다이어그램','층 순서로 놓고 레벨이 비슷한 위치끼리 연결 (위=같은 건물, 아래=다른 건물)','한 줄 위의 연결','심화'],
+    dendro:['06','덴드로그램','측정값이 비슷한 위치끼리 묶은 순서','군집이 묶이는 순서','심화'],
+    cart:['07','카토그램','건물 × 층 타일 지도, 타일 크기 = 측정값','면적을 값으로','심화'],
+    resid:['08','잔차 플롯','사내 기준(가운데·한계) 대비 편차','기준 대비 진단','심화'],
+    dual:['09','이중 축 차트','막대 = 측정값(왼쪽 축), 선 = 기준 대비 %(오른쪽 축)','축 두 개는 해석 주의','주의']
+  };
+  function md25Pts(rows, a){
+    const m={}; const out=[];
+    rows.forEach((r,i)=>{ if(r.value==null) return; const k=(r.loc||'')+'|'+(r.bld||''); if(m[k]){ m[k].vs.push(r.value); m[k].is.push(i); return; }
+      const p=md25Parts(r); m[k]={k, loc:r.loc||'', bld:p.bld||'기타', floor:r.floor, fl:r.floor!=null?r.floorLabel:'', sub:p.sub, full:p.full, vs:[r.value], is:[i]}; out.push(m[k]); });
+    out.forEach(p=>{ p.v=p.vs.reduce((s,v)=>s+v,0)/p.vs.length; const gs=p.is.map(i=>md25Grade(rows[i],a)); const o={bad:0,out:1,g3:2,none:3,ok:4,g2:5,g1:6}; p.g=gs.sort((x,y)=>o[x]-o[y])[0]; p.cur=p.is.includes(md25Loc); p.idx=p.is.includes(md25Loc)?md25Loc:p.is[0]; });
+    return out;
+  }
+  const m25fk=f=>f==null?-1e9:f;
+  function md25Groups(pts){ const g={}; pts.forEach(p=>{ const k=p.bld+'|'+(p.floor==null?'_':p.floor); (g[k]=g[k]||{bld:p.bld,floor:p.floor,lab:(p.bld!=='기타'?p.bld+' ':'')+(p.fl||'층 미상'),pts:[]}).pts.push(p); });
+    return Object.values(g).sort((x,y)=>x.bld===y.bld?m25fk(y.floor)-m25fk(x.floor):x.bld<y.bld?-1:1); }
+  function md25Center(a, pts){ const rg=a.rg, k=md25Kind(rg); if(k==='range') return (rg.min+rg.max)/2; if(k==='max') return rg.max; if(k==='min') return rg.min; return pts.reduce((s,p)=>s+p.v,0)/Math.max(1,pts.length); }
+  const m25T=(x,y,t,o)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="${(o&&o.s)||9}" fill="${(o&&o.c)||'#94A3B8'}" text-anchor="${(o&&o.a)||'start'}"${o&&o.w?` font-weight="${o.w}"`:''}>${escapeHtml(String(t))}</text>`;
+  const m25cut=(s,n)=>{ s=String(s||''); return s.length>n?s.slice(0,n-1)+'…':s; };
+  function md25Axis(lo,hi){ const nc=mdNice(lo,hi,5); return nc; }
+  function md25ChartSVG(type, rows, a, scl){
+    const pts=md25Pts(rows,a); if(!pts.length) return '';
+    const u=a.unit||'', W=360, rg=a.rg, kind=md25Kind(rg), GC=g=>M25G[g].glow, HL='#FB7185';
+    const vs=pts.map(p=>p.v); const ext=vs.concat([rg&&rg.min,rg&&rg.max].filter(v=>v!=null));
+    let lo=Math.min(...ext), hi=Math.max(...ext); if(hi<=lo){ lo-=1; hi+=1; } const pad=(hi-lo)*0.12; const nc=md25Axis(lo-pad,hi+pad); lo=nc.lo; hi=nc.hi;
+    let s='', H=200;
+    if(type==='cart'){
+      const blds=[...new Set(pts.map(p=>p.bld))].slice(0,6); const fls=[...new Set(pts.filter(p=>blds.includes(p.bld)).map(p=>m25fk(p.floor)))].sort((x,y)=>y-x).slice(0,14);
+      const L=40, cw=Math.min(70,(W-L-6)/blds.length), rh=32; H=22+fls.length*rh+6; const mx=Math.max(...vs.map(Math.abs))||1;
+      blds.forEach((b,ci)=>{ s+=m25T(L+ci*cw+cw/2,13,m25cut(b,6),{a:'middle',c:'#CBD5E1',w:700}); });
+      fls.forEach((f,ri)=>{ const y=22+ri*rh; s+=m25T(L-6,y+rh/2+3,f===-1e9?'미상':mdFloorLabel(f),{a:'end'});
+        blds.forEach((b,ci)=>{ const ps=pts.filter(p=>p.bld===b&&m25fk(p.floor)===f); const cx=L+ci*cw+cw/2, cy=y+rh/2;
+          if(!ps.length){ s+=`<rect x="${cx-4}" y="${cy-4}" width="8" height="8" rx="2" fill="#1E293B"/>`; return; }
+          const v=ps.reduce((t,p)=>t+p.v,0)/ps.length, side=Math.max(9,(0.35+0.65*Math.min(1,Math.abs(v)/mx))*Math.min(cw,rh)-3); const cur=ps.some(p=>p.cur); const g=ps.map(p=>p.g)[0];
+          s+=`<g data-m25f="${ps.find(p=>p.cur)?ps.find(p=>p.cur).idx:ps[0].idx}" style="cursor:pointer"><title>${escapeHtml(ps.map(p=>p.full+' '+mdFmt(p.v)+u).join('\n'))}</title><rect x="${cx-side/2}" y="${cy-side/2}" width="${side}" height="${side}" rx="4" fill="${cur?HL:GC(g)}" opacity="${cur?1:.78}" stroke="${cur?'#fff':'none'}" stroke-width="1.6"/>${side>=17?m25T(cx,cy+3,mdFmt(v),{a:'middle',s:8,c:'#0F172A',w:800}):''}</g>`; }); });
+    }
+    else if(type==='dendro'){
+      let L=pts.slice().sort((x,y)=>x.v-y.v); if(L.length>22){ const st=(L.length-1)/21; L=Array.from({length:22},(_,i)=>L[Math.round(i*st)]); if(!L.some(p=>p.cur)){ const c=pts.find(p=>p.cur); if(c){ L[L.length-1]=c; L.sort((x,y)=>x.v-y.v); } } }
+      const rh=15, top=8; H=top+L.length*rh+18; const X0=150, X1=W-10;
+      let cl=L.map((p,i)=>({y:top+i*rh+rh/2, h:0, mean:p.v, n:1}));
+      const merges=[]; while(cl.length>1){ let bi=0, bd=Infinity; for(let i=0;i<cl.length-1;i++){ const d=Math.abs(cl[i+1].mean-cl[i].mean); if(d<bd){ bd=d; bi=i; } }
+        const A1=cl[bi], B1=cl[bi+1], h=Math.max(bd, A1.h, B1.h); merges.push([A1,B1,h]); cl.splice(bi,2,{y:(A1.y+B1.y)/2, h, mean:(A1.mean*A1.n+B1.mean*B1.n)/(A1.n+B1.n), n:A1.n+B1.n}); }
+      const mh=Math.max(...merges.map(m=>m[2]),1e-6), X=h=>X0+(h/mh)*(X1-X0-14);
+      merges.forEach(([A1,B1,h])=>{ s+=`<path d="M${X(A1.h)} ${A1.y}H${X(h)}V${B1.y}H${X(B1.h)}" fill="none" stroke="#64748B" stroke-width="1.3"/>`; });
+      L.forEach((p,i)=>{ const y=top+i*rh+rh/2; s+=`<g data-m25f="${p.idx}" style="cursor:pointer"><circle cx="${X0-6}" cy="${y}" r="3" fill="${p.cur?HL:GC(p.g)}"/>${m25T(X0-12,y+3,m25cut(p.full,14)+' '+mdFmt(p.v),{a:'end',c:p.cur?'#FECDD3':'#CBD5E1',w:p.cur?800:500})}</g>`;
+        if(p.cur) s+=`<path d="M${X0} ${y}H${X(0)+2}" stroke="${HL}" stroke-width="2"/>`; });
+      s+=m25T(X0,H-4,'← 값이 비슷함',{s:8.5})+m25T(X1,H-4,`차이 ${mdFmt(mh)}${u} →`,{a:'end',s:8.5});
+    }
+    else if(type==='gantt' || type==='candle'){
+      const G=md25Groups(pts).slice(0,14);
+      if(type==='gantt'){ const L=92, R=W-12, rh=17, top=16; H=top+G.length*rh+22; const X=v=>L+(v-lo)/(hi-lo)*(R-L);
+        if(rg&&rg.min!=null&&rg.max!=null) s+=`<rect x="${X(rg.min)}" y="${top-4}" width="${X(rg.max)-X(rg.min)}" height="${G.length*rh+4}" fill="#10B981" opacity=".12"/>`;
+        [rg&&rg.min,rg&&rg.max].filter(v=>v!=null).forEach(v=>{ s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${top-6}" y2="${top+G.length*rh}" stroke="#34D399" stroke-dasharray="3 3"/>`+m25T(X(v),top-8,mdTick(v),{a:'middle',c:'#34D399',s:8.5}); });
+        G.forEach((g,i)=>{ const y=top+i*rh; const gv=g.pts.map(p=>p.v), mn=Math.min(...gv), mx=Math.max(...gv), cur=g.pts.some(p=>p.cur), bad=g.pts.some(p=>p.g==='bad'||p.g==='out');
+          s+=`<g data-m25f="${(g.pts.find(p=>p.cur)||g.pts[0]).idx}" style="cursor:pointer">${m25T(L-6,y+11,m25cut(g.lab,12),{a:'end',c:cur?'#FECDD3':'#CBD5E1',w:cur?800:500})}<rect x="${X(mn)-3}" y="${y+3}" width="${Math.max(6,X(mx)-X(mn)+6)}" height="${rh-6}" rx="4" fill="${cur?HL:bad?'#FB923C':'#64748B'}" opacity="${cur?1:.85}"/></g>`; });
+        for(let v=lo; v<=hi+1e-9; v+=nc.step) s+=m25T(X(v),H-4,mdTick(v),{a:'middle',s:8.5});
+      } else { const L=34, R=W-8, top=10, bot=30; H=200; const cw=(R-L)/G.length, Y=v=>top+(hi-v)/(hi-lo)*(H-top-bot);
+        for(let v=lo; v<=hi+1e-9; v+=nc.step){ s+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1E293B"/>`+m25T(L-4,Y(v)+3,mdTick(v),{a:'end',s:8.5}); }
+        [rg&&rg.min,rg&&rg.max].filter(v=>v!=null).forEach(v=>{ s+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#34D399" stroke-dasharray="4 3"/>`; });
+        G.forEach((g,i)=>{ const gv=g.pts.map(p=>p.v).sort((x,y)=>x-y), q=f=>gv[Math.min(gv.length-1,Math.max(0,Math.round(f*(gv.length-1))))];
+          const cx=L+cw*i+cw/2, bw=Math.min(14,cw*0.5), cur=g.pts.some(p=>p.cur), bad=g.pts.some(p=>p.g==='bad'||p.g==='out'), col=cur?HL:bad?'#FB923C':'#CBD5E1';
+          const b0=Y(q(.75)), b1=Y(q(.25)); s+=`<g data-m25f="${(g.pts.find(p=>p.cur)||g.pts[0]).idx}" style="cursor:pointer"><line x1="${cx}" x2="${cx}" y1="${Y(gv[gv.length-1])}" y2="${Y(gv[0])}" stroke="${col}" stroke-width="1.4"/><rect x="${cx-bw/2}" y="${b0}" width="${bw}" height="${Math.max(2,b1-b0)}" fill="${bad||cur?col:'#0F172A'}" stroke="${col}" stroke-width="1.4"/></g>`;
+          if(G.length<=10||i%2===0) s+=m25T(cx,H-bot+12,m25cut(g.pts[0].fl||'?',4),{a:'middle',s:8.5})+(i===0||G[i-1].bld!==g.bld?m25T(cx,H-bot+23,m25cut(g.bld,5),{a:'middle',s:8,c:'#64748B'}):''); });
+      }
+    }
+    else if(type==='horizon'){
+      const G=md25Groups(pts).slice(0,14), c=md25Center(a,pts), B=Math.max(...pts.map(p=>Math.abs(p.v-c)),1e-6)/2, L=74, R=W-8, rh=15, top=4; H=top+G.length*(rh+2)+16;
+      G.forEach((g,i)=>{ const y=top+i*(rh+2), n=g.pts.length, xs=k=>n===1?L+(R-L)/2:L+(R-L)*k/(n-1), cur=g.pts.some(p=>p.cur);
+        s+=`<g data-m25f="${(g.pts.find(p=>p.cur)||g.pts[0]).idx}" style="cursor:pointer"><rect x="${L}" y="${y}" width="${R-L}" height="${rh}" fill="#111827" stroke="${cur?'#fff':'none'}" stroke-width="1.4" rx="2"/>`;
+        [1,2].forEach(layer=>{ const hgt=d=>Math.max(0,Math.min(Math.abs(d),layer*B)-(layer-1)*B)/B*rh;
+          const area=(sign,col)=>{ const ps=g.pts.map((p,k)=>[xs(k), (p.v-c)*sign>0?hgt(p.v-c):0]); const pp=n===1?[[L,ps[0][1]],[R,ps[0][1]]]:ps;
+            return `<path d="M${pp[0][0]} ${y+rh}${pp.map(q=>`L${q[0]} ${y+rh-q[1]}`).join('')}L${pp[pp.length-1][0]} ${y+rh}Z" fill="${col}" opacity="${layer===1?.45:.9}"/>`; };
+          s+=area(1,'#FB7185')+area(-1,'#94A3B8'); });
+        s+=`</g>`+m25T(L-5,y+rh-3,m25cut(g.lab,10),{a:'end',s:8.5,c:cur?'#FECDD3':'#CBD5E1',w:cur?800:500}); });
+      s+=m25T(L,H-3,`기준선 ${mdFmt(c)}${u} · 한 겹 = ${mdFmt(B)}${u}`,{s:8.5});
+    }
+    else if(type==='chord'){
+      H=230; const cx=W/2, cy=112, R0=84; const blds=[...new Set(pts.map(p=>p.bld))].slice(0,6); const gs=['g1','g2','g3','ok','out','bad','none'].filter(g=>pts.some(p=>p.g===g));
+      const nodes=blds.map(b=>({k:'b:'+b,lab:b,n:pts.filter(p=>p.bld===b).length,col:'#CBD5E1'})).concat(gs.map(g=>({k:'g:'+g,lab:M25G[g].lab,n:pts.filter(p=>p.g===g&&blds.includes(p.bld)).length,col:GC(g)})));
+      const tot=nodes.reduce((t,x)=>t+x.n,0)||1, gap=0.06; let ang=-Math.PI/2; const span=2*Math.PI-gap*nodes.length;
+      nodes.forEach(nd=>{ nd.a0=ang; nd.a1=ang+span*nd.n/tot; nd.cur=nd.a0; ang=nd.a1+gap; });
+      const P=(an,r)=>[cx+r*Math.cos(an), cy+r*Math.sin(an)];
+      const curP=pts.find(p=>p.cur);
+      blds.forEach(b=>gs.forEach(g=>{ const n=pts.filter(p=>p.bld===b&&p.g===g).length; if(!n) return; const A1=nodes.find(x=>x.k==='b:'+b), B1=nodes.find(x=>x.k==='g:'+g);
+        const da=(A1.a1-A1.a0)*n/A1.n, db=(B1.a1-B1.a0)*n/B1.n; const a0=A1.cur, a1=A1.cur+da, b0=B1.cur, b1=B1.cur+db; A1.cur+=da; B1.cur+=db;
+        const [p0,p1,q0,q1]=[P(a0,R0-4),P(a1,R0-4),P(b0,R0-4),P(b1,R0-4)]; const on=curP&&curP.bld===b&&curP.g===g;
+        const tg=(on&&curP)||pts.find(p=>p.bld===b&&p.g===g);
+        s+=`<g data-m25f="${tg.idx}" style="cursor:pointer"><title>${escapeHtml(b)} → ${M25G[g].lab} ${n}곳</title><path d="M${p0}A${R0-4} ${R0-4} 0 0 1 ${p1}Q${cx} ${cy} ${q0}A${R0-4} ${R0-4} 0 0 1 ${q1}Q${cx} ${cy} ${p0}Z" fill="${on?HL:GC(g)}" opacity="${on?.85:.32}"/></g>`; }));
+      nodes.forEach(nd=>{ const [x0,y0]=P(nd.a0,R0), [x1,y1]=P(nd.a1,R0), big=nd.a1-nd.a0>Math.PI?1:0; s+=`<path d="M${x0} ${y0}A${R0} ${R0} 0 ${big} 1 ${x1} ${y1}" fill="none" stroke="${nd.col}" stroke-width="7"/>`;
+        const m=(nd.a0+nd.a1)/2, [tx,ty]=P(m,R0+14); s+=m25T(tx,ty+3,`${m25cut(nd.lab,6)} ${nd.n}`,{a:Math.cos(m)>0.2?'start':Math.cos(m)<-0.2?'end':'middle',c:nd.col,w:700,s:9}); });
+    }
+    else if(type==='arc'){
+      let L=pts.slice().sort((x,y)=>x.bld===y.bld?m25fk(x.floor)-m25fk(y.floor):x.bld<y.bld?-1:1).slice(0,16); const n=L.length, X0=18, X1=W-18, cy=96; H=180;
+      const xs=i=>n===1?W/2:X0+(X1-X0)*i/(n-1); const thr=Math.max((hi-lo)*0.15, 1e-9); let cnt=0;
+      for(let i=0;i<n;i++) for(let j=i+1;j<n;j++){ if(cnt>48) break; if(Math.abs(L[i].v-L[j].v)>thr) continue; cnt++; const same=L[i].bld===L[j].bld, r=(xs(j)-xs(i))/2, on=L[i].cur||L[j].cur;
+        s+=`<path d="M${xs(i)} ${cy}A${r} ${Math.min(r,same?82:62)} 0 0 ${same?1:0} ${xs(j)} ${cy}" fill="none" stroke="${on?HL:'#64748B'}" stroke-width="${on?2.2:1.2}" opacity="${on?1:.7}"/>`; }
+      s+=`<line x1="${X0-6}" x2="${X1+6}" y1="${cy}" y2="${cy}" stroke="#334155"/>`;
+      L.forEach((p,i)=>{ s+=`<g data-m25f="${p.idx}" style="cursor:pointer"><circle cx="${xs(i)}" cy="${cy}" r="${p.cur?6:4.5}" fill="${p.cur?HL:GC(p.g)}" stroke="#0F172A" stroke-width="1.5"/></g>`;
+        if(n<=10||i%2===0||p.cur) s+=`<text transform="translate(${xs(i)+3},${cy+12}) rotate(40)" font-size="8.5" fill="${p.cur?'#FECDD3':'#94A3B8'}">${escapeHtml(m25cut((p.bld!=='기타'?p.bld+' ':'')+(p.fl||''),8))}</text>`; });
+      s+=m25T(X0,12,`↑ 같은 건물 · 값 차이 ${mdFmt(thr)}${u} 이내`,{s:8.5})+m25T(X0,H-4,'↓ 다른 건물',{s:8.5});
+    }
+    else if(type==='resid'){
+      const c=md25Center(a,pts), L=34, R=W-10, top=10, bot=24; H=190; const G=pts.slice().sort((x,y)=>x.bld===y.bld?m25fk(x.floor)-m25fk(y.floor):x.bld<y.bld?-1:1);
+      const rs=G.map(p=>p.v-c), M=Math.max(...rs.map(Math.abs),1e-6)*1.2, Y=d=>top+(M-d)/(2*M)*(H-top-bot), xs=i=>G.length===1?(L+R)/2:L+(R-L)*i/(G.length-1);
+      s+=`<path d="M${L} ${Y(M*.25)}L${R} ${Y(M*.95)}L${R} ${Y(-M*.95)}L${L} ${Y(-M*.25)}Z" fill="#FB7185" opacity=".10"/>`;
+      s+=`<line x1="${L}" x2="${R}" y1="${Y(0)}" y2="${Y(0)}" stroke="#94A3B8" stroke-dasharray="4 3"/>`;
+      [M*0.66,0,-M*0.66].forEach(d=>{ s+=m25T(L-4,Y(d)+3,(d>0?'+':'')+mdFmt(d),{a:'end',s:8.5}); });
+      if(kind==='range'){ [rg.min-c, rg.max-c].forEach(d=>{ if(Math.abs(d)<M) s+=`<line x1="${L}" x2="${R}" y1="${Y(d)}" y2="${Y(d)}" stroke="#34D399" stroke-dasharray="3 3" opacity=".8"/>`; }); }
+      G.forEach((p,i)=>{ s+=`<g data-m25f="${p.idx}" style="cursor:pointer"><title>${escapeHtml(p.full)} ${mdFmt(p.v)}${escapeHtml(u)}</title><circle cx="${xs(i)}" cy="${Y(p.v-c)}" r="${p.cur?5.5:3.6}" fill="${p.cur?HL:(p.g==='out'||p.g==='bad')?'#FB7185':'#E2E8F0'}" stroke="${p.cur?'#fff':'none'}" stroke-width="1.5"/></g>`; });
+      s+=m25T(L,H-6,`가운데 선 = ${kind==='range'?'기준 범위 중앙':kind==='max'?'기준 상한':kind==='min'?'기준 하한':'평균'} ${mdFmt(c)}${u} · 위치 순서(건물·층) →`,{s:8.5});
+    }
+    else if(type==='dual'){
+      const G=pts.slice().sort((x,y)=>x.bld===y.bld?m25fk(x.floor)-m25fk(y.floor):x.bld<y.bld?-1:1).slice(0,16), ref=(rg&&(rg.max!=null?rg.max:rg.min))||md25Center(a,pts)||1;
+      const L=32, R=W-34, top=14, bot=26; H=190; const vmax=Math.max(...G.map(p=>p.v),ref)*1.15, Y=v=>top+(1-v/vmax)*(H-top-bot); const bw=(R-L)/G.length;
+      const pc=G.map(p=>p.v/ref*100), pmn=Math.min(...pc,0), pmx=Math.max(...pc,100)*1.1, Y2=v=>top+(pmx-v)/(pmx-pmn||1)*(H-top-bot);
+      [0,.5,1].forEach(f=>{ s+=m25T(L-4,Y(vmax*f)+3,mdFmt(vmax*f),{a:'end',s:8.5})+m25T(R+4,Y2(pmn+(pmx-pmn)*f)+3,Math.round(pmn+(pmx-pmn)*f)+'%',{s:8.5,c:HL}); });
+      G.forEach((p,i)=>{ s+=`<g data-m25f="${p.idx}" style="cursor:pointer"><rect x="${L+bw*i+bw*.18}" y="${Y(p.v)}" width="${bw*.64}" height="${Y(0)-Y(p.v)}" rx="2" fill="${p.cur?'#F1F5F9':'#64748B'}"/></g>`; });
+      s+=`<path d="${G.map((p,i)=>`${i?'L':'M'}${L+bw*i+bw/2} ${Y2(pc[i])}`).join('')}" fill="none" stroke="${HL}" stroke-width="2"/>`;
+      s+=`<rect x="${L+6}" y="${top-2}" width="118" height="15" rx="4" fill="none" stroke="${HL}"/>`+m25T(L+12,top+9,'⚠ 축이 두 개 = 착시 주의',{s:8.5,c:HL});
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:${Math.round(H*1.5)}px" font-family="inherit">${s}</svg>`;
+  }
+  function md25ChartHTML(sc, rows, a, scl){
+    const type=M25C_MAP[sc.id]; if(!type) return ''; const inf=M25C_INFO[type];
+    let svg=''; try{ svg=md25ChartSVG(type, rows, a, scl); }catch(e){ console.warn('m25 chart',e); }
+    if(!svg) return '';
+    return `<div class="m25c"><div class="m25c-h"><span class="no">${inf[0]}</span><b>${inf[1]}</b><i class="${inf[4]==='주의'?'warn':inf[4]==='기본'?'base':''}">${inf[4]}</i></div><div class="m25c-s">${escapeHtml(sc.t)} · ${escapeHtml(inf[2])}</div>${svg}<div class="m25c-f">${escapeHtml(inf[3])} · 누르면 그 위치로 이동</div></div>`;
+  }
   /* v284: 정밀 게이지 아래 — 같은 건물의 층별 그래프 (막대=층 평균, 점=개별 위치) */
   function md25FloorHTML(rows, r, a, scl){
     if(!scl) return '';
@@ -9947,6 +10089,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
             <div class="m25-std"><div class="k">사내 기준</div><div class="x">${escapeHtml(md25Std(a))}</div></div></div>
           ${scl?`<div class="m25-gauge"><div class="m25-gl">${legStr}</div><div class="m25-gt">${segH}<i class="m25-gk" style="left:${vPct}%;--gc:${g.glow}"></i></div><div class="m25-gx">${tickH}</div></div>`:''}
           ${md25FloorHTML(rows, r, a, scl)}
+          ${md25ChartHTML(sc, rows, a, scl)}
           <div class="m25-info"><div class="t" style="color:${gk==='g3'?'#FBBF24':g.glow}">ⓘ ${escapeHtml(infoT)}</div><div class="d">${md25Msg(sc,r,a)}${adv}</div></div>
           <div class="m25-st3">
             <div><span>${s1L}</span><b style="color:${s1C}">${s1V}</b></div>
@@ -19380,7 +19523,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v284";
+  const APP_VERSION = "v285";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

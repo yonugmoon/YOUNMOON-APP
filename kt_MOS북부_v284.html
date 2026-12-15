@@ -619,6 +619,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .m25l-bar{grid-column:1/-1;height:6px;background:#F1F5F9;border-radius:99px;overflow:hidden;margin-top:4px}
   .m25l-bar span{display:block;height:100%;border-radius:99px}
   .m25l-empty{text-align:center;color:#94A3B8;font-size:12.5px;padding:18px 0}
+  .m25f{margin-top:12px;background:rgba(15,23,42,.65);border:1px solid rgba(148,163,184,.16);border-radius:16px;padding:12px 12px 8px}
+  .m25f-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-bottom:8px}
+  .m25f-h b{font-size:13px;color:#F1F5F9}.m25f-h span{font-size:10.5px;color:#94A3B8}
+  .m25f-r,.m25f-x{display:grid;grid-template-columns:62px minmax(0,1fr) 58px;align-items:center;gap:8px;width:100%;border:none;background:none;padding:5px 4px;border-radius:10px;font-family:inherit;cursor:pointer;text-align:left;color:#E2E8F0}
+  .m25f-x{cursor:default;padding-top:2px}
+  .m25f-r.on{background:rgba(251,191,36,.12);box-shadow:inset 0 0 0 1px rgba(251,191,36,.5)}
+  .m25f-l{font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m25f-l small{display:block;font-size:10px;font-weight:600;color:#94A3B8}
+  .m25f-t{position:relative;height:16px;border-radius:99px;background:#1E293B}
+  .m25f-t .z{position:absolute;top:0;bottom:0;opacity:.16}
+  .m25f-t .z:first-child{border-radius:99px 0 0 99px}
+  .m25f-t .lm{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px dashed #FCA5A5;opacity:.85}
+  .m25f-t b{position:absolute;left:0;top:3px;bottom:3px;border-radius:99px;transition:width .4s}
+  .m25f-t i{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#0F172A;border:2px solid var(--dc)}
+  .m25f-t i.me{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;background:#fff;border-width:3px;box-shadow:0 0 10px var(--dc)}
+  .m25f-v{text-align:right;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}.m25f-v small{font-size:10px;color:#94A3B8;margin-left:1px}
+  .m25f-ax{position:relative;height:14px;font-size:10px;color:#94A3B8}.m25f-ax span{position:absolute;top:0;white-space:nowrap}.m25f-ax span.em{color:#FCA5A5;font-weight:800}
   @media (min-width:900px){
     #mdash-modal .m25-card{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
     #mdash-modal .m25-stage{aspect-ratio:auto;min-height:420px;border-radius:22px 0 0 22px}
@@ -9845,6 +9861,31 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         <div class="m25l-bar"><span style="width:${Math.max(3,md25Pct(sc,r.value)).toFixed(1)}%;background:${g.glow}"></span></div>
       </button>`; }).join('');
   }
+  /* v284: 정밀 게이지 아래 — 같은 건물의 층별 그래프 (막대=층 평균, 점=개별 위치) */
+  function md25FloorHTML(rows, r, a, scl){
+    if(!scl) return '';
+    const bld=r.bld||'';
+    const idx=rows.map((x,i)=>i).filter(i=>(rows[i].bld||'')===bld && rows[i].value!=null);
+    if(!idx.length) return '';
+    const fl={}; idx.forEach(i=>{ const k=rows[i].floor==null?'_':String(rows[i].floor); (fl[k]=fl[k]||[]).push(i); });
+    const keys=Object.keys(fl).sort((x,y)=>(y==='_'?-1e9:+y)-(x==='_'?-1e9:+x));
+    const u=a.unit||'';
+    const ord={bad:0,out:1,g3:2,none:3,ok:4,g2:5,g1:6};
+    const zones=scl.segs.map(([s0,s1,k])=>`<span class="z" style="left:${md25Pct(scl,s0)}%;width:${Math.max(0,md25Pct(scl,s1)-md25Pct(scl,s0))}%;background:${M25G[k].main}"></span>`).join('');
+    const lim=scl.ticks.filter(t=>t[2]).map(t=>`<span class="lm" style="left:${md25Pct(scl,t[0])}%"></span>`).join('');
+    const rowsH=keys.map(k=>{
+      const is=fl[k], vs=is.map(i=>rows[i].value), avg=vs.reduce((s,v)=>s+v,0)/vs.length;
+      const worst=is.map(i=>md25Grade(rows[i],a)).sort((x,y)=>ord[x]-ord[y])[0];
+      const g=M25G[worst], on=is.includes(md25Loc);
+      const lab=k==='_'?'층 미상':mdFloorLabel(+k);
+      const dots=is.map(i=>{ const gi=M25G[md25Grade(rows[i],a)]; return `<i class="${i===md25Loc?'me':''}" style="left:${md25Pct(scl,rows[i].value)}%;--dc:${gi.glow}" title="${escapeHtml(rows[i].loc||'')} ${escapeHtml(String(rows[i].raw||mdFmt(rows[i].value)))}${escapeHtml(u)}"></i>`; }).join('');
+      return `<button type="button" class="m25f-r${on?' on':''}" data-m25f="${is.includes(md25Loc)?md25Loc:is[0]}">
+        <span class="m25f-l">${escapeHtml(lab)}${is.length>1?`<small>${is.length}곳</small>`:''}</span>
+        <span class="m25f-t">${zones}${lim}<b style="width:${Math.max(1.5,md25Pct(scl,avg)).toFixed(1)}%;background:linear-gradient(90deg,${g.main}55,${g.glow})"></b>${dots}</span>
+        <span class="m25f-v" style="color:${g.glow}">${mdFmt(avg)}<small>${escapeHtml(u)}</small></span></button>`; }).join('');
+    return `<div class="m25f"><div class="m25f-h"><b>🏢 ${escapeHtml(bld&&bld!=='(건물 미지정)'?bld:'건물')} 층별 그래프</b><span>${keys.length}개 층 · 막대=층 평균 · 점=개별 위치</span></div>${rowsH}
+      <div class="m25f-x"><span class="m25f-l"></span><span class="m25f-ax">${scl.ticks.map(([v,t,em])=>{ const pc=md25Pct(scl,v); return `<span class="${em?'em':''}" style="left:${pc}%;transform:translateX(${pc<4?'0':pc>96?'-100%':'-50%'})">${escapeHtml(String(t))}</span>`; }).join('')}</span><span class="m25f-v"></span></div></div>`;
+  }
   function md25HTML(names, A){
     const list=names.map(n=>({n, a:A[n], sc:md25SceneOf(n,A[n])})).filter(x=>x.sc && x.a.vals.length);
     if(!list.length) return '';
@@ -9905,6 +9946,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           <div class="m25-dh"><div><div class="k">${escapeHtml(sc.t)} 정밀 진단</div><div class="v" style="color:#fff">${escapeHtml(String(r.raw!=null&&r.raw!==''?r.raw:mdFmt(r.value)))}<small>${escapeHtml(u)}</small><em style="color:${g.glow};border-color:${g.glow};background:${g.main}22">${g.lab}${gk==='bad'||gk==='none'?'':' · '+judge}</em></div></div>
             <div class="m25-std"><div class="k">사내 기준</div><div class="x">${escapeHtml(md25Std(a))}</div></div></div>
           ${scl?`<div class="m25-gauge"><div class="m25-gl">${legStr}</div><div class="m25-gt">${segH}<i class="m25-gk" style="left:${vPct}%;--gc:${g.glow}"></i></div><div class="m25-gx">${tickH}</div></div>`:''}
+          ${md25FloorHTML(rows, r, a, scl)}
           <div class="m25-info"><div class="t" style="color:${gk==='g3'?'#FBBF24':g.glow}">ⓘ ${escapeHtml(infoT)}</div><div class="d">${md25Msg(sc,r,a)}${adv}</div></div>
           <div class="m25-st3">
             <div><span>${s1L}</span><b style="color:${s1C}">${s1V}</b></div>
@@ -9932,6 +9974,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       if(scrollTop){ const cd=nb.querySelector('.m25-card'); if(cd){ const rc=cd.getBoundingClientRect(); if(rc.top<0||rc.top>window.innerHeight*0.6) cd.scrollIntoView({behavior:'smooth',block:'start'}); } } } };
     const cur=()=>{ const x=names.find(n=>n===md25Sel); return x?A[x]:null; };
     box.querySelectorAll('[data-m25i]').forEach(b=>b.onclick=()=>{ md25Sel=b.dataset.m25i; md25Loc=0; md25Gf='all'; md25Bf='all'; md25Q=''; re(); });
+    box.querySelectorAll('[data-m25f]').forEach(b=>b.onclick=()=>{ md25Loc=+b.dataset.m25f; re(); });
     box.querySelectorAll('[data-m25nav]').forEach(b=>b.onclick=()=>{ const a=cur(); const n=a?a.vals.length:1; md25Loc=(md25Loc+(+b.dataset.m25nav)+n)%n; re(); });
     const bindList=()=>box.querySelectorAll('#m25list [data-m25l]').forEach(b=>b.onclick=()=>{ md25Loc=+b.dataset.m25l; re(true); });
     bindList();
@@ -19337,7 +19380,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v283";
+  const APP_VERSION = "v284";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

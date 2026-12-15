@@ -18157,39 +18157,44 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         const L = cols.length;
         /* v258: 설비 현황 1장 고정 — 현황표·계통 상세도·작성 방법을 한 표로 묶고(표 사이 빈 줄·이중 선 없음)
            쪽 높이(본문 영역)에서 남는 만큼만 빈 행·그림 칸 높이를 계산해 한 쪽에 들어가게 한다 */
-        // v287: Word(맑은 고딕 줄 높이)·결과서 양식 여백 차이로 그림 칸이 다음 쪽으로 밀리던 문제 → 여유를 넉넉히
-        const AVAIL = 16838 - 1440 - 1134 - 520 - 1500;  // A4 본문 높이(유지보수 여백) − 여유
+        /* v290: Word 실측(쪽 아래 약 2cm 남음) — 여유를 줄여 표가 쪽 하단에 맞게 */
+        const AVAIL = 16838 - 1440 - 1134 - 520 - 400;   // A4 본문 높이(유지보수 여백) − 여유
         const FIXED = 440 + 340 + 340 + 340 + 454 + 300; // 제목·머리 2행·상세도 제목·작성방법 2행
         const tw = (s, sz)=>{ let w=0; for(const ch of String(s)) w += /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u4E00-\u9FFF\uFF00-\uFFEF]/.test(ch) ? sz*10 : /[A-Z0-9]/.test(ch) ? sz*6.2 : sz*5.4; return w; };
         const rowH = (r, sz, mn)=>{ let ln=1; cols.forEach((_,i)=>{ const v=String(r[i]||""); if(v) ln=Math.max(ln, Math.ceil(tw(v,sz)/Math.max(200,grid[i]-190))); }); return Math.max(mn, ln*Math.round(sz*13.8)+60); };
-        const IMG_IDEAL = 4800, IMG_MIN = 2000;
-        // v259: 글자는 줄이지 않는다(8pt 고정). 빈 행은 넣지 않고, 남는 높이는 모두 계통 상세도 그림 칸에 준다.
-        //       행이 많아 그림 칸(최소 높이)이 안 들어가면 2쪽: 현황표 / 계통 상세도·작성 방법
+        const IMG_MIN = 2000, ROW = 300;
         const dsz = 16, dmin = 300;
         const dataH = e.rows.reduce((s,r)=>s+rowH(r,dsz,dmin),0);
-        const spill = dataH + IMG_MIN > AVAIL - FIXED;
-        const imgArea = spill ? IMG_IDEAL : AVAIL - FIXED - dataH;
-        /* v288: 그림 칸 = 그림 높이만큼만. 남는 높이는 현황표 빈 행(빈칸)으로 채운다 (그림 위·아래 빈 공간 제거) */
-        const imgArea2 = spill ? AVAIL - 340 - 454 - 300 - 600 : imgArea;   // 2쪽째: 그림 칸을 쪽 높이만큼
         const dims = (e.imgs || []).map(id=> UNIV_IMG[id]).filter(Boolean);
+        const Wt = TW - 260;
+        /* v290: 한 쪽에 넣으면 그림이 원래 크기의 75%보다 작아지는 경우 → 2쪽
+                 (1쪽: 현황표 + 빈 행으로 하단까지 / 2쪽: 계통 상세도 + 작성 방법) */
+        const area1 = AVAIL - FIXED - dataH;
+        const per = Math.min(dims.length, 2) || 1;
+        const want = dims.reduce((s,d)=> s + Math.min(Wt/(d[0]/d[1]), 7000/per), 0);
+        const spill = area1 < IMG_MIN || (dims.length && area1 - 120 < want*0.75);
+        const imgArea2 = spill ? AVAIL - 340 - 454 - 300 : area1;   // 2쪽째: 그림 칸을 쪽 높이만큼
         let runs = "", imgRowH = imgArea2;
         if(dims.length){
           // 그림을 칸 안에 비율 그대로 맞춘다
-          const Wt = TW - 260, Ht = (imgArea2 - 120) / Math.min(dims.length, 2);
+          const Ht = (imgArea2 - 120) / per;
           let usedH = 0;
           for(const d of dims){
             const r = d[0]/d[1]; let w = Wt, h = Wt/r; if(h > Ht){ h = Ht; w = Ht*r; }
             usedH += Math.round(h) + 20;
             runs += pp(await addImg("data:image/jpeg;base64,"+d[2], Math.round(w*635), Math.round(h*635)), {jc:"center"});
           }
-          imgRowH = Math.min(imgArea2, usedH + 120);
+          if(!spill) imgRowH = Math.min(imgArea2, usedH + 120);   // 1쪽: 그림 높이만큼만, 남는 높이는 빈 행
         } else runs = uP("");
-        const nFill = spill ? 0 : Math.floor((imgArea2 - imgRowH) / 300);
-        if(!spill) imgRowH = imgArea2 - nFill*300;   // 300 미만 자투리만 그림 칸에
+        // 빈 행 수 — 1쪽형: 그림 칸에서 남는 높이 / 2쪽형: 현황표 쪽 하단까지 (현황표가 한 쪽을 넘으면 넘친 쪽 기준)
+        const PAGE1 = AVAIL - 440 - 340 - 340 - ROW;
+        let nFill;
+        if(spill){ const used = dataH % PAGE1; nFill = Math.max(0, Math.floor((PAGE1 - used) / ROW)); }
+        else { nFill = Math.floor((imgArea2 - imgRowH) / ROW); imgRowH = imgArea2 - nFill*ROW; }
         let r2 = uRow(340, uc(TW, uP("설비(시스템) 구성",{sz:20,b:true}), {first:1, last:1, span:L, bg:"E5E5E5", top:S12}));
         r2 += uRow(340, cols.map((t,i)=> uc(grid[i], uP(t,{sz:18,b:true}), {first:i===0, last:i===L-1, bg:"E5E5E5"})).join(""));
-        e.rows.forEach((r,ri)=>{ r2 += uRow(dmin, cols.map((_,i)=> uc(grid[i], uP(r[i]||"",{sz:dsz}), {first:i===0, last:i===L-1, bot: spill&&ri===e.rows.length-1?S12:undefined})).join("")); });
-        for(let k=0;k<nFill;k++) r2 += uRow(300, cols.map((_,i)=> uc(grid[i], uP("",{sz:dsz}), {first:i===0, last:i===L-1})).join(""), {rule:"exact"});
+        e.rows.forEach((r,ri)=>{ r2 += uRow(dmin, cols.map((_,i)=> uc(grid[i], uP(String(r[i]||"").replace(/&amp;/g,"&"),{sz:dsz}), {first:i===0, last:i===L-1, bot: spill&&!nFill&&ri===e.rows.length-1?S12:undefined})).join("")); });
+        for(let k=0;k<nFill;k++) r2 += uRow(ROW, cols.map((_,i)=> uc(grid[i], uP("",{sz:dsz}), {first:i===0, last:i===L-1, bot: spill&&k===nFill-1?S12:undefined})).join(""), {rule:"exact"});
         if(spill){ body += uTbl(grid, r2); body += PAGE_TOP; r2 = ""; }   // 넘치는 표: 계통 상세도는 새 쪽에서 (제목 행만 남는 일 없음)
         // 설비 계통 상세도 — 같은 표 안 (전체 너비 병합)
         r2 += uRow(340, uc(TW, uP("설비 계통 상세도",{sz:20,b:true}), {first:1, last:1, span:L, bg:"E5E5E5", top:S12}));
@@ -18450,8 +18455,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           const l = Math.max(Math.max(1, Math.ceil(textEm(it.name||"")*0.84 / emFit(CN, z))), Math.max(1, Math.ceil(textEm(noteOf(it)) / emFit(CB, 18))));
           return 1 + (l-1)*0.45; };
         /* v289: 대학교 — 결과서 양식(여백·머리글)과 합치면 작성방법 행이 다음 쪽으로 넘어가던 문제 → 빈 행을 줄여 1쪽 고정
-                 (첫 점검표는 「4 …점검표_설비별」 제목만큼 더 줄임) */
-        const MAX_UNITS = current.univ ? (_mtFirst && !window.__dxMode ? 19 : 21) : (window.__wordReturnBlob ? 23 : 24);   // 한 페이지 총 행 단위 (워드 실측 24, 결과서 앞장과 합칠 때 여유 1)
+                 (첫 점검표는 「4 …점검표_설비별」 제목만큼 더 줄임) — v290: Word 실측으로 하단까지 채움 */
+        const MAX_UNITS = current.univ ? (_mtFirst && !window.__dxMode ? 21 : 23) : (window.__wordReturnBlob ? 23 : 24);   // 한 페이지 총 행 단위 (워드 실측 24, 결과서 앞장과 합칠 때 여유 1)
         const MIN_G = { 외관: 8, 기능: 9, 안전: 7 };  // 첨부 자료 기준 기본 빈 행 포함 행수
         const gRows = {
           외관: Math.max(grp.외관.length, MIN_G.외관),
@@ -19557,7 +19562,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v289";
+  const APP_VERSION = "v290";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

@@ -17862,7 +17862,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           : tc(pp(rn("")), CG, {vmerge:"continue", tight:true});
         if(it){
           const sym  = resSym(it.result);
-          const meas = (it.hasValue && it.value) ? `${it.value}${it.unit||""}` : "";
+          const meas = (!current.univ && it.hasValue && it.value) ? `${it.value}${it.unit||""}` : "";   // v289: 대학교는 비고에 수치값 없음
           const note = it.result==="불량" ? (it.note||"") : meas;
           const symColor = "000000";   // v258: X도 ○와 같은 검정·같은 글꼴
           out += trT(
@@ -18410,6 +18410,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         const secNo = `${catIdx}-${li+1}`;
 
         // ── 점검표 섹션 제목 ──
+        const _mtFirst = _firstSheet;   // v289: 첫 점검표는 「4 …점검표_설비별」 제목과 같은 쪽
         body += pp(rn(`${secNo}) ${cat.name} 유지보수·관리 점검표`, {sz:26}), {before:240, after:60, ind:440, pbb:pbbNext()});
 
         // ── 메인 점검표 테이블 (성능점검과 동일한 틀: 17.2cm) ──
@@ -18442,13 +18443,15 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         const grp = autoGroup(loc.items);
         // 한 항목이 차지하는 실제 줄 수 추정 (점검내용 ≈26자/줄, 비고 ≈9자/줄)
         const noteOf = (it)=> it.result==="불량" ? (it.note||"")
-                        : ((it.hasValue && it.value) ? `${it.value}${it.unit||""}` : "");
+                        : ((!current.univ && it.hasValue && it.value) ? `${it.value}${it.unit||""}` : "");
         /* v241: 줄바꿈된 항목은 행 높이가 2배가 아니라 약 1.4배(워드 실측) — 2배로 잡아 빈 행을 모두 지우던 문제 수정 */
         const estLines = (it, sz)=> { const z = sz||20;
           // 워드 실측: 맑은 고딕 한글은 추정 폭의 약 84% — 한 줄에 들어가는 항목을 줄바꿈으로 세던 문제 수정
           const l = Math.max(Math.max(1, Math.ceil(textEm(it.name||"")*0.84 / emFit(CN, z))), Math.max(1, Math.ceil(textEm(noteOf(it)) / emFit(CB, 18))));
           return 1 + (l-1)*0.45; };
-        const MAX_UNITS = window.__wordReturnBlob ? 23 : 24;   // 한 페이지 총 행 단위 (워드 실측 24, 결과서 앞장과 합칠 때 여유 1)
+        /* v289: 대학교 — 결과서 양식(여백·머리글)과 합치면 작성방법 행이 다음 쪽으로 넘어가던 문제 → 빈 행을 줄여 1쪽 고정
+                 (첫 점검표는 「4 …점검표_설비별」 제목만큼 더 줄임) */
+        const MAX_UNITS = current.univ ? (_mtFirst && !window.__dxMode ? 19 : 21) : (window.__wordReturnBlob ? 23 : 24);   // 한 페이지 총 행 단위 (워드 실측 24, 결과서 앞장과 합칠 때 여유 1)
         const MIN_G = { 외관: 8, 기능: 9, 안전: 7 };  // 첨부 자료 기준 기본 빈 행 포함 행수
         const gRows = {
           외관: Math.max(grp.외관.length, MIN_G.외관),
@@ -19554,7 +19557,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v288";
+  const APP_VERSION = "v289";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

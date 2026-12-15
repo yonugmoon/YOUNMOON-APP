@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<style>
+body{margin:0;background:#e9edf3;font-family:"WenQuanYi Zen Hei",sans-serif;color:#1a2540}
+.panel{width:900px;background:#fff;margin:0 0 24px 0;border-radius:14px;overflow:hidden}
+.hd{background:#1A2540;color:#fff;padding:16px 22px;display:flex;align-items:center;gap:14px}
+.no{background:#F5C518;color:#1A2540;font-weight:bold;font-size:24px;min-width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.t{font-size:24px;font-weight:bold}.s{font-size:15px;opacity:.85;margin-top:3px}
+.steps{padding:12px 24px 18px;font-size:16px;line-height:1.75;border-top:1px solid #dde3ec}
+.steps b{color:#c0392b}
+.warn{background:#fff3e0;border-left:5px solid #e67e22;padding:8px 12px;margin-top:8px;font-size:15px}
+</style></head><body>
+
+<div class="panel" id="p0"><div class="hd"><div class="no">0</div><div><div class="t">CEM-2400 버튼 안내 — 방송선로 점검용</div><div class="s">청파 CEM-2400 Multifunctional Electric Meter</div></div></div>
+<svg id="s0" width="900" height="640"></svg>
+<div class="steps">리드선: <b>빨강 = 빨강 단자(L / +)</b>, <b>검정 = 검정 단자(COM / E)</b> — 상단 단자 표기를 꼭 확인하세요. 3선(초록) 리드는 접지저항(EAR 3W)용이라 이번 점검엔 쓰지 않습니다.
+<div class="warn">⚠️ 사진에서 가려진 버튼이 있어 정확한 표기는 본체/설명서로 확인하세요. 일반 저항(Ω) 전용 모드가 따로 있으면 ③ 저항 측정은 그 모드를 쓰는 것이 더 정확합니다.</div></div></div>
+
+<div class="panel" id="p1"><div class="hd"><div class="no">1</div><div><div class="t">전압 측정 — AC V</div><div class="s">방송 송출 중 · 앰프에서 신호가 오는지</div></div></div>
+<svg id="s1" width="900" height="600"></svg>
+<div class="steps">① <b>POWER</b> → ② <b>AC V</b> 버튼 ③ 방송실에서 해당 층 송출 ④ 빨강·검정 프로브를 스피커선 두 단자에 접촉 ⑤ <b>수십~100V</b> = 정상 / <b>0V</b> = 앰프·간선 이상
+<div class="warn">⚠️ 통전 중: 프로브 끝만 대고 단자를 손으로 만지지 마세요. 측정 후 <b>방송 정지</b>.</div></div></div>
+
+<div class="panel" id="p2"><div class="hd"><div class="no">2</div><div><div class="t">절연저항 측정 — MEG Ω 250V</div><div class="s">방송 OFF · 선로를 앰프·단자에서 분리 · 선 ↔ 단자함 철판</div></div></div>
+<svg id="s2" width="900" height="600"></svg>
+<div class="steps">① <b>MEG Ω 500V/250V</b> 버튼 → 화면에 <b>250V</b> 선택 (RANGE 또는 버튼 반복) ② 빨강 → 분리한 선(A) 동선, 검정 → 철판 나사 ③ <b>TEST 버튼을 누르고</b> 값이 안정될 때까지 유지 ④ 수백 MΩ 이상 / &gt; 표시 = 양호, <b>1 MΩ 미만</b> = 불량 ⑤ B선도 동일하게
+<div class="warn">⚠️ 시험 중 선로에 <b>DC 250V</b>가 걸립니다. <b>앰프 쪽 선은 반드시 분리</b>(앰프 손상 방지), 측정 중 단자·선 접촉 금지. 버튼을 뗀 뒤 <b>방전 표시가 끝날 때까지</b> 프로브를 떼지 마세요. <b>1000V·500V는 사용하지 마세요.</b></div></div></div>
+
+<div class="panel" id="p3"><div class="hd"><div class="no">3</div><div><div class="t">회선 저항 — EAR Ω 2W (비교값 기록용)</div><div class="s">방송 OFF · 스피커선 1가닥 분리 · 스피커 5개가 살아있는지</div></div></div>
+<svg id="s3" width="900" height="600"></svg>
+<div class="steps">① <b>EAR Ω 2W</b> 버튼 ② 빨강 → 분리한 선(A), 검정 → 반대 선(B) 단자 ③ <b>TEST</b> 눌러 측정 ④ 첫 측정값을 <b>기준값으로 앱에 저장</b> → 다음 점검부터 비교 (약 +25% 상승 = 스피커 1개 탈락 의심, 표시 넘침 = 단선, 0Ω 근처 = 단락)
+<div class="warn">ℹ️ 2W 모드는 접지저항용 교류 측정이라 일반 멀티미터 값(1W×5개 ≈ 72Ω)과 다를 수 있습니다. <b>층끼리·회차끼리 비교</b>하는 용도로 쓰고, 정확한 값이 필요하면 일반 멀티미터 Ω를 사용하세요.</div></div></div>
+
+<script>
+const NS="http://www.w3.org/2000/svg";
+function el(s,tag,a,txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;s.appendChild(e);return e}
+const BX=200,BY=60,ROW=46,N=9,LX=BX+28,RX=BX+92,ry=i=>BY+30+i*ROW;
+
+function meter(s,x,y,o){ // CEM-2400 style, width 260, height 520
+  const W=260,H=520;
+  el(s,'rect',{x:x-10,y:y-6,width:W+20,height:H+16,rx:30,fill:'#f39c12'});
+  el(s,'rect',{x,y,width:W,height:H,rx:24,fill:'#3d4147'});
+  // jacks
+  el(s,'circle',{cx:x+70,cy:y+30,r:13,fill:'#111',stroke:'#888','stroke-width':2});
+  el(s,'text',{x:x+70,y:y+60,'text-anchor':'middle','font-size':11,fill:'#ddd'},'COM/E');
+  el(s,'circle',{cx:x+190,cy:y+30,r:13,fill:'#c0392b',stroke:'#888','stroke-width':2});
+  el(s,'text',{x:x+190,y:y+60,'text-anchor':'middle','font-size':11,fill:'#ddd'},'L / +');
+  el(s,'text',{x:x+20,y:y+84,'font-size':13,'font-weight':'bold',fill:'#ccc'},'CHUNGPA');
+  el(s,'text',{x:W+x-20,y:y+84,'text-anchor':'end','font-size':13,fill:'#ccc'},'CEM-2400');
+  // LCD
+  el(s,'rect',{x:x+20,y:y+92,width:W-40,height:96,rx:6,fill:'#c5d6a8',stroke:'#222','stroke-width':2});
+  if(o.disp){el(s,'text',{x:x+W-32,y:y+160,'text-anchor':'end','font-size':36,'font-family':'monospace','font-weight':'bold',fill:'#111'},o.disp);}
+  if(o.sub)el(s,'text',{x:x+32,y:y+118,'font-size':14,'font-family':'monospace',fill:'#222'},o.sub);
+  // top row buttons
+  ['<','MEM','REL','READ','>'].forEach((t,i)=>{el(s,'rect',{x:x+16+i*46,y:y+204,width:42,height:30,rx:6,fill:'#2a2d31'});
+    el(s,'text',{x:x+37+i*46,y:y+224,'text-anchor':'middle','font-size':11,fill:'#eee'},t)});
+  const btn=(cx,cy,t,ring,hl,r=22)=>{if(hl)el(s,'circle',{cx,cy,r:r+10,fill:'none',stroke:'#ffeb3b','stroke-width':5});
+    el(s,'circle',{cx,cy,r:r+4,fill:'none',stroke:ring,'stroke-width':3});el(s,'circle',{cx,cy,r,fill:'#2a2d31'});
+    el(s,'text',{x:cx,y:cy+4,'text-anchor':'middle','font-size':10,'font-weight':'bold',fill:'#fff'},t)};
+  btn(x+44,y+272,'POWER','#c0392b',o.hl&&o.hl.includes('POWER'));
+  btn(x+130,y+278,'TEST/HOLD','#e67e22',o.hl&&o.hl.includes('TEST'),28);
+  btn(x+216,y+272,'LIGHT','#2e86de',false);
+  // mode ring
+  const cx=x+130,cy=y+410;
+  el(s,'circle',{cx,cy,r:92,fill:'#2a2d31'});
+  const modes=[['MEGΩ\n500/250V',-135],['EARΩ\n2W',-45],['MEGΩ\n1000V',180],['EARΩ\n3W',0],['PHA',138],['AC V',42],['HOT',90]];
+  modes.forEach(([t,a])=>{const r=a*Math.PI/180,px=cx+66*Math.cos(r),py=cy+66*Math.sin(r);const key=t.split('\n')[0]+(t.split('\n')[1]||'');
+    const on=o.hl&&o.hl.includes(key);
+    el(s,'circle',{cx:px,cy:py,r:24,fill:on?'#ffeb3b':'#3d4147',stroke:on?'#c77c00':'#555','stroke-width':on?4:1.5});
+    const ls=t.split('\n');ls.forEach((l,j)=>el(s,'text',{x:px,y:py+4+(j-(ls.length-1)/2)*12,'text-anchor':'middle','font-size':ls.length>1?9.5:11,'font-weight':'bold',fill:on?'#1a2540':'#fff'},l));});
+  el(s,'circle',{cx,cy,r:34,fill:'#1f2124'});el(s,'text',{x:cx,y:cy+5,'text-anchor':'middle','font-size':12,'font-weight':'bold',fill:'#fff'},'RANGE');
+  return {com:[x+70,y+30],l:[x+190,y+30]};
+}
+function box(s,frame){
+  if(frame){el(s,'rect',{x:10,y:34,width:470,height:520,rx:10,fill:'#d8d2c2',stroke:'#9c957f','stroke-width':3});}
+  el(s,'rect',{x:30,y:50,width:430,height:490,rx:8,fill:'#2b2b2b'});
+  for(let x=45;x<460;x+=22)for(let y=65;y<535;y+=22)el(s,'circle',{cx:x,cy:y,r:6,fill:'#202020'});
+  el(s,'rect',{x:BX,y:BY,width:120,height:N*ROW+20,rx:4,fill:'#111'});
+  el(s,'rect',{x:BX+50,y:BY+6,width:20,height:N*ROW+8,fill:'#f2f2f2'});
+  for(let i=0;i<N;i++){for(const cx of [LX,RX]){el(s,'circle',{cx,cy:ry(i),r:13,fill:'#c9a24a',stroke:'#7a5f20','stroke-width':2});
+    el(s,'path',{d:`M${cx-7} ${ry(i)}h14M${cx} ${ry(i)-7}v14`,stroke:'#6b4f12','stroke-width':3});}}
+  ['#222','#d23b3b','#9a9a9a','#2e9b55'].forEach((c,i)=>el(s,'line',{x1:30,y1:ry(i),x2:LX-12,y2:ry(i),stroke:c,'stroke-width':10,'stroke-linecap':'round'}));
+  el(s,'text',{x:44,y:ry(4)+4,'font-size':14,fill:'#fff'},'← 간선(방송실)');
+  if(frame){el(s,'circle',{cx:56,cy:510,r:12,fill:'#e0e0e0',stroke:'#888','stroke-width':3});el(s,'path',{d:'M49 510h14M56 503v14',stroke:'#666','stroke-width':3});
+    el(s,'rect',{x:40,y:460,width:170,height:28,rx:6,fill:'#ffd54a'});el(s,'text',{x:48,y:480,'font-size':15,'font-weight':'bold',fill:'#1a2540'},'▼ 철판 나사(접지)');}
+}
+function spk(s,tok){ // vertical bus at right of box
+  const x=500;el(s,'text',{x:x-6,y:52,'font-size':13,'font-weight':'bold',fill:'#1a2540'},'복도 스피커');
+  el(s,'text',{x:x+2,y:68,'font-size':13,'font-weight':'bold',fill:'#1a2540'},'5개(병렬)');
+  el(s,'line',{x1:x+10,y1:84,x2:x+10,y2:330,stroke:'#1f5fbf','stroke-width':4});
+  el(s,'line',{x1:x+80,y1:84,x2:x+80,y2:330,stroke:'#222','stroke-width':4});
+  for(let k=0;k<5;k++){const cy=100+k*50;el(s,'line',{x1:x+10,y1:cy,x2:x+80,y2:cy,stroke:'#666','stroke-width':3});
+    el(s,'circle',{cx:x+45,cy,r:18,fill:'#eee',stroke:'#888','stroke-width':3});el(s,'circle',{cx:x+45,cy,r:8,fill:'#bbb'});}
+  if(tok){el(s,'rect',{x:x-56,y:96,width:44,height:30,rx:8,fill:'#fff3c4',stroke:'#c77c00','stroke-width':2});
+    el(s,'text',{x:x-34,y:117,'text-anchor':'middle','font-size':15,'font-weight':'bold',fill:'#c77c00'},'톡!');}
+}
+function wires(s,lift){
+  const yA=ry(5),yB=ry(6);
+  if(lift){el(s,'path',{d:`M510 330 C 490 380, 440 ${yA-50}, 400 ${yA-38}`,fill:'none',stroke:'#1f5fbf','stroke-width':10,'stroke-linecap':'round'});
+    el(s,'line',{x1:400,y1:yA-38,x2:378,y2:yA-31,stroke:'#d28a3c','stroke-width':6,'stroke-linecap':'round'});
+    el(s,'rect',{x:340,y:yA-90,width:92,height:28,rx:6,fill:'#ffd54a'});
+    el(s,'text',{x:386,y:yA-70,'text-anchor':'middle','font-size':15,'font-weight':'bold',fill:'#1a2540'},'A선 분리');}
+  else el(s,'path',{d:`M510 330 C 490 380, 420 ${yA}, ${RX+12} ${yA}`,fill:'none',stroke:'#1f5fbf','stroke-width':10,'stroke-linecap':'round'});
+  el(s,'path',{d:`M580 330 C 560 420, 430 ${yB}, ${RX+12} ${yB}`,fill:'none',stroke:'#222','stroke-width':10,'stroke-linecap':'round'});
+  el(s,'path',{d:`M580 330 C 560 420, 430 ${yB}, ${RX+12} ${yB}`,fill:'none',stroke:'#666','stroke-width':2});
+  return {A:lift?[378,yA-31]:[RX,yA],B:[RX,yB]};
+}
+function probe(s,from,to,color,c1,c2){
+  el(s,'path',{d:`M${from[0]} ${from[1]} C ${c1[0]} ${c1[1]}, ${c2[0]} ${c2[1]}, ${to[0]+34} ${to[1]+14}`,fill:'none',stroke:color,'stroke-width':6,'stroke-linecap':'round'});
+  el(s,'line',{x1:to[0]+34,y1:to[1]+14,x2:to[0]+6,y2:to[1]+2,stroke:color,'stroke-width':12,'stroke-linecap':'round'});
+  el(s,'line',{x1:to[0]+6,y1:to[1]+2,x2:to[0],y2:to[1],stroke:'#ccc','stroke-width':4,'stroke-linecap':'round'});
+}
+function badge(s,x,y,t,bg){el(s,'rect',{x,y,width:t.length*14+26,height:34,rx:17,fill:bg});el(s,'text',{x:x+13,y:y+23,'font-size':16,'font-weight':'bold',fill:'#fff'},t);}
+
+// P0 overview
+{const s=document.getElementById('s0');meter(s,60,60,{hl:['AC V','MEGΩ500/250V','EARΩ2W','TEST','POWER'],sub:'',disp:''});
+ const items=[['✅','AC V','전압 측정 (방송 송출 중)','#1e8e3e'],['✅','MEG Ω 250V','절연저항 (선 ↔ 철판)','#1e8e3e'],['△','EAR Ω 2W','회선 저항 비교값 (스피커 5개)','#c77c00'],
+ ['●','TEST / HOLD','MEG·EAR 측정 시 누르기','#1a2540'],['●','POWER','전원','#1a2540'],
+ ['❌','MEG Ω 500V · 1000V','방송선로엔 사용 금지 (전압 과다)','#c0392b'],['❌','EAR Ω 3W · PHA · HOT','접지·상회전용 — 이번 점검 미사용','#c0392b']];
+ items.forEach(([ic,k,d,c],i)=>{const y=90+i*72;el(s,'rect',{x:400,y,width:470,height:60,rx:10,fill:'#f5f7fa',stroke:'#dde3ec'});
+  el(s,'text',{x:418,y:y+38,'font-size':22,fill:c},ic);el(s,'text',{x:456,y:y+26,'font-size':18,'font-weight':'bold',fill:c},k);
+  el(s,'text',{x:456,y:y+48,'font-size':15,fill:'#444'},d);});}
+// P1 voltage
+{const s=document.getElementById('s1');box(s,false);spk(s,false);const w=wires(s,false);badge(s,190,6,'🔊 방송 송출 중','#c0392b');
+ const m=meter(s,620,50,{hl:['AC V'],disp:'98.2',sub:'AC V'});
+ probe(s,m.l,w.A,'#c0392b',[810,-40],[470,400]);probe(s,m.com,w.B,'#111',[690,-20],[480,470]);}
+// P2 insulation
+{const s=document.getElementById('s2');box(s,true);spk(s,false);const w=wires(s,true);badge(s,190,0,'⏻ 방송 OFF · 앰프 분리','#1e8e3e');
+ const m=meter(s,620,50,{hl:['MEGΩ500/250V','TEST'],disp:'>2000',sub:'250V   MΩ'});
+ probe(s,m.l,w.A,'#c0392b',[810,-40],[460,330]);
+ el(s,'path',{d:`M${m.com[0]} ${m.com[1]} C 650 -30, 600 590, 70 520`,fill:'none',stroke:'#111','stroke-width':6});
+ el(s,'line',{x1:90,y1:528,x2:62,y2:514,stroke:'#111','stroke-width':12,'stroke-linecap':'round'});}
+// P3 2W resistance
+{const s=document.getElementById('s3');box(s,false);spk(s,true);const w=wires(s,true);badge(s,190,6,'⏻ 방송 OFF','#1e8e3e');
+ const m=meter(s,620,50,{hl:['EARΩ2W','TEST'],disp:'75.3',sub:'2W     Ω'});
+ probe(s,m.l,w.A,'#c0392b',[810,-40],[460,330]);probe(s,m.com,w.B,'#111',[690,-20],[480,470]);}
+</script></body></html>

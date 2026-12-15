@@ -1256,6 +1256,23 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .univ-type .ut-ico{width:48px;height:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0;}
   .univ-type .ut-txt{flex:1;min-width:0;} .univ-type b{display:block;font-size:16px;} .univ-type small{display:block;font-size:12px;color:var(--muted);margin-top:3px;}
   .univ-type .ut-n{color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:4px 11px;} .univ-type .ut-go{font-size:20px;color:#9AA4B8;font-weight:800;}
+  .univ-type.urep-card{margin-top:14px;background:linear-gradient(135deg,#EEF9F5 0%,#fff 60%);}
+  .urep-ov{position:fixed;inset:0;z-index:9000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:12px;}
+  .urep-box{background:#fff;border-radius:16px;width:100%;max-width:640px;max-height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+  .urep-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#0E7C66;color:#fff;font-size:16px;}
+  .urep-x{background:rgba(255,255,255,.18);border:none;color:#fff;border-radius:8px;width:32px;height:32px;font-size:15px;cursor:pointer;}
+  .urep-bd{overflow:auto;padding:12px 16px;flex:1;} .urep-sec{margin-bottom:16px;} .urep-sec h4{margin:0 0 8px;font-size:14px;color:#0F172A;display:flex;align-items:center;gap:8px;}
+  .urep-sec h4 span{font-weight:600;color:#64748B;font-size:12.5px;} .urep-tpl{font-size:13px;padding:9px 11px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;margin-bottom:8px;word-break:break-all;} .urep-tpl small{color:#64748B;}
+  .urep-up{display:inline-block;padding:9px 14px;cursor:pointer;font-size:13px;} .urep-hint{font-size:11.5px;color:#64748B;line-height:1.55;margin:8px 0 0;}
+  .urep-tools{display:flex;gap:6px;margin-bottom:6px;} .urep-tools button,.urep-mini{border:1px solid #CBD5E1;background:#fff;border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;font-family:inherit;}
+  .urep-list{max-height:34vh;overflow:auto;border:1px solid #E2E8F0;border-radius:10px;}
+  .urep-it{display:flex;align-items:center;gap:9px;padding:8px 10px;border-bottom:1px solid #F1F5F9;font-size:13.5px;cursor:pointer;} .urep-it:last-child{border-bottom:none;}
+  .urep-it .no{color:#0E7C66;font-weight:800;min-width:38px;font-size:12px;} .urep-it .nm{flex:1;min-width:0;} .urep-it .nm small{display:block;color:#94A3B8;font-size:11px;} .urep-it .pc{font-size:12px;color:#64748B;font-weight:700;}
+  .urep-empty{padding:16px;text-align:center;color:#94A3B8;font-size:13px;}
+  .urep-kpi{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;} .urep-kpi span{background:#EEF9F5;color:#0E5E4E;border-radius:999px;padding:4px 10px;font-size:12px;} .urep-kpi span.bad{background:#FDECEC;color:#B42318;}
+  .urep-lb{display:block;font-size:12px;color:#475569;font-weight:700;margin:8px 0 4px;} .urep-bd textarea{width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:10px;padding:9px;font-size:13px;line-height:1.5;font-family:inherit;resize:vertical;}
+  .urep-prog{font-size:12.5px;color:#0E7C66;min-height:16px;} .urep-ft{padding:12px 16px;border-top:1px solid #E2E8F0;}
+  .urep-go{width:100%;background:#0E7C66;color:#fff;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;} .urep-go:disabled{opacity:.45;cursor:default;}
   .ub-list{margin-top:10px;background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;}
   .ub-row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--border);cursor:pointer;}
   .ub-row:last-child{border-bottom:none;} .ub-row:hover{background:#F7F9FC;} .ub-row.has{background:#F6FBF9;}
@@ -6634,6 +6651,308 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     }catch(e){ pr.close(); alert("내보내기 실패\n" + (e.message||e)); }
   }
 
+  /* ============================================================
+     v291: 🎓 대학교 결과서 작성 — 결과서 양식(.docx) + 점검한 건물 선택 → 한 파일
+       · 양식 앞부분(표지~Ⅱ「점검결과 종합평가보고서」 제목) 그대로
+       · 「부록 내용」 자리 → 선택 건물 전체 종합평가서(표지·종합요약·건물별 점검결과) 자동 작성
+       · 「2. 점검결과 종합」 ~ 「점검표_종합」 그대로
+       · 양식의 건물별 부분(간지~) → 선택 건물마다 간지 + 점검앱 워드(설비 현황·점검표·사진)
+       · 「5. 보수 및 교체 등 조치 내역」 ~ 끝 그대로
+     ============================================================ */
+  const UREP_TPL_KEY = "univrep-tpl";
+  let urepMemTpl = null;
+  async function urepTplGet(){
+    if(urepMemTpl) return urepMemTpl;
+    try{ if(backend==="idb"){ const db = await getIDB();
+      const v = await new Promise((res,rej)=>{ const tx=db.transaction("kv","readonly"); const q=tx.objectStore("kv").get(UREP_TPL_KEY); q.onsuccess=()=>res(q.result||null); q.onerror=()=>rej(q.error); });
+      if(v && v.blob){ urepMemTpl = v; return v; } } }catch(e){}
+    return null;
+  }
+  async function urepTplSet(v){
+    urepMemTpl = v;
+    try{ if(backend==="idb"){ const db = await getIDB();
+      await new Promise((res,rej)=>{ const tx=db.transaction("kv","readwrite"); tx.objectStore("kv").put(v, UREP_TPL_KEY); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); return true; } }catch(e){}
+    return false;
+  }
+  // 설비 → 설비군 (정보통신설비 유지보수·관리기준 [별표1] 구분)
+  const UREP_GRP = n=> n<=6 ? "통신설비" : n<=9 ? "방송설비" : n<=23 ? "정보설비" : "기타설비";
+  // 건물 1개 점검 통계 (적합 = 양호, 부적합 = 불량, 해당없음·미입력 제외)
+  function urepStatOf(d){
+    const st = {ok:0, bad:0, cats:[], badCats:[], date:d.date||"", inspector:d.inspector||""};
+    (d.categories||[]).forEach(c=>{
+      let ok=0, bad=0;
+      (c.locations||[]).forEach(l=>(l.items||[]).forEach(it=>{ if(it.result==="양호") ok++; else if(it.result==="불량") bad++; }));
+      st.cats.push({name:c.name, no:univEqNo(c.name)||99, ok, bad}); st.ok+=ok; st.bad+=bad;
+      if(bad) st.badCats.push(c.name);
+    });
+    return st;
+  }
+  function urepGrade(r){ return r>=95 ? "S" : r>=85 ? "A" : "B"; }
+  const UREP_GNAME = {S:"우수", A:"양호", B:"보통"};
+  function urepAgg(list){
+    const A = {ok:0, bad:0, cat:new Map(), dates:[], insp:new Set(), n:list.length};
+    list.forEach(b=>{ const s=b.st; A.ok+=s.ok; A.bad+=s.bad; if(s.date) A.dates.push(s.date); if(s.inspector) String(s.inspector).split(/[,·\/]/).forEach(x=>{ x=x.trim(); if(x) A.insp.add(x); });
+      s.cats.forEach(c=>{ const k = c.no<99 ? (UNIV_INV.eq[c.no]||c.name) : c.name; const o = A.cat.get(k) || {name:k, no:c.no, ok:0, bad:0, bld:0}; o.ok+=c.ok; o.bad+=c.bad; o.bld++; A.cat.set(k,o); }); });
+    A.tot = A.ok + A.bad; A.rate = A.tot ? A.ok/A.tot*100 : 0; A.grade = urepGrade(A.rate);
+    A.dates.sort(); A.period = A.dates.length ? (A.dates[0] + (A.dates[A.dates.length-1]!==A.dates[0] ? " ~ " + A.dates[A.dates.length-1] : "")) : "";
+    return A;
+  }
+  function urepOpinion(A, U){
+    if(!A.tot) return `${U} 선택 건물의 점검 판정이 아직 입력되지 않았습니다.`;
+    const bads = [...A.cat.values()].filter(c=>c.bad).sort((a,b)=>b.bad-a.bad);
+    const top = bads.slice(0,4).map(c=>c.name.replace(/\s*(설비|시스템)$/,""));
+    let t = `${U} 건물 ${A.n}개 유지보수 점검항목 ${A.tot.toLocaleString()}개 중 ${A.ok.toLocaleString()}개(${A.rate.toFixed(1)}%)가 적합으로, 인프라 관리 상태는 전반적으로 ${UREP_GNAME[A.grade]}(${A.grade}등급) 수준입니다.`;
+    if(A.bad) t += ` 다만 ${top.join("·")}${bads.length>4?" 등":""}에서 ${A.bad.toLocaleString()}건의 개선 필요사항이 확인되었으며, 부적합 항목은 건물별 점검표의 비고 내용을 참고하여 우선순위에 따라 조치가 필요합니다.`;
+    else t += ` 점검한 모든 항목이 적합으로 확인되었습니다.`;
+    return t;
+  }
+
+  // ── 종합평가서 쪽 그림 (캔버스 → PNG) ──
+  const UREP_FONT = `"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif`;
+  function urepWrap(g, text, maxW){
+    const out = []; String(text||"").split("\n").forEach(par=>{
+      let line = ""; for(const ch of par){ const t = line + ch; if(g.measureText(t).width > maxW && line){ out.push(line); line = ch.trim() ? ch : ""; } else line = t; }
+      out.push(line); });
+    return out;
+  }
+  function urepRR(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+  function urepCanvas(W, H){ const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,W,H); g.textBaseline="alphabetic"; return {c, g}; }
+  async function urepPng(c){ const b = await new Promise(r=> c.toBlob(r, "image/png")); return new Uint8Array(await b.arrayBuffer()); }
+  const UG = "#11604F", UG2 = "#1C7A65", URED = "#C8362F";
+
+  function urepCover(U, A, info){
+    const W = 1700, H = 2350, {c, g} = urepCanvas(W, H);
+    const gr = g.createLinearGradient(0,0,0,H); gr.addColorStop(0,"#0E2F2A"); gr.addColorStop(1,"#0B4A3D");
+    g.fillStyle = gr; urepRR(g, 0, 0, W, H, 18); g.fill();
+    g.globalAlpha = .08; g.fillStyle = "#fff"; for(let i=0;i<9;i++){ g.beginPath(); g.arc(W-120, 260, 140+i*95, 0, Math.PI*2); g.lineWidth = 2; g.strokeStyle="#fff"; g.stroke(); } g.globalAlpha = 1;
+    g.fillStyle = "#9FD8C8"; g.font = `600 34px ${UREP_FONT}`; g.fillText("ICT Facility Comprehensive Evaluation Report", 130, 640);
+    g.fillStyle = "#fff"; g.font = `800 118px ${UREP_FONT}`; g.fillText("정보통신설비 점검", 130, 800); g.fillText("종합평가보고서", 130, 950);
+    g.fillStyle = "#3FC3A1"; g.fillRect(130, 1010, 150, 10);
+    const rows = [["대 상", U + (A.n ? ` (건물 ${A.n}개)` : "")], ["점검기간", A.period || "-"], ["보고일자", info.date], ["점검기관", "kt MOS 북부"], ["점 검 자", [...A.insp].join(", ") || "-"]];
+    let y = 1250; g.font = `500 40px ${UREP_FONT}`;
+    rows.forEach(([k,v])=>{ g.fillStyle = "rgba(255,255,255,.16)"; g.fillRect(130, y+26, W-260, 2);
+      g.fillStyle = "#9FD8C8"; g.font = `600 40px ${UREP_FONT}`; g.fillText(k, 150, y);
+      g.fillStyle = "#fff"; g.font = `500 40px ${UREP_FONT}`; const ln = urepWrap(g, v, W-260-420)[0]; g.fillText(ln, 520, y); y += 110; });
+    g.fillStyle = "#fff"; g.font = `800 52px ${UREP_FONT}`; g.fillText("kt", 130, H-150); g.font = `700 44px ${UREP_FONT}`; g.fillText("MOS 북부", 200, H-150);
+    return c;
+  }
+  function urepSummary(U, A, info){
+    const W = 1700, H = 2350, {c, g} = urepCanvas(W, H), L = 60, CW = W - 120;
+    // 머리 띠
+    g.fillStyle = UG; urepRR(g, L, 30, 250, 130, 10); g.fill(); urepRR(g, L+270, 30, CW-270, 130, 10); g.fill();
+    g.fillStyle = "#fff"; g.font = `800 64px ${UREP_FONT}`; g.textAlign = "center"; g.fillText("02", L+125, 118); g.textAlign = "left"; g.fillText("종합요약", L+320, 118);
+    const sec = (t, y)=>{ g.fillStyle = "#1F2937"; g.fillRect(L+10, y-30, 26, 26); g.font = `800 40px ${UREP_FONT}`; g.fillText(t, L+56, y); };
+    // 종합 의견
+    let y = 260; sec("종합 의견", y); y += 34;
+    g.font = `500 34px ${UREP_FONT}`; const op = urepWrap(g, info.opinion, CW - 80);
+    const opH = Math.min(op.length, 9) * 54 + 50;
+    g.fillStyle = "#F3F5F7"; urepRR(g, L+10, y, CW-10, opH, 14); g.fill(); g.strokeStyle = "#E2E6EA"; g.lineWidth = 2; g.stroke();
+    g.fillStyle = "#374151"; op.slice(0,9).forEach((t,i)=> g.fillText(t, L+50, y + 60 + i*54)); y += opH + 90;
+    // 점검 판정
+    sec("유지보수 점검 판정", y); y += 34;
+    const bh = 600; g.fillStyle = "#fff"; g.shadowColor = "rgba(0,0,0,.12)"; g.shadowBlur = 24; g.shadowOffsetY = 6; urepRR(g, L+10, y, CW-10, bh, 18); g.fill(); g.shadowColor = "transparent";
+    g.strokeStyle = "#E5E7EB"; g.lineWidth = 2; g.stroke();
+    const cx = L+300, cy = y+270, R = 200, r0 = 140, fr = A.tot ? A.ok/A.tot : 0;
+    g.lineWidth = R - r0; const rm = (R+r0)/2;
+    g.strokeStyle = UG; g.beginPath(); g.arc(cx, cy, rm, -Math.PI/2, -Math.PI/2 + Math.PI*2*fr); g.stroke();
+    if(A.bad){ g.strokeStyle = URED; g.beginPath(); g.arc(cx, cy, rm, -Math.PI/2 + Math.PI*2*fr, Math.PI*1.5); g.stroke(); }
+    if(!A.tot){ g.strokeStyle = "#E5E7EB"; g.beginPath(); g.arc(cx, cy, rm, 0, Math.PI*2); g.stroke(); }
+    g.textAlign = "center"; g.fillStyle = "#9CA3AF"; g.font = `600 36px ${UREP_FONT}`; g.fillText("적합률", cx, cy-20);
+    g.fillStyle = UG; g.font = `800 64px ${UREP_FONT}`; g.fillText(A.rate.toFixed(2)+"%", cx, cy+55);
+    g.textAlign = "left"; g.font = `600 32px ${UREP_FONT}`;
+    g.fillStyle = UG; g.fillRect(cx-150, y+520, 28, 28); g.fillStyle = "#374151"; g.fillText("적합", cx-110, y+545);
+    g.fillStyle = URED; g.fillRect(cx+30, y+520, 28, 28); g.fillStyle = "#374151"; g.fillText("부적합", cx+70, y+545);
+    const kx = L+620, kw = (CW - 620 - 50)/2, kh = 230;
+    const kpi = [[A.grade, "종합 등급", `${UREP_GNAME[A.grade]} · 적합률 기준`, UG], [A.tot.toLocaleString(), "점검항목", `건물 ${A.n}개 · 설비 ${A.cat.size}종`, UG],
+                 [A.ok.toLocaleString(), "적합", A.tot ? `${(A.ok/A.tot*100).toFixed(1)}%` : "-", UG], [A.bad.toLocaleString(), "부적합", A.tot ? `${(A.bad/A.tot*100).toFixed(1)}%` : "-", A.bad?URED:UG]];
+    kpi.forEach((k,i)=>{ const x = kx + (i%2)*(kw+30), yy = y + 40 + Math.floor(i/2)*(kh+30);
+      g.fillStyle = "#F5F7F8"; urepRR(g, x, yy, kw, kh, 14); g.fill(); g.strokeStyle = "#E5E7EB"; g.lineWidth = 2; g.stroke();
+      g.textAlign = "center"; g.fillStyle = k[3]; g.font = `800 78px ${UREP_FONT}`; g.fillText(k[0], x+kw/2, yy+100);
+      g.fillStyle = "#1F2937"; g.font = `700 34px ${UREP_FONT}`; g.fillText(k[1], x+kw/2, yy+155);
+      g.fillStyle = "#9CA3AF"; g.font = `500 26px ${UREP_FONT}`; g.fillText(k[2], x+kw/2, yy+200); g.textAlign = "left"; });
+    y += bh + 40; g.fillStyle = UG2; g.font = `700 30px ${UREP_FONT}`; g.fillText("판정기준: S(우수) 적합률 95% 이상 / A(양호) 85~95% / B(보통) 85% 미만", L+40, y); y += 100;
+    // 설비별 적합률
+    sec("설비별 적합률 비교 (%)", y); y += 50;
+    let cats = [...A.cat.values()].filter(c=>c.ok+c.bad).sort((a,b)=>a.no-b.no);
+    const maxN = Math.max(4, Math.floor((H - 160 - (info.extra?170:0) - y) / 62));
+    if(cats.length > maxN) cats = cats.sort((a,b)=> a.ok/(a.ok+a.bad) - b.ok/(b.ok+b.bad)).slice(0, maxN).sort((a,b)=>a.no-b.no);
+    const bx = L+430, bw = CW - 430 - 150, rowH = cats.length > 10 ? 56 : 62;
+    const y0 = y;
+    cats.forEach((cc,i)=>{ const rr = cc.ok/(cc.ok+cc.bad)*100, yy = y + i*rowH;
+      g.textAlign = "right"; g.fillStyle = "#374151"; g.font = `500 30px ${UREP_FONT}`; g.fillText(urepWrap(g, cc.name, 380)[0], bx-20, yy+34); g.textAlign = "left";
+      g.fillStyle = rr < 85 ? URED : UG; g.fillRect(bx, yy+8, Math.max(4, bw*rr/100), rowH-20);
+      g.fillStyle = "#374151"; g.font = `600 28px ${UREP_FONT}`; g.fillText(rr.toFixed(1)+"%", bx + bw*rr/100 + 14, yy+34); });
+    if(!cats.length){ g.fillStyle = "#9CA3AF"; g.font = `500 30px ${UREP_FONT}`; g.fillText("판정이 입력된 설비가 없습니다.", bx, y+34); }
+    const ye = y + Math.max(1,cats.length)*rowH;
+    g.strokeStyle = "#E0A100"; g.setLineDash([10,8]); g.lineWidth = 3; g.beginPath(); g.moveTo(bx + bw*.85, y0-10); g.lineTo(bx + bw*.85, ye+10); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = "#9CA3AF"; g.lineWidth = 2; g.beginPath(); g.moveTo(bx, y0-10); g.lineTo(bx, ye+10); g.stroke();
+    g.fillStyle = "#B7791F"; g.font = `500 24px ${UREP_FONT}`; g.fillText("기준 85% (A등급 양호의 하한선)", bx + bw*.85 - 170, ye + 46);
+    y = ye + 110;
+    if(info.extra){
+      g.fillStyle = "#F3F5F7"; urepRR(g, L+10, y, CW-10, 120, 12); g.fill(); g.fillStyle = UG; g.fillRect(L+10, y, 12, 120);
+      g.font = `800 36px ${UREP_FONT}`; g.fillText("추가사항", L+60, y+74); g.fillStyle = UG2; g.font = `700 34px ${UREP_FONT}`; g.fillText(urepWrap(g, info.extra, CW - 380)[0], L+300, y+74);
+    }
+    return c;
+  }
+  // 그림 1쪽 (본문 너비 17cm × 23.5cm)
+  const urepPB = `<w:p><w:pPr><w:pageBreakBefore/><w:snapToGrid w:val="0"/><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/><w:szCs w:val="2"/></w:rPr></w:pPr></w:p>`;
+  function urepImgPara(rid, cx, cy, name){
+    return `<w:p><w:pPr><w:snapToGrid w:val="0"/><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="1" name="${name}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="${name}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+  }
+  // 건물별 점검결과 표 (워드 표 — 편집 가능)
+  function urepBldgTable(list, A){
+    const X = s=> escapeXml(String(s==null?"":s));
+    const P = (t, o={})=> `<w:p><w:pPr><w:snapToGrid w:val="0"/><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="${o.jc||"center"}"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/>${o.b?"<w:b/>":""}${o.color?`<w:color w:val="${o.color}"/>`:""}<w:sz w:val="${o.sz||17}"/><w:szCs w:val="${o.sz||17}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r></w:p>`;
+    const G = [620, 2300, 900, 900, 800, 800, 900, 2532];
+    const C = (w, inner, o={})=> `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span?`<w:gridSpan w:val="${o.span}"/>`:""}${o.bg?`<w:shd w:val="clear" w:color="auto" w:fill="${o.bg}"/>`:""}<w:vAlign w:val="center"/></w:tcPr>${inner}</w:tc>`;
+    const TR = (cells, hd)=> `<w:tr><w:trPr>${hd?"<w:tblHeader/>":""}<w:cantSplit/><w:trHeight w:val="380" w:hRule="atLeast"/></w:trPr>${cells}</w:tr>`;
+    const B = `w:val="single" w:sz="4" w:space="0" w:color="808080"`;
+    let rows = TR(["순번","건물명(관리번호)","점검설비","점검항목","적합","부적합","적합률","부적합 설비"].map((t,i)=> C(G[i], P(t,{b:1,sz:17}), {bg:"DCEBE6"})).join(""), true);
+    list.forEach((b,i)=>{ const s = b.st, t = s.ok+s.bad, r = t ? (s.ok/t*100).toFixed(1)+"%" : "-";
+      rows += TR([C(G[0],P(i+1)), C(G[1],P(`${b.name}(${b.no})`,{jc:"left"})), C(G[2],P(s.cats.length)), C(G[3],P(t)), C(G[4],P(s.ok)), C(G[5],P(s.bad,{color:s.bad?"C00000":null})), C(G[6],P(r)), C(G[7],P(s.badCats.join(", ")||"-",{jc:"left",sz:15}))].join("")); });
+    rows += TR([C(G[0]+G[1], P("합 계",{b:1}), {span:2, bg:"F2F2F2"}), C(G[2],P(A.cat.size+"종",{b:1}),{bg:"F2F2F2"}), C(G[3],P(A.tot,{b:1}),{bg:"F2F2F2"}), C(G[4],P(A.ok,{b:1}),{bg:"F2F2F2"}), C(G[5],P(A.bad,{b:1,color:A.bad?"C00000":null}),{bg:"F2F2F2"}), C(G[6],P(A.tot?A.rate.toFixed(1)+"%":"-",{b:1}),{bg:"F2F2F2"}), C(G[7],P(`${A.grade}등급(${UREP_GNAME[A.grade]})`,{b:1}),{bg:"F2F2F2"})].join(""));
+    const head = `<w:p><w:pPr><w:snapToGrid w:val="0"/><w:spacing w:before="0" w:after="160" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/><w:b/><w:sz w:val="26"/></w:rPr><w:t xml:space="preserve">■ 건물별 유지보수 점검결과</w:t></w:r></w:p>`;
+    const note = `<w:p><w:pPr><w:snapToGrid w:val="0"/><w:spacing w:before="80" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/><w:color w:val="666666"/><w:sz w:val="15"/></w:rPr><w:t xml:space="preserve">※ 적합 = 양호, 부적합 = 불량으로 판정한 점검항목 수 (해당없음·미입력 제외). 판정기준: S(우수) 95% 이상 / A(양호) 85~95% / B(보통) 85% 미만</w:t></w:r></w:p>`;
+    return head + `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:jc w:val="center"/><w:tblBorders><w:top ${B}/><w:left ${B}/><w:bottom ${B}/><w:right ${B}/><w:insideH ${B}/><w:insideV ${B}/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="60" w:type="dxa"/><w:right w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${G.map(g=>`<w:gridCol w:w="${g}"/>`).join("")}</w:tblGrid>${rows}</w:tbl>` + note;
+  }
+
+  // 결과서 만들기
+  async function urepBuild(U, picks, info, pr){
+    const tpl = await urepTplGet(); if(!tpl) throw new Error("결과서 양식(.docx)을 먼저 불러오세요.");
+    if(!window.JSZip){ try{ await new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"; sc.onload=res; sc.onerror=rej; document.head.appendChild(sc); }); }catch(e){} }
+    if(!window.JSZip) throw new Error("JSZip 로드 실패 (인터넷 연결 확인)");
+    const A = urepAgg(picks);
+    // ① 건물별 점검앱 워드
+    const saved = current, docs = [];
+    const flags = [window.__mdAppend, window.__wordReturnBlob];
+    try{
+      window.__mdAppend = false;
+      for(let i=0;i<picks.length;i++){
+        const b = picks[i];
+        pr.set(`(${i+1}/${picks.length}) ${b.name} 점검표·사진 만드는 중…`);
+        current = migrateInspection(JSON.parse(JSON.stringify(b.d)));
+        window.__wordReturnBlob = true; window.__wordBlob = null;
+        await buildWordReport(msg=> pr.set(`(${i+1}/${picks.length}) ${b.name} · ${msg}`), true);
+        const wb = window.__wordBlob; if(!wb) throw new Error(b.name + " 워드를 만들지 못했습니다.");
+        docs.push(new Uint8Array(await wb.blob.arrayBuffer()));
+      }
+    } finally { current = saved; window.__mdAppend = flags[0]; window.__wordReturnBlob = flags[1]; }
+    // ② 종합평가서 그림
+    pr.set("종합평가서 작성 중…");
+    const pCover = await urepPng(urepCover(U, A, info)), pSum = await urepPng(urepSummary(U, A, info));
+    pr.set("결과서 양식 읽는 중… (용량이 커서 시간이 걸립니다)");
+    const tplU8 = new Uint8Array(await tpl.blob.arrayBuffer());
+    const miss = [];
+    const r = await window.__RepMerge.assemble(tplU8, window.JSZip, async (E, X)=>{
+      const T0 = el=>{ let t="", m; const re=/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g; while((m=re.exec(el||""))) t+=m[1]; return t; };   // 글상자(txbxContent) 태그를 글자로 읽지 않게
+      const tx = i=> X.norm(T0(E[i])), isG = i=> X.isPara(E[i]) && /간지/.test(tx(i)) && !tx(i).replace(/간지/g,"");
+      const iHead = E.findIndex((el,i)=> X.isPara(el) && /점검결과종합평가보고서$/.test(tx(i)) && tx(i).length < 30);
+      const iAppx = E.findIndex((el,i)=> i>iHead && /부록내용/.test(tx(i)));
+      const i2 = E.findIndex((el,i)=> i>Math.max(iHead,iAppx) && X.isPara(el) && /^(2\.)?점검결과종합$/.test(tx(i)));
+      let iG1 = -1; for(let i=Math.max(i2,0)+1;i<E.length;i++){ if(isG(i)){ iG1 = i; break; } }
+      const iT = E.findIndex((el,i)=> i>iG1 && X.isPara(el) && /^(5\.)?보수및교체등조치내역/.test(tx(i)));
+      let iGL = -1; if(iT>0) for(let i=iT-1;i>iG1;i--){ if(isG(i)){ iGL = i; break; } }
+      if(iHead<0) miss.push("「점검결과 종합평가보고서」 제목"); if(i2<0) miss.push("「2. 점검결과 종합」 제목"); if(iG1<0) miss.push("건물별 「간지」");
+      if(miss.length) throw new Error("양식에서 다음 위치를 찾지 못했습니다: " + miss.join(", "));
+      const last = E[E.length-1], sect = /^\s*<w:sectPr/.test(last) ? last : "";
+      const gTpl = E[iG1];
+      const ganji = label=> gTpl.replace(/(<w:t(?:\s[^>]*)?>)간지(<\/w:t>)/g, (m,a,b)=> a + escapeXml(label) + b);
+      const addPB = el=> el.replace(/<w:pPr>/, "<w:pPr><w:pageBreakBefore/>");
+      let out = E.slice(0, iHead+1).join("");
+      // 종합평가서 (표지 · 종합요약 · 건물별 점검결과)
+      const cx = 6120000, cy = Math.round(cx*2350/1700);
+      out += urepPB + X.renumber(urepImgPara(X.addImage(pCover,"png"), cx, cy, "종합평가보고서 표지"));
+      out += urepPB + X.renumber(urepImgPara(X.addImage(pSum,"png"), cx, cy, "종합요약"));
+      out += urepPB + urepBldgTable(picks, A);
+      // 2. 점검결과 종합 ~ 점검표_종합
+      const mid = E.slice(i2, iG1); mid[0] = /<w:pageBreakBefore/.test(mid[0]) ? mid[0] : (/<w:pPr>/.test(mid[0]) ? addPB(mid[0]) : urepPB + mid[0]);
+      out += mid.join("");
+      // 건물별
+      for(let i=0;i<picks.length;i++){
+        const b = picks[i];
+        pr.set(`결과서에 합치는 중… (${i+1}/${picks.length}) ${b.name}`);
+        let blk = await X.addDocx(docs[i], {fixPages:true, autofitWindow:true, firstSamePage:true});
+        if(i>0){ const es = X.splitTopLevel(blk); for(let k=0;k<Math.min(3,es.length);k++){ if(/^3\.정보통신설비유지보수관리점검결과및설비현황/.test(X.norm(T0(es[k])))){ es.splice(k,1); break; } } blk = es.join(""); }
+        out += urepPB + X.renumber(ganji(`${b.name}(${b.no})`)) + urepPB + blk;
+      }
+      // 5. 보수 및 교체 등 조치 내역 ~ 끝
+      if(iT>0){ if(iGL>0) out += urepPB + X.renumber(E[iGL]); out += urepPB + E.slice(iT).join(""); }
+      else out += sect;
+      return out;
+    }, {tag:"ur", outType:"blob", onZip: m=> pr.set(m)});
+    return {blob:r.out, A};
+  }
+
+  async function openUnivReport(U){
+    const T = "유지보수";
+    const order = new Map((UNIV_DATA[U]||[]).map(([no,n],i)=>[n,i]));
+    const ents = (UNIV_DATA[U]||[]).map(([no,name])=>({no, name, e:univEntries(U,T,name)[0]})).filter(x=>x.e);
+    const ov = document.createElement("div"); ov.className = "urep-ov";
+    ov.innerHTML = `<div class="urep-box">
+      <div class="urep-hd"><b>📑 대학교 결과서 작성</b><button class="urep-x" type="button">✕</button></div>
+      <div class="urep-bd">
+        <div class="urep-sec"><h4>① 결과서 양식</h4>
+          <div class="urep-tpl" id="urep-tpl">확인 중…</div>
+          <label class="outline-btn urep-up">📂 양식(.docx) 불러오기<input type="file" id="urep-file" accept=".docx" hidden></label>
+          <p class="urep-hint">양식의 「부록 내용」 자리에 종합평가서가, 「간지」부터 건물별 점검결과가 들어갑니다. 나머지(표지~Ⅱ 제목, 2. 점검결과 종합~점검표_종합, 5. 조치 내역~끝)는 양식 그대로입니다. 한 번 불러오면 이 기기에 저장됩니다.</p></div>
+        <div class="urep-sec"><h4>② 건물 선택 <span id="urep-n"></span></h4>
+          <div class="urep-tools"><button type="button" id="urep-all">전체 선택</button><button type="button" id="urep-none">선택 해제</button></div>
+          <div class="urep-list" id="urep-list">${ents.length ? ents.map(x=>`<label class="urep-it"><input type="checkbox" data-n="${escapeHtml(x.name)}" checked><span class="no">${escapeHtml(x.no)}</span><span class="nm">${escapeHtml(x.name)}<small>${escapeHtml(x.e.date||"")}${x.e.inspector?" · "+escapeHtml(x.e.inspector):""}</small></span><span class="pc">${x.e.total?Math.round(x.e.done/x.e.total*100):0}%</span></label>`).join("") : `<div class="urep-empty">유지보수 점검한 건물이 없습니다.</div>`}</div></div>
+        <div class="urep-sec"><h4>③ 종합평가서 <button type="button" id="urep-auto" class="urep-mini">↻ 자동 작성</button></h4>
+          <div class="urep-kpi" id="urep-kpi"></div>
+          <label class="urep-lb">종합 의견</label><textarea id="urep-op" rows="5"></textarea>
+          <label class="urep-lb">추가사항 (선택 · 종합요약 아래 한 줄)</label><input id="urep-extra" class="text-input" placeholder="예: KT 무선환경 속도측정 326건 진행"></div>
+        <div class="urep-prog" id="urep-prog"></div>
+      </div>
+      <div class="urep-ft"><button type="button" class="urep-go" id="urep-go">📑 결과서 만들기</button></div></div>`;
+    document.body.appendChild(ov);
+    const $ = id=> ov.querySelector("#"+id);
+    ov.querySelector(".urep-x").onclick = ()=> ov.remove();
+    const cache = new Map();
+    const loadPick = async ()=>{
+      const names = [...ov.querySelectorAll('.urep-it input:checked')].map(c=>c.dataset.n);
+      const out = [];
+      for(const n of names){ const x = ents.find(y=>y.name===n); if(!x) continue;
+        if(!cache.has(n)){ const raw = await sGet("inspection:"+x.e.id, false); if(!raw) continue; const d = JSON.parse(raw); cache.set(n, {no:x.no, name:n, d, st:urepStatOf(d)}); }
+        out.push(cache.get(n)); }
+      return out.sort((a,b)=>(order.get(a.name)??999)-(order.get(b.name)??999));
+    };
+    let opEdited = false;
+    const refresh = async ()=>{
+      const picks = await loadPick(), A = urepAgg(picks);
+      $("urep-n").textContent = `· ${picks.length} / ${ents.length}개`;
+      $("urep-kpi").innerHTML = `<span><b>${A.grade}</b>등급</span><span>점검항목 <b>${A.tot.toLocaleString()}</b></span><span>적합 <b>${A.ok.toLocaleString()}</b></span><span class="bad">부적합 <b>${A.bad.toLocaleString()}</b></span><span>적합률 <b>${A.rate.toFixed(1)}%</b></span>`;
+      if(!opEdited) $("urep-op").value = urepOpinion(A, U);
+      $("urep-go").disabled = !picks.length;
+      return picks;
+    };
+    $("urep-op").addEventListener("input", ()=>{ opEdited = true; });
+    $("urep-auto").onclick = ()=>{ opEdited = false; refresh(); };
+    ov.querySelectorAll('.urep-it input').forEach(c=> c.onchange = refresh);
+    $("urep-all").onclick = ()=>{ ov.querySelectorAll('.urep-it input').forEach(c=>c.checked=true); refresh(); };
+    $("urep-none").onclick = ()=>{ ov.querySelectorAll('.urep-it input').forEach(c=>c.checked=false); refresh(); };
+    const showTpl = async ()=>{ const t = await urepTplGet();
+      $("urep-tpl").innerHTML = t ? `✅ <b>${escapeHtml(t.name)}</b> <small>${(t.blob.size/1048576).toFixed(1)}MB · ${escapeHtml(t.savedAt||"")}</small>` : `<span style="color:#B45309;">⚠ 양식이 없습니다. 결과서 양식(.docx)을 불러오세요.</span>`; };
+    $("urep-file").onchange = async ev=>{ const f = ev.target.files[0]; if(!f) return;
+      const ok = await urepTplSet({name:f.name, blob:f, savedAt:todayStr()});
+      await showTpl(); showToast(ok ? "결과서 양식을 저장했습니다." : "양식을 불러왔습니다 (이 기기에 저장은 안 됨 · 앱을 다시 열면 다시 불러오세요)"); };
+    $("urep-go").onclick = async ()=>{
+      const picks = await refresh(); if(!picks.length) return;
+      const btn = $("urep-go"); btn.disabled = true;
+      const pr = dxProgress("📑 대학교 결과서 작성");
+      try{
+        const info = {opinion:$("urep-op").value.trim(), extra:$("urep-extra").value.trim(), date:todayStr()};
+        const {blob} = await urepBuild(U, picks, info, pr);
+        pr.close();
+        const fname = `${U}_유지보수_점검결과서_${picks.length===ents.length?"전체":"건물"+picks.length+"개"}_${todayStr()}.docx`.replace(/[\\/:*?"<>|]/g,"_");
+        await downloadFile(blob, fname);
+        showToast(`결과서가 저장됩니다 · 건물 ${picks.length}개`);
+      }catch(e){ pr.close(); alert("결과서 작성 실패\n" + (e.message||e)); }
+      btn.disabled = false;
+    };
+    showTpl(); refresh();
+  }
+
   async function renderUniv(){
     view = "univ";
     await loadIndex();
@@ -6654,8 +6973,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       };
       app.innerHTML = top + `<div class="container univ-wrap">
         <div class="univ-head"><h3>점검 종류를 선택하세요</h3><p>${escapeHtml(U)} 캠퍼스 건물 ${list.length}개</p></div>
-        ${tcard('유지보수')}${tcard('성능')}</div>`;
-      app.querySelectorAll('.univ-type').forEach(b=> b.onclick = ()=>{ univCtx.type = b.dataset.t; univCtx.q=''; renderUniv(); });
+        ${tcard('유지보수')}${tcard('성능')}
+        <button class="univ-type urep-card" id="univ-rep" type="button" style="border-color:#0E7C6655;">
+          <span class="ut-ico" style="background:#0E7C6618;">📑</span>
+          <span class="ut-txt"><b style="color:#0E7C66;">결과서 작성</b><small>점검한 건물을 골라 종합평가서 + 건물별 결과를 한 파일로</small></span>
+          <span class="ut-n" style="background:#0E7C66;">${new Set(univEntries(U,'유지보수').map(e=>e.univBldg)).size}개 건물</span><span class="ut-go">›</span></button></div>`;
+      app.querySelectorAll('.univ-type[data-t]').forEach(b=> b.onclick = ()=>{ univCtx.type = b.dataset.t; univCtx.q=''; renderUniv(); });
+      document.getElementById('univ-rep').onclick = ()=> openUnivReport(U);
     } else {
       const T = univCtx.type, mi = MODE_INFO[T];
       const all = univEntries(U, T);
@@ -19562,7 +19886,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v290";
+  const APP_VERSION = "v291";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;
@@ -20201,7 +20525,91 @@ ${m.notes || "-"}`;
     return {out:out, imgs:Object.keys(ridMedia).length, insertedAt:pos, heads:fixInfo?fixInfo.heads:0, fixed:!!fixInfo, sectNote:sectNote, fitTables:nFit};
   }
 
-  var api={mergeDocx:mergeDocx, getBlock:getBlock, norm:norm, splitTopLevel:splitTopLevel, bodyInner:bodyInner, elText:elText};
+  /* v291: 여러 점검앱 워드 + 그림을 결과서 양식 한 곳에 조립 (대학교 결과서 작성)
+     compose(elems, api) → 새 본문 문자열. api.addDocx(u8, o) → 점검앱 본문 블록(이미지 재매핑 완료), api.addImage(u8, ext) → rId */
+  function _autofit(block){
+    block=block.replace(/<w:tblPr>([\s\S]*?)<\/w:tblPr>/g, function(m0, pr){
+      pr=pr.replace(/<w:tblW\b[^>]*\/>/g,"").replace(/<w:tblLayout\b[^>]*\/>/g,"").replace(/<w:jc\b[^>]*\/>/g,"").replace(/<w:tblInd\b[^>]*\/>/g,"");
+      var head=/^(?:<w:tblStyle\b[^>]*\/>)?(?:<w:tblpPr\b[^>]*\/>)?(?:<w:tblOverlap\b[^>]*\/>)?(?:<w:bidiVisual\b[^>]*\/>)?(?:<w:tblStyleRowBandSize\b[^>]*\/>)?(?:<w:tblStyleColBandSize\b[^>]*\/>)?/.exec(pr)[0];
+      var rest=pr.slice(head.length);
+      var cs=/^(<w:tblCellSpacing\b[^>]*\/>)?/.exec(rest)[0]; rest=rest.slice(cs.length);
+      return '<w:tblPr>'+head+'<w:tblW w:w="5000" w:type="pct"/><w:jc w:val="center"/>'+cs+'<w:tblInd w:w="0" w:type="dxa"/>'+rest+'</w:tblPr>';
+    });
+    return block.replace(/<w:tblPrEx>([\s\S]*?)<\/w:tblPrEx>/g, function(m0, pr){
+      pr=pr.replace(/<w:tblW\b[^>]*\/>/g,"").replace(/<w:tblLayout\b[^>]*\/>/g,"");
+      return '<w:tblPrEx>'+pr+'</w:tblPrEx>'; });
+  }
+  async function assemble(targetU8, JSZip, compose, opts){
+    opts=opts||{};
+    var tzip=await JSZip.loadAsync(targetU8);
+    var baseDoc=await tzip.file("word/document.xml").async("string");
+    var baseRels=await tzip.file("word/_rels/document.xml.rels").async("string");
+    var baseCT=await tzip.file("[Content_Types].xml").async("string");
+    var baseMedia={}; tzip.forEach(function(p){ if(p.indexOf("word/media/")===0) baseMedia[p.split("/").pop()]=1; });
+    var maxr=0, rm=/Id="rId(\d+)"/g, mm;
+    while((mm=rm.exec(baseRels))) maxr=Math.max(maxr, parseInt(mm[1],10));
+    var next=maxr+1, seq=1, newRels=[], exts={}, nImg=0;
+    var ex=0, er=/<wp:docPr id="(\d+)"/g, e2;
+    while((e2=er.exec(baseDoc))){ var v=parseInt(e2[1],10); if(v>ex && v<1e9) ex=v; }
+    var cid={i:Math.max(ex,5000)+5000};
+    function addMedia(data, ext){
+      var name; do{ name=(opts.tag||"ur")+"img"+seq+"."+ext; seq++; }while(baseMedia[name]);
+      baseMedia[name]=1; var rid="rId"+(next++);
+      newRels.push('<Relationship Id="'+rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/'+name+'"/>');
+      tzip.file("word/media/"+name, data); exts[ext]=1; nImg++;
+      return rid;
+    }
+    function renumber(xml){
+      xml=xml.replace(/(<wp:docPr\s)id="\d+"/g, function(_,p){ cid.i++; return p+'id="'+cid.i+'"'; });
+      return xml.replace(/(<pic:cNvPr\s)id="\d+"/g, function(_,p){ cid.i++; return p+'id="'+cid.i+'"'; });
+    }
+    async function addDocx(u8, o){
+      o=o||{};
+      var szip=await JSZip.loadAsync(u8);
+      var got=await getBlock(szip, "whole_body", null);
+      var block=got.block;
+      if(o.fixPages!==false && got.elems) block=fixBlock(got.elems, got.def, o).xml;
+      if(o.autofitWindow!==false) block=_autofit(block);
+      var map={};
+      Object.keys(got.ridMedia).forEach(function(old){ map[old]=addMedia(got.ridMedia[old].data, got.ridMedia[old].ext); });
+      block=block.replace(/(r:embed|r:link|r:id)="([^"]+)"/g, function(_,a,rid){ return a+'="'+(map[rid]||rid)+'"'; });
+      return renumber(block);
+    }
+    var bi=bodyInner(baseDoc);
+    var elems=splitTopLevel(bi.inner);
+    var api2={addDocx:addDocx, addImage:addMedia, renumber:renumber, elText:elText, norm:norm, isPara:isPara, splitTopLevel:splitTopLevel};
+    var newInner=await compose(elems, api2);
+    var newDoc=baseDoc.slice(0,bi.s0)+newInner+baseDoc.slice(bi.e0);
+    // 양식에서 빠진 부분(예: 양식의 건물별 예시)의 그림은 파일에서 지운다 — 용량 절약
+    var used={}; collectRids(newDoc).forEach(function(r){ used[r]=1; });
+    var keepRels=baseRels.replace(/<Relationship\b[^>]*>/g, function(tag){
+      var id=/Id="([^"]+)"/.exec(tag), ty=/Type="([^"]+)"/.exec(tag);
+      return (id && ty && /\/image$/.test(ty[1]) && !used[id[1]]) ? "" : tag; });
+    if(opts.pruneMedia!==false){
+      var refd={}, relFiles=[];
+      tzip.forEach(function(p){ if(/\.rels$/.test(p) && p!=="word/_rels/document.xml.rels") relFiles.push(p); });
+      for(var q=0;q<relFiles.length;q++){ var rx=await tzip.file(relFiles[q]).async("string"); var mt, rr=/Target="([^"]+)"/g; while((mt=rr.exec(rx))) refd[mt[1].split("/").pop()]=1; }
+      var mt2, rr2=/Target="([^"]+)"/g; while((mt2=rr2.exec(keepRels))) refd[mt2[1].split("/").pop()]=1;
+      newRels.forEach(function(t){ var m3=/Target="([^"]+)"/.exec(t); if(m3) refd[m3[1].split("/").pop()]=1; });
+      var drop=[]; tzip.forEach(function(p,f){ var nm=p.split("/").pop(); if(!f.dir && nm && p.indexOf("word/media/")===0 && !refd[nm]) drop.push(p); });   // 폴더 항목은 지우지 않음(폴더째 지워짐)
+      drop.forEach(function(p){ tzip.remove(p); });
+    } else keepRels=baseRels;
+    tzip.file("word/document.xml", newDoc);
+    tzip.file("word/_rels/document.xml.rels", keepRels.replace("</Relationships>", newRels.join("")+"</Relationships>"));
+    var ct=baseCT;
+    Object.keys(exts).forEach(function(ext){
+      if(!new RegExp('Extension="'+ext+'"','i').test(ct))
+        ct=ct.replace("</Types>", '<Default Extension="'+ext+'" ContentType="'+(MIME[ext]||("image/"+ext))+'"/></Types>');
+    });
+    tzip.file("[Content_Types].xml", ct);
+    if(opts.onZip) opts.onZip("파일 압축 중…");
+    var out=await tzip.generateAsync({type:(opts.outType||"blob"), compression:"DEFLATE", compressionOptions:{level:3},
+      mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"},
+      opts.onZip ? function(md){ opts.onZip("파일 압축 중… "+Math.round(md.percent)+"%"); } : undefined);
+    return {out:out, imgs:nImg};
+  }
+
+  var api={mergeDocx:mergeDocx, assemble:assemble, getBlock:getBlock, norm:norm, splitTopLevel:splitTopLevel, bodyInner:bodyInner, elText:elText};
   if(typeof module!=="undefined" && module.exports) module.exports=api;
   root.__RepMerge=api;
 })(typeof window!=="undefined"?window:globalThis);

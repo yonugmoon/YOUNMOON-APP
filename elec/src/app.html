@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1A2540">
+<link rel="manifest" href="manifest.json">
+<title>전기안전 직무고시 점검</title>
+<style>
+:root{--bg:#F3F5F9;--card:#fff;--ink:#1B2333;--sub:#5B6678;--line:#DDE2EA;--pri:#1A2540;--acc:#2F6FEB;--ok:#1E9E5A;--warn:#E09B13;--bad:#D64545;--na:#9AA3B2}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;padding-bottom:72px}
+header{background:var(--pri);color:#fff;padding:12px 16px;position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:7px 11px;font-size:14px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;border:0;background:none;padding:9px 0 11px;font-size:12px;color:var(--sub)}
+nav.tabs button b{display:block;font-size:19px;line-height:1.2}
+nav.tabs button.on{color:var(--acc);font-weight:700}
+main{max-width:1100px;margin:0 auto;padding:12px}
+.card{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(20,30,50,.06)}
+.card h2{font-size:16px;margin:0 0 10px}
+.card h3{font-size:14px;margin:14px 0 8px;color:var(--sub)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--sub);min-width:110px;flex:1}
+input,select,textarea{font:inherit;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+input.need{background:#FFF8E6}
+textarea{min-height:70px;resize:vertical}
+.btn{border:0;border-radius:9px;padding:9px 14px;font:inherit;font-weight:600;background:var(--acc);color:#fff;cursor:pointer}
+.btn.s{padding:6px 10px;font-size:13px}
+.btn.g{background:#E8ECF3;color:var(--ink)}
+.btn.r{background:#FBE9E9;color:var(--bad)}
+.btn.ok{background:var(--ok)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border-radius:12px;padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--sub)}
+.kpi .v{font-size:26px;font-weight:800;margin-top:2px}
+.kpi .s{font-size:12px;color:var(--sub)}
+.bar{height:8px;background:#E8ECF3;border-radius:5px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc)}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:6px 5px;text-align:left;font-size:13px;vertical-align:middle}
+th{color:var(--sub);font-weight:600;background:#F8F9FB}
+.scroll{overflow-x:auto}
+.grid td.m{text-align:center;padding:3px;min-width:44px}
+.cell{display:block;border-radius:7px;padding:6px 2px;font-size:12px;font-weight:700;cursor:pointer;line-height:1.15}
+.cell small{display:block;font-weight:400;font-size:10px;opacity:.85}
+.c-none{background:#F0F2F6;color:#B3BAC6}
+.c-todo{background:#E8EEFC;color:var(--acc)}
+.c-prog{background:#FFF1D6;color:#9A6400}
+.c-done{background:#DDF3E6;color:#13723F}
+.c-late{background:#FBE1E1;color:var(--bad)}
+.pill{display:inline-block;border-radius:20px;padding:2px 9px;font-size:12px;font-weight:700}
+.p-ok{background:#DDF3E6;color:#13723F}.p-warn{background:#FFF1D6;color:#9A6400}.p-bad{background:#FBE1E1;color:var(--bad)}.p-na{background:#EEF0F4;color:var(--sub)}
+.stabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;position:sticky;top:50px;background:var(--bg);z-index:10;padding-top:6px}
+.stabs button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:7px 12px;font:inherit;font-size:13px;white-space:nowrap;color:var(--ink)}
+.stabs button.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.stabs button em{font-style:normal;font-size:11px;margin-left:4px;opacity:.8}
+.chips{display:flex;gap:4px}
+.chips button{min-width:36px;height:34px;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:15px;color:var(--ink)}
+.chips button.on.o{background:var(--ok);color:#fff;border-color:var(--ok)}
+.chips button.on.x{background:var(--bad);color:#fff;border-color:var(--bad)}
+.chips button.on.n{background:var(--na);color:#fff;border-color:var(--na)}
+.eq td input{padding:6px;min-width:52px}
+.muted{color:var(--sub);font-size:12px}
+.photo{width:100%;aspect-ratio:3/2;border:2px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--sub);background:#FAFBFD center/contain no-repeat;cursor:pointer;font-size:13px}
+.photo.has{border-style:solid;border-color:var(--ok)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1B2333;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:99;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:.95}
+.modal{position:fixed;inset:0;background:rgba(10,15,25,.55);z-index:90;display:flex;align-items:center;justify-content:center;padding:14px}
+.modal .box{background:#fff;border-radius:14px;padding:16px;width:100%;max-width:520px;max-height:90vh;overflow:auto}
+canvas.sig{width:100%;height:180px;border:1px solid var(--line);border-radius:10px;touch-action:none;background:#fff}
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.list .it:last-child{border:0}
+.sv{font-size:12px;color:var(--sub)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:8px}
+.legend span i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+svg text{font-size:10px;fill:var(--sub)}
+@media(max-width:640px){.two{grid-template-columns:1fr}.hide-m{display:none}}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">전기안전 직무고시 점검</h1><span id="hdr"></span></header>
+<main id="app"></main>
+<nav class="tabs" id="tabs">
+ <button data-v="dash"><b>📊</b>대시보드</button>
+ <button data-v="insp"><b>📝</b>점검</button>
+ <button data-v="sites"><b>🏢</b>국사</button>
+ <button data-v="stats"><b>📈</b>통계·보고서</button>
+ <button data-v="set"><b>⚙️</b>설정</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>/*__JSZIP__*/</script>
+<script>
+"use strict";
+const TEMPLATE_B64 = "__TEMPLATE_B64__";
+const SLOTS = /*__SLOTS__*/null;
+
+/* ================= 기본 상수 ================= */
+const LV_ROWS = ["인입구 배선","배∙분전반","배선용 차단기","누전 차단기","개폐기","배선","전동기","전열설비","용접기","콘덴서","조명설비","구내 전선로","기타 설비","발전기","차단장치","축전장치"];
+const HV_ROWS = ["가공 전선로","지중 전선로","수배전용 개폐기","배선(모선)","피뢰기","변성기","전력 퓨즈","변압기","수배전반","계전기류","차단기류","전력용 콘덴서","보호설비","부하설비","접지시설","기타설비"];
+const S6_ITEMS = [ // [라벨, 셀]
+ ["비상정지장치시험","E24"],["부하운전시험","E25"],["부하차단시험","E26"],["연료유계통","E27"],["윤활유계통","E29"],["냉각수계통","E31"],["축 수","E33"],
+ ["조속장치","J24"],["상용전원측과 접속상태 적정 여부","J25"],["배․분전반 및 보호시설의 적정 여부","J26"],["접지선 설치상태 및 탈락 여부","J27"],["축전지 및 충전장치의 적정 여부","J29"],["보호장치 설치 및 동작 상태","J31"],["계측장치 설치 상태","J33"]];
+const BLOCKS7 = [8,27,48,74,100,126,152,178,204,230];
+const SHEETS = {s1:"별지1호 전기설비",s2:"별지2호 저압(절연·접지)",s6:"별지6호 발전설비",s7:"별지7호 열화상",mt:"정비·조치"};
+const OK="○", NG="X", NA="/";
+
+/* ================= 유틸 ================= */
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num = v => (v === "" || v == null || isNaN(+v)) ? null : +v;
+const has = v => v !== undefined && v !== null && String(v).trim() !== "";
+const pad = n => String(n).padStart(2,"0");
+const today = () => { const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const dotDate = d => d ? d.replace(/-/g,".") : "";
+function getPath(o,p){ return p.split(".").reduce((a,k)=>a==null?undefined:a[k], o); }
+function setPath(o,p,v){ const ks=p.split("."); let a=o; ks.slice(0,-1).forEach((k,i)=>{ if(a[k]==null) a[k]= /^\d+$/.test(ks[i+1])?[]:{}; a=a[k]; }); a[ks[ks.length-1]]=v; }
+function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("on"),2200); }
+function download(blob,name){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500); }
+
+/* ================= 저장소 (IndexedDB) ================= */
+const DB = {
+ db:null,
+ open(){ return new Promise((res,rej)=>{ const r=indexedDB.open("elec-inspect",1);
+  r.onupgradeneeded=()=>{ const d=r.result; ["sites","insp","photos","meta"].forEach(s=>{ if(!d.objectStoreNames.contains(s)) d.createObjectStore(s,{keyPath:"id"}); }); };
+  r.onsuccess=()=>{ this.db=r.result; res(); }; r.onerror=()=>rej(r.error); }); },
+ tx(s,m="readonly"){ return this.db.transaction(s,m).objectStore(s); },
+ all(s){ return new Promise((res,rej)=>{ const r=this.tx(s).getAll(); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); },
+ get(s,id){ return new Promise((res,rej)=>{ const r=this.tx(s).get(id); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }); },
+ put(s,v){ return new Promise((res,rej)=>{ const r=this.tx(s,"readwrite").put(v); r.onsuccess=()=>res(); r.onerror=()=>rej(r.error); }); },
+ del(s,id){ return new Promise((res,rej)=>{ const r=this.tx(s,"readwrite").delete(id); r.onsuccess=()=>res(); r.onerror=()=>rej(r.error); }); },
+};
+const S = { sites:[], insp:[], view:"dash", cur:null, sheet:"s1", siteEdit:null, year:new Date().getFullYear() };
+const siteOf = id => S.sites.find(s=>s.id===id);
+let saveTimer=null;
+function saveInspSoon(){ clearTimeout(saveTimer); saveTimer=setTimeout(saveInspNow,400); }
+async function saveInspNow(){ clearTimeout(saveTimer); if(!S.cur) return; S.cur.updatedAt=Date.now(); await DB.put("insp",S.cur); $("#hdr").innerHTML=`<span class="sv">저장됨 ${new Date().toLocaleTimeString().slice(0,-3)}</span>`; }
+
+/* ================= 주기별 제출기준 (규칙) ================= */
+function kindOf(m){ return m===12?"연간":(m%3===0?"분기":"월간"); }
+function planOf(site, m){
+ // 반환: {key:{req:true|false, note}}
+ const p = { s1:{req:true, note:"매월"} };
+ if(m%3===0){
+  p.s2 = { req: m===6||m===12, note: m===12?"접지·절연 필수":(m===6?"접지 필수":"누전시 측정(선택)") };
+  if(+site.genKW>0) p.s6 = { req:true, note:"분기" };
+  p.s7 = { req:true, note:"분기" };
+ }
+ if(m===12 && site.type==="고압") p.hv = { req:true, note:"별지3·4·5·8호 (고압: 수기 작성)" };
+ return p;
+}
+function ymOf(i){ const [y,m]=i.ym.split("-").map(Number); return {y,m}; }
+
+/* ================= 판정 ================= */
+function judgeLeak(v){ const n=num(v); return n==null?"":(n<=1?"양호":"불량"); }
+function judgeIns(v,std){ const n=num(v); return n==null?"":(n>=+std?"양호":"불량"); }
+function judgeGnd(v,std){ const n=num(v); return n==null?"":(n<=+std?"양호":"불량"); }
+function tdiff(t){ const a=[t.t1,t.t2,t.t3].map(num).filter(x=>x!=null); return a.length<2?null:Math.round((Math.max(...a)-Math.min(...a))*10)/10; }
+function judgeT(d){ return d==null?"":(d<=5?"정상":(d<10?"요주의":"이상")); }
+function cls(j){ return ({"양호":"p-ok","정상":"p-ok","적합":"p-ok","불량":"p-bad","이상":"p-bad","요주의":"p-warn"})[j]||"p-na"; }
+
+/* ================= 진행률 ================= */
+function progress(insp){
+ const site=siteOf(insp.siteId)||{}; const {m}=ymOf(insp); const plan=planOf(site,m); const r={};
+ const cnt=(arr)=>({req:arr.length, done:arr.filter(Boolean).length});
+ // 별지1
+ { const s=insp.s1||{}; const f=[has(insp.date),has(insp.confirmer),has(insp.inspector)];
+   for(let i=0;i<16;i++){ f.push(has(getPath(s,`lv.${i}.j`))); f.push(has(getPath(s,`hv.${i}.j`))); }
+   ["A","B","C"].forEach(ph=>{ f.push(has(getPath(s,`pts.0.${ph}.v`))); f.push(has(getPath(s,`pts.0.${ph}.a`))); });
+   f.push(has(s.maxKW)); f.push(has(s.opinion)); r.s1=cnt(f); }
+ if(plan.s2){ const s=insp.s2||{}; const f=[];
+   if(m===12) (site.panels||[]).forEach((p,i)=>f.push(has(getPath(s,`ins.${i}`))));
+   if(m===6||m===12) (site.grounds||[]).forEach((g,i)=>f.push(has(getPath(s,`gnd.${i}`))));
+   r.s2 = plan.s2.req ? cnt(f) : {req:0,done:0,opt:true}; }
+ if(plan.s6){ const s=insp.s6||{}; const f=S6_ITEMS.map((_,i)=>has(getPath(s,`items.${i}`)));
+   f.push(has(s.batV)); f.push(has(s.outV)); if(m===12){ f.push(has(s.ins)); f.push(has(s.gndN)); } r.s6=cnt(f); }
+ if(plan.s7){ const f=[]; (site.thermo||[]).forEach((t,i)=>{ const x=getPath(insp,`s7.t.${i}`)||{}; f.push(has(x.t1),has(x.t2),has(x.t3),has(x.pReal),has(x.pTher)); }); r.s7=cnt(f); }
+ let req=0,done=0; Object.values(r).forEach(x=>{req+=x.req;done+=x.done;});
+ return { sheets:r, req, done, pct: req? Math.round(done/req*100):0, plan };
+}
+
+/* ================= 부적합 자동 추출 ================= */
+function findings(insp){
+ const site=siteOf(insp.siteId)||{}; const out=[]; const d=insp.date;
+ const s1=insp.s1||{};
+ LV_ROWS.forEach((n,i)=>{ if(getPath(s1,`lv.${i}.j`)===NG) out.push({src:`s1lv${i}`,equip:n,item:"별지1 점검",detail:"부적합 판정",level:"부적합"}); });
+ HV_ROWS.forEach((n,i)=>{ if(getPath(s1,`hv.${i}.j`)===NG) out.push({src:`s1hv${i}`,equip:n,item:"별지1 점검",detail:"부적합 판정",level:"부적합"}); });
+ (site.panels||[]).forEach((p,i)=>{
+  const l=getPath(insp,`s2.leak.${i}`); if(judgeLeak(l)==="불량") out.push({src:`s2l${i}`,equip:p.name,item:"누설전류",detail:`${l}㎃ (기준 1㎃ 이하)`,level:"부적합"});
+  const v=getPath(insp,`s2.ins.${i}`); const std=p.std||site.insStd||1; if(judgeIns(v,std)==="불량") out.push({src:`s2i${i}`,equip:p.name,item:"절연저항",detail:`${v}㏁ (기준 ${std}㏁ 이상)`,level:"부적합"});
+ });
+ (site.grounds||[]).forEach((g,i)=>{ const v=getPath(insp,`s2.gnd.${i}`); if(judgeGnd(v,g.std)==="불량") out.push({src:`s2g${i}`,equip:g.name,item:"접지저항",detail:`${v}Ω (기준 ${g.std}Ω 이하)`,level:"부적합"}); });
+ S6_ITEMS.forEach(([n],i)=>{ if(getPath(insp,`s6.items.${i}`)===NG) out.push({src:`s6${i}`,equip:"발전기",item:n,detail:"부적합 판정",level:"부적합"}); });
+ (site.thermo||[]).forEach((t,i)=>{ const x=getPath(insp,`s7.t.${i}`)||{}; const dd=tdiff(x); const j=judgeT(dd); if(j==="요주의"||j==="이상") out.push({src:`s7${i}`,equip:t.name,item:"열화상 측정",detail:`온도차 ${dd}℃ (${j})`,level:j}); });
+ return out.map(o=>({...o,date:d}));
+}
+
+/* ================= 새 점검 ================= */
+function blankInsp(site, ym){
+ const prev = S.insp.filter(i=>i.siteId===site.id && i.ym<ym).sort((a,b)=>b.ym.localeCompare(a.ym))[0];
+ const lv=[], hv=[];
+ for(let i=0;i<16;i++){
+  const pl=prev?.s1?.lv?.[i]||{}, ph=prev?.s1?.hv?.[i]||{};
+  lv.push({j:"", inc:pl.inc||"", dec:pl.dec||"", bad:"", fix:pl.fix||""});
+  hv.push({j: site.type==="저압"?NA:"", inc:ph.inc||"", dec:ph.dec||"", bad:"", fix:ph.fix||""});
+ }
+ return { id:uid(), siteId:site.id, ym, date:"", confirmer:site.confirmer||"", inspector:site.inspector||"", count:1,
+  sheetDates:{}, s1:{lv,hv,pts:[{},{},{}],mult:prev?.s1?.mult||""}, s2:{leak:{},ins:{},gnd:{}}, s6:{items:{}}, s7:{t:[]},
+  maint:[], defects:[], createdAt:Date.now(), updatedAt:Date.now() };
+}
+
+/* ================= 렌더링: 공통 ================= */
+function go(v){ S.view=v; document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v)); render(); window.scrollTo(0,0); }
+document.getElementById("tabs").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(S.cur) saveInspNow(); if(b.dataset.v!=="insp") S.cur=null; go(b.dataset.v); };
+function render(){
+ $("#hdr").innerHTML="";
+ const v=S.view; const app=$("#app");
+ if(v==="dash") app.innerHTML=viewDash();
+ else if(v==="insp") app.innerHTML = S.cur? viewEditor() : viewInspList();
+ else if(v==="sites") app.innerHTML = S.siteEdit? viewSiteEdit() : viewSites();
+ else if(v==="stats") app.innerHTML=viewStats();
+ else if(v==="set") app.innerHTML=viewSettings();
+ $("#ttl").textContent = S.cur&&v==="insp" ? `${siteOf(S.cur.siteId)?.name||""} ${S.cur.ym.replace("-","년 ")}월` : "전기안전 직무고시 점검";
+ if(v==="insp"&&S.cur) afterEditor();
+}
+
+/* ================= 대시보드 ================= */
+function startYm(site){ return site.startYm || "0000-00"; }
+function cellState(site,y,m){
+ const insp=S.insp.find(i=>i.siteId===site.id&&i.ym===`${y}-${pad(m)}`);
+ if(!insp && `${y}-${pad(m)}`<startYm(site)) return {c:"c-none",t:"-",insp:null,pct:0,pre:true};
+ const now=new Date(); const curY=now.getFullYear(), curM=now.getMonth()+1;
+ const past = y<curY || (y===curY && m<curM);
+ const isCur = y===curY && m===curM;
+ if(!insp) return {c: past?"c-late":(isCur?"c-todo":"c-none"), t: past?"미실시":(isCur?"예정":"·"), insp:null, pct:0};
+ const p=progress(insp);
+ if(p.pct>=100) return {c:"c-done",t:"100%",insp,pct:100};
+ return {c: past?"c-late":"c-prog", t:p.pct+"%", insp, pct:p.pct};
+}
+function viewDash(){
+ const y=S.year; const now=new Date(); const curM = y===now.getFullYear()? now.getMonth()+1 : (y<now.getFullYear()?12:0);
+ let planned=0, done=0, monthReq=0, monthDone=0, openDef=0, warn=0;
+ S.sites.forEach(s=>{ for(let m=1;m<=12;m++){ const st=cellState(s,y,m); if(m<=curM && !st.pre){ planned++; if(st.pct>=100) done++; }
+   if(m===curM && !st.pre){ const p=st.insp?progress(st.insp):null; const pl=planOf(s,m); monthReq+= p?p.req:1; monthDone+= p?p.done:0; } } });
+ S.insp.forEach(i=>{ (i.defects||[]).forEach(d=>{ if(d.status!=="조치완료") openDef++; }); if(ymOf(i).y===y) warn+=findings(i).length; });
+ const rate= planned? Math.round(done/planned*100):0; const mp= monthReq? Math.round(monthDone/monthReq*100):0;
+ const years=[...new Set([now.getFullYear(), ...S.insp.map(i=>ymOf(i).y)])].sort();
+ let h=`<div class="row" style="margin-bottom:10px"><select id="yearSel" style="width:auto">${years.map(x=>`<option ${x===y?"selected":""}>${x}</option>`).join("")}</select><span class="muted">년 점검 현황</span><span class="grow"></span><button class="btn s" onclick="newInspDialog()">＋ 새 점검</button></div>`;
+ h+=`<div class="kpis">
+  <div class="kpi"><div class="l">연간 이행률 (현재월까지)</div><div class="v">${rate}%</div><div class="bar"><i style="width:${rate}%"></i></div><div class="s">${done} / ${planned} 건 완료</div></div>
+  <div class="kpi"><div class="l">${curM?curM+"월":"이번달"} 진행률</div><div class="v">${mp}%</div><div class="bar"><i style="width:${mp}%;background:var(--warn)"></i></div><div class="s">${monthDone} / ${monthReq} 항목</div></div>
+  <div class="kpi"><div class="l">요주의·부적합 (${y})</div><div class="v" style="color:${warn?"var(--bad)":"inherit"}">${warn}</div><div class="s">측정·판정 기준</div></div>
+  <div class="kpi"><div class="l">미조치 정비요청</div><div class="v" style="color:${openDef?"var(--warn)":"inherit"}">${openDef}</div><div class="s">미정비내역 관리</div></div>
+ </div>`;
+ if(!S.sites.length){ h+=`<div class="card"><h2>시작하기</h2><p>먼저 <b>국사</b> 탭에서 점검할 국사와 설비(분전반·접지·열화상 대상)를 등록하세요.</p><button class="btn" onclick="go('sites')">국사 등록</button> <button class="btn g" onclick="loadSample()">예시 국사 불러오기</button></div>`; return h; }
+ h+=`<div class="card"><h2>연간 점검 계획·진행 현황</h2><div class="scroll"><table class="grid"><tr><th>국사</th>${[...Array(12)].map((_,i)=>`<th style="text-align:center">${i+1}월</th>`).join("")}</tr>`;
+ S.sites.forEach(s=>{ h+=`<tr><td style="white-space:nowrap"><b>${esc(s.name)}</b><div class="muted">${esc(s.type)}</div></td>`;
+  for(let m=1;m<=12;m++){ const st=cellState(s,y,m); const pl=planOf(s,m); const tag=Object.keys(pl).filter(k=>k!=="hv").map(k=>k==="s1"?"1":k.slice(1)).join("·");
+   h+=`<td class="m"><span class="cell ${st.c}" onclick="openCell('${s.id}',${y},${m})" title="${kindOf(m)} · 별지${tag}">${st.t}<small>${kindOf(m)}</small></span></td>`; }
+  h+=`</tr>`; });
+ h+=`</table></div><div class="legend"><span><i style="background:#DDF3E6"></i>완료</span><span><i style="background:#FFF1D6"></i>진행중</span><span><i style="background:#E8EEFC"></i>이번달 예정</span><span><i style="background:#FBE1E1"></i>지연·미완료</span><span><i style="background:#F0F2F6"></i>점검 시작 전</span><span>※ 분기(3·6·9·12월): 별지2·6·7호 추가, 12월 연간</span></div></div>`;
+ // 이번 달 할 일 + 법정검사
+ const todo=[]; S.sites.forEach(s=>{ if(curM){ const st=cellState(s,y,curM); if(st.pct<100){ const pl=planOf(s,curM); todo.push(`<div class="it" onclick="openCell('${s.id}',${y},${curM})"><span class="pill ${st.insp?"p-warn":"p-na"}">${st.insp?st.pct+"%":"미착수"}</span><div class="grow"><b>${esc(s.name)}</b> ${curM}월 ${kindOf(curM)}점검<div class="muted">${Object.entries(pl).map(([k,v])=>`${SHEETS[k]||"고압 별지"}${v.req?"":"(선택)"}`).join(", ")}</div></div><span>›</span></div>`); } }
+  (s.legal||[]).forEach(l=>{ if(!l.last||!l.cycle) return; const d=new Date(l.last); d.setFullYear(d.getFullYear()+ +l.cycle); const days=Math.round((d-now)/864e5); if(days<=90) todo.push(`<div class="it"><span class="pill ${days<0?"p-bad":"p-warn"}">${days<0?"기한초과":"D-"+days}</span><div class="grow"><b>${esc(s.name)}</b> ${esc(l.name)}<div class="muted">다음 예정 ${d.toISOString().slice(0,10)} (주기 ${l.cycle}년)</div></div></div>`); });
+ });
+ h+=`<div class="card"><h2>할 일 · 다가오는 법정검사</h2><div class="list">${todo.join("")||'<p class="muted">모든 점검이 완료되었습니다 👍</p>'}</div></div>`;
+ // 미조치
+ const opens=[]; S.insp.forEach(i=>(i.defects||[]).forEach(d=>{ if(d.status!=="조치완료") opens.push({i,d}); }));
+ if(opens.length) h+=`<div class="card"><h2>미조치 정비요청</h2><table><tr><th>국사</th><th>일자</th><th>시설</th><th>내역</th></tr>${opens.map(({i,d})=>`<tr onclick="openInsp('${i.id}','mt')"><td>${esc(siteOf(i.siteId)?.name)}</td><td>${esc(d.date)}</td><td>${esc(d.equip)}</td><td>${esc(d.detail)}</td></tr>`).join("")}</table></div>`;
+ return h;
+}
+document.addEventListener("change",e=>{ if(e.target.id==="yearSel"){ S.year=+e.target.value; render(); } });
+async function openCell(siteId,y,m){
+ const ym=`${y}-${pad(m)}`; let insp=S.insp.find(i=>i.siteId===siteId&&i.ym===ym);
+ if(!insp){ if(!confirm(`${siteOf(siteId).name} ${y}년 ${m}월 점검을 시작할까요?`)) return; insp=blankInsp(siteOf(siteId),ym); S.insp.push(insp); await DB.put("insp",insp); }
+ openInsp(insp.id);
+}
+function openInsp(id,sheet){ S.cur=S.insp.find(i=>i.id===id); S.sheet=sheet||"s1"; go("insp"); }
+
+/* ================= 점검 목록 ================= */
+function viewInspList(){
+ let h=`<div class="row" style="margin-bottom:10px"><b class="grow">점검 기록</b><button class="btn s" onclick="newInspDialog()">＋ 새 점검</button></div>`;
+ const list=[...S.insp].sort((a,b)=>b.ym.localeCompare(a.ym)||(siteOf(a.siteId)?.name||"").localeCompare(siteOf(b.siteId)?.name||""));
+ if(!list.length) return h+`<div class="card muted">아직 점검 기록이 없습니다. 대시보드의 달력 칸을 누르거나 ＋ 새 점검으로 시작하세요.</div>`;
+ h+=`<div class="card list">`+list.map(i=>{ const p=progress(i); const f=findings(i).length; const {m}=ymOf(i);
+  return `<div class="it" onclick="openInsp('${i.id}')"><span class="pill ${p.pct>=100?"p-ok":"p-warn"}">${p.pct}%</span><div class="grow"><b>${esc(siteOf(i.siteId)?.name||"(삭제된 국사)")}</b> · ${i.ym.replace("-","년 ")}월 ${kindOf(m)}<div class="muted">${i.date?dotDate(i.date):"점검일 미입력"} · ${esc(i.inspector)} ${f?`· <span style="color:var(--bad)">요주의/부적합 ${f}</span>`:""}</div></div><span>›</span></div>`; }).join("")+`</div>`;
+ return h;
+}
+function newInspDialog(){
+ if(!S.sites.length){ toast("먼저 국사를 등록하세요"); go("sites"); return; }
+ const d=new Date(); const ym=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+ modal(`<h2 style="margin-top:0">새 점검</h2><label class="f">국사<select id="nSite">${S.sites.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join("")}</select></label><br><label class="f">점검 월<input type="month" id="nYm" value="${ym}"></label><br><div class="row"><span class="grow"></span><button class="btn g" onclick="closeModal()">취소</button><button class="btn" onclick="createInsp()">시작</button></div>`);
+}
+async function createInsp(){
+ const sid=$("#nSite").value, ym=$("#nYm").value; if(!ym) return;
+ const ex=S.insp.find(i=>i.siteId===sid&&i.ym===ym); closeModal();
+ if(ex){ toast("이미 있는 점검을 엽니다"); return openInsp(ex.id); }
+ const i=blankInsp(siteOf(sid),ym); S.insp.push(i); await DB.put("insp",i); openInsp(i.id);
+}
+
+/* ================= 점검 편집 ================= */
+function inp(path,val,o={}){ const need=o.need&&!has(val); return `<input data-k="${path}" value="${esc(val)}" ${o.type?`type="${o.type}"`:""} ${o.ph?`placeholder="${esc(o.ph)}"`:""} inputmode="${o.num?"decimal":"text"}" class="${need?"need":""}" ${o.style?`style="${o.style}"`:""}>`; }
+function chips(path,val,opts=[OK,NG,NA]){ return `<div class="chips" data-chip="${path}">${opts.map(o=>`<button type="button" data-val="${o}" class="${val===o?"on":""} ${o===OK?"o":o===NG?"x":"n"}">${o}</button>`).join("")}</div>`; }
+function viewEditor(){
+ const i=S.cur, site=siteOf(i.siteId); if(!site) return `<div class="card">국사 정보가 없습니다.</div>`;
+ const p=progress(i); const {m}=ymOf(i);
+ const keys=["s1",...Object.keys(p.plan).filter(k=>k!=="s1"&&k!=="hv"),"mt"];
+ if(!keys.includes(S.sheet)) S.sheet="s1";
+ let h=`<div class="card" style="padding:10px 14px"><div class="row"><div class="grow"><b>${kindOf(m)} 점검</b> <span class="muted">· 전체 진행률</span><div class="bar"><i id="pbar" style="width:${p.pct}%"></i></div></div><b id="ppct" style="font-size:22px">${p.pct}%</b></div>
+ <div class="row" style="margin-top:10px"><button class="btn s ok" onclick="exportCur()">📥 엑셀 출력</button><button class="btn s g" onclick="S.cur=null;go('insp')">목록</button><span class="grow"></span><button class="btn s r" onclick="delInsp()">삭제</button></div>
+ ${p.plan.hv?`<p class="muted">※ ${p.plan.hv.note}</p>`:""}</div>`;
+ h+=`<div class="stabs">${keys.map(k=>{ const sp=p.sheets[k]; const t= sp? (sp.opt?"선택":`${sp.done}/${sp.req}`):""; return `<button class="${S.sheet===k?"on":""}" onclick="S.sheet='${k}';render()">${SHEETS[k]}${t?`<em id="pg_${k}">${t}</em>`:""}</button>`; }).join("")}</div>`;
+ h+= ({s1:edS1,s2:edS2,s6:edS6,s7:edS7,mt:edMt})[S.sheet](i,site,m);
+ return h;
+}
+function sheetDate(key){ const i=S.cur; return `<label class="f">이 별지 점검일자 (다르면 입력)<input type="date" data-k="sheetDates.${key}" value="${esc(i.sheetDates?.[key]||"")}" placeholder="${i.date}"></label>`; }
+function edS1(i,site,m){
+ const s=i.s1;
+ let h=`<div class="card"><h2>기본사항</h2><div class="row">
+  <label class="f">점검일자<input type="date" data-k="date" value="${esc(i.date)}" class="${i.date?"":"need"}"></label>
+  <label class="f">점검종별<input value="${kindOf(m)}" disabled></label>
+  <label class="f">점검횟수${inp("count",i.count,{num:1})}</label></div>
+  <div class="row" style="margin-top:8px"><label class="f">점검확인자${inp("confirmer",i.confirmer,{need:1})}</label><label class="f">점검담당자${inp("inspector",i.inspector,{need:1})}</label></div>
+  <div class="row" style="margin-top:8px"><button class="btn s g" onclick="sign('signC')">✍️ 확인자 서명 ${s.signC?"✔":""}</button><button class="btn s g" onclick="sign('signI')">✍️ 담당자 서명 ${s.signI?"✔":""}</button><span class="muted">서명은 별지1호 (인) 칸에 들어갑니다</span></div>
+  <p class="muted">수전 ${esc(site.rcvV)}V / ${esc(site.rcvKW)}kW · 발전 ${esc(site.genV)}V / ${esc(site.genKW)}kW · 태양광 ${esc(site.pv||0)}kW (국사 정보에서 수정)</p></div>`;
+ const tbl=(title,rows,key)=>`<div class="card"><div class="row"><h2 class="grow" style="margin:0">${title}</h2><button class="btn s g" onclick="allOk('${key}')">전체 ○</button></div><div class="scroll"><table class="eq"><tr><th>설비</th><th>판정</th><th>증</th><th>감</th><th>부적합</th><th>개수</th></tr>${rows.map((n,r)=>`<tr><td style="white-space:nowrap">${n}</td><td>${chips(`s1.${key}.${r}.j`,s[key][r].j)}</td><td>${inp(`s1.${key}.${r}.inc`,s[key][r].inc,{num:1})}</td><td>${inp(`s1.${key}.${r}.dec`,s[key][r].dec,{num:1})}</td><td>${inp(`s1.${key}.${r}.bad`,s[key][r].bad,{num:1})}</td><td>${inp(`s1.${key}.${r}.fix`,s[key][r].fix,{num:1})}</td></tr>`).join("")}</table></div></div>`;
+ h+=tbl("저압설비 · 발전설비",LV_ROWS,"lv");
+ h+=tbl(`특고(고압)설비 ${site.type==="저압"?'<span class="muted">(저압국사: 해당없음 / 기본값)</span>':""}`,HV_ROWS,"hv");
+ h+=`<div class="card"><h2>측정 (전압·전류·누설전류)</h2>`;
+ [0,1,2].forEach(k=>{ const nm=(site.meas||[])[k]?.name||""; if(k>0&&!nm) return;
+  h+=`<h3>측정개소 ${k+1}: ${esc(nm||"(국사정보에서 이름 지정)")}</h3><table><tr><th></th><th>전압[V]</th><th>전류[A]</th><th>누설[㎃]</th></tr>${["A","B","C","N"].map(ph=>`<tr><td>${ph}</td><td>${inp(`s1.pts.${k}.${ph}.v`,getPath(s,`pts.${k}.${ph}.v`),{num:1,need:k===0&&ph!=="N"})}</td><td>${inp(`s1.pts.${k}.${ph}.a`,getPath(s,`pts.${k}.${ph}.a`),{num:1,need:k===0&&ph!=="N"})}</td><td>${inp(`s1.pts.${k}.${ph}.ma`,getPath(s,`pts.${k}.${ph}.ma`),{num:1})}</td></tr>`).join("")}</table>`; });
+ h+=`<div class="row" style="margin-top:10px"><label class="f">역률[%] 주간${inp("s1.pfDay",s.pfDay,{num:1})}</label><label class="f">역률[%] 심야${inp("s1.pfNight",s.pfNight,{num:1})}</label><label class="f">유효전력량[kWh]${inp("s1.kwh",s.kwh,{num:1})}</label><label class="f">무효전력량[kVarh]${inp("s1.kvarh",s.kvarh,{num:1})}</label><label class="f">최대전력[kW]${inp("s1.maxKW",s.maxKW,{num:1,need:1})}</label><label class="f">배율${inp("s1.mult",s.mult,{num:1})}</label></div>
+ <p class="muted" id="loadInfo">${loadInfo(site,s)}</p></div>`;
+ h+=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">종합의견</h2><button class="btn s g" onclick="autoOpinion()">자동 작성</button></div><textarea data-k="s1.opinion" rows="5" style="margin-top:8px" class="${has(s.opinion)?"":"need"}" placeholder="점검내역, 점검결과, 부적합설비 개·보수 의견, 안전교육 사항 (최대 5줄)">${esc(s.opinion)}</textarea></div>`;
+ return h;
+}
+function loadInfo(site,s){ const k=num(s.maxKW), c=num(site.rcvKW); const a=["A","B","C"].map(p=>num(getPath(s,`pts.0.${p}.a`))).filter(x=>x!=null);
+ let t=[]; if(k!=null&&c) t.push(`최대전력 / 수전용량 = ${Math.round(k/c*100)}%`);
+ if(a.length===3){ const avg=(a[0]+a[1]+a[2])/3; const ub=Math.round(Math.max(...a.map(x=>Math.abs(x-avg)))/avg*1000)/10; t.push(`전류 불평형률 ${ub}% ${ub>30?"(요주의)":"(적합)"}`); }
+ return t.join(" · "); }
+function edS2(i,site,m){
+ const s=i.s2; const std=site.insStd||1;
+ let h=`<div class="card"><h2>별지2호 저압 전기설비</h2><div class="row">${sheetDate("s2")}</div><p class="muted">${m===12?"12월: 절연저항·접지저항 필수":m===6?"6월: 접지저항 필수, 절연저항 필요시":"누전시 누설전류 측정, 필요시 절연저항"} · 값만 입력하면 판정은 자동입니다.</p></div>`;
+ if(!(site.panels||[]).length) h+=`<div class="card muted">국사 정보에 분전반(점검대상)을 등록하세요.</div>`;
+ const sec=(title,key,unit,jf,stdTxt)=>`<div class="card"><h2>${title}</h2><div class="scroll"><table><tr><th>점검대상</th><th>패널</th><th>기준</th><th>측정치 [${unit}]</th><th>결과</th></tr>${(site.panels||[]).map((p,r)=>{ const v=getPath(s,`${key}.${r}`); const j=jf(v,p.std||std); return `<tr><td>${esc(p.group)}</td><td><b>${esc(p.name)}</b></td><td class="muted">${stdTxt(p)}</td><td style="width:110px">${inp(`s2.${key}.${r}`,v,{num:1})}</td><td><span class="pill ${cls(j)}" data-j="${key}.${r}">${j||"-"}</span></td></tr>`; }).join("")}</table></div></div>`;
+ h+=sec("누설전류 측정 (필요시)","leak","㎃",(v)=>judgeLeak(v),()=>"1㎃ 이하");
+ h+=sec(`절연저항 측정 ${m===12?"(필수)":"(필요시)"}`,"ins","㏁",judgeIns,p=>`${fstd(p.std||std)}㏁ 이상`);
+ h+=`<div class="card"><h2>접지저항 측정 ${m===6||m===12?"(필수)":""}</h2><table><tr><th>측정대상</th><th>규격</th><th>기준</th><th>측정치 [Ω]</th><th>결과</th></tr>${(site.grounds||[]).map((g,r)=>{ const v=getPath(s,`gnd.${r}`); const j=judgeGnd(v,g.std); return `<tr><td><b>${esc(g.name)}</b></td><td class="muted">${esc(g.spec)}</td><td class="muted">${esc(g.std)}Ω 이하</td><td style="width:110px">${inp(`s2.gnd.${r}`,v,{num:1,need:m===6||m===12})}</td><td><span class="pill ${cls(j)}" data-j="gnd.${r}">${j||"-"}</span></td></tr>`; }).join("")}</table></div>`;
+ return h;
+}
+function edS6(i,site,m){
+ const s=i.s6; const g=site.gen||{};
+ let h=`<div class="card"><h2>별지6호 발전설비</h2><div class="row">${sheetDate("s6")}</div><p class="muted">발전기 ${esc(g.genType||"")} ${esc(g.kw||site.genKW)}kW · ${esc(g.maker||"")} (사양은 국사 정보에서 관리)</p>
+ <div class="row"><label class="f">정전시 부하용량[kW]${inp("s6.outageKW",s.outageKW,{num:1})}</label><label class="f">화재시 부하용량[kW]${inp("s6.fireKW",s.fireKW,{num:1})}</label><label class="f">전동기 중 최대용량[kW]${inp("s6.maxMotorKW",s.maxMotorKW,{num:1})}</label><label class="f">전동기 기동방법${inp("s6.motorStart",s.motorStart,{ph:"직입, Y-Δ 등"})}</label></div></div>`;
+ h+=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">점검사항</h2><button class="btn s g" onclick="allOk('s6')">전체 ○</button></div><table>${S6_ITEMS.map(([n],r)=>`<tr><td>${n}${r===0?' <span class="muted">(500kW 초과만)</span>':""}</td><td>${chips(`s6.items.${r}`,getPath(s,`items.${r}`))}</td></tr>`).join("")}</table></div>`;
+ h+=`<div class="card"><h2>측정사항</h2><div class="row"><label class="f">절연저항[㏁] ${m===12?"(필수)":""}${inp("s6.ins",s.ins,{num:1,need:m===12})}</label><label class="f">접지저항 중성점[Ω]${inp("s6.gndN",s.gndN,{num:1,need:m===12})}</label><label class="f">접지저항 외함[Ω]${inp("s6.gndC",s.gndC,{num:1})}</label></div>
+ <div class="row" style="margin-top:8px"><label class="f">축전지 전압[V]${inp("s6.batV",s.batV,{num:1,need:1})}</label><label class="f">비중 (밀폐형은 /)${inp("s6.sg",s.sg)}</label><label class="f">출력전압[V]${inp("s6.outV",s.outV,{num:1,need:1})}</label><label class="f">부하전류[A]${inp("s6.loadA",s.loadA,{num:1})}</label><label class="f">운전시간[분]${inp("s6.runTime",s.runTime,{num:1})}</label></div>
+ <label class="f" style="margin-top:8px">기타사항<textarea data-k="s6.note">${esc(s.note)}</textarea></label></div>`;
+ return h;
+}
+function edS7(i,site,m){
+ let h=`<div class="card"><h2>별지7호 적외선 열화상</h2><div class="row">${sheetDate("s7")}</div><p class="muted">판정(3상 비교법): 온도차 5℃ 이하 정상 · 5℃ 초과~10℃ 요주의 · 10℃ 이상 이상. 대상은 최대 10개소(양식 기준)입니다.</p></div>`;
+ if(!(site.thermo||[]).length) h+=`<div class="card muted">국사 정보에 열화상 측정대상을 등록하세요.</div>`;
+ (site.thermo||[]).slice(0,10).forEach((t,r)=>{ const x=getPath(i,`s7.t.${r}`)||{}; const d=tdiff(x); const j=judgeT(d);
+  h+=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">${r+1}. ${esc(t.name)} <span class="muted">${esc(t.volt)}</span></h2><span class="pill ${cls(j)}" id="tj${r}">${d==null?"-":`ΔT ${d}℃ ${j}`}</span></div>
+  <div class="row" style="margin-top:8px"><label class="f">Point 1 [℃]${inp(`s7.t.${r}.t1`,x.t1,{num:1,need:1})}</label><label class="f">Point 2 [℃]${inp(`s7.t.${r}.t2`,x.t2,{num:1,need:1})}</label><label class="f">Point 3 [℃]${inp(`s7.t.${r}.t3`,x.t3,{num:1,need:1})}</label><label class="f">측정조건${inp(`s7.t.${r}.cond`,x.cond,{ph:"부하율, 주위온도"})}</label></div>
+  <div class="two" style="margin-top:10px"><div><div class="muted">실화상</div><div class="photo" data-photo="s7.t.${r}.pReal">${x.pReal?"":"📷 촬영/선택"}</div></div><div><div class="muted">열화상</div><div class="photo" data-photo="s7.t.${r}.pTher">${x.pTher?"":"🌡️ 촬영/선택"}</div></div></div>
+  <label class="f" style="margin-top:8px">종합의견 (비우면 판정 문구 자동)${inp(`s7.t.${r}.opinion`,x.opinion)}</label></div>`; });
+ return h;
+}
+function edMt(i,site,m){
+ let h=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">주요점검(정비) 내역</h2></div><p class="muted">연간 「주요정비내역」 시트에 누적 출력됩니다.</p><div class="row">${["수배전시설 육안점검","수배전시설 열화상측정","주요 전원시설 열화상측정","빌딩내 화재/누수 점검"].map(t=>`<button class="btn s g" onclick="addMaint('${t}')">＋ ${t}</button>`).join("")}<button class="btn s" onclick="addMaint('')">＋ 직접입력</button></div>`;
+ h+=(i.maint||[]).map((x,r)=>`<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><div class="row"><label class="f">정비일<input type="date" data-k="maint.${r}.date" value="${esc(x.date)}"></label><label class="f">설비명${inp(`maint.${r}.equip`,x.equip)}</label><label class="f">점검항목${inp(`maint.${r}.item`,x.item)}</label><label class="f">시설수${inp(`maint.${r}.count`,x.count,{num:1})}</label></div><div class="row" style="margin-top:6px"><label class="f">점검 및 시험 세부사항${inp(`maint.${r}.detail`,x.detail)}</label><label class="f">불량내역${inp(`maint.${r}.bad`,x.bad)}</label><label class="f">정비결과${inp(`maint.${r}.result`,x.result,{ph:"양호 등"})}</label><label class="f">정비내역${inp(`maint.${r}.action`,x.action)}</label><button class="btn s r" onclick="delRow('maint',${r})">삭제</button></div></div>`).join("");
+ h+=`</div>`;
+ const f=findings(i);
+ h+=`<div class="card"><div class="row"><h2 class="grow" style="margin:0">정비요청 (미정비내역 관리)</h2><button class="btn s" onclick="pullDefects()">판정결과에서 가져오기 (${f.length})</button><button class="btn s g" onclick="addDefect()">＋ 직접입력</button></div>`;
+ h+=(i.defects||[]).map((x,r)=>`<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><div class="row"><label class="f">점검일자<input type="date" data-k="defects.${r}.date" value="${esc(x.date)}"></label><label class="f">시설명${inp(`defects.${r}.equip`,x.equip)}</label><label class="f">점검항목${inp(`defects.${r}.item`,x.item)}</label><label class="f">조치여부<select data-k="defects.${r}.status">${["미조치","조치중","조치완료"].map(o=>`<option ${x.status===o?"selected":""}>${o}</option>`).join("")}</select></label></div><div class="row" style="margin-top:6px"><label class="f">미조치 내역${inp(`defects.${r}.detail`,x.detail)}</label><label class="f">조치방안${inp(`defects.${r}.plan`,x.plan)}</label><label class="f">조치 결과${inp(`defects.${r}.result`,x.result)}</label><button class="btn s r" onclick="delRow('defects',${r})">삭제</button></div></div>`).join("")||`<p class="muted">등록된 정비요청이 없습니다 (출력 시 "없음").</p>`;
+ return h+`</div>`;
+}
+function addMaint(t){ const i=S.cur; const map={"수배전시설 육안점검":["수배전","일반점검",1,"변색 및 균열여부, 이상내음 점검"],"수배전시설 열화상측정":["수배전","일반점검",1,""],"주요 전원시설 열화상측정":["수배전/발전","일반점검",(siteOf(i.siteId).thermo||[]).length,""],"빌딩내 화재/누수 점검":["사옥전기","일반점검","","수전실/통신실/전력실 등 화재, 누수 확인"]};
+ const v=map[t]||["","","",""]; i.maint.push({date:i.date,equip:v[0],item:v[1],detail:t,count:v[2],bad:"",result:t?"양호":"",action:v[3]}); saveInspSoon(); render(); }
+function addDefect(){ S.cur.defects.push({id:uid(),date:S.cur.date,equip:"",item:"",detail:"",plan:"",result:"",status:"미조치"}); saveInspSoon(); render(); }
+function pullDefects(){ const i=S.cur; let n=0; findings(i).forEach(f=>{ if(i.defects.some(d=>d.src===f.src)) return; i.defects.push({id:uid(),src:f.src,date:f.date,equip:f.equip,item:f.item,detail:f.detail,plan:"",result:"",status:"미조치"}); n++; }); saveInspSoon(); render(); toast(n?`${n}건 추가`:"추가할 항목이 없습니다"); }
+function delRow(k,r){ if(!confirm("삭제할까요?")) return; S.cur[k].splice(r,1); saveInspSoon(); render(); }
+function allOk(key){ const i=S.cur; if(key==="s6"){ S6_ITEMS.forEach((_,r)=>{ if(!has(i.s6.items[r])) i.s6.items[r]= (r===0 && +(siteOf(i.siteId).genKW)<=500)?NA:OK; }); }
+ else i.s1[key].forEach(x=>{ if(!has(x.j)) x.j=OK; }); saveInspSoon(); render(); toast("빈 칸을 ○로 채웠습니다 (부적합은 직접 X)"); }
+async function delInsp(){ if(!confirm("이 점검 기록을 삭제할까요? 되돌릴 수 없습니다.")) return; await DB.del("insp",S.cur.id); S.insp=S.insp.filter(x=>x.id!==S.cur.id); S.cur=null; go("insp"); }
+function autoOpinion(){
+ const i=S.cur, site=siteOf(i.siteId); const {m}=ymOf(i); const f=findings(i); const L=[];
+ L.push(`ㅇ ${kindOf(m)} 점검결과 : ${f.length?`요주의·부적합 ${f.length}건 (정비요청 등록)`:"양호"}`);
+ const s2=i.s2||{}; const ins=Object.values(s2.ins||{}).map(num).filter(x=>x!=null); const gnd=(site.grounds||[]).map((g,r)=>num(s2.gnd?.[r])).filter(x=>x!=null);
+ if(ins.length) L.push(`ㅇ 저압 절연저항 ${ins.length}개소 측정 : 최저 ${Math.min(...ins)}㏁ (기준 ${fstd(site.insStd||1)}㏁ 이상)`);
+ if(gnd.length) L.push(`ㅇ 접지저항 ${gnd.length}개소 측정 : 기준치 이내${f.some(x=>x.item==="접지저항")?" (일부 초과)":""}`);
+ const t=(site.thermo||[]).map((_,r)=>tdiff(i.s7?.t?.[r]||{})).filter(x=>x!=null); if(t.length) L.push(`ㅇ 열화상 ${t.length}개소 측정 : 최대 온도차 ${Math.max(...t)}℃`);
+ if(i.s6&&has(i.s6.outV)) L.push(`ㅇ 발전기 시운전 : 출력전압 ${i.s6.outV}V, 축전지 ${i.s6.batV||"-"}V`);
+ f.slice(0,5-L.length).forEach(x=>L.push(`ㅇ ${x.equip} ${x.item} ${x.detail}`));
+ i.s1.opinion=L.slice(0,5).join("\n"); saveInspSoon(); render();
+}
+/* 입력 바인딩 */
+function afterEditor(){
+ document.querySelectorAll(".photo[data-photo]").forEach(async el=>{ const id=getPath(S.cur,el.dataset.photo); if(id){ const p=await DB.get("photos",id); if(p){ el.style.backgroundImage=`url(${URL.createObjectURL(p.blob)})`; el.classList.add("has"); } } });
+}
+document.addEventListener("input",e=>{ const k=e.target.dataset?.k; if(!k||!S.cur) return; let v=e.target.value; setPath(S.cur,k,v); e.target.classList.remove("need"); saveInspSoon(); liveUpdate(k); });
+document.addEventListener("change",e=>{ const k=e.target.dataset?.k; if(!k||!S.cur) return; if(e.target.tagName==="SELECT"||e.target.type==="date"){ setPath(S.cur,k,e.target.value); saveInspSoon(); liveUpdate(k); } });
+document.addEventListener("click",e=>{ const b=e.target.closest(".chips button"); if(b&&S.cur){ const box=b.parentElement; const path=box.dataset.chip; const val=b.classList.contains("on")?"":b.dataset.val; setPath(S.cur,path,val); box.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b&&val!=="")); saveInspSoon(); liveUpdate(path); return; }
+ const ph=e.target.closest(".photo[data-photo]"); if(ph&&S.cur) pickPhoto(ph.dataset.photo); });
+function liveUpdate(k){
+ const p=progress(S.cur); $("#pbar")&&($("#pbar").style.width=p.pct+"%"); $("#ppct")&&($("#ppct").textContent=p.pct+"%");
+ Object.entries(p.sheets).forEach(([key,sp])=>{ const el=$("#pg_"+key); if(el&&!sp.opt) el.textContent=`${sp.done}/${sp.req}`; });
+ const site=siteOf(S.cur.siteId);
+ if(k.startsWith("s2.")){ const [,key,r]=k.split("."); const el=document.querySelector(`[data-j="${key}.${r}"]`); if(el){ const v=getPath(S.cur,k); const j= key==="leak"?judgeLeak(v):key==="ins"?judgeIns(v,site.panels[r]?.std||site.insStd||1):judgeGnd(v,site.grounds[r]?.std); el.textContent=j||"-"; el.className="pill "+cls(j);} }
+ if(k.startsWith("s7.t.")){ const r=k.split(".")[2]; const d=tdiff(S.cur.s7.t[r]||{}); const el=$("#tj"+r); if(el){ const j=judgeT(d); el.textContent=d==null?"-":`ΔT ${d}℃ ${j}`; el.className="pill "+cls(j);} }
+ if(k.startsWith("s1.")){ const el=$("#loadInfo"); if(el) el.textContent=loadInfo(site,S.cur.s1); }
+}
+
+/* ================= 사진 / 서명 ================= */
+function pickPhoto(path){
+ const f=document.createElement("input"); f.type="file"; f.accept="image/*"; f.setAttribute("capture","environment");
+ f.onchange=async()=>{ const file=f.files[0]; if(!file) return; const blob=await compress(file,1600,.82); const id=uid(); await DB.put("photos",{id,blob});
+  const old=getPath(S.cur,path); if(old) await DB.del("photos",old); setPath(S.cur,path,id); await saveInspNow(); render(); toast("사진 저장됨"); };
+ f.click();
+}
+function loadImg(src){ return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=src; }); }
+async function compress(file,max,q){ const url=URL.createObjectURL(file); const im=await loadImg(url); URL.revokeObjectURL(url);
+ const sc=Math.min(1,max/Math.max(im.width,im.height)); const c=document.createElement("canvas"); c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
+ const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height); return await new Promise(r=>c.toBlob(r,"image/jpeg",q)); }
+function sign(key){
+ modal(`<h2 style="margin-top:0">${key==="signC"?"점검확인자":"점검담당자"} 서명</h2><canvas class="sig" id="sig"></canvas><div class="row" style="margin-top:10px"><button class="btn g" onclick="sigClear()">지우기</button><span class="grow"></span><button class="btn r" onclick="sigDel('${key}')">서명 삭제</button><button class="btn g" onclick="closeModal()">취소</button><button class="btn" onclick="sigSave('${key}')">저장</button></div>`);
+ const c=$("#sig"); const r=c.getBoundingClientRect(); c.width=r.width*2; c.height=r.height*2; const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); g.lineWidth=5; g.lineCap="round"; g.strokeStyle="#111";
+ let dn=false; const pt=e=>{ const b=c.getBoundingClientRect(); return [(e.clientX-b.left)*2,(e.clientY-b.top)*2]; };
+ c.onpointerdown=e=>{ dn=true; c.setPointerCapture(e.pointerId); g.beginPath(); g.moveTo(...pt(e)); c.dirty=true; };
+ c.onpointermove=e=>{ if(!dn) return; g.lineTo(...pt(e)); g.stroke(); };
+ c.onpointerup=()=>dn=false;
+}
+function sigClear(){ const c=$("#sig"),g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); c.dirty=false; }
+async function sigSave(key){ const c=$("#sig"); if(!c.dirty) return toast("서명을 해주세요"); const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",.9)); const id=uid(); await DB.put("photos",{id,blob}); const old=S.cur.s1[key]; if(old) await DB.del("photos",old); S.cur.s1[key]=id; await saveInspNow(); closeModal(); render(); }
+async function sigDel(key){ const old=S.cur.s1[key]; if(old) await DB.del("photos",old); S.cur.s1[key]=""; await saveInspNow(); closeModal(); render(); }
+function modal(html){ closeModal(); const m=document.createElement("div"); m.className="modal"; m.id="modal"; m.innerHTML=`<div class="box">${html}</div>`; m.onclick=e=>{ if(e.target===m) closeModal(); }; document.body.appendChild(m); }
+function closeModal(){ $("#modal")?.remove(); }
+
+/* ================= 국사 관리 ================= */
+function blankSite(){ return { id:uid(), region:"", name:"", building:"", kepco:"", type:"저압", rcvV:380, rcvKW:"", genV:380, genKW:"", pv:0, confirmer:"", inspector:"", insStd:1.0, startYm:today().slice(0,7),
+ meas:[{name:"LV1반"},{name:""},{name:""}], panels:[], grounds:[{name:"보호접지",spec:"",std:100},{name:"통신접지",spec:"",std:1},{name:"피뢰접지",spec:"",std:10}], thermo:[], gen:{}, legal:[{name:"발전기 정기검사",last:"",cycle:3},{name:"전기안전공사 정기검사",last:"",cycle:3}], updatedAt:Date.now() }; }
+function viewSites(){
+ let h=`<div class="row" style="margin-bottom:10px"><b class="grow">국사 (${S.sites.length})</b><button class="btn s g" onclick="loadSample()">예시 불러오기</button><button class="btn s" onclick="S.siteEdit=blankSite();render()">＋ 국사 등록</button></div>`;
+ return h+`<div class="card list">${S.sites.map(s=>`<div class="it" onclick="S.siteEdit=JSON.parse(JSON.stringify(siteOf('${s.id}')));render()"><span class="pill p-na">${esc(s.type)}</span><div class="grow"><b>${esc(s.name)}</b><div class="muted">${esc(s.region)} · 수전 ${esc(s.rcvKW)}kW · 분전반 ${s.panels.length} · 접지 ${s.grounds.length} · 열화상 ${s.thermo.length}</div></div><span>›</span></div>`).join("")||'<p class="muted">등록된 국사가 없습니다.</p>'}</div>`;
+}
+function sinp(path,o={}){ const v=getPath(S.siteEdit,path); return `<input data-s="${path}" value="${esc(v)}" ${o.ph?`placeholder="${esc(o.ph)}"`:""} ${o.num?'inputmode="decimal"':""}>`; }
+function listEditor(key,cols,title,max,hint){
+ const arr=S.siteEdit[key]||[];
+ return `<div class="card"><div class="row"><h2 class="grow" style="margin:0">${title} <span class="muted">${arr.length}${max?` / 최대 ${max}`:""}</span></h2><button class="btn s g" onclick="siteRow('${key}',1)">＋ 추가</button></div>${hint?`<p class="muted">${hint}</p>`:""}<div class="scroll"><table><tr>${cols.map(c=>`<th>${c[1]}</th>`).join("")}<th></th></tr>${arr.map((x,r)=>`<tr>${cols.map(c=>`<td>${sinp(`${key}.${r}.${c[0]}`,{num:c[2]})}</td>`).join("")}<td style="white-space:nowrap"><button class="btn s g" onclick="siteMove('${key}',${r},-1)">↑</button><button class="btn s r" onclick="siteRow('${key}',-1,${r})">✕</button></td></tr>`).join("")}</table></div></div>`;
+}
+function viewSiteEdit(){
+ const s=S.siteEdit;
+ let h=`<div class="card"><h2>국사 기본정보</h2><div class="row"><label class="f">지역${sinp("region",{ph:"경기광주"})}</label><label class="f">국사명 (설비명)${sinp("name",{ph:"곤지암국사"})}</label><label class="f">빌딩명${sinp("building",{ph:"곤지암빌딩"})}</label><label class="f">한전계약번호${sinp("kepco")}</label></div>
+ <div class="row" style="margin-top:8px"><label class="f">구분<select data-s="type">${["저압","고압"].map(o=>`<option ${s.type===o?"selected":""}>${o}</option>`).join("")}</select></label><label class="f">수전전압[V]${sinp("rcvV",{num:1})}</label><label class="f">수전용량[kW]${sinp("rcvKW",{num:1})}</label><label class="f">발전전압[V]${sinp("genV",{num:1})}</label><label class="f">발전용량[kW]${sinp("genKW",{num:1})}</label><label class="f">태양광[kW]${sinp("pv",{num:1})}</label></div>
+ <div class="row" style="margin-top:8px"><label class="f">기본 점검확인자${sinp("confirmer")}</label><label class="f">기본 점검담당자${sinp("inspector")}</label><label class="f">절연저항 기준[㏁]${sinp("insStd",{num:1})}</label><label class="f">점검 시작월 (YYYY-MM)${sinp("startYm",{ph:"2026-01"})}</label></div>
+ <p class="muted">절연저항 기준: KEC 기준 FELV·500V 이하 회로 1.0㏁ (SELV·PELV 0.5㏁). 분전반별로 다르면 아래 표의 ‘기준’에 입력하세요.</p>
+ <div class="row" style="margin-top:8px"><label class="f">별지1 측정개소 1${sinp("meas.0.name")}</label><label class="f">측정개소 2${sinp("meas.1.name")}</label><label class="f">측정개소 3${sinp("meas.2.name")}</label></div></div>`;
+ h+=listEditor("panels",[["group","점검대상(구분)"],["name","패널명"],["volt","사용전압",1],["std","절연기준㏁",1]],"분전반 (별지2호)",22,"양식 기준 최대 22개 (좌 11 / 우 11). 점검대상은 같은 구분이 이어지면 첫 줄에만 출력됩니다.");
+ h+=listEditor("grounds",[["name","측정대상"],["spec","규격 (예: GV 60㎟)"],["std","기준[Ω 이하]",1]],"접지 (별지2호)",30);
+ h+=listEditor("thermo",[["name","측정대상"],["volt","사용전압"]],"열화상 측정대상 (별지7호)",10);
+ const g="gen";
+ h+=`<div class="card"><h2>발전기 사양 (별지6호)</h2><div class="row">${[["engType","원동기 형식"],["genType","발전기 형식"],["kw","정격용량"],["rpm","정격회전수"],["maker","원동기 제작사"],["genMaker","발전기 제작사"],["serial","원동기 제작번호"],["genSerial","발전기 제작번호"],["ym","제작년월"],["cooling","냉각방식"],["start","기동방식"],["breaker","차단기명"],["ratedV","정격전압"],["ratedA","정격전류"],["pf","역률"]].map(([k,l])=>`<label class="f">${l}${sinp(`${g}.${k}`)}</label>`).join("")}</div></div>`;
+ h+=listEditor("legal",[["name","법정검사명"],["last","최근 시행일 (YYYY-MM-DD)"],["cycle","주기(년)",1]],"법정검사 일정",0,"다음 예정일 90일 이내가 되면 대시보드에 표시됩니다.");
+ h+=`<div class="row"><button class="btn" onclick="saveSite()">저장</button><button class="btn g" onclick="S.siteEdit=null;render()">취소</button><span class="grow"></span>${siteOf(s.id)?`<button class="btn r" onclick="delSite()">국사 삭제</button>`:""}</div>`;
+ return h;
+}
+document.addEventListener("input",e=>{ const k=e.target.dataset?.s; if(!k||!S.siteEdit) return; setPath(S.siteEdit,k,e.target.value); });
+document.addEventListener("change",e=>{ const k=e.target.dataset?.s; if(!k||!S.siteEdit) return; setPath(S.siteEdit,k,e.target.value); });
+function siteRow(key,add,r){ const a=S.siteEdit[key]=S.siteEdit[key]||[]; if(add>0) a.push(key==="panels"?{group:a.length?a[a.length-1].group:"",name:"",volt:380}:{}); else a.splice(r,1); render(); }
+function siteMove(key,r,d){ const a=S.siteEdit[key]; if(r+d<0) return; [a[r],a[r+d]]=[a[r+d],a[r]]; render(); }
+async function saveSite(){ const s=S.siteEdit; if(!has(s.name)) return toast("국사명을 입력하세요"); s.updatedAt=Date.now(); await DB.put("sites",s); const ix=S.sites.findIndex(x=>x.id===s.id); if(ix>=0) S.sites[ix]=s; else S.sites.push(s); S.siteEdit=null; render(); toast("저장되었습니다"); }
+async function delSite(){ const n=S.insp.filter(i=>i.siteId===S.siteEdit.id).length; if(!confirm(`국사를 삭제할까요?${n?` (점검기록 ${n}건은 남습니다)`:""}`)) return; await DB.del("sites",S.siteEdit.id); S.sites=S.sites.filter(x=>x.id!==S.siteEdit.id); S.siteEdit=null; render(); }
+async function loadSample(){
+ const s=blankSite(); Object.assign(s,{region:"경기광주",name:"곤지암국사",building:"곤지암빌딩",kepco:"",rcvKW:200,genKW:200,
+  panels:[..."P-3A,P-4A,MCC-A,MCC-B,MCC-C,MCC-D,MCC-E,통신구 동력,통신구 전등".split(",").map(n=>({group:"통신MCC반",name:n,volt:380})),...("LP-1,LP-2,LP-3,LP-4,LP-5,LP-1A,P-G,LE-3A,LE-3B,LE-4A,LE-4B").split(",").map(n=>({group:"동력MCC반",name:n,volt:380}))],
+  grounds:[{name:"보호접지",spec:"GV 60㎟",std:100},{name:"통신접지",spec:"GV 400㎟",std:1},{name:"피뢰접지",spec:"GV 60㎟",std:10},{name:"피뢰침접지",spec:"GV 60㎟",std:10}],
+  thermo:[["저압배전반","380V"],["ACB","380V"],["MCC반","380V"],["차단기용충전기","380V"],["저압배전반","380V"],["저압배전반","380V"],["MCC반","380V"],["MCC반","380V"],["차단기용 축전지","110V"],["차단기용축전지","110V"]].map(([name,volt])=>({name,volt})),
+  gen:{engType:"T086T1",genType:"GNC-200M",kw:"200KW",rpm:1800,maker:"DOOSAN",genMaker:"지엔씨에너지",serial:"179097",genSerial:"TTLE-21384",ym:"2021.08",cooling:"RADIATOR COOLING TYPE",start:"BATTERY MOTOR STARTING",breaker:"ACB 4P 630A",ratedV:"380/220",ratedA:380,pf:80},
+  legal:[{name:"발전기 정기검사",last:"2026-12-05",cycle:2},{name:"전기안전공사 정기검사",last:"",cycle:3}]});
+ if(S.sites.some(x=>x.name===s.name)) return toast("이미 등록되어 있습니다");
+ await DB.put("sites",s); S.sites.push(s); render(); toast("예시 국사를 등록했습니다");
+}
+
+/* ================= 엑셀 출력 (원본 양식) ================= */
+const NS="http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+const SHEETFILE={maint:"xl/worksheets/sheet2.xml",defect:"xl/worksheets/sheet3.xml",s1:"xl/worksheets/sheet4.xml",s2:"xl/worksheets/sheet5.xml",s6:"xl/worksheets/sheet6.xml",s7:"xl/worksheets/sheet7.xml",s8:"xl/worksheets/sheet8.xml"};
+function colNum(c){ let n=0; for(const ch of c) n=n*26+ch.charCodeAt(0)-64; return n; }
+function splitRef(r){ const m=r.match(/^([A-Z]+)(\d+)$/); return [m[1],+m[2]]; }
+class SheetXml{
+ constructor(text){ this.doc=new DOMParser().parseFromString(text,"application/xml"); this.data=this.doc.getElementsByTagNameNS(NS,"sheetData")[0]; this.rows={}; for(const r of this.data.getElementsByTagNameNS(NS,"row")) this.rows[r.getAttribute("r")]=r; }
+ row(n){ if(this.rows[n]) return this.rows[n]; const el=this.doc.createElementNS(NS,"row"); el.setAttribute("r",n); let after=null; for(const r of this.data.childNodes){ if(r.nodeType===1 && +r.getAttribute("r")>n){ after=r; break; } } this.data.insertBefore(el,after); this.rows[n]=el; return el; }
+ set(ref,val){
+  const [c,rn]=splitRef(ref); const row=this.row(rn); let cell=null, after=null;
+  for(const x of row.childNodes){ if(x.nodeType!==1) continue; const xr=x.getAttribute("r"); if(xr===ref){ cell=x; break; } if(colNum(splitRef(xr)[0])>colNum(c)){ after=x; break; } }
+  if(!cell){ cell=this.doc.createElementNS(NS,"c"); cell.setAttribute("r",ref); row.insertBefore(cell,after); }
+  while(cell.firstChild) cell.removeChild(cell.firstChild); cell.removeAttribute("t");
+  if(val===null||val===undefined||val==="") return;
+  if(typeof val==="number" && isFinite(val)){ const v=this.doc.createElementNS(NS,"v"); v.textContent=String(val); cell.appendChild(v); return; }
+  cell.setAttribute("t","inlineStr"); const is=this.doc.createElementNS(NS,"is"), t=this.doc.createElementNS(NS,"t"); t.setAttributeNS("http://www.w3.org/XML/1998/namespace","xml:space","preserve"); t.textContent=String(val); is.appendChild(t); cell.appendChild(is);
+ }
+ str(){ return new XMLSerializer().serializeToString(this.doc); }
+}
+function b64ToBytes(b){ const s=atob(b); const a=new Uint8Array(s.length); for(let i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return a; }
+const fstd = v => { const n=num(v); return n==null?String(v??""):(Number.isInteger(n)?n.toFixed(1):String(n)); };
+const nv = v => { const n=num(v); return n==null? (has(v)?String(v):"") : n; };
+async function fitJpeg(blob,cx,cy,maxW=1000){ // 양식 그림틀 비율에 맞춰 여백 채움
+ const url=URL.createObjectURL(blob); const im=await loadImg(url); URL.revokeObjectURL(url);
+ const W=maxW, H=Math.round(maxW*cy/cx); const c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,W,H);
+ const sc=Math.min(W/im.width,H/im.height); const w=im.width*sc,h=im.height*sc; g.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+ return await new Promise(r=>c.toBlob(r,"image/jpeg",.85));
+}
+async function buildXlsx(insp){
+ const site=siteOf(insp.siteId); const {y,m}=ymOf(insp); const plan=planOf(site,m);
+ const zip=await JSZip.loadAsync(b64ToBytes(TEMPLATE_B64));
+ const sh={}; for(const k in SHEETFILE) sh[k]=new SheetXml(await zip.file(SHEETFILE[k]).async("string"));
+ const title=`${site.name}${site.kepco?` (한전계약번호 :${site.kepco} )`:""}`;
+ const dOf=k=>dotDate(insp.sheetDates?.[k]||insp.date);
+ // --- 별지1
+ { const x=sh.s1, s=insp.s1;
+  x.set("D4",title); x.set("Q5",insp.confirmer); x.set("Q6",insp.inspector);
+  x.set("E8",`${site.rcvV}[V]`); x.set("G8",`${site.rcvKW}[kW]`); x.set("K8",`${site.genV}[V]`); x.set("M8",`${site.genKW||0}[kW]`); x.set("Q8",`${site.pv||0}[kW]`);
+  x.set("E9",dotDate(insp.date)); x.set("K9",kindOf(m)); x.set("Q9",nv(insp.count));
+  for(let r=0;r<16;r++){ const row=15+r; const a=s.lv[r]||{}, b=s.hv[r]||{};
+   x.set("D"+row,a.j); x.set("E"+row,nv(a.inc)); x.set("F"+row,nv(a.dec)); x.set("G"+row,nv(a.bad)); x.set("H"+row,nv(a.fix));
+   x.set("J"+row,b.j); x.set("K"+row,nv(b.inc)); x.set("L"+row,nv(b.dec)); x.set("M"+row,nv(b.bad)); x.set("N"+row,nv(b.fix)); }
+  [0,1,2].forEach(k=>{ const base=15+k*4; const nm=(site.meas||[])[k]?.name||""; x.set("O"+base,"측정개소"+(nm?"\n"+nm:""));
+   ["A","B","C","N"].forEach((ph,j)=>{ const p=getPath(s,`pts.${k}.${ph}`)||{}; x.set("Q"+(base+j),nv(p.v)); x.set("R"+(base+j),nv(p.a)); x.set("S"+(base+j),nv(p.ma)); }); });
+  x.set("Q27",nv(s.pfDay)); x.set("S27",nv(s.pfNight)); x.set("P28",nv(s.kwh)); x.set("P29",nv(s.kvarh)); x.set("P30",nv(s.maxKW)); x.set("R30",has(s.mult)?`배율 ${s.mult}`:"");
+  const op=(s.opinion||"").split("\n").slice(0,5); for(let r=0;r<5;r++) x.set("B"+(35+r),op[r]||"");
+  for(const [k,slot] of [["signC",SLOTS.sign1.confirm],["signI",SLOTS.sign1.inspect]]){ if(s[k]){ const p=await DB.get("photos",s[k]); if(p) zip.file(slot.media,await fitJpeg(p.blob,slot.cx,slot.cy,600)); } }
+ }
+ // --- 별지2
+ if(plan.s2){ const x=sh.s2, s=insp.s2; const std=site.insStd||1;
+  x.set("C4",title); x.set("C7",dOf("s2")); x.set("K6",insp.confirmer); x.set("K7",insp.inspector);
+  const P=(site.panels||[]).slice(0,22); const pos=panelLayout(P);
+  const put=(r0,key,stdTxt,valTxt,jf)=>{ let lastG={L:null,R:null};
+   P.forEach((p,ix)=>{ const side=pos[ix].side; const row=r0+pos[ix].row; const c=side==="L"?["B","C","D","E","F","G"]:["H","I","J","K","L","M"];
+    const v=getPath(s,`${key}.${ix}`); const g=p.group!==lastG[side]?p.group:""; lastG[side]=p.group;
+    x.set(c[0]+row,g); x.set(c[1]+row,nv(p.volt)); x.set(c[2]+row,stdTxt(p)); x.set(c[3]+row,has(v)?valTxt(v):""); x.set(c[4]+row,has(v)?jf(v,p.std||std):""); x.set(c[5]+row,p.name); }); };
+  put(13,"leak",()=>"1㎃ 이하",v=>`${v}㎃`,judgeLeak);
+  put(32,"ins",p=>`${fstd(p.std||std)}㏁ 이상`,v=>`${v}㏁`,judgeIns);
+  (site.grounds||[]).slice(0,30).forEach((g,ix)=>{ const row=48+(ix%15); const c=ix<15?["B","C","D","E","F"]:["H","I","J","K","L"]; const v=getPath(s,`gnd.${ix}`);
+   x.set(c[0]+row,g.name); x.set(c[1]+row,g.spec||""); x.set(c[2]+row,`${g.std}Ω 이하`); x.set(c[3]+row,has(v)?`${v}Ω`:""); x.set(c[4]+row,has(v)?judgeGnd(v,g.std):""); });
+ } else sh.s2.set("C4",title);
+ // --- 별지6
+ { const x=sh.s6; x.set("C5",title);
+  if(plan.s6){ const s=insp.s6, g=site.gen||{};
+   x.set("H7",insp.confirmer); x.set("H8",insp.inspector); x.set("C8",dOf("s6"));
+   [["C11",g.engType],["G11",g.genType],["C12",g.kw],["G12",g.kw],["C13",g.rpm],["G13",g.rpm],["C14",g.maker],["G14",g.genMaker],["C15",g.serial],["G15",g.genSerial],["C16",g.ym],["G16",g.ym],["C17",g.cooling],["C18",g.start],["C19",g.breaker],["I17",g.ratedV],["I18",g.ratedA],["I19",g.pf]]
+    .forEach(([r,v])=>x.set(r, typeof v==="number"?v:(has(v)?(isNaN(+v)||/^0/.test(String(v))||String(v).includes(".")?String(v):+v):"")));
+   x.set("D21",has(s.outageKW)?`${s.outageKW} kW`:"kW"); x.set("I21",has(s.fireKW)?`${s.fireKW} kW`:"kW"); x.set("D22",has(s.maxMotorKW)?`${s.maxMotorKW} kW`:"kW"); x.set("I22",s.motorStart||"");
+   S6_ITEMS.forEach(([,ref],r)=>x.set(ref,getPath(s,`items.${r}`)||""));
+   x.set("D36",has(s.ins)?`${s.ins} [㏁]`:"[㏁]"); x.set("I36",`${has(s.gndN)?s.gndN:"  "} Ω / ${has(s.gndC)?s.gndC:"  "} Ω`);
+   x.set("D37",has(s.batV)?`${s.batV} [V]`:"[V]"); x.set("I37",s.sg||""); x.set("D38",has(s.outV)?`${s.outV} [V]`:"[V]"); x.set("G38",has(s.loadA)?`${s.loadA} [A]`:"[A]"); x.set("J38",nv(s.runTime)); x.set("C39",s.note||"");
+  }
+ }
+ // --- 별지7
+ { const x=sh.s7; x.set("B4","설비명(상호) : "); x.set("C4",title);
+  if(plan.s7){ x.set("C6",dOf("s7")); x.set("M5",insp.confirmer); x.set("M6",insp.inspector);
+   const T=(site.thermo||[]).slice(0,10);
+   for(let r=0;r<T.length;r++){ const s0=BLOCKS7[r]; const t=getPath(insp,`s7.t.${r}`)||{}; const d=tdiff(t); const j=judgeT(d);
+    x.set("C"+s0,T[r].name); x.set("I"+s0,T[r].volt); x.set("M"+s0,t.cond||"");
+    x.set("E"+(s0+8),nv(t.t1)); x.set("H"+(s0+8),nv(t.t2)); x.set("K"+(s0+8),nv(t.t3)); x.set("N"+(s0+8),d==null?"":`${d}℃`);
+    x.set("M"+(s0+4),j?`판정 : ${j}`:"");
+    if(s0===178) x.set("B"+(s0+14),"4. 종합의견");
+    x.set("B"+(s0+15), t.opinion || (j?`ㅇ 3상 온도차 ${d}℃로 ${j}${j==="정상"?" 범위이며 특이사항 없음":" - 정밀점검 및 추적관리 필요"}`:""));
+    const slot=SLOTS.blocks7[r];
+    for(const [k,sl] of [["pReal",slot.real],["pTher",slot.thermal]]){ if(t[k]){ const p=await DB.get("photos",t[k]); if(p) zip.file(sl.media,await fitJpeg(p.blob,sl.cx,sl.cy)); } }
+   }
+  }
+ }
+ // --- 별지8 (저압 국사: 해당없음)
+ { const x=sh.s8; x.set("B5","설비명(상호) : "); x.set("C5",title);
+  if(m===12 && site.type==="저압"){ x.set("C8",dotDate(insp.date)); x.set("M7",insp.confirmer); x.set("M8",insp.inspector); x.set("B24","[종합의견]\n저압국사로 전원품질 측정 해당없음 (주기별 제출기준 '저압국사 : X')"); }
+ }
+ // --- 주요정비내역 (연간 누적)
+ { const x=sh.maint; x.set("C2",`${y}.01.01 ~ ${y}.12.31`); x.set("C3",title); x.set("C4",insp.inspector);
+  const rows=[]; S.insp.filter(i=>i.siteId===site.id && ymOf(i).y===y && i.ym<=insp.ym).sort((a,b)=>a.ym.localeCompare(b.ym)).forEach(i=>(i.maint||[]).forEach(r=>rows.push(r)));
+  rows.sort((a,b)=>(a.date||"").localeCompare(b.date||"")).slice(0,54).forEach((r,ix)=>{ const row=7+ix;
+   [["A",site.region],["B",site.building||site.name],["C",dotDate(r.date)],["D",r.equip],["E",nv(site.rcvV)],["F",r.item],["G",r.detail],["H",nv(r.count)],["I",r.bad],["J",r.result],["K",r.action],["L",r.opinion||""],["M",r.note||""]].forEach(([c,v])=>x.set(c+row,v??"")); });
+ }
+ // --- 미정비내역 관리
+ { const x=sh.defect; const rows=[];
+  S.insp.filter(i=>i.siteId===site.id && i.ym<=insp.ym).forEach(i=>(i.defects||[]).forEach(d=>{ if(d.status!=="조치완료" || ymOf(i).y===y) rows.push(d); }));
+  if(!rows.length){ x.set("C4",`${y}.01~`); x.set("H4","없음"); }
+  rows.sort((a,b)=>(a.date||"").localeCompare(b.date||"")).slice(0,57).forEach((d,ix)=>{ const row=4+ix;
+   [["A",site.region],["B",site.building||site.name],["C",dotDate(d.date)],["D",d.equip],["E",nv(site.rcvV)],["F",d.item],["G",1],["H",d.detail],["I",d.plan],["J",d.result],["K",d.status],["L",""]].forEach(([c,v])=>x.set(c+row,v)); });
+ }
+ for(const k in SHEETFILE) zip.file(SHEETFILE[k],sh[k].str());
+ return await zip.generateAsync({type:"blob",compression:"DEFLATE",mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function panelLayout(P){ // 같은 구분은 한쪽에 모아 배치 (원본 양식처럼 좌: 통신MCC반, 우: 동력MCC반)
+ const groups=[]; P.forEach((p,ix)=>{ const g=groups[groups.length-1]; if(g&&g.name===p.group) g.ix.push(ix); else groups.push({name:p.group,ix:[ix]}); });
+ const pos=[]; let L=0,R=0, toRight=false;
+ groups.forEach((g,gi)=>{ if(!toRight && gi>0 && L+g.ix.length>11) toRight=true;
+  g.ix.forEach(ix=>{ if(!toRight && L<11) pos[ix]={side:"L",row:L++}; else { toRight=true; pos[ix]= R<11?{side:"R",row:R++}:{side:"L",row:L++}; } });
+  if(gi===0 && P.length-L<=11) toRight=true; });
+ return pos;
+}
+const fileName=i=>{ const s=siteOf(i.siteId); const {y,m}=ymOf(i); return `${y}년${pad(m)}월_${s.name}_전기안전관리자_직무고시_점검결과_${s.type}.xlsx`; };
+async function exportCur(){ await saveInspNow(); const p=progress(S.cur); if(p.pct<100 && !confirm(`진행률 ${p.pct}% 입니다. 빈 칸이 있는 상태로 출력할까요?`)) return;
+ toast("엑셀 생성 중…"); try{ download(await buildXlsx(S.cur),fileName(S.cur)); toast("엑셀 출력 완료"); }catch(e){ console.error(e); alert("출력 오류: "+e.message); } }
+async function exportYearZip(siteId,y){ const list=S.insp.filter(i=>i.siteId===siteId&&ymOf(i).y===y).sort((a,b)=>a.ym.localeCompare(b.ym)); if(!list.length) return toast("해당 연도 점검이 없습니다");
+ toast("연간 보관본 생성 중…"); const z=new JSZip(); for(const i of list) z.file(fileName(i),await buildXlsx(i)); download(await z.generateAsync({type:"blob"}),`${y}년_${siteOf(siteId).name}_직무고시_점검결과_연간보관.zip`); toast("완료"); }
+
+/* ================= 통계 · 보고서 ================= */
+function statsData(y){
+ return S.sites.map(s=>{ const L=S.insp.filter(i=>i.siteId===s.id&&ymOf(i).y===y); const done=L.filter(i=>progress(i).pct>=100).length; const f=L.flatMap(findings); const defs=L.flatMap(i=>i.defects||[]); const fixed=defs.filter(d=>d.status==="조치완료").length;
+  const ins=[]; L.forEach(i=>Object.entries(i.s2?.ins||{}).forEach(([k,v])=>{ if(num(v)!=null) ins.push(num(v)); }));
+  const kw=[...Array(12)].map((_,m)=>{ const i=L.find(x=>ymOf(x).m===m+1); return i?num(i.s1?.maxKW):null; });
+  const pf=L.map(i=>num(i.s1?.pfDay)).filter(x=>x!=null);
+  return {site:s, n:L.length, done, plan:12, f:f.length, defs:defs.length, fixed, insMin: ins.length?Math.min(...ins):null, kw, kwMax: Math.max(0,...kw.filter(x=>x!=null)), pfAvg: pf.length? Math.round(pf.reduce((a,b)=>a+b,0)/pf.length*10)/10:null, findings:f };
+ });
+}
+function viewStats(){
+ const y=S.year; const now=new Date(); const years=[...new Set([now.getFullYear(),...S.insp.map(i=>ymOf(i).y)])].sort(); const D=statsData(y);
+ let h=`<div class="row" style="margin-bottom:10px"><select id="yearSel" style="width:auto">${years.map(x=>`<option ${x===y?"selected":""}>${x}</option>`).join("")}</select><span class="muted">년 누적 통계</span><span class="grow"></span><button class="btn s" onclick="exportStats()">📥 통계보고서 엑셀</button></div>`;
+ h+=`<div class="card"><h2>국사별 요약</h2><div class="scroll"><table><tr><th>국사</th><th>점검</th><th>완료</th><th>이행률</th><th>요주의·부적합</th><th>정비요청(조치)</th><th>최저 절연저항</th><th>최대전력</th><th>평균역률</th><th>보관본</th></tr>${D.map(d=>`<tr><td><b>${esc(d.site.name)}</b></td><td>${d.n}</td><td>${d.done}</td><td>${Math.round(d.done/12*100)}%</td><td>${d.f}</td><td>${d.defs} (${d.fixed})</td><td>${d.insMin??"-"}${d.insMin!=null?"㏁":""}</td><td>${d.kwMax||"-"}${d.kwMax?"kW":""}</td><td>${d.pfAvg??"-"}</td><td><button class="btn s g" onclick="exportYearZip('${d.site.id}',${y})">ZIP</button></td></tr>`).join("")}</table></div><p class="muted">ZIP: 해당 연도 월별 점검결과 엑셀(원본 양식)을 한 번에 내려받아 국사 보관용으로 사용</p></div>`;
+ D.forEach(d=>{ const mx=Math.max(d.site.rcvKW||0,d.kwMax,1); const W=600,H=150,bw=W/12;
+  h+=`<div class="card"><h2>${esc(d.site.name)} · 월별 최대전력 (수전용량 ${esc(d.site.rcvKW||"-")}kW)</h2><svg viewBox="0 0 ${W} ${H+20}" width="100%">${d.kw.map((v,i)=>{ const bh=v==null?0:v/mx*H; return `<rect x="${i*bw+6}" y="${H-bh}" width="${bw-12}" height="${bh}" rx="3" fill="${v!=null&&d.site.rcvKW&&v/d.site.rcvKW>.8?"#E09B13":"#2F6FEB"}"/>${v!=null?`<text x="${i*bw+bw/2}" y="${H-bh-3}" text-anchor="middle">${v}</text>`:""}<text x="${i*bw+bw/2}" y="${H+14}" text-anchor="middle">${i+1}월</text>`; }).join("")}${d.site.rcvKW?`<line x1="0" x2="${W}" y1="${H-d.site.rcvKW/mx*H}" y2="${H-d.site.rcvKW/mx*H}" stroke="#D64545" stroke-dasharray="4 3"/>`:""}</svg>
+  ${d.findings.length?`<h3>요주의·부적합 항목</h3><table>${d.findings.map(f=>`<tr><td>${esc(dotDate(f.date))}</td><td>${esc(f.equip)}</td><td>${esc(f.item)}</td><td>${esc(f.detail)}</td><td><span class="pill ${f.level==="요주의"?"p-warn":"p-bad"}">${f.level}</span></td></tr>`).join("")}</table>`:""}</div>`; });
+ // 절연저항 연도별 추이
+ const rows=[]; S.sites.forEach(s=>(s.panels||[]).forEach((p,ix)=>{ const byY={}; S.insp.filter(i=>i.siteId===s.id).forEach(i=>{ const v=num(i.s2?.ins?.[ix]); if(v!=null){ const yy=ymOf(i).y; byY[yy]=byY[yy]==null?v:Math.min(byY[yy],v); } }); if(Object.keys(byY).length) rows.push({s,p,byY}); }));
+ if(rows.length){ const ys=[...new Set(rows.flatMap(r=>Object.keys(r.byY)))].sort();
+  h+=`<div class="card"><h2>분전반 절연저항 추이 (연도별 최저값, ㏁)</h2><div class="scroll"><table><tr><th>국사</th><th>패널</th>${ys.map(x=>`<th>${x}</th>`).join("")}<th>변화</th></tr>${rows.map(r=>{ const v=ys.map(x=>r.byY[x]); const f=v.filter(x=>x!=null); const ch=f.length>1?Math.round((f[f.length-1]-f[0])/f[0]*100):null; return `<tr><td>${esc(r.s.name)}</td><td>${esc(r.p.name)}</td>${v.map(x=>`<td>${x??"-"}</td>`).join("")}<td>${ch==null?"-":`<span class="pill ${ch<=-50?"p-bad":ch<0?"p-warn":"p-ok"}">${ch}%</span>`}</td></tr>`; }).join("")}</table></div><p class="muted">50% 이상 감소하면 빨간색으로 표시됩니다.</p></div>`; }
+ return h;
+}
+function xlsxSimple(sheets){ // 통계보고서용 간단한 엑셀 생성
+ const z=new JSZip(); const x=s=>esc(s);
+ z.file("[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`);
+ z.file("_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+ z.file("xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${NS}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${x(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`);
+ z.file("xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
+ z.file("xl/styles.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}"><fonts count="3"><font><sz val="10"/><name val="맑은 고딕"/></font><font><b/><sz val="10"/><name val="맑은 고딕"/></font><font><b/><sz val="14"/><name val="맑은 고딕"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCE3EE"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf borderId="1" applyBorder="1"><alignment vertical="center" wrapText="1"/></xf><xf fontId="2" applyFont="1"/></cellXfs></styleSheet>`);
+ sheets.forEach((s,i)=>{ const colL=n=>{ let r=""; n++; while(n){ const k=(n-1)%26; r=String.fromCharCode(65+k)+r; n=Math.floor((n-1)/26);} return r; };
+  const rows=s.rows.map((row,ri)=>`<row r="${ri+1}">${row.map((v,ci)=>{ const ref=colL(ci)+(ri+1); const st= ri===0?3:(ri===s.head?1:(ri>s.head?2:0)); if(v===null||v===undefined||v==="") return `<c r="${ref}" s="${st}"/>`; return typeof v==="number"?`<c r="${ref}" s="${st}"><v>${v}</v></c>`:`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`; }).join("")}</row>`).join("");
+  z.file(`xl/worksheets/sheet${i+1}.xml`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}"><cols>${(s.widths||[]).map((w,ci)=>`<col min="${ci+1}" max="${ci+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${rows}</sheetData></worksheet>`); });
+ return z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+async function exportStats(){
+ const y=S.year; const D=statsData(y);
+ const sum={name:"국사별 요약",head:2,widths:[16,8,8,9,12,10,10,12,12,10],rows:[[`${y}년 전기안전 직무고시 점검 누적 통계`],[`작성일 ${dotDate(today())}`],["국사","점검(건)","완료(건)","이행률","요주의·부적합","정비요청","조치완료","최저절연(㏁)","최대전력(kW)","평균역률"],...D.map(d=>[d.site.name,d.n,d.done,`${Math.round(d.done/12*100)}%`,d.f,d.defs,d.fixed,d.insMin,d.kwMax||null,d.pfAvg])]};
+ const mon={name:"월별 진행",head:2,widths:[16,...Array(12).fill(8)],rows:[[`${y}년 월별 점검 진행률(%)`],[""],["국사",...[...Array(12)].map((_,i)=>`${i+1}월`)],...S.sites.map(s=>[s.name,...[...Array(12)].map((_,m)=>{ const i=S.insp.find(x=>x.siteId===s.id&&x.ym===`${y}-${pad(m+1)}`); return i?progress(i).pct:null; })])]};
+ const kw={name:"최대전력",head:2,widths:[16,...Array(12).fill(8)],rows:[[`${y}년 월별 최대전력(kW)`],[""],["국사",...[...Array(12)].map((_,i)=>`${i+1}월`)],...D.map(d=>[d.site.name,...d.kw])]};
+ const fd={name:"요주의·부적합",head:2,widths:[16,12,18,16,30,10],rows:[[`${y}년 요주의·부적합 내역`],[""],["국사","일자","설비","항목","내용","구분"],...D.flatMap(d=>d.findings.map(f=>[d.site.name,dotDate(f.date),f.equip,f.item,f.detail,f.level]))]};
+ const df={name:"정비요청 조치현황",head:2,widths:[16,12,16,16,30,20,20,10],rows:[["정비요청(미정비내역) 조치 현황"],[""],["국사","일자","시설","항목","내역","조치방안","조치결과","조치여부"],...S.insp.filter(i=>ymOf(i).y===y).flatMap(i=>(i.defects||[]).map(d=>[siteOf(i.siteId)?.name,dotDate(d.date),d.equip,d.item,d.detail,d.plan,d.result,d.status]))]};
+ download(await xlsxSimple([sum,mon,kw,fd,df]),`${y}년_전기안전점검_통계보고서.xlsx`); toast("통계보고서 출력 완료");
+}
+
+/* ================= 설정 / 백업 ================= */
+function viewSettings(){
+ return `<div class="card"><h2>데이터 백업 (중요)</h2><p>모든 데이터는 <b>이 기기의 브라우저 안</b>에만 저장됩니다. 브라우저 데이터 삭제·기기 교체 시 사라지므로 <b>주기적으로 백업 파일</b>을 저장하세요. 백업 파일로 다른 기기(사무실 PC 등)에 옮기거나 합칠 수 있습니다.</p>
+ <div class="row"><button class="btn" onclick="backup()">💾 백업 파일 저장</button><button class="btn g" onclick="restore()">📂 백업 불러오기(병합)</button></div><p class="muted" id="persist"></p><p class="muted">마지막 백업: ${localStorage.getItem("lastBackup")||"없음"}</p></div>
+ <div class="card"><h2>앱 정보</h2><p class="muted">양식: 전기안전관리자 직무고시 점검결과(저압) — 주기별 제출기준, 주요정비내역, 미정비내역 관리, 별지1·2·6·7·8호.<br>인터넷 없이 동작합니다. 홈 화면에 추가하면 앱처럼 사용할 수 있습니다.</p></div>`;
+}
+async function backup(){
+ const photos=await DB.all("photos"); const ph={}; for(const p of photos) ph[p.id]=await new Promise(r=>{ const f=new FileReader(); f.onload=()=>r(f.result); f.readAsDataURL(p.blob); });
+ const data={app:"elec-inspect",version:1,at:new Date().toISOString(),sites:S.sites,insp:S.insp,photos:ph};
+ download(new Blob([JSON.stringify(data)],{type:"application/json"}),`전기점검_백업_${today()}.json`); localStorage.setItem("lastBackup",new Date().toLocaleString()); render();
+}
+function restore(){ const f=document.createElement("input"); f.type="file"; f.accept=".json,application/json"; f.onchange=async()=>{ try{ const d=JSON.parse(await f.files[0].text()); if(d.app!=="elec-inspect") throw new Error("이 앱의 백업 파일이 아닙니다");
+  let n=0; for(const s of d.sites||[]){ const o=siteOf(s.id); if(!o||(s.updatedAt||0)>(o.updatedAt||0)){ await DB.put("sites",s); n++; } }
+  for(const i of d.insp||[]){ const o=S.insp.find(x=>x.id===i.id); if(!o||(i.updatedAt||0)>(o.updatedAt||0)){ await DB.put("insp",i); n++; } }
+  for(const [id,url] of Object.entries(d.photos||{})){ if(!(await DB.get("photos",id))){ const blob=await (await fetch(url)).blob(); await DB.put("photos",{id,blob}); } }
+  await loadAll(); render(); toast(`${n}건 반영`); }catch(e){ alert("불러오기 실패: "+e.message); } }; f.click(); }
+
+/* ================= 시작 ================= */
+async function loadAll(){ S.sites=await DB.all("sites"); S.insp=await DB.all("insp"); S.sites.sort((a,b)=>a.name.localeCompare(b.name)); }
+(async()=>{
+ await DB.open(); await loadAll(); go("dash");
+ if(navigator.storage?.persist) navigator.storage.persist().then(ok=>{ window._persist=ok; });
+ if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+</script>
+</body>
+</html>

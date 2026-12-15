@@ -1,0 +1,178 @@
+{
+ "blocks7": [
+  {
+   "real": {
+    "row": 18,
+    "col": 1,
+    "media": "xl/media/image3.jpg",
+    "cx": 4884964,
+    "cy": 3252107
+   },
+   "thermal": {
+    "row": 18,
+    "col": 8,
+    "media": "xl/media/image4.jpg",
+    "cx": 5021036,
+    "cy": 3292929
+   }
+  },
+  {
+   "real": {
+    "row": 37,
+    "col": 1,
+    "media": "xl/media/image5.jpg",
+    "cx": 4898571,
+    "cy": 3320143
+   },
+   "thermal": {
+    "row": 37,
+    "col": 8,
+    "media": "xl/media/image6.jpg",
+    "cx": 5021035,
+    "cy": 3265715
+   }
+  },
+  {
+   "real": {
+    "row": 58,
+    "col": 1,
+    "media": "xl/media/image7.jpg",
+    "cx": 4871357,
+    "cy": 3306535
+   },
+   "thermal": {
+    "row": 58,
+    "col": 8,
+    "media": "xl/media/image8.jpg",
+    "cx": 4953000,
+    "cy": 3292928
+   }
+  },
+  {
+   "real": {
+    "row": 84,
+    "col": 1,
+    "media": "xl/media/image9.jpg",
+    "cx": 4925786,
+    "cy": 3306536
+   },
+   "thermal": {
+    "row": 83,
+    "col": 8,
+    "media": "xl/media/image10.jpg",
+    "cx": 4980214,
+    "cy": 3347357
+   }
+  },
+  {
+   "real": {
+    "row": 110,
+    "col": 1,
+    "media": "xl/media/image11.jpg",
+    "cx": 4898571,
+    "cy": 3306535
+   },
+   "thermal": {
+    "row": 110,
+    "col": 8,
+    "media": "xl/media/image12.jpg",
+    "cx": 4980214,
+    "cy": 3333750
+   }
+  },
+  {
+   "real": {
+    "row": 136,
+    "col": 1,
+    "media": "xl/media/image13.jpg",
+    "cx": 4871357,
+    "cy": 3306536
+   },
+   "thermal": {
+    "row": 135,
+    "col": 7,
+    "media": "xl/media/image22.jpg",
+    "cx": 5021037,
+    "cy": 3306536
+   }
+  },
+  {
+   "real": {
+    "row": 162,
+    "col": 1,
+    "media": "xl/media/image14.jpg",
+    "cx": 4884964,
+    "cy": 3306536
+   },
+   "thermal": {
+    "row": 162,
+    "col": 8,
+    "media": "xl/media/image15.jpg",
+    "cx": 4966607,
+    "cy": 3265714
+   }
+  },
+  {
+   "real": {
+    "row": 188,
+    "col": 1,
+    "media": "xl/media/image16.jpg",
+    "cx": 4884964,
+    "cy": 3265715
+   },
+   "thermal": {
+    "row": 187,
+    "col": 8,
+    "media": "xl/media/image17.jpg",
+    "cx": 5061857,
+    "cy": 3320143
+   }
+  },
+  {
+   "real": {
+    "row": 214,
+    "col": 1,
+    "media": "xl/media/image18.jpg",
+    "cx": 4912179,
+    "cy": 3306536
+   },
+   "thermal": {
+    "row": 213,
+    "col": 8,
+    "media": "xl/media/image19.jpg",
+    "cx": 4993821,
+    "cy": 3279321
+   }
+  },
+  {
+   "real": {
+    "row": 240,
+    "col": 1,
+    "media": "xl/media/image20.jpg",
+    "cx": 4898571,
+    "cy": 3320142
+   },
+   "thermal": {
+    "row": 240,
+    "col": 8,
+    "media": "xl/media/image21.jpg",
+    "cx": 5007428,
+    "cy": 3265714
+   }
+  }
+ ],
+ "sign1": {
+  "confirm": {
+   "row": 4,
+   "media": "xl/media/image1.jpeg",
+   "cx": 719455,
+   "cy": 214045
+  },
+  "inspect": {
+   "row": 5,
+   "media": "xl/media/image2.jpeg",
+   "cx": 1509018,
+   "cy": 181938
+  }
+ }
+}

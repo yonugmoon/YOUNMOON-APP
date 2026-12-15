@@ -1598,7 +1598,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   /* ═════ v277: 홈 — 글래스모피즘 다크 (시안 이미지) ═════ */
   body:has(.gh){background:#070B14;} #app:has(.gh){background:transparent;}
   .gh-bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 60% at 50% 0%,#1A2740 0%,#0C1322 55%,#070B14 100%);pointer-events:none;}
-  .gh{container-type:inline-size;container-name:gh;max-width:520px;margin:0 auto;padding:22px 18px calc(110px + env(safe-area-inset-bottom));color:#E6EDF7;font-family:inherit;}
+  .gh{container-type:inline-size;container-name:gh;max-width:520px;margin:0 auto;padding:22px 18px calc(28px + env(safe-area-inset-bottom));color:#E6EDF7;font-family:inherit;}
   .gh-top{display:flex;align-items:flex-start;gap:10px;margin:6px 2px 18px;}
   .gh-brand{flex:1;min-width:0;}
   .gh-logo{display:flex;align-items:center;gap:6px;font-size:26px;font-weight:800;letter-spacing:-.5px;color:#F1F5FB;line-height:1;}
@@ -6734,12 +6734,6 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         </section>
 
         <div class="gh-foot">데이터는 이 기기에 저장됩니다 · SYS ${APP_VERSION}</div>
-
-        <nav class="gh-dock" aria-label="빠른 메뉴">
-          <button type="button" id="dock-home" aria-label="홈 맨 위로"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5L12 5l8 6.5V20h-5.5v-5h-5v5H4z"/></svg></button>
-          <button type="button" id="dock-new" class="mid" aria-label="새 점검 시작"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></button>
-          <button type="button" id="dock-recent" aria-label="최근 점검"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
-        </nav>
       </div>`;
 
     document.querySelectorAll('#vm-seg button').forEach(b=>{
@@ -19087,7 +19081,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v278";
+  const APP_VERSION = "v279";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

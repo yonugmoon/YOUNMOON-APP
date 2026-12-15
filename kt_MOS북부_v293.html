@@ -1271,6 +1271,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .urep-empty{padding:16px;text-align:center;color:#94A3B8;font-size:13px;}
   .urep-kpi{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;} .urep-kpi span{background:#EEF9F5;color:#0E5E4E;border-radius:999px;padding:4px 10px;font-size:12px;} .urep-kpi span.bad{background:#FDECEC;color:#B42318;}
   .urep-lb{display:block;font-size:12px;color:#475569;font-weight:700;margin:8px 0 4px;} .urep-bd textarea{width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:10px;padding:9px;font-size:13px;line-height:1.5;font-family:inherit;resize:vertical;}
+  .urep-fg{border:1px solid #E2E8F0;border-radius:10px;margin-bottom:6px;padding:4px 10px;} .urep-fg summary{cursor:pointer;font-size:13px;font-weight:700;padding:5px 0;} .urep-fg summary small{color:#94A3B8;font-weight:600;}
+  .urep-f{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12px;} .urep-f span{flex:0 0 38%;color:#475569;line-height:1.3;word-break:keep-all;}
+  .urep-f input{flex:1;min-width:0;border:1px solid #CBD5E1;border-radius:8px;padding:7px 8px;font-size:13px;font-family:inherit;} .urep-f.ch input{border-color:#0E7C66;background:#EEF9F5;font-weight:700;}
+  .urep-fn{font-size:12px;color:#0E7C66;align-self:center;margin-left:auto;}
   .urep-prog{font-size:12.5px;color:#0E7C66;min-height:16px;} .urep-ft{padding:12px 16px;border-top:1px solid #E2E8F0;}
   .urep-go{width:100%;background:#0E7C66;color:#fff;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;} .urep-go:disabled{opacity:.45;cursor:default;}
   .ub-list{margin-top:10px;background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;}
@@ -6674,6 +6678,9 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       await new Promise((res,rej)=>{ const tx=db.transaction("kv","readwrite"); tx.objectStore("kv").put(v, UREP_TPL_KEY); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); return true; } }catch(e){}
     return false;
   }
+  // v293: 양식에서 찾은 값·바꾼 값은 작게 따로 저장 (양식 파일 다시 저장하지 않음)
+  const urepMeta = name=>{ try{ const m = JSON.parse(localStorage.getItem("urep-meta")||"null"); if(m && m.name===name) return m; }catch(e){} return {name, fields:null, edits:{}}; };
+  const urepMetaSet = m=>{ try{ localStorage.setItem("urep-meta", JSON.stringify(m)); }catch(e){} };
   // 설비 → 설비군 (정보통신설비 유지보수·관리기준 [별표1] 구분)
   const UREP_GRP = n=> n<=6 ? "통신설비" : n<=9 ? "방송설비" : n<=23 ? "정보설비" : "기타설비";
   // 건물 1개 점검 통계 (적합 = 양호, 부적합 = 불량, 해당없음·미입력 제외)
@@ -6867,6 +6874,84 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     return {xml:out, n:nFill};
   }
 
+  /* v293: 양식에서 바뀌는 값(날짜·기간·인원·담당자) 찾기 — 1~8쪽, 12~18쪽 범위
+     · 표에서 「점검기간·작업일시·작업인원 및 명단·점검자·확인자…」 칸 오른쪽 값
+     · 「성명」 머리 행이 있는 표(선임 현황·조직·참여 기술자)의 각 칸
+     · 날짜가 들어 있는 짧은 문단(표지 「2026년 상반기」, 「작성일자 :」 등) */
+  const UREP_RX = { tr:/<w:tr(?:\s[^>]*)?>[\s\S]*?<\/w:tr>/g, tc:/<w:tc(?:\s[^>]*)?>[\s\S]*?<\/w:tc>/g, p:/<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g };
+  const urepT0 = el=>{ let t="", m; const re=/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g; while((m=re.exec(el||""))) t+=m[1]; return t.replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">"); };
+  const urepN = t=> String(t||"").replace(/[\s·∙]/g,"");
+  function urepAnchors(E, norm){
+    const tx = i=> norm(urepT0(E[i])), isG = i=> /^\s*<w:p[\s>]/.test(E[i]||"") && /간지/.test(tx(i)) && !tx(i).replace(/간지/g,"");
+    const iHead = E.findIndex((el,i)=> /^\s*<w:p[\s>]/.test(el) && /점검결과종합평가보고서$/.test(tx(i)) && tx(i).length < 30);
+    const iAppx = E.findIndex((el,i)=> i>iHead && /부록내용/.test(tx(i)));
+    const i2 = E.findIndex((el,i)=> i>Math.max(iHead,iAppx) && /^\s*<w:p[\s>]/.test(el) && /^(2\.)?점검결과종합$/.test(tx(i)));
+    let iG1 = -1; for(let i=Math.max(i2,0)+1;i<E.length;i++){ if(isG(i)){ iG1 = i; break; } }
+    const iT = E.findIndex((el,i)=> i>iG1 && /^\s*<w:p[\s>]/.test(el) && /^(5\.)?보수및교체등조치내역/.test(tx(i)));
+    let iGL = -1; if(iT>0) for(let i=iT-1;i>iG1;i--){ if(isG(i)){ iGL = i; break; } }
+    return {iHead, i2, iG1, iT, iGL, isG};
+  }
+  const UREP_LBL = new Set(["점검기간","작업일시","작업인원및명단","문제점및요청사항","유지보수점검기준일","점검자","확인자","작업국소및주소"]);
+  const UREP_DATE = /(\d{4}\s*년|[’‘']\s?\d{2}\.\s?\d|\d{4}\.\s?\d{1,2}\.\s?\d|\d{1,2}\s*월\s*\d{1,2}\s*일|[상하]반기)/;
+  function urepScanFields(E, A){
+    const out = [], ranges = [[0, A.iHead], [A.i2, A.iG1-1]];
+    const prevTitle = k=>{ for(let i=k-1;i>=Math.max(0,k-4);i--){ const t = urepT0(E[i]).trim(); if(t && /^\s*<w:p[\s>]/.test(E[i])) return t.replace(/^\s*[\d)\.]+\s*/,"").slice(0,24); } return "표"; };
+    for(const [a,b] of ranges) for(let k=a;k<=b && k<E.length;k++){
+      const el = E[k]; if(k<0) continue;
+      if(/^\s*<w:tbl[\s>]/.test(el)){
+        let hdr = null, title = prevTitle(k);
+        (el.match(UREP_RX.tr)||[]).forEach((tr,ri)=>{
+          const cells = tr.match(UREP_RX.tc)||[], tx = cells.map(c=> urepN(urepT0(c)));
+          if(cells.length===1 && tx[0]){
+            let hit = false;
+            (cells[0].match(UREP_RX.p)||[]).forEach((p,pi)=>{ const t = urepT0(p).trim();
+              if(t && t.length < 60 && (UREP_DATE.test(t) || /^작성자\s*:/.test(t))){ hit = true; out.push({key:`${k}:${ri}:0:${pi}`, label: t.includes(":") ? t.split(":")[0].trim() : "날짜", value:t, group:"날짜"}); } });
+            if(!hit){ title = urepT0(cells[0]).trim().slice(0,24); hdr = null; }
+            return; }
+          if(tx.includes("성명")){ hdr = {n:cells.length, h:cells.map(c=>urepT0(c).trim().replace(/\s+/g," "))}; return; }
+          if(tx.every(t=>!t)){ hdr = null; return; }
+          cells.forEach((c,ci)=> (c.match(UREP_RX.p)||[]).forEach((p,pi)=>{
+            const t = urepT0(p).trim(); if(!t) return;
+            let label = null, group = null;
+            if(ci>0 && UREP_LBL.has(tx[ci-1])){ label = urepT0(cells[ci-1]).trim().replace(/\s+/g," "); group = "항목"; }
+            else if(hdr && cells.length===hdr.n){ label = `${title} · ${hdr.h[ci]}`; group = "인원"; }
+            else if(UREP_DATE.test(t) && t.length < 60){ label = ci>0 ? urepT0(cells[ci-1]).trim().replace(/\s+/g," ")||"날짜" : "날짜"; group = "날짜"; }
+            if(label) out.push({key:`${k}:${ri}:${ci}:${pi}`, label, value:t, group, ctx: k < A.iHead ? (k < 56 && title==="표" ? "표지" : title) : title});
+          }));
+        });
+      } else if(/^\s*<w:p[\s>]/.test(el) && el.indexOf("txbxContent")<0){
+        const t = urepT0(el).trim();
+        if(t && t.length < 60 && (UREP_DATE.test(t) || /^작성자\s*:/.test(t))) out.push({key:`${k}`, label: /^작성/.test(t) ? t.split(":")[0].trim() : k < 12 ? "표지" : "문단", value:t, group:"날짜"});
+      }
+    }
+    // 같은 이름(예: 점검기간 2곳)은 어느 표인지 붙인다
+    const cnt = {}; out.forEach(f=>{ cnt[f.label] = (cnt[f.label]||0) + 1; });
+    out.forEach(f=>{ if(cnt[f.label] > 1 && f.group!=="인원" && f.ctx) f.label += ` (${f.ctx})`; });
+    return out;
+  }
+  // 바뀐 값만 양식에 반영 (문단 글자만 바꾸고 서식은 그대로)
+  function urepApplyEdits(E, edits){
+    const byK = {};
+    Object.keys(edits||{}).forEach(key=>{ const ps = key.split(":").map(Number); (byK[ps[0]] = byK[ps[0]] || []).push({ps, v:edits[key]}); });
+    let n = 0;
+    Object.keys(byK).forEach(k=>{
+      const list = byK[k], el = E[k]; if(el==null) return;
+      if(list.length===1 && list[0].ps.length===1){ E[k] = urepSetCell(el, list[0].v); n++; return; }
+      const want = {}; list.forEach(o=>{ if(o.ps.length===4) want[o.ps.slice(1).join(":")] = o.v; });
+      let ri = -1;
+      E[k] = el.replace(UREP_RX.tr, tr=>{ ri++; let ci = -1;
+        return tr.replace(UREP_RX.tc, tc=>{ ci++; let pi = -1;
+          return tc.replace(UREP_RX.p, p=>{ pi++; const key = `${ri}:${ci}:${pi}`; if(key in want){ n++; return urepSetCell(p, want[key]); } return p; }); }); });
+    });
+    return n;
+  }
+  async function urepReadTpl(blob){
+    const z = await window.JSZip.loadAsync(blob);
+    const doc = await z.file("word/document.xml").async("string");
+    const bi = window.__RepMerge.bodyInner(doc);
+    return window.__RepMerge.splitTopLevel(bi.inner);
+  }
+
   // 결과서 만들기
   async function urepBuild(U, picks, info, pr){
     const tpl = await urepTplGet(); if(!tpl) throw new Error("결과서 양식(.docx)을 먼저 불러오세요.");
@@ -6895,14 +6980,9 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const tplU8 = new Uint8Array(await tpl.blob.arrayBuffer());
     const miss = [];
     const r = await window.__RepMerge.assemble(tplU8, window.JSZip, async (E, X)=>{
-      const T0 = el=>{ let t="", m; const re=/<w:t(?:\s[^>]*)?>([^<]*)<\/w:t>/g; while((m=re.exec(el||""))) t+=m[1]; return t; };   // 글상자(txbxContent) 태그를 글자로 읽지 않게
-      const tx = i=> X.norm(T0(E[i])), isG = i=> X.isPara(E[i]) && /간지/.test(tx(i)) && !tx(i).replace(/간지/g,"");
-      const iHead = E.findIndex((el,i)=> X.isPara(el) && /점검결과종합평가보고서$/.test(tx(i)) && tx(i).length < 30);
-      const iAppx = E.findIndex((el,i)=> i>iHead && /부록내용/.test(tx(i)));
-      const i2 = E.findIndex((el,i)=> i>Math.max(iHead,iAppx) && X.isPara(el) && /^(2\.)?점검결과종합$/.test(tx(i)));
-      let iG1 = -1; for(let i=Math.max(i2,0)+1;i<E.length;i++){ if(isG(i)){ iG1 = i; break; } }
-      const iT = E.findIndex((el,i)=> i>iG1 && X.isPara(el) && /^(5\.)?보수및교체등조치내역/.test(tx(i)));
-      let iGL = -1; if(iT>0) for(let i=iT-1;i>iG1;i--){ if(isG(i)){ iGL = i; break; } }
+      const T0 = urepT0;   // 글상자(txbxContent) 태그를 글자로 읽지 않게
+      const {iHead, i2, iG1, iT, iGL} = urepAnchors(E, X.norm);
+      if(info.edits) urepApplyEdits(E, info.edits);   // v293: 날짜·인원 등 바꾼 값
       if(iHead<0) miss.push("「점검결과 종합평가보고서」 제목"); if(i2<0) miss.push("「2. 점검결과 종합」 제목"); if(iG1<0) miss.push("건물별 「간지」");
       if(miss.length) throw new Error("양식에서 다음 위치를 찾지 못했습니다: " + miss.join(", "));
       const last = E[E.length-1], sect = /^\s*<w:sectPr/.test(last) ? last : "";
@@ -6960,6 +7040,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           <div class="urep-kpi" id="urep-kpi"></div>
           <label class="urep-lb">종합 의견</label><textarea id="urep-op" rows="5"></textarea>
           <label class="urep-lb">추가사항 (선택 · 종합요약 아래 한 줄)</label><input id="urep-extra" class="text-input" placeholder="예: KT 무선환경 속도측정 326건 진행"></div>
+        <div class="urep-sec"><h4>④ 양식 내용 수정 <span>날짜·기간·인원 등 바뀌는 값</span></h4>
+          <div id="urep-fields" class="urep-fields"><div class="urep-empty">양식을 불러오면 바뀌는 값을 찾아 보여줍니다.</div></div></div>
         <div class="urep-prog" id="urep-prog"></div>
       </div>
       <div class="urep-ft"><button type="button" class="urep-go" id="urep-go">📑 결과서 만들기</button></div></div>`;
@@ -6989,17 +7071,51 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     ov.querySelectorAll('.urep-it input').forEach(c=> c.onchange = refresh);
     $("urep-all").onclick = ()=>{ ov.querySelectorAll('.urep-it input').forEach(c=>c.checked=true); refresh(); };
     $("urep-none").onclick = ()=>{ ov.querySelectorAll('.urep-it input').forEach(c=>c.checked=false); refresh(); };
+    // ④ 양식 변경 항목
+    let fieldsBusy = false;
+    const renderFields = async ()=>{
+      const box = $("urep-fields"), t = await urepTplGet();
+      if(!t){ box.innerHTML = `<div class="urep-empty">양식을 불러오면 바뀌는 값을 찾아 보여줍니다.</div>`; return; }
+      const M = urepMeta(t.name);
+      if(!M.fields){
+        if(fieldsBusy) return; fieldsBusy = true;
+        box.innerHTML = `<div class="urep-empty">양식에서 바뀌는 값을 찾는 중… (용량이 커서 몇 초 걸립니다)</div>`;
+        try{
+          if(!window.JSZip){ await new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"; sc.onload=res; sc.onerror=rej; document.head.appendChild(sc); }); }
+          const E = await urepReadTpl(t.blob), A = urepAnchors(E, window.__RepMerge.norm);
+          M.fields = A.iHead>=0 && A.i2>=0 && A.iG1>=0 ? urepScanFields(E, A) : []; urepMetaSet(M);
+        }catch(e){ box.innerHTML = `<div class="urep-empty">값을 찾지 못했습니다: ${escapeHtml(e.message||e)}</div>`; fieldsBusy = false; return; }
+        fieldsBusy = false;
+      }
+      const ed = M.edits || (M.edits = {});
+      if(!M.fields.length){ box.innerHTML = `<div class="urep-empty">바꿀 값을 찾지 못했습니다.</div>`; return; }
+      const GN = {날짜:"📅 날짜·기간", 항목:"📝 작업·담당", 인원:"👥 인원·조직"};
+      box.innerHTML = Object.keys(GN).map(g=>{ const fs = M.fields.filter(f=>f.group===g); if(!fs.length) return "";
+          return `<details class="urep-fg" ${g!=="인원"?"open":""}><summary>${GN[g]} <small>${fs.length}</small></summary>${fs.map(f=>{ const v = f.key in ed ? ed[f.key] : f.value;
+            return `<label class="urep-f${f.key in ed?" ch":""}"><span>${escapeHtml(f.label)}</span><input data-k="${escapeHtml(f.key)}" value="${escapeHtml(v)}" data-o="${escapeHtml(f.value)}"></label>`; }).join("")}</details>`; }).join("")
+        + `<div class="urep-tools" style="margin-top:8px;"><button type="button" id="urep-freset">↺ 모두 양식 원래대로</button><span class="urep-fn" id="urep-fn"></span></div>`;
+      const cnt = ()=>{ const n = Object.keys(ed).length; $("urep-fn").textContent = n ? `바꾼 값 ${n}개` : "바꾼 값 없음 (양식 그대로)"; };
+      let tm = null;
+      box.querySelectorAll("input[data-k]").forEach(inp=> inp.addEventListener("input", ()=>{
+        const k = inp.dataset.k; if(inp.value === inp.dataset.o) delete ed[k]; else ed[k] = inp.value;
+        inp.parentNode.classList.toggle("ch", k in ed); cnt();
+        clearTimeout(tm); tm = setTimeout(()=> urepMetaSet(M), 300); }));
+      $("urep-freset").onclick = ()=>{ if(!Object.keys(ed).length) return; if(!confirm("바꾼 값을 모두 양식 원래 값으로 되돌릴까요?")) return; M.edits = {}; urepMetaSet(M); renderFields(); };
+      cnt();
+    };
     const showTpl = async ()=>{ const t = await urepTplGet();
       $("urep-tpl").innerHTML = t ? `✅ <b>${escapeHtml(t.name)}</b> <small>${(t.blob.size/1048576).toFixed(1)}MB · ${escapeHtml(t.savedAt||"")}</small>` : `<span style="color:#B45309;">⚠ 양식이 없습니다. 결과서 양식(.docx)을 불러오세요.</span>`; };
     $("urep-file").onchange = async ev=>{ const f = ev.target.files[0]; if(!f) return;
       const ok = await urepTplSet({name:f.name, blob:f, savedAt:todayStr()});
-      await showTpl(); showToast(ok ? "결과서 양식을 저장했습니다." : "양식을 불러왔습니다 (이 기기에 저장은 안 됨 · 앱을 다시 열면 다시 불러오세요)"); };
+      { const M = urepMeta(f.name); M.fields = null; urepMetaSet(M); }   // 같은 이름이면 바꾼 값은 유지, 값 위치는 다시 찾음
+      await showTpl(); renderFields(); showToast(ok ? "결과서 양식을 저장했습니다." : "양식을 불러왔습니다 (이 기기에 저장은 안 됨 · 앱을 다시 열면 다시 불러오세요)"); };
     $("urep-go").onclick = async ()=>{
       const picks = await refresh(); if(!picks.length) return;
       const btn = $("urep-go"); btn.disabled = true;
       const pr = dxProgress("📑 대학교 결과서 작성");
       try{
-        const info = {opinion:$("urep-op").value.trim(), extra:$("urep-extra").value.trim(), date:todayStr()};
+        const tp = await urepTplGet();
+        const info = {opinion:$("urep-op").value.trim(), extra:$("urep-extra").value.trim(), date:todayStr(), edits:(tp ? urepMeta(tp.name).edits : {}) || {}};
         const {blob} = await urepBuild(U, picks, info, pr);
         pr.close();
         const fname = `${U}_유지보수_점검결과서_${picks.length===ents.length?"전체":"건물"+picks.length+"개"}_${todayStr()}.docx`.replace(/[\\/:*?"<>|]/g,"_");
@@ -7008,7 +7124,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       }catch(e){ pr.close(); alert("결과서 작성 실패\n" + (e.message||e)); }
       btn.disabled = false;
     };
-    showTpl(); refresh();
+    showTpl(); refresh(); renderFields();
   }
 
   async function renderUniv(){
@@ -18540,9 +18656,9 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         /* v258: 설비 현황 1장 고정 — 현황표·계통 상세도·작성 방법을 한 표로 묶고(표 사이 빈 줄·이중 선 없음)
            쪽 높이(본문 영역)에서 남는 만큼만 빈 행·그림 칸 높이를 계산해 한 쪽에 들어가게 한다 */
         /* v290: Word 실측(쪽 아래 약 2cm 남음) — 여유를 줄여 표가 쪽 하단에 맞게 */
-        const AVAIL = 16838 - 1440 - 1134 - 520 - 400;   // A4 본문 높이(유지보수 여백) − 여유
+        const AVAIL = 16838 - 1440 - 1134 - 520 - 900;   // A4 본문 높이(유지보수 여백) − 여유 (v293: 넘침 방지로 약간 넉넉히)
         const FIXED = 440 + 340 + 340 + 340 + 454 + 300; // 제목·머리 2행·상세도 제목·작성방법 2행
-        const tw = (s, sz)=>{ let w=0; for(const ch of String(s)) w += /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u4E00-\u9FFF\uFF00-\uFFEF]/.test(ch) ? sz*10 : /[A-Z0-9]/.test(ch) ? sz*6.2 : sz*5.4; return w; };
+        const tw = (s, sz)=>{ let w=0; for(const ch of String(s)) w += /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u4E00-\u9FFF\uFF00-\uFFEF]/.test(ch) ? sz*10 : /[A-Z0-9]/.test(ch) ? sz*7 : sz*6; return w; };
         const rowH = (r, sz, mn)=>{ let ln=1; cols.forEach((_,i)=>{ const v=String(r[i]||""); if(v) ln=Math.max(ln, Math.ceil(tw(v,sz)/Math.max(200,grid[i]-190))); }); return Math.max(mn, ln*Math.round(sz*13.8)+60); };
         const IMG_MIN = 2000, ROW = 300;
         const dsz = 16, dmin = 300;
@@ -18838,7 +18954,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           return 1 + (l-1)*0.45; };
         /* v289: 대학교 — 결과서 양식(여백·머리글)과 합치면 작성방법 행이 다음 쪽으로 넘어가던 문제 → 빈 행을 줄여 1쪽 고정
                  (첫 점검표는 「4 …점검표_설비별」 제목만큼 더 줄임) — v290: Word 실측으로 하단까지 채움 */
-        const MAX_UNITS = current.univ ? (_mtFirst && !window.__dxMode ? 21 : 23) : (window.__wordReturnBlob ? 23 : 24);   // 한 페이지 총 행 단위 (워드 실측 24, 결과서 앞장과 합칠 때 여유 1)
+        const MAX_UNITS = current.univ ? (_mtFirst && !window.__dxMode ? 20 : 22) : (window.__wordReturnBlob ? 23 : 24);   // 한 페이지 총 행 단위 (워드 실측 24, 결과서 앞장과 합칠 때 여유 1)
         const MIN_G = { 외관: 8, 기능: 9, 안전: 7 };  // 첨부 자료 기준 기본 빈 행 포함 행수
         const gRows = {
           외관: Math.max(grp.외관.length, MIN_G.외관),
@@ -19944,7 +20060,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v292";
+  const APP_VERSION = "v293";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

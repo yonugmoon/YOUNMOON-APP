@@ -5728,7 +5728,20 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       ["AC 및 DC 입력 전원 측정","(공용) AC 및 DC 입력 전원 측정"],
       ["접지저항 측정","(공용) 접지저항 측정"],
       ["모시계~자시계 각 회선별 송출 및 도착전압 측정","모시계∼자시계 각 회선별 송출 및 도착전압 측정"],
-    ].forEach(([o,n])=>{ m[itemKey(o)] = itemKey(n); }); return m; })();
+      /* 유지보수 홈네트워크: v240 이전에는 (공용)/(전유) 표시가 없었다 */
+      ["외관 상태 점검(오염, 부식, 손상, 파손 등)","(공용) 외관 상태 점검(오염, 부식, 손상, 파손 등)"],
+      ["기기 연결 케이블 및 커넥터 상태 확인","(공용) 기기 연결 케이블 및 커넥터 상태 확인"],
+      ["고정 및 취부 상태 확인","(공용) 고정 및 취부 상태 확인"],
+      ["작동 표시부 확인(LCD, LED 등)","(공용) 작동 표시부 확인(LCD, LED 등)"],
+      ["FDF 내 광케이블 꼬임, 꺾임 등 장애요인 확인","(공용) FDF 내 광케이블 꼬임, 꺾임 등 장애요인 확인"],
+      ["랙(함체) 전면 및 후면 도어 시건장치 정상 동작 확인(시건장치가 있는 경우)","(공용) 랙(함체) 전면 및 후면 도어 시건장치 정상 동작 확인(시건장치가 있는 경우)"],
+      ["랙(함체) 내부 환기 계통 점검(FAN 등)","(공용) 랙(함체) 내부 환기 계통 점검(FAN 등)"],
+      ["네트워크 연동상태 확인","(공용) 네트워크 연동상태 확인"],
+      ["경비실기, 로비폰 음향상태 확인","(공용) 경비실기, 로비폰 음향상태 확인"],
+      ["홈네트워크 단말기기 원격제어 정상 작동 여부 확인","(전유) 홈네트워크 단말기기 원격제어 정상 작동 여부 확인"],
+    ].forEach(([o,n])=>{ (m[itemKey(o)] = m[itemKey(o)] || []).push(itemKey(n)); }); return m; })();
+  /* 이 설비 양식 키 목록에서 같은 항목 위치 찾기 (정확히 같은 이름 → 옛 이름 순) */
+  function itemFindIn(keys, k){ let at = keys.indexOf(k); if(at>=0) return at; for(const nk of (ITEM_ALIAS[k]||[])){ at = keys.indexOf(nk); if(at>=0) return at; } return -1; }
   /* v298: 고시 서식에 없어 앱 양식에서 뺀 항목 — 예전 결과서에서 다시 따라 들어오지 않게 (유형:설비id) */
   const ITEM_DROP = {
     "M:c34": ["기기와 연결된 케이블 및 커넥터 상태 확인"],
@@ -5741,7 +5754,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const out = (base||[]).slice(); const keys = out.map(x=>itemKey(x.name));
     let after = -1;
     /* v298: 고시 문구에 맞춰 이름을 바꾼 항목 — 예전 결과서·JSON의 옛 이름도 같은 항목으로 본다 */
-    const find = k => { let at = keys.indexOf(k); if(at>=0) return at; const nk = ITEM_ALIAS[k]; return nk ? keys.indexOf(nk) : -1; };
+    const find = k => itemFindIn(keys, k);
     (extra||[]).forEach(it=>{ const k = itemKey(it.name); if(!k) return;
       const at = find(k);
       if(at < 0 && drop && drop.has(k)) return;
@@ -8060,6 +8073,47 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         });
       })();
     }
+    try{ syncTplItems(insp); }catch(e){ console.warn("syncTplItems", e); }
+    return insp;
+  }
+  /* v299: 점검·JSON을 열 때 현재 앱 양식(고시 기준) 점검항목을 모두 갖추게 한다.
+     - 이미 있는 항목은 결과·측정값·비고·사진을 그대로 두고, 옛 이름은 현재 이름으로 바꾼다
+     - JSON·이전 점검에 없던 항목은 미체크(빈칸)로 추가
+     - 현장에서 추가한 항목은 그대로 유지 (앞 항목 뒤에)
+     - 양식에서 뺀 항목은 입력된 것이 없을 때만 정리 */
+  function syncTplItems(insp){
+    if(!insp || !Array.isArray(insp.categories)) return insp;
+    const T = tplByType(insp.inspType || "성능");
+    const used = new Set();
+    insp.categories.forEach(cat=>{
+      const t = T.find(x=>x.id===cat.id && cmpNorm(x.name)===cmpNorm(cat.name)) || T.find(x=>cmpNorm(x.name)===cmpNorm(cat.name));
+      if(!t || used.has(t.id)) return; used.add(t.id);
+      const tk = t.items.map(x=>itemKey(x.name));
+      const drop = itemDropFor(insp.inspType, t.id);
+      (cat.locations||[]).forEach(loc=>{
+        if(!Array.isArray(loc.items)) loc.items = [];
+        const slot = new Array(t.items.length).fill(null), extras = [];
+        let last = -1;
+        loc.items.forEach(it=>{
+          const k = itemKey(it.name); const at = k ? itemFindIn(tk, k) : -1;
+          if(at>=0 && !slot[at]){
+            slot[at] = it; last = at;
+            if(it.name !== t.items[at].name) it.name = t.items[at].name;   // 옛 이름 → 고시 문구
+            if(!it.std && t.items[at].std) it.std = t.items[at].std;
+            if(t.items[at].fields && !it.fields){ it.fields = JSON.parse(JSON.stringify(t.items[at].fields)); it.hasValue = true; }
+            return;
+          }
+          const has = it.result || it.value || it.note || (it.photos||[]).length || (it.vals && Object.values(it.vals).some(v=>v!==""&&v!=null));
+          if(drop.has(k) && !has) return;
+          extras.push({ it, after:last });
+        });
+        if(slot.every(Boolean) && !extras.some(e=>e.after < 0) && slot.length + extras.length === loc.items.length) return;   // 이미 갖춤
+        const out = [];
+        slot.forEach((it,i)=>{ out.push(it || freshItem(t.items[i])); extras.filter(e=>e.after===i).forEach(e=>out.push(e.it)); });
+        extras.filter(e=>e.after<0).forEach(e=>out.push(e.it));
+        loc.items = out;
+      });
+    });
     return insp;
   }
 
@@ -20200,7 +20254,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v298";
+  const APP_VERSION = "v299";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

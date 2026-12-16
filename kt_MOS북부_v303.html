@@ -227,6 +227,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .evac-hd{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;} .evac-hd b{font-size:14px;} .evac-hd span{flex:1;font-size:11.5px;color:var(--muted);}
   .evac-hd button{border:1px solid var(--border);background:#fff;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;}
   .evac-hd .evac-name{cursor:pointer;border-bottom:1.5px dashed #94A3B8;} .evac-hd .evac-name i{font-style:normal;font-size:12px;}
+  .evac-hd .evac-merge{border-color:#7C3AED;color:#6D28D9;background:#F5F3FF;}
+  .evcp-pv{margin-top:10px;border:1px solid #E2E8F0;border-radius:9px;background:#F8FAFC;min-height:60px;display:flex;align-items:center;justify-content:center;overflow:hidden;} .evcp-pv canvas{max-width:100%;max-height:220px;display:block;}
   .evac-hd .evac-copy{border-color:#0F766E;color:#0F766E;background:#F0FDFA;}
   .evac-cp{font-style:normal;font-size:11px;color:#0F766E;background:#CCFBF1;border-radius:6px;padding:2px 7px;}
   .evac-img{position:relative;border-radius:8px;overflow:hidden;background:#F1F5F9;min-height:60px;}
@@ -8604,6 +8606,113 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     }
     draw();
   }
+  /* v303: 피난안내도 2장 병합 — 한 층을 두 장으로 나눠 찍은 안내도를 한 장(같은 층)으로 합친다.
+     두 도면을 좌우/상하로 이어 붙이고, 각 장의 설비실 표시 좌표를 합친 도면 기준으로 옮긴다. */
+  const evLoadIm = src => new Promise(r=>{ if(!src) return r(null); const im=new Image(); im.onload=()=>r(im); im.onerror=()=>r(null); im.src=src; });
+  function evMergeLayout(a, b, dir){
+    const GAP = 16; let pa, pb, W, H;
+    if(dir==='v'){ const w=Math.max(a.width,b.width); const ha=a.height*w/a.width, hb=b.height*w/b.width;
+      pa={x:0,y:0,w,h:ha}; pb={x:0,y:ha+GAP,w,h:hb}; W=w; H=ha+GAP+hb; }
+    else { const h=Math.max(a.height,b.height); const wa=a.width*h/a.height, wb=b.width*h/b.height;
+      pa={x:0,y:0,w:wa,h}; pb={x:wa+GAP,y:0,w:wb,h}; W=wa+GAP+wb; H=h; }
+    const k = Math.min(1, 2800/Math.max(W,H));
+    [pa,pb].forEach(p=>{ p.x*=k; p.y*=k; p.w*=k; p.h*=k; });
+    return { W:Math.round(W*k), H:Math.round(H*k), pa, pb, dir };
+  }
+  function evMergeDraw(a, b, L, cv){
+    cv.width=L.W; cv.height=L.H; const g=cv.getContext('2d');
+    g.fillStyle='#fff'; g.fillRect(0,0,L.W,L.H);
+    g.drawImage(a, L.pa.x, L.pa.y, L.pa.w, L.pa.h); g.drawImage(b, L.pb.x, L.pb.y, L.pb.w, L.pb.h);
+    g.strokeStyle='#94A3B8'; g.lineWidth=Math.max(2, L.W/600); g.setLineDash([12,8]); g.beginPath();
+    if(L.dir==='v'){ const y=(L.pa.h+L.pb.y)/2; g.moveTo(0,y); g.lineTo(L.W,y); } else { const x=(L.pa.w+L.pb.x)/2; g.moveTo(x,0); g.lineTo(x,L.H); }
+    g.stroke(); g.setLineDash([]);
+  }
+  function evMergeMarkers(ms, p, L, srcMax){
+    const fx = x => (p.x + x*p.w)/L.W, fy = y => (p.y + y*p.h)/L.H;
+    const ks = Math.max(p.w,p.h)/Math.max(L.W,L.H);   // 표시 크기는 합치기 전과 같게 보이도록
+    return (ms||[]).map(m=>{ const o=JSON.parse(JSON.stringify(m)); delete o._bb;
+      if(typeof o.x==='number') o.x=fx(o.x); if(typeof o.y==='number') o.y=fy(o.y);
+      if(Array.isArray(o.pts)) o.pts=o.pts.map(q=>[fx(q[0]),fy(q[1])]);
+      o.size=(o.size||1)*ks; return o; });
+  }
+  async function evacMergeDialog(id){
+    const A = (current.floorMaps||{})[id]; if(!A) return;
+    const fA = extractFloor(A.floor||'');
+    const others = evacMapsSorted().filter(m=>m.id!==id);
+    if(!others.length){ alert('병합할 다른 피난안내도가 없습니다. 같은 층의 나머지 부분을 먼저 📷 안내도 등록·표시로 한 장 더 등록해 주세요.'); return; }
+    const same = m => extractFloor(m.floor||'')===fA && (evNorm(m.building)===evNorm(A.building));
+    others.sort((x,y)=> (same(y)?1:0)-(same(x)?1:0));
+    const old = document.getElementById('evcp-modal'); if(old) old.remove();
+    const ov = document.createElement('div'); ov.id='evcp-modal'; ov.className='overlay top-layer'; ov.style.cssText='z-index:10060;align-items:center;justify-content:center;padding:14px;background:rgba(15,23,42,.55);';
+    ov.innerHTML = `<div class="evcp">
+      <div class="evcp-h"><b>🧩 피난안내도 2장 병합</b><button class="evcp-x" aria-label="닫기">✕</button></div>
+      <div class="evcp-d">한 층을 두 장으로 나눠 등록한 안내도를 <b>한 장으로 합쳐 같은 층</b>으로 만듭니다. 두 장의 설비실 표시는 모두 옮겨지고, 합친 안내도는 ✏️ 수정으로 다시 고칠 수 있습니다.</div>
+      <label class="evcp-l">첫째 장</label>
+      <div style="font-size:13px;font-weight:700;padding:8px 10px;background:#F1F5F9;border-radius:9px;">${escapeHtml(A.building||'건물')} · ${escapeHtml(A.floor||'층')} <small style="color:#64748B">(설비실 ${(A.markers||[]).filter(m=>m.room).length}곳)</small></div>
+      <label class="evcp-l">합칠 둘째 장</label>
+      <select id="evmg-b">${others.map(m=>`<option value="${escapeHtml(m.id)}">${same(m)?'★ ':''}${escapeHtml(m.building||'건물')} · ${escapeHtml(m.floor||'층')} (설비실 ${(m.markers||[]).filter(x=>x.room).length}곳)</option>`).join('')}</select>
+      <label class="evcp-l">붙이는 방향</label>
+      <label class="evcp-r"><input type="radio" name="evmg-d" value="h" checked> <span><b>좌우로 붙이기</b><small>첫째 장 왼쪽 · 둘째 장 오른쪽</small></span></label>
+      <label class="evcp-r"><input type="radio" name="evmg-d" value="v"> <span><b>위아래로 붙이기</b><small>첫째 장 위 · 둘째 장 아래</small></span></label>
+      <label class="evcp-o"><input type="checkbox" id="evmg-sw"> 순서 바꾸기 (둘째 장을 먼저)</label>
+      <div class="evcp-pv" id="evmg-pv"><small style="color:#64748B">미리보기 불러오는 중…</small></div>
+      <label class="evcp-l">병합한 안내도 이름</label>
+      <div style="display:flex;gap:6px;"><input id="evmg-bn" type="text" value="${escapeHtml(A.building||'')}" placeholder="건물명" style="flex:1.4"><input id="evmg-fl" type="text" value="${escapeHtml(A.floor||'')}" placeholder="층 (예: 13층)" style="flex:1"></div>
+      <label class="evcp-o"><input type="checkbox" id="evmg-del" checked> 병합 후 원본 2장은 목록에서 지우기</label>
+      <div class="evcp-b"><button class="evcp-c" type="button">취소</button><button class="evcp-ok" type="button">🧩 병합해서 저장</button></div>
+    </div>`;
+    document.body.appendChild(ov);
+    ov.querySelectorAll('#evmg-bn,#evmg-fl').forEach(i=>i.style.cssText+=';box-sizing:border-box;border:1.5px solid #CBD5E1;border-radius:9px;padding:9px 10px;font-size:13px;min-width:0;');
+    const close = ()=>ov.remove();
+    ov.querySelector('.evcp-x').onclick = ov.querySelector('.evcp-c').onclick = close;
+    const imA = await evLoadIm(await evacImg(A).catch(()=>''));
+    const st = {};
+    const pick = async ()=>{
+      const B = current.floorMaps[ov.querySelector('#evmg-b').value];
+      const imB = await evLoadIm(await evacImg(B).catch(()=>''));
+      const sw = ov.querySelector('#evmg-sw').checked, dir = ov.querySelector('input[name=evmg-d]:checked').value;
+      const pv = ov.querySelector('#evmg-pv');
+      if(!imA || !imB){ st.ok=false; pv.innerHTML = `<small style="color:#DC2626;padding:10px;">⚠ ${!imA?'첫째':'둘째'} 장의 도면 사진이 이 기기에 없어 병합할 수 없습니다. ✏️ 수정에서 사진을 다시 등록해 주세요.</small>`; return; }
+      const [m1,i1,m2,i2] = sw ? [B,imB,A,imA] : [A,imA,B,imB];
+      const L = evMergeLayout(i1, i2, dir);
+      Object.assign(st, {ok:true, B, m1, i1, m2, i2, L});
+      const cv = document.createElement('canvas'); evMergeDraw(i1, i2, L, cv);
+      const g = cv.getContext('2d'); const r = Math.max(6, Math.max(L.W,L.H)/90);
+      [[m1,L.pa],[m2,L.pb]].forEach(([m,p])=> evMergeMarkers(m.markers,p,L).filter(x=>x.room).forEach(x=>{ g.fillStyle='#E11D48'; g.beginPath(); g.arc(x.x*L.W, x.y*L.H, r, 0, 7); g.fill(); }));
+      pv.innerHTML=''; pv.appendChild(cv);
+    };
+    ov.querySelector('#evmg-b').onchange = ov.querySelector('#evmg-sw').onchange = pick;
+    ov.querySelectorAll('input[name=evmg-d]').forEach(r=>r.onchange=pick);
+    await pick();
+    ov.querySelector('.evcp-ok').onclick = async ()=>{
+      if(!st.ok){ alert('두 장의 도면 사진이 모두 있어야 병합할 수 있습니다.'); return; }
+      const nf = v => String(v||'').normalize('NFC').replace(/[​-‍﻿]/g,'').trim();
+      const bn = nf(ov.querySelector('#evmg-bn').value); let fl = nf(ov.querySelector('#evmg-fl').value);
+      if(!fl){ alert('층을 입력해 주세요 (예: 13층)'); return; }
+      if(/^b?\d+$/i.test(fl.replace(/\s/g,''))){ const x = extractFloor(fl); if(x!==null) fl = evFloorLabel(x); }
+      const btn = ov.querySelector('.evcp-ok'); btn.disabled = true; btn.textContent = '병합 중…';
+      try{
+        const {B, m1, i1, m2, i2, L} = st;
+        const cv = document.createElement('canvas'); evMergeDraw(i1, i2, L, cv);
+        const view = cv.toDataURL('image/jpeg', 0.88);
+        const markers = evMergeMarkers(m1.markers, L.pa, L).concat(evMergeMarkers(m2.markers, L.pb, L));
+        const nid = 'mg' + Date.now().toString(36);
+        const del = ov.querySelector('#evmg-del').checked;
+        await evacSaveRecord({ id:nid, building:bn, floor:fl, ts:Date.now(), view, markers });
+        current.floorMaps[nid].mergedFrom = [m1.id, m2.id];
+        if(del){
+          [A, B].forEach(m=>{
+            delete current.floorMaps[m.id];
+            Object.values(current.floorMaps).forEach(x=>{ if(x.copyOf===m.id) delete x.copyOf; });   // 원본을 복사해 쓰던 다른 층은 원본 사진을 그대로 계속 쓴다
+            if(m.img && !Object.values(current.floorMaps).some(x=>x.img===m.img)){ try{ sDelete(m.img); }catch(e){} }
+          });
+        }
+        scheduleSave(); close();
+        showToast(`🧩 두 장을 ${[bn,fl].filter(Boolean).join(' · ')} 한 장으로 병합했습니다 — 설비실 ${markers.filter(m=>m.room).length}곳`);
+        if(document.getElementById('site-struct-overlay')){ renderSiteStructureSheet(); switchStructTab('evac'); }
+      }catch(err){ btn.disabled=false; btn.textContent='🧩 병합해서 저장'; alert('병합 오류: '+err.message); }
+    };
+  }
   /* v302: 피난안내도 건물명·층 변경 */
   function evacRenameDialog(id){
     const map = (current.floorMaps||{})[id]; if(!map) return;
@@ -8652,7 +8761,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     maps.forEach(map=>{
       const R=evacMatch(map); const nItems=new Set(); R.rows.forEach(r=>r.locs.forEach(c=>nItems.add(c.cat.id)));
       h+=`<div class="evac-card" data-mapid="${escapeHtml(map.id)}">
-        <div class="evac-hd"><b class="evac-name" data-ren="${escapeHtml(map.id)}" title="건물명·층 변경">🏢 ${escapeHtml(map.building||'건물')} · ${escapeHtml(map.floor||'층')} <i>✏️</i></b><span>설비실 ${R.rows.length}곳 · 설비 ${nItems.size}종${extractFloor(map.floor||'')===null?' · <b style="color:#DC2626">⚠ 층을 알 수 없음 (예: 3층)</b>':(!R.rows.some(r=>r.locs.length)&&!R.unplaced.length?' · <b style="color:#B45309">⚠ 이 층 점검 위치 없음 — 층 이름 확인</b>':'')}</span>${map.copyOf&&(current.floorMaps||{})[map.copyOf]?`<em class="evac-cp">📋 ${escapeHtml(current.floorMaps[map.copyOf].floor||'')} 도면 복사본</em>`:''}<button class="evac-copy" data-copy="${escapeHtml(map.id)}">📋 다른 층에 복사</button><button class="evac-edit" data-open="${escapeHtml(map.id)}">✏️ 수정</button><button class="evac-del" data-del="${escapeHtml(map.id)}">🗑</button></div>
+        <div class="evac-hd"><b class="evac-name" data-ren="${escapeHtml(map.id)}" title="건물명·층 변경">🏢 ${escapeHtml(map.building||'건물')} · ${escapeHtml(map.floor||'층')} <i>✏️</i></b><span>설비실 ${R.rows.length}곳 · 설비 ${nItems.size}종${extractFloor(map.floor||'')===null?' · <b style="color:#DC2626">⚠ 층을 알 수 없음 (예: 3층)</b>':(!R.rows.some(r=>r.locs.length)&&!R.unplaced.length?' · <b style="color:#B45309">⚠ 이 층 점검 위치 없음 — 층 이름 확인</b>':'')}</span>${map.copyOf&&(current.floorMaps||{})[map.copyOf]?`<em class="evac-cp">📋 ${escapeHtml(current.floorMaps[map.copyOf].floor||'')} 도면 복사본</em>`:''}<button class="evac-copy" data-copy="${escapeHtml(map.id)}">📋 다른 층에 복사</button><button class="evac-merge" data-merge="${escapeHtml(map.id)}">🧩 병합</button><button class="evac-edit" data-open="${escapeHtml(map.id)}">✏️ 수정</button><button class="evac-del" data-del="${escapeHtml(map.id)}">🗑</button></div>
         <div class="evac-img"><img alt="" data-evmap="${escapeHtml(map.id)}"><div class="evac-noimg" hidden>⚠ 이 기기에 도면 사진이 없습니다. 보낸 분이 v294 이전 앱으로 내보낸 파일이면 사진이 빠져 있습니다 — 보낸 분께 최신 앱에서 JSON을 다시 내보내 달라고 하거나, <b>✏️ 수정</b>에서 안내도 사진을 다시 불러와 💾 저장해 주세요.</div>${(map.markers||[]).filter(m=>m.room).map((m,i)=>`<span class="evac-pin" data-pin="${i}" style="left:${(m.x*100).toFixed(2)}%;top:${(m.y*100).toFixed(2)}%;--c:${m.color||'#be185d'}">${escapeHtml(m.room)}</span>`).join('')}</div>
         <table class="evac-tbl"><tr><th>설비실</th><th>연결된 점검 위치 · 설비</th></tr>
         ${R.rows.map((r,i)=>`<tr data-row="${i}"><td><span class="evac-dot" style="background:${r.m.color||'#be185d'}"></span>${escapeHtml(r.m.room)}</td><td>${r.locs.length? (()=>{ const byLoc={}; r.locs.forEach(c=>{ (byLoc[c.loc.name]=byLoc[c.loc.name]||[]).push(c); }); return Object.keys(byLoc).map(n=>`<div class="evac-loc"><small>${escapeHtml(n)}</small>${byLoc[n].map(evacChip).join('')}</div>`).join(''); })() : `<span style="color:#B54708;font-size:11.5px;">연결된 점검 위치 없음 — 이 층에 「${escapeHtml(r.m.room)}」 위치를 등록하거나 라벨을 위치명과 같게 입력하세요</span>`}</td></tr>`).join('')}
@@ -8671,6 +8780,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       scheduleSave(); renderSiteStructureSheet(); switchStructTab('evac'); });
     root.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>evacCopyDialog({srcId:b.dataset.copy, back:'evac'}));
     root.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>evacRenameDialog(b.dataset.ren));
+    root.querySelectorAll('[data-merge]').forEach(b=>b.onclick=()=>evacMergeDialog(b.dataset.merge));
     root.querySelectorAll('img[data-evmap]').forEach(async im=>{ let u=''; try{ u=await evacImg((current.floorMaps||{})[im.dataset.evmap]); }catch(e){}
       if(u) im.src=u; else { const n=im.parentNode.querySelector('.evac-noimg'); if(n){ n.hidden=false;
         const mm=(current.floorMaps||{})[im.dataset.evmap]||{}; const fix=' <b>✏️ 수정</b>에서 안내도 사진을 다시 불러와 💾 저장하면 이 기기에서 보이고, 이후 내보내는 JSON에도 들어갑니다.';
@@ -20363,7 +20473,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v302";
+  const APP_VERSION = "v303";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

@@ -19699,26 +19699,26 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         /* v258: 설비 현황 1장 고정 — 현황표·계통 상세도·작성 방법을 한 표로 묶고(표 사이 빈 줄·이중 선 없음)
            쪽 높이(본문 영역)에서 남는 만큼만 빈 행·그림 칸 높이를 계산해 한 쪽에 들어가게 한다 */
         /* v290: Word 실측(쪽 아래 약 2cm 남음) — 여유를 줄여 표가 쪽 하단에 맞게 */
-        const AVAIL = 16838 - 1440 - 1134 - 520 - 900;   // A4 본문 높이(유지보수 여백) − 여유 (v293: 넘침 방지로 약간 넉넉히)
+        const AVAIL = 16838 - 1417 - 1134 - 520 - 900;   // A4 본문 높이(유지보수 여백) − 여유 (v293: 넘침 방지로 약간 넉넉히)
         const FIXED = 440 + 340 + 340 + 340 + 454 + 300; // 제목·머리 2행·상세도 제목·작성방법 2행
         const tw = (s, sz)=>{ let w=0; for(const ch of String(s)) w += /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u4E00-\u9FFF\uFF00-\uFFEF]/.test(ch) ? sz*10 : /[A-Z0-9]/.test(ch) ? sz*7 : sz*6; return w; };
         const rowH = (r, sz, mn)=>{ let ln=1; cols.forEach((_,i)=>{ const v=String(r[i]||""); if(v) ln=Math.max(ln, Math.ceil(tw(v,sz)/Math.max(200,grid[i]-190))); }); return Math.max(mn, ln*Math.round(sz*13.8)+60); };
         const IMG_MIN = 2000, ROW = 300;
-        const dsz = 16, dmin = 300;
+        const dsz = 20, dmin = 320;
         const dataH = e.rows.reduce((s,r)=>s+rowH(r,dsz,dmin),0);
         const dims = (e.imgs || []).map(id=> UNIV_IMG[id]).filter(Boolean);
-        const Wt = TW - 260;
+        const Wt = Math.min(TW - 260, Math.round(17*567)), DG_H = Math.round(10*567);   // 계통도 그림: 가로 17cm × 세로 10cm 안에 비율 유지
         /* v290: 한 쪽에 넣으면 그림이 원래 크기의 75%보다 작아지는 경우 → 2쪽
                  (1쪽: 현황표 + 빈 행으로 하단까지 / 2쪽: 계통 상세도 + 작성 방법) */
         const area1 = AVAIL - FIXED - dataH;
         const per = Math.min(dims.length, 2) || 1;
-        const want = dims.reduce((s,d)=> s + Math.min(Wt/(d[0]/d[1]), 7000/per), 0);
+        const want = dims.reduce((s,d)=> s + Math.min(Wt/(d[0]/d[1]), DG_H), 0);
         const spill = area1 < IMG_MIN || (dims.length && area1 - 120 < want*0.75);
         const imgArea2 = spill ? AVAIL - 340 - 454 - 300 : area1;   // 2쪽째: 그림 칸을 쪽 높이만큼
         let runs = "", imgRowH = imgArea2;
         if(dims.length){
           // 그림을 칸 안에 비율 그대로 맞춘다
-          const Ht = (imgArea2 - 120) / per;
+          const Ht = Math.min(DG_H, (imgArea2 - 120) / per);
           let usedH = 0;
           for(const d of dims){
             const r = d[0]/d[1]; let w = Wt, h = Wt/r; if(h > Ht){ h = Ht; w = Ht*r; }
@@ -19739,7 +19739,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         if(spill){ body += uTbl(grid, r2); body += PAGE_TOP; r2 = ""; }   // 넘치는 표: 계통 상세도는 새 쪽에서 (제목 행만 남는 일 없음)
         // 설비 계통 상세도 — 같은 표 안 (전체 너비 병합)
         r2 += uRow(340, uc(TW, uP("설비 계통 상세도",{sz:20,b:true}), {first:1, last:1, span:L, bg:"E5E5E5", top:S12}));
-        r2 += uRow(imgRowH, uc(TW, runs, {first:1, last:1, span:L, bot:S12}), {rule:"exact"});
+        r2 += uRow(imgRowH, uc(TW, runs, {first:1, last:1, span:L, bot:S12, va:"bottom"}), {rule:"exact"});   // 그림은 칸 아래(아래 눈금선)에 맞춤
         r2 += uRow(454, uc(TW, uP("작 성 방 법",{sz:20,b:true}), {first:1, last:1, span:L, bg:"E5E5E5", top:S12}));
         r2 += uRow(300, uc(TW, uP("1. 계통 상세도는 구성 설비의 설치 공간, 위치, 규격 등을 파악할 수 있도록 작성한다.",{sz:18, jc:"left"}), {first:1, last:1, span:L, bot:S12}));
         body += uTbl(grid, r2);
@@ -20110,7 +20110,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
 
     const docXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`+
 `<w:document xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:wp14="http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:w10="urn:schemas-microsoft-com:office:word" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml" xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml" xmlns:w16se="http://schemas.microsoft.com/office/word/2015/wordml/symex" xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup" xmlns:wpi="http://schemas.microsoft.com/office/word/2010/wordprocessingInk" xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" mc:Ignorable="w14 w15 w16se wp14">`+
-`<w:body>${noRightBorder(fixLineSpacing(body))}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="${current.inspType==="성능"?1361:1440}" w:right="1077" w:bottom="${current.inspType==="성능"?1361:1134}" w:left="1077" w:header="850" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+`<w:body>${noRightBorder(fixLineSpacing(body))}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1077" w:bottom="1134" w:left="1077" w:header="850" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
 
     const stylesXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Malgun Gothic" w:eastAsia="Malgun Gothic" w:hAnsi="Malgun Gothic" w:cs="Malgun Gothic"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="ko-KR" w:eastAsia="ko-KR" w:bidi="ar-SA"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style></w:styles>`;
 
@@ -20783,7 +20783,30 @@ ${bad.length>0?`
   };
 
   // Word 파일 다운로드 헬퍼 함수
+  /* v317: 결과물 워드 최종 서식 — 유지보수·성능·대학교 결과서/점검보고서/병합본 공통
+     여백 위 2.5 · 아래 2 · 좌우 1.9cm, 바닥글 위치 0, 본문 글자 10pt(14pt 이상 제목은 유지), 표 머리칸 음영 #E5E5E5 */
+  const DOCX_FINAL = {top:1417, bottom:1134, left:1077, right:1077, footer:0, sz:20, shd:"E5E5E5"};
+  async function docxFinal(blob){
+    try{
+      if(!window.JSZip || !blob) return blob;
+      const zip = await window.JSZip.loadAsync(blob instanceof Blob ? await blob.arrayBuffer() : blob);
+      const f = zip.file("word/document.xml"); if(!f) return blob;
+      let x = await f.async("string");
+      x = x.replace(/<w:pgMar\b[^>]*\/>/g, m=>{ const a = k=>{ const r = new RegExp('w:'+k+'="(-?\\d+)"').exec(m); return r?r[1]:null; };
+        return `<w:pgMar w:top="${DOCX_FINAL.top}" w:right="${DOCX_FINAL.right}" w:bottom="${DOCX_FINAL.bottom}" w:left="${DOCX_FINAL.left}" w:header="${a('header')||850}" w:footer="${DOCX_FINAL.footer}" w:gutter="${a('gutter')||0}"/>`; });
+      // 본문 글자 10pt — 7~13.5pt만 바꾼다(간격용 아주 작은 글자, 14pt 이상 제목은 그대로)
+      x = x.replace(/<w:(sz|szCs) w:val="(\d+)"\/>/g, (m,t,v)=>{ v=+v; return (v>=14 && v<28 && v!==DOCX_FINAL.sz) ? `<w:${t} w:val="${DOCX_FINAL.sz}"/>` : m; });
+      // 표 머리칸 회색 음영 → #E5E5E5 (흰색·색상 음영은 유지)
+      x = x.replace(/(<w:shd\b[^>]*w:fill=")([0-9A-Fa-f]{6})(")/g, (m,a,c,b)=>{ const r=parseInt(c.slice(0,2),16), g=parseInt(c.slice(2,4),16), bl=parseInt(c.slice(4,6),16);
+        return (r===g && g===bl && r>=0xB0 && r<=0xF8) ? a+DOCX_FINAL.shd+b : m; });
+      zip.file("word/document.xml", x);
+      return await zip.generateAsync({type:"blob", mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document", compression:"DEFLATE", compressionOptions:{level:6}});
+    }catch(e){ console.warn("docxFinal", e); return blob; }
+  }
+  window.__docxFinal = docxFinal;
+  const docxIsResult = n => /\.docx$/i.test(n||"") && !/^(회의록|측정결과분석)_/.test(n||"");
   async function downloadFile(blob, filename) {
+    if(docxIsResult(filename)) blob = await docxFinal(blob);
     // 1) 모바일: Web Share API로 파일 저장/공유 시트 띄우기 (인앱 브라우저·WebView 대응)
     try{
       if(navigator.canShare){
@@ -21103,7 +21126,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v316";
+  const APP_VERSION = "v317";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;
@@ -21915,6 +21938,7 @@ ${m.notes || "-"}`;
         autofitWindow:!!(document.getElementById("mt-fit")||{checked:true}).checked, firstSamePage:!!(document.getElementById("mt-first")||{}).checked});
       var base=(tf.name||"결과서").replace(/\.docx$/i,"");
       var outName=base+"_병합완성.docx";
+      if(window.__docxFinal) r.out = await window.__docxFinal(r.out);
       var url=URL.createObjectURL(r.out);
       var a=document.createElement("a"); a.href=url; a.download=outName; document.body.appendChild(a); a.click();
       setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); },1500);

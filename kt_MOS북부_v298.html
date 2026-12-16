@@ -2599,7 +2599,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         {name:"증폭기·분배기 간의 공간 확보 및 신호 간섭 확인", std:"공간 확보", hasValue:X},
         {name:"누설동축케이블 전계강도 측정(무선방식인 경우)", std:"65dBμV/m 이상", hasValue:V, unit:"dBµV/m"},
         {name:"전파환경(RSRP) 측정", std:"-95dBm 이상", hasValue:V, unit:"dBm"},
-        {name:"유휴 분배 및 분기 단자 종단저항(75Ω) 확인", std:"75Ω", hasValue:V, unit:"Ω"},
+        {name:"유휴 분배 및 분기 단자 종단저항 측정(75Ω) 확인", std:"75Ω", hasValue:V, unit:"Ω"},
         {name:"기기 입·출력 신호 레벨 측정", std:"57~80dBμV", hasValue:V, unit:"dBµV"},
         {name:"광 송수신 레벨 측정", std:"수신: -10~-3dBm", hasValue:V, unit:"dBm"},
         {name:"예비전원(UPS 또는 발전기) 배선 및 연결 상태 확인", std:"연결 이상 없음", hasValue:X},
@@ -2756,20 +2756,21 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         {name:"(추가) 이상 소음 상태 확인(소음측정기)", std:"이상 소음 없음, 65dB(A) 이하", hasValue:V, unit:"dB(A)"},
       ]},
       {id:"c18", name:"홈네트워크 설비", items:[
-        {name:"유지보수·관리 및 성능점검 대상 현황표 확인", std:"현황표 비치", hasValue:X},
-        {name:"VLAN, VPN 등 보안 기능 사용 시 설정 확인", std:"보안 설정 적용", hasValue:X},
-        {name:"단지서버와 세대단말기(월패드) 간 네트워크 연동 상태 확인", std:"연동 정상", hasValue:X},
-        {name:"세대단말기에서 연동 기기(조명, 가스, 난방, 환기 등) 원격제어 동작 확인", std:"제어 정상", hasValue:X},
-        {name:"경비실기, 로비폰, 세대단말기 간 호출·통화 음향 상태 확인", std:"통화·음향 양호", hasValue:X},
-        {name:"공동현관 출입 및 방범·방재 감지기 연동 동작 확인", std:"연동 정상", hasValue:X},
-        {name:"예비전원(UPS 또는 발전기) 배선 및 연결 상태 확인", std:"연결 이상 없음", hasValue:X},
-        {name:"사용자 인증(비밀번호) 설정 여부 확인", std:"비밀번호 설정", hasValue:X},
-        {name:"최신 보안 패치 설치 여부 확인", std:"최신 패치 적용", hasValue:X},
-        {name:"최신 펌웨어 설치 여부 확인", std:"최신 펌웨어 적용", hasValue:X},
-        {name:"백신 설치 여부 및 정상작동 상태 확인", std:"백신 설치·작동", hasValue:X},
-        {name:"바이러스 및 악성코드 경고 이벤트 확인", std:"이벤트 없음", hasValue:X},
-        {name:"AC 및 DC 입력 전원 측정", std:"AC 220V±10%, DC 정격±1%", hasValue:V, unit:"V"},
-        {name:"접지저항 측정", std:"10Ω 이하", hasValue:V, unit:"Ω"},
+        /* v298: 고시 [별지 제3호서식] 홈네트워크 설비 성능점검표 — 공용 10 + 전유 4 */
+        {name:"(공용) 유지보수·관리 및 성능점검 대상 현황표 확인", std:"현황표 비치", hasValue:X},
+        {name:"(공용) VLAN, VPN 등 보안 기능 사용 시 설정 확인", std:"보안 설정 적용", hasValue:X},
+        {name:"(공용) 사용자 인증(비밀번호) 설정 여부 확인", std:"비밀번호 설정", hasValue:X},
+        {name:"(공용) 최신 보안 패치 설치 여부 확인", std:"최신 패치 적용", hasValue:X},
+        {name:"(공용) 최신 펌웨어 설치 여부 확인", std:"최신 펌웨어 적용", hasValue:X},
+        {name:"(공용) 백신 설치 여부 및 정상작동 상태 확인", std:"백신 설치·작동", hasValue:X},
+        {name:"(공용) 바이러스 및 악성코드 경고 이벤트 확인", std:"이벤트 없음", hasValue:X},
+        {name:"(공용) AC 및 DC 입력 전원 측정", std:"AC 220V±10%, DC 정격±1%", hasValue:V, unit:"V"},
+        {name:"(공용) 접지저항 측정", std:"10Ω 이하", hasValue:V, unit:"Ω"},
+        {name:"(공용) 연결 시스템 데이터 연동 정확도 확인", std:"연동 정상", hasValue:X},
+        {name:"(전유) 유지보수·관리 및 성능점검 대상 현황표 확인", std:"현황표 비치", hasValue:X},
+        {name:"(전유) 홈네트워크 단말기기 원격제어 정상 작동 여부 확인", std:"제어 정상", hasValue:X},
+        {name:"(전유) 월패드 사용자 인증(비밀번호) 설정 여부 확인", std:"비밀번호 설정", hasValue:X},
+        {name:"(전유) 최신 펌웨어 적용 여부 확인", std:"최신 펌웨어 적용", hasValue:X},
         {name:"(추가) 이상 발열 상태 확인(열화상 카메라)", std:"주위온도 대비 ΔT 20℃ 이내, 이상 발열 없음", hasValue:V, unit:"℃", fields:[{k:"최고온도",u:"℃"},{k:"주위온도",u:"℃"}], delta:["최고온도","주위온도"]},
         {name:"(추가) 이상 소음 상태 확인(소음측정기)", std:"이상 소음 없음, 65dB(A) 이하", hasValue:V, unit:"dB(A)"},
       ]},
@@ -2791,7 +2792,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       {id:"c20", name:"전기시계 시스템", items:[
         {name:"유지보수·관리 및 성능점검 대상 현황표 확인", std:"현황표 비치", hasValue:X},
         {name:"VLAN, VPN 등 보안 기능 사용 시 설정 확인", std:"보안 설정 적용", hasValue:X},
-        {name:"모시계~자시계 각 회선별 송출 및 도착전압 측정", std:"정격전압 ±5%", hasValue:V, unit:"V"},
+        {name:"모시계∼자시계 각 회선별 송출 및 도착전압 측정", std:"정격전압 ±5%", hasValue:V, unit:"V"},
         {name:"예비전원(UPS 또는 발전기) 배선 및 연결 상태 확인", std:"연결 이상 없음", hasValue:X},
         {name:"사용자 인증(비밀번호) 설정 여부 확인", std:"비밀번호 설정", hasValue:X},
         {name:"최신 보안 패치 설치 여부 확인", std:"최신 패치 적용", hasValue:X},
@@ -3150,7 +3151,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         {name:"현관제어기와 연결된 기기에서 출입문 제어 가능 여부 확인", std:"제어 정상", hasValue:X},
         {name:"출입관리 모니터링 시스템 기록 정보의 실시간 반영 여부 확인", std:"반영 정상", hasValue:X},
         {name:"전면 및 후면 도어 시건장치 정상 동작 확인(시건장치가 있는 경우)", std:"동작 정상", hasValue:X},
-        {name:"휴대전화 어플리케이션을 통한 도어 열림 기능 작동(기능이 탑재된 경우)", std:"동작 정상", hasValue:X},
+        {name:"휴대전화 어플리케이션을 통한 도어 열림 기능 작동 여부(기능이 탑재된 경우)", std:"동작 정상", hasValue:X},
         {name:"설치 환경 확인(먼지, 습도, 온도 등)", std:"환경 양호", hasValue:V, unit:"", fields:[{k:"온도",u:"℃"},{k:"습도",u:"%RH"}]},
         {name:"전원 단자 및 연결 상태 확인", std:"연결 이상 없음", hasValue:X},
         {name:"이상 발열 및 소음 상태 확인", std:"이상 없음", hasValue:V, unit:"", fields:[{k:"최고온도",u:"℃"},{k:"소음",u:"dB(A)"}]},
@@ -3203,7 +3204,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       ]},
       {id:"c14", name:"주차유도 시스템", items:[
         {name:"외관 상태 점검(오염, 부식, 손상, 파손 등)", std:"이상 없음", hasValue:X},
-        {name:"기기 연결 케이블 및 커넥터 상태 확인", std:"연결 이상 없음", hasValue:X},
+        {name:"기기와 연결된 케이블 및 커넥터 상태 확인", std:"연결 이상 없음", hasValue:X},
         {name:"고정 및 취부 상태 확인", std:"고정 이상 없음", hasValue:X},
         {name:"작동 표시부 확인(LCD, LED 등)", std:"표시 정상", hasValue:X},
         {name:"주차유도 관련 기능의 정상 동작(모니터링, 제어 등) 여부 확인", std:"동작 정상", hasValue:X},
@@ -3221,7 +3222,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       ]},
       {id:"c15", name:"무인택배 시스템", items:[
         {name:"외관 상태 점검(오염, 부식, 손상, 파손 등)", std:"이상 없음", hasValue:X},
-        {name:"기기 연결 케이블 및 커넥터 상태 확인", std:"연결 이상 없음", hasValue:X},
+        {name:"기기와 연결된 케이블 및 커넥터 상태 확인", std:"연결 이상 없음", hasValue:X},
         {name:"고정 및 취부 상태 확인", std:"고정 이상 없음", hasValue:X},
         {name:"작동 표시부 확인(LCD, LED 등)", std:"표시 정상", hasValue:X},
         {name:"무인택배 관련 기능의 정상 동작(모니터링, 제어 등) 여부 확인", std:"동작 정상", hasValue:X},
@@ -3432,9 +3433,9 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         {name:"녹화 영상 재생 및 품질 확인", std:"재생·품질 양호", hasValue:X},
         {name:"하드디스크 저장 공간 확인 및 정리", std:"여유 20% 이상", hasValue:X},
         {name:"냉각팬 동작 상태 확인", std:"동작 정상", hasValue:X},
-        {name:"합체부 확인", std:"밀폐·고정 이상 없음", hasValue:X},
+        {name:"함체부 확인", std:"밀폐·고정 이상 없음", hasValue:X},
         {name:"설치 환경 확인(먼지, 습도, 온도 등)", std:"환경 양호", hasValue:V, unit:"", fields:[{k:"온도",u:"℃"},{k:"습도",u:"%RH"}]},
-        {name:"장비 전원공급 단자 연결 상태 확인", std:"연결 이상 없음", hasValue:X},
+        {name:"전원 단자 연결 상태 확인", std:"연결 이상 없음", hasValue:X},
         {name:"이상 발열 및 소음 상태 확인", std:"이상 없음", hasValue:V, unit:"", fields:[{k:"최고온도",u:"℃"},{k:"소음",u:"dB(A)"}]},
         {name:"접지저항 측정", std:"10Ω 이하", hasValue:V, unit:"Ω"},
         {name:"설비 설치 공간의 조명설비 동작 여부 확인", std:"동작 정상, 300lx 이상", hasValue:V, unit:"lx"},
@@ -3520,7 +3521,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         {name:"음원 감지 녹음 기능 작동여부 확인", std:"동작 정상", hasValue:X},
         {name:"이벤트 발생시 스피커 알람 경고방송 정상송출 확인", std:"송출 정상", hasValue:X},
         {name:"설치 환경 확인(먼지, 습도, 온도 등)", std:"환경 양호", hasValue:V, unit:"", fields:[{k:"온도",u:"℃"},{k:"습도",u:"%RH"}]},
-        {name:"전원 단자 및 연결 상태 확인", std:"연결 이상 없음", hasValue:X},
+        {name:"전원 단자 연결 상태 확인", std:"연결 이상 없음", hasValue:X},
         {name:"이상 발열 및 소음 상태 확인", std:"이상 없음", hasValue:V, unit:"", fields:[{k:"최고온도",u:"℃"},{k:"소음",u:"dB(A)"}]},
         {name:"접지저항 측정", std:"10Ω 이하", hasValue:V, unit:"Ω"},
         {name:"설비 설치 공간의 조명설비 동작 여부 확인", std:"동작 정상, 300lx 이상", hasValue:V, unit:"lx"},
@@ -3554,13 +3555,12 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         {name:"설치 환경 확인(먼지, 습도, 온도 등)", std:"환경 양호", hasValue:V, unit:"", fields:[{k:"온도",u:"℃"},{k:"습도",u:"%RH"}]},
         {name:"전원 단자 및 연결 상태 확인", std:"연결 이상 없음", hasValue:X},
         {name:"이상 발열 및 소음 상태 확인", std:"이상 없음", hasValue:V, unit:"", fields:[{k:"최고온도",u:"℃"},{k:"소음",u:"dB(A)"}]},
-        {name:"예비전원(UPS 또는 발전기) 배선 및 연결 상태 확인", std:"연결 이상 없음", hasValue:X},   // v297: 유지보수 점검표 서식에 있는 항목 누락 보완
         {name:"접지저항 측정", std:"10Ω 이하", hasValue:V, unit:"Ω"},
         {name:"설비 설치 공간의 조명설비 동작 여부 확인", std:"동작 정상, 300lx 이상", hasValue:V, unit:"lx"},
       ]},
       {id:"c33", name:"통신용 전원 설비", items:[
         {name:"외관 상태 점검(오염, 부식, 손상, 파손 등)", std:"이상 없음", hasValue:X},
-        {name:"기기와 연결된 케이블 및 커넥터 상태 확인", std:"연결 이상 없음", hasValue:X},
+        {name:"기기 연결 케이블 및 커넥터 상태 확인", std:"연결 이상 없음", hasValue:X},
         {name:"고정 및 취부 상태 확인", std:"고정 이상 없음", hasValue:X},
         {name:"배터리 보호함 및 단자 커버 유무 및 상태 확인", std:"보호함·커버 정상", hasValue:X},
         {name:"배터리 누액 발생 여부 확인", std:"누액 없음", hasValue:X},
@@ -3578,7 +3578,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       ]},
       {id:"c34", name:"통신 접지 설비", items:[
         {name:"외관 상태 점검(오염, 부식, 손상, 파손 등)", std:"이상 없음", hasValue:X},
-        {name:"기기와 연결된 케이블 및 커넥터 상태 확인", std:"연결 이상 없음", hasValue:X},
+        {name:"고정 및 취부 상태 확인", std:"고정 이상 없음", hasValue:X},
         {name:"작동 표시부 확인(LCD, LED 등)", std:"표시 정상", hasValue:X},
         {name:"설치 환경 확인(먼지, 습도, 온도 등)", std:"환경 양호", hasValue:V, unit:"", fields:[{k:"온도",u:"℃"},{k:"습도",u:"%RH"}]},
         {name:"전원 단자 및 연결 상태 확인", std:"연결 이상 없음", hasValue:X},
@@ -5708,6 +5708,48 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     return out;
   }
   /* 결과서 항목 → 같은 이름의 앱 양식 항목이 있으면 그 기준·측정칸을 쓰고, 없으면 결과서 항목 그대로 */
+  /* v298: 앱 양식 항목은 모두 두고, 결과서에만 있는 항목을 그 앞 항목 뒤에 끼워 넣는다
+     (v295는 결과서에 적힌 항목만 남겨, 결과서에 없던 양식 항목이 빠졌다) */
+  const ITEM_ALIAS = (()=>{ const m = {}; [
+      ["휴대전화 어플리케이션을 통한 도어 열림 기능 작동(기능이 탑재된 경우)","휴대전화 어플리케이션을 통한 도어 열림 기능 작동 여부(기능이 탑재된 경우)"],
+      ["합체부 확인","함체부 확인"],
+      ["장비 전원공급 단자 연결 상태 확인","전원 단자 연결 상태 확인"],
+      ["전원 단자 및 연결 상태 확인","전원 단자 연결 상태 확인"],
+      ["기기 연결 케이블 및 커넥터 상태 확인","기기와 연결된 케이블 및 커넥터 상태 확인"],
+      ["기기와 연결된 케이블 및 커넥터 상태 확인","기기 연결 케이블 및 커넥터 상태 확인"],
+      ["유휴 분배 및 분기 단자 종단저항(75Ω) 확인","유휴 분배 및 분기 단자 종단저항 측정(75Ω) 확인"],
+      ["유지보수·관리 및 성능점검 대상 현황표 확인","(공용) 유지보수·관리 및 성능점검 대상 현황표 확인"],
+      ["VLAN, VPN 등 보안 기능 사용 시 설정 확인","(공용) VLAN, VPN 등 보안 기능 사용 시 설정 확인"],
+      ["사용자 인증(비밀번호) 설정 여부 확인","(공용) 사용자 인증(비밀번호) 설정 여부 확인"],
+      ["최신 보안 패치 설치 여부 확인","(공용) 최신 보안 패치 설치 여부 확인"],
+      ["최신 펌웨어 설치 여부 확인","(공용) 최신 펌웨어 설치 여부 확인"],
+      ["백신 설치 여부 및 정상작동 상태 확인","(공용) 백신 설치 여부 및 정상작동 상태 확인"],
+      ["바이러스 및 악성코드 경고 이벤트 확인","(공용) 바이러스 및 악성코드 경고 이벤트 확인"],
+      ["AC 및 DC 입력 전원 측정","(공용) AC 및 DC 입력 전원 측정"],
+      ["접지저항 측정","(공용) 접지저항 측정"],
+      ["모시계~자시계 각 회선별 송출 및 도착전압 측정","모시계∼자시계 각 회선별 송출 및 도착전압 측정"],
+    ].forEach(([o,n])=>{ m[itemKey(o)] = itemKey(n); }); return m; })();
+  /* v298: 고시 서식에 없어 앱 양식에서 뺀 항목 — 예전 결과서에서 다시 따라 들어오지 않게 (유형:설비id) */
+  const ITEM_DROP = {
+    "M:c34": ["기기와 연결된 케이블 및 커넥터 상태 확인"],
+    "P:c18": ["단지서버와 세대단말기(월패드) 간 네트워크 연동 상태 확인", "세대단말기에서 연동 기기(조명, 가스, 난방, 환기 등) 원격제어 동작 확인",
+              "경비실기, 로비폰, 세대단말기 간 호출·통화 음향 상태 확인", "공동현관 출입 및 방범·방재 감지기 연동 동작 확인", "예비전원(UPS 또는 발전기) 배선 및 연결 상태 확인"],
+    "M:c32": ["예비전원(UPS 또는 발전기) 배선 및 연결 상태 확인"],
+  };
+  function itemDropFor(type, catId){ const T = (type==="유지보수"||type==="유지보수2") ? "M" : "P"; return new Set((ITEM_DROP[T+":"+catId]||[]).map(itemKey)); }
+  function mergeItems(base, extra, drop){
+    const out = (base||[]).slice(); const keys = out.map(x=>itemKey(x.name));
+    let after = -1;
+    /* v298: 고시 문구에 맞춰 이름을 바꾼 항목 — 예전 결과서·JSON의 옛 이름도 같은 항목으로 본다 */
+    const find = k => { let at = keys.indexOf(k); if(at>=0) return at; const nk = ITEM_ALIAS[k]; return nk ? keys.indexOf(nk) : -1; };
+    (extra||[]).forEach(it=>{ const k = itemKey(it.name); if(!k) return;
+      const at = find(k);
+      if(at < 0 && drop && drop.has(k)) return;
+      if(at >= 0){ after = at; return; }
+      const pos = after >= 0 ? after + 1 : out.length;
+      out.splice(pos, 0, it); keys.splice(pos, 0, k); after = pos; });
+    return out;
+  }
   function tplItemFor(t, it){
     const k=itemKey(it.name); const h = t && (t.items||[]).find(x=>itemKey(x.name)===k);
     if(h) return h;
@@ -5727,7 +5769,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       /* v295: 점검항목은 결과서에 적힌 그대로 — 앱 기본 양식에 없는 항목도 빼지 않는다.
          (예전에는 기본 양식 항목으로 바꿔 넣어, 현장마다 추가·수정한 항목이 사라졌다) */
       const union = itemUnion(pc.locations);
-      const srcItems = union.length ? union.map(it=>tplItemFor(t, it)) : (t ? t.items : []);
+      const srcItems = t ? mergeItems(t.items, union.map(it=>tplItemFor(t, it)), itemDropFor(f.type, t.id)) : union;
       cats.push({ id: t?t.id:pc.id, name: t?t.name:pc.name, locations:[{ id:uid(), name:"", photos:[], items: srcItems.map(fresh) }] });
     });
     if(!cats.length) throw new Error("결과서에서 설비를 찾지 못했습니다.");
@@ -12942,11 +12984,11 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const pool = itemUnion(cat.locations);
     const T = (typeof tplByType==='function' && current) ? tplByType(current.inspType) : [];
     const t = T.find(x=>x.id===cat.id) || T.find(x=>cmpNorm(x.name)===cmpNorm(cat.name));
-    const seen = new Set(), out = [];
+    const seen = new Set(), ex = [];
     names.forEach(n=>{ const k=itemKey(n); if(!k || seen.has(k)) return; seen.add(k);
       const h = pool.find(x=>itemKey(x.name)===k) || (t && (t.items||[]).find(x=>itemKey(x.name)===k));
-      out.push(h || (()=>{ const m = (typeof xlItemMeta==='function') ? xlItemMeta(cat.name, n) : {}; return { name:n, std:m.std||"", hasValue:!!m.hasValue, unit:m.unit||"" }; })()); });
-    return out;
+      ex.push(h || (()=>{ const m = (typeof xlItemMeta==='function') ? xlItemMeta(cat.name, n) : {}; return { name:n, std:m.std||"", hasValue:!!m.hasValue, unit:m.unit||"" }; })()); });
+    return mergeItems(t ? t.items : pool, ex, t ? itemDropFor(current && current.inspType, t.id) : null);   // v298: 양식 항목 전부 + 그 위치에만 있던 항목
   }
   const freshItem = it => ({ id:uid(), name:it.name, std:it.std, hasValue:it.hasValue, unit:it.unit||"",
     fields: it.fields ? JSON.parse(JSON.stringify(it.fields)) : undefined, delta: it.delta, result:"", value:"", vals:{}, note:"", photos:[] });
@@ -20158,7 +20200,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v297";
+  const APP_VERSION = "v298";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

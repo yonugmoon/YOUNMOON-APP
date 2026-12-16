@@ -2357,6 +2357,60 @@ window.__lib = function(n){ if(typeof window[n] === "undefined") throw new Error
 })();
 </script>
 <style>
+.gh-fs{display:flex;align-items:center;gap:8px;margin:8px 0 2px;padding:9px 14px;width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.14);border-radius:11px;background:rgba(255,255,255,.07);font-size:13px;color:#fff;font-weight:700;cursor:pointer;font-family:inherit;}
+.gh-fs small{color:rgba(255,255,255,.6);font-weight:500;font-size:11.5px;margin-right:auto;}
+.gh-fs b{font-weight:800;color:rgba(255,255,255,.55);} .gh-fs b.on{color:#FF5A64;}
+</style>
+<script>
+/* v301: 전체화면 — 휴대폰 브라우저의 주소창·하단바가 스크롤 때마다 나타나지 않도록
+   화면을 처음 누를 때 전체화면으로 전환한다 (브라우저 정책상 터치가 있어야 전환 가능). */
+(function(){
+  var K = "ktmos-fullscreen", skipUntil = 0;
+  var de = document.documentElement;
+  function supported(){ return !!(de.requestFullscreen || de.webkitRequestFullscreen); }
+  function fsEl(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function enabled(){
+    var v = null; try { v = localStorage.getItem(K); } catch(e){}
+    if(v === "on") return true; if(v === "off") return false;
+    return ("ontouchstart" in window || navigator.maxTouchPoints > 0) && !de.classList.contains("pc-mode");
+  }
+  function req(){
+    if(!supported() || fsEl()) return;
+    try {
+      var p = de.requestFullscreen ? de.requestFullscreen({navigationUI:"hide"}) : de.webkitRequestFullscreen();
+      if(p && p.catch) p.catch(function(){});
+    } catch(e){}
+  }
+  /* 파일 선택·카메라·공유 창을 여는 터치에서는 전환하지 않는다 (창 열기와 충돌 방지) */
+  try {
+    var oc = HTMLInputElement.prototype.click;
+    HTMLInputElement.prototype.click = function(){ if(this.type === "file") skipUntil = Date.now() + 1500; return oc.apply(this, arguments); };
+    if(HTMLInputElement.prototype.showPicker){
+      var os = HTMLInputElement.prototype.showPicker;
+      HTMLInputElement.prototype.showPicker = function(){ skipUntil = Date.now() + 1500; return os.apply(this, arguments); };
+    }
+    if(navigator.share){
+      var sh = navigator.share.bind(navigator);
+      navigator.share = function(){ skipUntil = Date.now() + 1500; return sh.apply(null, arguments); };
+    }
+  } catch(e){}
+  window.addEventListener("click", function(e){
+    if(!enabled() || fsEl() || Date.now() < skipUntil) return;
+    var t = e.target;
+    if(t && t.closest && t.closest('input,textarea,select,[contenteditable="true"],label,a[download],[data-nofs]')) return;
+    req();
+  }, false);
+  window.KTMOS_FS = {
+    supported: supported, enabled: enabled, active: function(){ return !!fsEl(); },
+    set: function(on){
+      try { localStorage.setItem(K, on ? "on" : "off"); } catch(e){}
+      if(on) req();
+      else if(fsEl()){ try { var x = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen(); if(x && x.catch) x.catch(function(){}); } catch(e){} }
+    }
+  };
+})();
+</script>
+<style>
 /* ===== [MERGE] 결과서생성기 통합용 스타일 (추가 전용, 원본 미변경) ===== */
 .rg-overlay{position:fixed;inset:0;z-index:9998;background:#f6f7f9;display:flex;flex-direction:column;}
 html.rg-open,html.rg-open body{overflow:hidden!important;}
@@ -7380,6 +7434,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           <button type="button" data-vm="pc" class="${vmNow==='pc'?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="1.5"/><path d="M8 20.5h8M12 16.5v4"/></svg><span>PC</span></button>
         </div>
         <p class="gh-vmcap">${VMCAP[vmNow]||VMCAP.mobile}</p>
+        ${(window.KTMOS_FS&&KTMOS_FS.supported()) ? `<button type="button" class="gh-fs" id="hx-fs" data-nofs="1">⛶ 전체화면 <small>주소창·하단바 숨김</small><b class="${KTMOS_FS.enabled()?'on':''}">${KTMOS_FS.enabled()?'켜짐':'꺼짐'}</b></button>` : ''}
 
         <section class="gh-hero" aria-label="점검 및 설비 모니터링">
           <div class="gh-hero-t">
@@ -7432,6 +7487,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     document.querySelectorAll('#vm-seg button').forEach(b=>{
       b.addEventListener('click', ()=>{ setViewMode(b.dataset.vm); renderHome(); });
     });
+    const fsBtn = document.getElementById('hx-fs');
+    if(fsBtn) fsBtn.addEventListener('click', ()=>{ const on = !KTMOS_FS.enabled(); KTMOS_FS.set(on); renderHome(); showToast && showToast(on ? '전체화면 켜짐 — 화면을 누르면 주소창·하단바가 숨겨집니다' : '전체화면 꺼짐'); });
     const uBtn = document.getElementById('hx-user');
     if(uBtn) uBtn.addEventListener('click', ()=> showInspectorSheet(who, ()=>renderHome()));
     document.querySelectorAll('.hx-card[data-mode], .hn[data-mode], .gc[data-mode]').forEach(b=>{
@@ -20269,7 +20326,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v300";
+  const APP_VERSION = "v301";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

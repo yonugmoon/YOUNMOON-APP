@@ -19725,13 +19725,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
             usedH += Math.round(h) + 20;
             runs += pp(await addImg("data:image/jpeg;base64,"+d[2], Math.round(w*635), Math.round(h*635)), {jc:"center"});
           }
-          if(!spill) imgRowH = Math.min(imgArea2, usedH + 120);   // 1쪽: 그림 높이만큼만, 남는 높이는 빈 행
+          imgRowH = Math.min(imgArea2, usedH + 60);   // v318: 그림 칸 = 그림 높이(위·아래 빈 공간 없음), 남는 높이는 현황표 빈 행으로
         } else runs = uP("");
         // 빈 행 수 — 1쪽형: 그림 칸에서 남는 높이 / 2쪽형: 현황표 쪽 하단까지 (현황표가 한 쪽을 넘으면 넘친 쪽 기준)
         const PAGE1 = AVAIL - 440 - 340 - 340 - ROW;
         let nFill;
         if(spill){ const used = dataH % PAGE1; nFill = Math.max(0, Math.floor((PAGE1 - used) / ROW)); }
-        else { nFill = Math.floor((imgArea2 - imgRowH) / ROW); imgRowH = imgArea2 - nFill*ROW; }
+        else { nFill = Math.floor((imgArea2 - imgRowH) / ROW); }
         let r2 = uRow(340, uc(TW, uP("설비(시스템) 구성",{sz:20,b:true}), {first:1, last:1, span:L, bg:"E5E5E5", top:S12}));
         r2 += uRow(340, cols.map((t,i)=> uc(grid[i], uP(t,{sz:18,b:true}), {first:i===0, last:i===L-1, bg:"E5E5E5"})).join(""));
         e.rows.forEach((r,ri)=>{ r2 += uRow(dmin, cols.map((_,i)=> uc(grid[i], uP(String(r[i]||"").replace(/&amp;/g,"&"),{sz:dsz}), {first:i===0, last:i===L-1, bot: spill&&!nFill&&ri===e.rows.length-1?S12:undefined})).join("")); });
@@ -19739,7 +19739,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         if(spill){ body += uTbl(grid, r2); body += PAGE_TOP; r2 = ""; }   // 넘치는 표: 계통 상세도는 새 쪽에서 (제목 행만 남는 일 없음)
         // 설비 계통 상세도 — 같은 표 안 (전체 너비 병합)
         r2 += uRow(340, uc(TW, uP("설비 계통 상세도",{sz:20,b:true}), {first:1, last:1, span:L, bg:"E5E5E5", top:S12}));
-        r2 += uRow(imgRowH, uc(TW, runs, {first:1, last:1, span:L, bot:S12, va:"bottom"}), {rule:"exact"});   // 그림은 칸 아래(아래 눈금선)에 맞춤
+        r2 += uRow(imgRowH, uc(TW, runs, {first:1, last:1, span:L, bot:S12}), {rule:"exact"});   // 그림 칸 높이 = 그림 높이
         r2 += uRow(454, uc(TW, uP("작 성 방 법",{sz:20,b:true}), {first:1, last:1, span:L, bg:"E5E5E5", top:S12}));
         r2 += uRow(300, uc(TW, uP("1. 계통 상세도는 구성 설비의 설치 공간, 위치, 규격 등을 파악할 수 있도록 작성한다.",{sz:18, jc:"left"}), {first:1, last:1, span:L, bot:S12}));
         body += uTbl(grid, r2);
@@ -21126,7 +21126,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v317";
+  const APP_VERSION = "v318";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

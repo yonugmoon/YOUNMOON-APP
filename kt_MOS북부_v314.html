@@ -1624,6 +1624,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     .st-k{padding:9px 11px;} .st-k b{font-size:22px;} .st-k small{white-space:normal;line-height:1.35;}
     .st-pg-h b{font-size:13px;} .st-pg-s{font-size:11px;}
     .st-tabs button{font-size:11.5px;padding:9px 2px;gap:3px;}
+    .st-tabs{flex-wrap:wrap;} .st-tabs button{flex:1 1 22%;} .st-tabs button.st-ctl{flex:1 1 100%;}
   }
   @container st (max-width:420px){
     .st-b span{display:none;} .st-b{padding:0 9px;}
@@ -2431,6 +2432,7 @@ html.ctl-open,html.ctl-open body{overflow:hidden!important}
 .ctl-d{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-top:1px solid #1e3a5f;padding:7px 2px;font-size:12.5px}.ctl-d b{color:#7dd3fc;width:28px;flex:none}.ctl-d span{flex:1;min-width:0}.ctl-d span small{display:block;color:#64748b;font-size:11px}
 .ctl-d em{font-style:normal;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px;background:#7f1d1d66;color:#fca5a5;flex:none}
 .ctl-empty{color:#94a3b8;font-size:12.5px;padding:8px 2px}.ctl-empty small{color:#64748b}
+#struct-tab-wrap .st-ctl{color:#0369a1;font-weight:800;background:linear-gradient(135deg,#e0f2fe,#ede9fe)}
 @media (max-width:1000px){
 .ctl-tb{width:calc(100% - 16px);justify-content:space-between}.ctl-tb button{padding:7px 5px;font-size:11.5px}
  .ctl-body{display:flex;flex-direction:column;overflow:auto;padding:8px;gap:8px}
@@ -9704,6 +9706,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           <button id="stab-iso">🧊 <span>3D 디지털 트윈</span></button>
           <button id="stab-cat">📋 <span>설비별 목록</span></button>
           <button id="stab-evac">🦺 <span>피난안내도${Object.keys(current.floorMaps||{}).length?' '+Object.keys(current.floorMaps).length:''}</span></button>
+          <button id="stab-ctl" class="st-ctl">🛰 <span>통합 관제</span></button>
         </div>
 
         <!-- 층별 지도 -->
@@ -9743,6 +9746,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     document.getElementById('stab-iso').addEventListener('click', ()=>switchStructTab('iso'));
     document.getElementById('stab-cat').addEventListener('click', ()=>switchStructTab('cat'));
     document.getElementById('stab-evac').addEventListener('click', ()=>switchStructTab('evac'));
+    document.getElementById('stab-ctl').addEventListener('click', ()=>ctlOpen());
     bindEvacView(document.getElementById('struct-evac-view'));
     document.getElementById('struct-xlsx-btn').addEventListener('click', exportStructureExcel);
     document.getElementById('struct-dash-btn').addEventListener('click', ()=>showMeasureDashboard(mdRowsFromInspection(current)));
@@ -20914,7 +20918,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v313";
+  const APP_VERSION = "v314";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

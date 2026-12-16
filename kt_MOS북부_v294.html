@@ -3731,6 +3731,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         }
       });
     });
+    if(evMergeMaps(current, remote)) changed = true;   // v294: 동기화 때도 피난안내도 반영
 
     if(changed){
       scheduleSave();
@@ -4281,12 +4282,14 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           }
         }
 
+        prog.textContent = "피난안내도 사진 포함 중…";
+        await evPackMaps(exportData, current);
         exportData._exportedAt = new Date().toISOString();
         exportData._version = "2.0";
 
         prog.textContent = "파일 생성 중…";
         const json = JSON.stringify(exportData);
-        const filename = `점검데이터_${current.siteName}_${current.date||todayStr()}.json`;
+        const filename = jsonExportName(current);
         const blob = new Blob([json], {type:"application/json"});
 
         // 1) 공유 시트로 파일 전달 (카카오톡·이메일 등) — content:// 환경에서도 동작
@@ -4448,6 +4451,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         }
       });
     });
+    evMergeMaps(mine, theirs);   // v294: 피난안내도(사진 포함)도 병합
     // 건물 구조 정보도 병합 (있으면)
     if(theirs.siteStructure && theirs.siteStructure.buildings){
       if(!mine.siteStructure) mine.siteStructure = { buildings: [] };
@@ -6640,13 +6644,14 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           const rp = []; for(const k of (l.photos||[])){ const v = await sGet(k); if(v){ rp.push({key:k, data:v}); nPh++; } }
           l._photoData = rp;
         }
+        await evPackMaps(d, current && current.id===d.id ? current : null);
         out.push(d);
       }
       if(!out.length) throw new Error("내보낼 점검이 없습니다.");
       pr.set("파일 만드는 중…");
       const bundle = { kind:"kt-univ-bundle", v:1, univ:U, inspType:T, buildings: out.map(d=>d.univBldg||d.buildingName||""), _exportedAt:new Date().toISOString(), _version:"2.0", inspections: out };
       const all = (UNIV_DATA[U]||[]).filter(([no,n])=>univEntries(U,T,n).length).length;
-      const fname = `점검데이터_${U}_${(MODE_INFO[T]||{}).label||T}_${out.length===all&&all>1?"전체":out.length===1?out[0].univBldg||"":"건물"+out.length+"개"}_${todayStr()}.json`.replace(/[\\/:*?"<>|]/g,"_");
+      const fname = `점검데이터_${U}_${(MODE_INFO[T]||{}).label||T}_${out.length===all&&all>1?"전체":out.length===1?out[0].univBldg||"":"건물"+out.length+"개"}_${todayStr()}_${String(new Date().getHours()).padStart(2,"0")}${String(new Date().getMinutes()).padStart(2,"0")}.json`.replace(/[\\/:*?"<>|]/g,"_");
       const blob = new Blob([JSON.stringify(bundle)], {type:"application/json"});
       pr.close();
       await downloadFile(blob, fname);
@@ -8236,6 +8241,47 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   }
   /* v276: 안내도 도면 이미지 가져오기 — 저장 키 → 점검 데이터 안 축소본(v) → 원본 층(복사본) → 기기에 남은 같은 안내도 이미지(다른 점검·이전 차수) 순으로 찾는다 */
   const __evImgCache = {};
+  /* v294: JSON으로 넘길 때 피난안내도 사진을 반드시 함께 담는다 — 축소본(v)이 없던 안내도도 원본 사진에서 만들어 넣는다 */
+  async function evPackMaps(d, live){
+    const fm = d && d.floorMaps; if(!fm) return 0;
+    const ms = Object.values(fm); let n = 0;
+    const src = m => m.copyOf && fm[m.copyOf] && fm[m.copyOf]!==m ? fm[m.copyOf] : null;
+    for(const pass of [0,1]) for(const m of ms){
+      if((pass===0) === !!src(m)) continue;          // 원본 안내도 먼저, 복사본은 다음에
+      if(m.v){ n++; continue; }
+      if(pass===1 && src(m).v) continue;              // 복사본은 원본 사진을 같이 씀
+      let v = m.img ? await sGet(m.img,false).catch(()=>null) : null;
+      if(!v && src(m) && src(m).img) v = await sGet(src(m).img,false).catch(()=>null);
+      if(!v) v = await evScanImg([m.id, m.copyOf].filter(Boolean));
+      if(!v) continue;
+      const sm = await evShrink(v, 1400); if(!sm) continue;
+      m.v = sm; n++;
+      const lm = live && live.floorMaps && live.floorMaps[m.id];
+      if(lm && !lm.v){ lm.v = sm; try{ scheduleSave(); }catch(e){} }
+    }
+    return n;
+  }
+  /* v294: 받은 점검의 피난안내도(사진 포함)를 내 점검에 합친다 */
+  function evMergeMaps(mine, theirs){
+    const t = theirs && theirs.floorMaps; if(!t || !mine) return false;
+    mine.floorMaps = mine.floorMaps || {}; let ch = false;
+    for(const [id,m] of Object.entries(t)){
+      const my = mine.floorMaps[id];
+      if(!my){ mine.floorMaps[id] = JSON.parse(JSON.stringify(m)); ch = true; }
+      else if(!my.v && m.v){ my.v = m.v; ch = true; }
+    }
+    return ch;
+  }
+  /* v294: 내보내는 JSON 파일 이름 — 현장·건물명과 날짜·시각을 자동으로 */
+  function jsonExportName(d){
+    const s = x => String(x||"").replace(/\s+/g," ").trim();
+    const site = s(d && d.siteName), b = s(d && (d.univBldg || d.buildingName));
+    const t = new Date(), hm = String(t.getHours()).padStart(2,"0") + String(t.getMinutes()).padStart(2,"0");
+    const parts = ["점검데이터", site || "점검"];
+    if(b && b!==site && !site.includes(b)) parts.push(b);
+    parts.push(todayStr() + "_" + hm);
+    return (parts.join("_") + ".json").replace(/[\\/:*?"<>|]/g,"_");
+  }
   function evShrink(dataURL, max){
     return new Promise(res=>{ if(!dataURL) return res(''); const im=new Image(); im.onload=()=>{ try{ const k=Math.min(1, max/Math.max(im.width,im.height)); const c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',0.72)); }catch(e){ res(''); } }; im.onerror=()=>res(''); im.src=dataURL; });
   }
@@ -8383,7 +8429,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const R=evacMatch(map); const nItems=new Set(); R.rows.forEach(r=>r.locs.forEach(c=>nItems.add(c.cat.id)));
       h+=`<div class="evac-card" data-mapid="${escapeHtml(map.id)}">
         <div class="evac-hd"><b>🏢 ${escapeHtml(map.building||'건물')} · ${escapeHtml(map.floor||'층')}</b><span>설비실 ${R.rows.length}곳 · 설비 ${nItems.size}종${extractFloor(map.floor||'')===null?' · <b style="color:#DC2626">⚠ 층을 알 수 없음 (예: 3층)</b>':(!R.rows.some(r=>r.locs.length)&&!R.unplaced.length?' · <b style="color:#B45309">⚠ 이 층 점검 위치 없음 — 층 이름 확인</b>':'')}</span>${map.copyOf&&(current.floorMaps||{})[map.copyOf]?`<em class="evac-cp">📋 ${escapeHtml(current.floorMaps[map.copyOf].floor||'')} 도면 복사본</em>`:''}<button class="evac-copy" data-copy="${escapeHtml(map.id)}">📋 다른 층에 복사</button><button class="evac-edit" data-open="${escapeHtml(map.id)}">✏️ 수정</button><button class="evac-del" data-del="${escapeHtml(map.id)}">🗑</button></div>
-        <div class="evac-img"><img alt="" data-evmap="${escapeHtml(map.id)}"><div class="evac-noimg" hidden>⚠ 이 기기에 도면 사진이 없습니다 (이전 버전에서 JSON·동기화·차수 복사로 옮긴 점검은 안내도 사진이 따라오지 않았습니다). <b>✏️ 수정</b>에서 안내도 사진을 다시 불러와 💾 저장해 주세요.</div>${(map.markers||[]).filter(m=>m.room).map((m,i)=>`<span class="evac-pin" data-pin="${i}" style="left:${(m.x*100).toFixed(2)}%;top:${(m.y*100).toFixed(2)}%;--c:${m.color||'#be185d'}">${escapeHtml(m.room)}</span>`).join('')}</div>
+        <div class="evac-img"><img alt="" data-evmap="${escapeHtml(map.id)}"><div class="evac-noimg" hidden>⚠ 이 기기에 도면 사진이 없습니다. 보낸 분이 v294 이전 앱으로 내보낸 파일이면 사진이 빠져 있습니다 — 보낸 분께 최신 앱에서 JSON을 다시 내보내 달라고 하거나, <b>✏️ 수정</b>에서 안내도 사진을 다시 불러와 💾 저장해 주세요.</div>${(map.markers||[]).filter(m=>m.room).map((m,i)=>`<span class="evac-pin" data-pin="${i}" style="left:${(m.x*100).toFixed(2)}%;top:${(m.y*100).toFixed(2)}%;--c:${m.color||'#be185d'}">${escapeHtml(m.room)}</span>`).join('')}</div>
         <table class="evac-tbl"><tr><th>설비실</th><th>연결된 점검 위치 · 설비</th></tr>
         ${R.rows.map((r,i)=>`<tr data-row="${i}"><td><span class="evac-dot" style="background:${r.m.color||'#be185d'}"></span>${escapeHtml(r.m.room)}</td><td>${r.locs.length? (()=>{ const byLoc={}; r.locs.forEach(c=>{ (byLoc[c.loc.name]=byLoc[c.loc.name]||[]).push(c); }); return Object.keys(byLoc).map(n=>`<div class="evac-loc"><small>${escapeHtml(n)}</small>${byLoc[n].map(evacChip).join('')}</div>`).join(''); })() : `<span style="color:#B54708;font-size:11.5px;">연결된 점검 위치 없음 — 이 층에 「${escapeHtml(r.m.room)}」 위치를 등록하거나 라벨을 위치명과 같게 입력하세요</span>`}</td></tr>`).join('')}
         ${R.unplaced.length?`<tr><td style="color:var(--muted);">안내도에 미표시</td><td>${(()=>{ const byLoc={}; R.unplaced.forEach(c=>{ (byLoc[c.loc.name]=byLoc[c.loc.name]||[]).push(c); }); return Object.keys(byLoc).map(n=>`<div class="evac-loc"><small>${escapeHtml(n)}</small>${byLoc[n].map(evacChip).join('')}</div>`).join(''); })()}</td></tr>`:''}
@@ -20060,7 +20106,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v293";
+  const APP_VERSION = "v294";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;
@@ -20106,8 +20152,9 @@ ${m.notes || "-"}`;
     const data = JSON.parse(raw);
     for(const cat of (data.categories||[])) for(const loc of (cat.locations||[])){
       const rp=[]; for(const key of (loc.photos||[])){ const d=await sGet(key); if(d) rp.push({key, data:d}); } loc._photoData = rp; }
+    await evPackMaps(data, current && current.id===data.id ? current : null);
     data._exportedAt = new Date().toISOString(); data._version = "2.0";
-    await downloadFile(new Blob([JSON.stringify(data)],{type:"application/json"}), `점검데이터_${data.siteName||"점검"}_${data.date||todayStr()}.json`);
+    await downloadFile(new Blob([JSON.stringify(data)],{type:"application/json"}), jsonExportName(data));
   }
   /* 잠금(또는 연장 요청) 화면 */
   async function renderApproval(st, closable){

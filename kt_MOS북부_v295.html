@@ -5693,6 +5693,22 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       inspector: parsed.inspector || "", categories: (parsed.categories||[]).map(c=>({ id:c.id, name:c.name,
         locations: (c.locations||[]).map(l=>({ name:l.name, items:(l.items||[]).map(it=>({ name:it.name, std:it.std, result:it.result||"", note:it.note||"", value:it.value||"", unit:it.unit||"" })) })) })) };
   }
+  /* v295: 점검항목 이름 비교 키 */
+  function itemKey(s){ return String(s||'').normalize('NFC').replace(/[\s·.,:;()\[\]{}<>「」『』'"`~\-–—_/]+/g,'').toLowerCase(); }
+  /* 여러 위치의 점검항목을 순서대로 합친다 (중복 제거) */
+  function itemUnion(locs){
+    const out=[], seen=new Set();
+    (locs||[]).slice().sort((a,b)=>(b.items||[]).length-(a.items||[]).length).forEach(l=>(l.items||[]).forEach(it=>{
+      const k=itemKey(it.name); if(!k || seen.has(k)) return; seen.add(k); out.push(it); }));
+    return out;
+  }
+  /* 결과서 항목 → 같은 이름의 앱 양식 항목이 있으면 그 기준·측정칸을 쓰고, 없으면 결과서 항목 그대로 */
+  function tplItemFor(t, it){
+    const k=itemKey(it.name); const h = t && (t.items||[]).find(x=>itemKey(x.name)===k);
+    if(h) return h;
+    return { name:it.name, std:it.std||"", hasValue:!!it.hasValue, unit:it.unit||"", fields: it.fields, delta: it.delta };
+  }
+
   /* ── 2차(다음 차수) 점검 바로 시작: 사업장·설비·이전 위치 준비 + 이전 결과서를 비교 기준으로 ── */
   async function wdStartNextRound(parsed, f){
     const T = tplByType(f.type);
@@ -5703,7 +5719,10 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     (parsed.categories||[]).forEach(pc=>{
       const t = T.find(x=>x.id===pc.id) || T.find(x=>cmpNorm(x.name)===cmpNorm(pc.name));
       if(cats.some(c=>c.id===(t?t.id:pc.id))) return;
-      const srcItems = t ? t.items : (((pc.locations||[]).slice().sort((a,b)=>(b.items||[]).length-(a.items||[]).length)[0]||{}).items||[]);
+      /* v295: 점검항목은 결과서에 적힌 그대로 — 앱 기본 양식에 없는 항목도 빼지 않는다.
+         (예전에는 기본 양식 항목으로 바꿔 넣어, 현장마다 추가·수정한 항목이 사라졌다) */
+      const union = itemUnion(pc.locations);
+      const srcItems = union.length ? union.map(it=>tplItemFor(t, it)) : (t ? t.items : []);
       cats.push({ id: t?t.id:pc.id, name: t?t.name:pc.name, locations:[{ id:uid(), name:"", photos:[], items: srcItems.map(fresh) }] });
     });
     if(!cats.length) throw new Error("결과서에서 설비를 찾지 못했습니다.");
@@ -12690,7 +12709,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         list.push({
           name: nm,
           bad: items.filter(it=>it.result==='불량').length,
-          total: items.length
+          total: items.length,
+          items: items.map(it=>it.name).filter(Boolean)   // v295: 위치별 점검항목 그대로 이어받기
         });
       });
       if(list.length) locs[cat.id] = { name: cat.name, list: list };
@@ -12894,13 +12914,14 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   }
 
   /* 카테고리의 첫 위치 항목을 본으로 새 위치 만들기 (＋위치 추가와 동일한 규칙) */
-  function makeLocationFrom(cat, name){
+  function makeLocationFrom(cat, name, names){
     /* 항목이 가장 많은 위치를 본으로 삼는다 (첫 위치가 비어 있는 경우 대비) */
     let tplLoc = null;
     (cat.locations||[]).forEach(l=>{
       if(!tplLoc || (l.items||[]).length > (tplLoc.items||[]).length) tplLoc = l;
     });
-    const baseItems = (tplLoc && tplLoc.items) || [];
+    let baseItems = (tplLoc && tplLoc.items) || [];
+    if(names && names.length) baseItems = locItemsFor(cat, names);   // v295: 이전 결과서의 그 위치 항목 그대로
     return {
       id: uid(), name: name, memo:"", photos: [], selectedPhotos: [],
       items: baseItems.map(it=>({
@@ -12910,6 +12931,20 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       }))
     };
   }
+
+  /* v295: 이전 위치의 항목 이름 목록 → 이 설비에서 같은 이름 항목(기준·측정칸 포함)을 찾아 그 순서대로. 없는 이름은 새 항목으로 */
+  function locItemsFor(cat, names){
+    const pool = itemUnion(cat.locations);
+    const T = (typeof tplByType==='function' && current) ? tplByType(current.inspType) : [];
+    const t = T.find(x=>x.id===cat.id) || T.find(x=>cmpNorm(x.name)===cmpNorm(cat.name));
+    const seen = new Set(), out = [];
+    names.forEach(n=>{ const k=itemKey(n); if(!k || seen.has(k)) return; seen.add(k);
+      const h = pool.find(x=>itemKey(x.name)===k) || (t && (t.items||[]).find(x=>itemKey(x.name)===k));
+      out.push(h || (()=>{ const m = (typeof xlItemMeta==='function') ? xlItemMeta(cat.name, n) : {}; return { name:n, std:m.std||"", hasValue:!!m.hasValue, unit:m.unit||"" }; })()); });
+    return out;
+  }
+  const freshItem = it => ({ id:uid(), name:it.name, std:it.std, hasValue:it.hasValue, unit:it.unit||"",
+    fields: it.fields ? JSON.parse(JSON.stringify(it.fields)) : undefined, delta: it.delta, result:"", value:"", vals:{}, note:"", photos:[] });
 
   /* 실제 승계 실행 */
   function applyBaselineLocations(onlyCatIds){
@@ -12929,9 +12964,10 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         /* 이름이 비어 있고 입력된 것도 전혀 없는 위치에만 이름을 채운다.
            (값·사진·비고가 하나라도 있으면 그 위치는 그대로 두고 새 위치를 만든다) */
         const blank = (cat.locations||[]).find(l=>!locKey(l.name) && !locHasData(l));
-        if(blank){ blank.name = normLocName(w.name); blank.pending = true; blank.fromPrev = true; res.filled++; }
+        if(blank){ blank.name = normLocName(w.name); blank.pending = true; blank.fromPrev = true; res.filled++;
+          if(w.items && w.items.length) blank.items = locItemsFor(cat, w.items).map(freshItem); }
         else {
-          const nl = makeLocationFrom(cat, normLocName(w.name));
+          const nl = makeLocationFrom(cat, normLocName(w.name), w.items);
           nl.pending = true;
           nl.fromPrev = true;      // 이전 차수에서 가져온 위치 → 활성화 후에도 대기로 되돌릴 수 있다
           cat.locations.push(nl); res.added++;
@@ -20106,7 +20142,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v294";
+  const APP_VERSION = "v295";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

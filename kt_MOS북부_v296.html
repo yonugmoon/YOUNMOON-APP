@@ -852,6 +852,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .vdelta{font-size:11.5px;color:var(--muted);flex-basis:100%;padding:1px 2px 0;}
   .item-row-bottom{display:flex;align-items:center;gap:10px;margin-top:9px;flex-wrap:wrap;}
   .photo-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;}
+  .photo-row{display:flex;align-items:flex-end;gap:10px;}
+  .photo-back{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:92px;height:62px;padding:6px 12px;margin:9px 4px 0 0;border:none;border-radius:12px;background:#1E3A6E;color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(30,58,110,.25);}
+  .photo-back .pb-arw{font-size:24px;line-height:.8;font-weight:800;}
+  .photo-back:active{transform:scale(.96);}
   .photo-thumb{width:54px;height:54px;border-radius:8px;object-fit:cover;border:1px solid var(--border);display:block;}
   .photo-thumb-wrap{position:relative;width:54px;height:54px;}
   .photo-corner{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:#8A92A8;color:#fff;border:2px solid #fff;font-size:12px;line-height:15px;text-align:center;padding:0;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25);}
@@ -15221,7 +15225,18 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const pstrip = document.createElement("div");
     pstrip.className = "photo-strip";
     pstrip.id = "catps-"+cat.id;
-    photoSec.appendChild(pstrip);
+    if(activeCatId===cat.id){
+      /* v296: 사진 칸 오른쪽에 「설비 목록」으로 돌아가기 — 항목을 끝까지 내려온 뒤 위로 올라가지 않아도 되게 */
+      const prow = document.createElement("div"); prow.className = "photo-row";
+      pstrip.style.flex = "1"; pstrip.style.minWidth = "0";
+      prow.appendChild(pstrip);
+      const pb = document.createElement("button"); pb.type = "button"; pb.className = "photo-back";
+      pb.setAttribute("aria-label","설비 목록으로 돌아가기");
+      pb.innerHTML = '<span class="pb-arw">‹</span><span>설비 목록</span>';
+      pb.onclick = ()=>{ activeCatId=null; renderDetail(); window.scrollTo({top:0, behavior:"auto"}); };
+      prow.appendChild(pb);
+      photoSec.appendChild(prow);
+    } else photoSec.appendChild(pstrip);
     body.appendChild(photoSec);
     renderCatPhotoStrip(cat, activeLoc, pstrip);
 
@@ -20142,7 +20157,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v295";
+  const APP_VERSION = "v296";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

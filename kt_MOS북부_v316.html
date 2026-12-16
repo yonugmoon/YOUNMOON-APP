@@ -2467,6 +2467,18 @@ html.ctl-open,html.ctl-open body{overflow:hidden!important}
 .ctl-d{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-top:1px solid #1e3a5f;padding:7px 2px;font-size:12.5px}.ctl-d b{color:#7dd3fc;width:28px;flex:none}.ctl-d span{flex:1;min-width:0}.ctl-d span small{display:block;color:#64748b;font-size:11px}
 .ctl-d em{font-style:normal;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px;background:#7f1d1d66;color:#fca5a5;flex:none}
 .ctl-empty{color:#94a3b8;font-size:12.5px;padding:8px 2px}.ctl-empty small{color:#64748b}
+.ctl-hm{position:absolute;left:10px;right:10px;top:26px;z-index:2;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.ctl-hm>*{pointer-events:auto}
+.ctl-hm .sw{display:flex;gap:4px;align-items:center;flex-wrap:wrap;align-self:flex-end;background:#0b1a33e6;border:1px solid #1e3a5f;border-radius:11px;padding:4px 6px}
+.ctl-hm .sw span{font-size:11.5px;color:#94a3b8;font-weight:700;margin:0 4px;white-space:nowrap}
+.ctl-hm .sw button{border:1px solid #1e3a5f;background:#0f223f;color:#cbd5e1;border-radius:8px;padding:5px 9px;font-size:12px;white-space:nowrap}
+.ctl-hm .sw button.on{background:#0ea5e9;border-color:#0ea5e9;color:#fff;font-weight:800}
+.ctl-hm .lg{align-self:flex-start;background:#0b1a33e6;border:1px solid #1e3a5f;border-radius:11px;padding:7px 10px;max-width:100%}
+.ctl-hm .lg b{display:block;font-size:12.5px;color:#f1f5f9;margin-bottom:4px}
+.ctl-hm .gr{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:11.5px;color:#cbd5e1}.ctl-hm .gr span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.ctl-hm .gr i{width:10px;height:10px;border-radius:50%}.ctl-hm .gr em{font-style:normal;color:#64748b}
+.ctl-hm small{display:block;color:#64748b;font-size:10.5px;margin-top:3px}
+@media (max-width:1000px){ .ctl-hm{top:40px;left:6px;right:6px} .ctl-hm .sw span,.ctl-hm small{display:none} .ctl-hm .lg{padding:5px 8px} .ctl-hm .lg b{font-size:11.5px;margin-bottom:2px} .ctl-hm .sw{flex-wrap:nowrap;overflow-x:auto;max-width:100%;align-self:stretch} .ctl-hm .gr{font-size:10.5px} }
 #struct-tab-wrap .st-ctl{color:#0369a1;font-weight:800;background:linear-gradient(135deg,#e0f2fe,#ede9fe)}
 @media (max-width:1000px){
 .ctl-tb{width:calc(100% - 16px);justify-content:space-between}.ctl-tb button{padding:7px 5px;font-size:11.5px}
@@ -8717,9 +8729,30 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       <div class="mf">${chips}<button class="se" data-se="${m.Mt.k}" ${S&&S.src==='law'?'disabled':''}>${srcTag}</button></div>${ed}</div>`;
   }
 
+  /* ── 측정 분포 색 척도: 파랑(여유) → 초록(정상) → 주황(기준 근접) → 빨강(기준 밖). 기준 없으면 측정값 상대 분포 ── */
+  const CTL_HSTOPS = [[0,[59,130,246]],[.33,[34,197,94]],[.47,[34,197,94]],[.7,[245,158,11]],[.86,[239,68,68]],[1,[220,38,38]]];
+  function ctlHeatColor(t){ t = Math.max(0, Math.min(1, t)); for(let i=1;i<CTL_HSTOPS.length;i++){ const [a,ca]=CTL_HSTOPS[i-1], [b,cb]=CTL_HSTOPS[i];
+      if(t<=b){ const k=(t-a)/(b-a||1); return ca.map((v,j)=>Math.round(v+(cb[j]-v)*k)); } } return CTL_HSTOPS[CTL_HSTOPS.length-1][1]; }
+  const ctlRgb = (c,a) => a==null ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  function ctlHeatScale(S, vals, u){
+    const F = ctlFmt; let an, bands, rel = false;
+    if(S && S.hi!=null && S.lo==null){ const hi=S.hi, w=Math.abs(hi)*.2||1, a=hi-2.5*w, b=hi-w;
+      an = [[a-2*w,0],[a,.33],[b,.47],[hi,.72],[hi+1e-9,.86],[hi+1.5*w,1]];
+      bands = [['#3b82f6',`여유 < ${F(a)}`],['#22c55e',`정상 ${F(a)}~${F(b)}`],['#f59e0b',`기준 근접 ${F(b)}~${F(hi)}`],['#ef4444',`기준 초과 > ${F(hi)}`]]; }
+    else if(S && S.lo!=null && S.hi==null){ const lo=S.lo, w=Math.abs(lo)*.2||1;
+      an = [[lo-1.5*w,1],[lo-1e-9,.86],[lo,.72],[lo+w,.47],[lo+2*w,.33]];
+      bands = [['#ef4444',`기준 미달 < ${F(lo)}`],['#f59e0b',`기준 근접 ${F(lo)}~${F(lo+w)}`],['#22c55e',`정상 > ${F(lo+w)}`]]; }
+    else if(S && S.lo!=null && S.hi!=null){ const lo=S.lo, hi=S.hi, w=(hi-lo)*.1||1, c=(lo+hi)/2;
+      an = [[lo-1.5*w,1],[lo-1e-9,.86],[lo,.72],[lo+w,.47],[c,.4],[hi-w,.47],[hi,.72],[hi+1e-9,.86],[hi+1.5*w,1]];
+      bands = [['#ef4444',`기준 밖 < ${F(lo)}`],['#f59e0b',`근접 ${F(lo)}~${F(lo+w)}`],['#22c55e',`정상 ${F(lo+w)}~${F(hi-w)}`],['#f59e0b',`근접 ${F(hi-w)}~${F(hi)}`],['#ef4444',`기준 밖 > ${F(hi)}`]]; }
+    else { rel = true; const mn = Math.min(...vals), mx = Math.max(...vals); an = [[mn,0],[mx===mn?mn+1:mx,1]];
+      bands = [['#3b82f6',`최저 ${F(mn)}`],['#22c55e',''],['#f59e0b',''],['#ef4444',`최고 ${F(mx)}`]]; }
+    const t = v => { if(v<=an[0][0]) return an[0][1]; for(let i=1;i<an.length;i++){ if(v<=an[i][0]){ const [x0,y0]=an[i-1], [x1,y1]=an[i]; return y0+(y1-y0)*(v-x0)/(x1-x0||1); } } return an[an.length-1][1]; };
+    return {t, bands, rel, u};
+  }
   function ctlOpen(){
     const tw = window.__twB3d; if(!current || !tw || tw.id!==current.id || !tw.ctl){ showToast('건물 구조 화면에서 다시 열어 주세요.'); return; }
-    const T = tw.ctl, ST = {bld: T.blds.find(b=>b!==T.NB) || T.blds[0], floor:null, room:null, layers:new Set(CTL_LAYERS.map(L=>L.k)), exploded:true, plan:true, names:true, yaw:0, zoom:1, panX:0, panY:0, met:null, hist:null};
+    const T = tw.ctl, ST = {bld: T.blds.find(b=>b!==T.NB) || T.blds[0], floor:null, room:null, layers:new Set(CTL_LAYERS.map(L=>L.k)), exploded:true, plan:true, names:true, yaw:0, zoom:1, panX:0, panY:0, met:null, hist:null, heat:null};
     const COL = {ok:'#22c55e', run:'#3b82f6', warn:'#f97316', wait:'#64748b'};
     const rows = ctlRows(current), kpi = ctlKpi(current);
     const roomRows = room => { const names = new Set(room.ents.map(e=>e.loc.name)); return rows.filter(r=>names.has(r.loc)); };
@@ -8729,7 +8762,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       <div class="ctl-kps"><span class="k0">🕘 최근 점검 기준 · ${escapeHtml(current.date||'')}${tl?' ('+tl+')':''}</span><span class="k1">점검 위치 ${kpi.t}</span><span class="k2">정상 ${kpi.ok}</span><span class="k3">점검필요 ${kpi.need}</span><span class="k4">부적합 ${kpi.bad}</span></div></div>
       <div class="ctl-body"><aside class="ctl-l"><h3>공간 및 설비 계통</h3><div class="ctl-bl" data-bl></div><div class="ctl-fl" data-fl></div><h4>설비 레이어 <small>(점검 대분류)</small></h4><div data-ly></div>
         <div class="ctl-qr"><b>QR 위치카드</b> <span class="ctl-tag">2차 예정</span><br><small>설비 QR을 찍으면 3D에서 위치를 바로 찾는 기능입니다.</small></div></aside>
-      <main class="ctl-c"><div class="ctl-note">드래그 회전 · 두 손가락/휠 확대 · 층·설비실을 누르면 상세 · 노란 선은 개념 계통(실제 배선 경로 아님)</div><canvas data-cv></canvas><div class="ctl-pop" data-pop hidden></div>
+      <main class="ctl-c"><div class="ctl-note">드래그 회전 · 두 손가락/휠 확대 · 층·설비실을 누르면 상세 · 노란 선은 개념 계통(실제 배선 경로 아님)</div><canvas data-cv></canvas><div class="ctl-hm" data-hm></div><div class="ctl-pop" data-pop hidden></div>
         <div class="ctl-tb"><button data-v="iso">🧊 입체</button><button data-v="exp">🗂 층별 분리</button><button data-v="plan">🗺 평면도</button><button data-v="names">🏷 이름표</button><button data-v="home">↺ 원위치</button></div></main>
       <aside class="ctl-r"><h3>측정값 및 부적합 관리<small>최근 점검 측정값 · 판정은 점검 결과 기준</small></h3><div data-met></div><div class="ctl-h"><b>차수별 이력</b><div data-hist><small>불러오는 중…</small></div></div><h4>부적합 <span data-badn></span></h4><div data-def></div></aside></div>`;
     document.body.appendChild(ov); document.documentElement.classList.add('ctl-open');
@@ -8813,7 +8846,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const raw = (x,y,z)=>{ const u=(x-W/2)*ca-(y-D/2)*sa, v=(x-W/2)*sa+(y-D/2)*ca; return [(u-v)*.866, (u+v)*.32 - z]; };
       const n = M.length, top = Math.max(1,n)*gap; let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
       for(const [x,y] of [[0,0],[W,0],[0,D],[W,D]]) for(const z of [0, top+2]){ const p=raw(x,y,z); x0=Math.min(x0,p[0]); x1=Math.max(x1,p[0]); y0=Math.min(y0,p[1]); y1=Math.max(y1,p[1]); }
-      const {w,h} = view(), s = Math.min((w-90)/(x1-x0), (h-70)/(y1-y0)) * ST.zoom, ox = w/2 - (x0+x1)/2*s + ST.panX + 18, oy = h/2 - (y0+y1)/2*s + ST.panY + 6;
+      const {w,h} = view(), tp = ST.heat ? (w<600 ? 125 : 70) : 0, s = Math.min((w-90)/(x1-x0), (h-70-tp)/(y1-y0)) * ST.zoom, ox = w/2 - (x0+x1)/2*s + ST.panX + 18, oy = h/2 - (y0+y1)/2*s + ST.panY + 6 + tp/2;
       return {gap, p:(x,y,z)=>{ const q=raw(x,y,z); return [ox+q[0]*s, oy+q[1]*s]; }, depth:(x,y)=>{ const u=(x-W/2)*ca-(y-D/2)*sa, v=(x-W/2)*sa+(y-D/2)*ca; return u+v; }, s};
     }
     const poly = (pts, fill, stroke, lw) => { g.beginPath(); pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])); g.closePath(); if(fill){ g.fillStyle=fill; g.fill(); } if(stroke){ g.strokeStyle=stroke; g.lineWidth=lw||1; g.stroke(); } };
@@ -8830,7 +8863,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const im0 = M.map(F=>F.map&&imgs[F.map.id]).find(Boolean); D = im0 ? Math.max(10, Math.min(30, W*im0.naturalHeight/im0.naturalWidth)) : 20;
       const P = projF(); hits = []; fh = [];
       for(let i=-12;i<=W+12;i+=4) ln(P.p(i,-10,-2),P.p(i,D+10,-2),'#38bdf812',1); for(let j=-10;j<=D+10;j+=4) ln(P.p(-12,j,-2),P.p(W+12,j,-2),'#38bdf812',1);
-      const net = ST.layers.has('net'); let mdf = null;
+      const net = ST.layers.has('net'); let mdf = null; const HT = heatInfo(), labels = [];
+      const rv = r => { if(!HT) return null; const a = roomRows(r).filter(x=>x.met===HT.Mt.k); if(!a.length) return null; const w = a.slice().sort((x,y)=>HT.t(y.value)-HT.t(x.value))[0]; return {v:w.value, n:a.length, t:HT.t(w.value)}; };
       M.forEach((F,i)=>{ const z=i*P.gap, act=ST.floor===F.f, dim = ST.floor!=null && !act;
         const pts=[P.p(0,0,z),P.p(W,0,z),P.p(W,D,z),P.p(0,D,z)]; fh.push({f:F.f, pts});
         g.save(); g.globalAlpha = dim?.45:1; if(act){ g.shadowColor='#38bdf8'; g.shadowBlur=24; }
@@ -8839,16 +8873,31 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         if(im){ g.save(); g.globalAlpha = dim?.18:(act?.62:.4); poly(pts); g.clip(); const a=pts[0], b=pts[1], d=pts[3];
           g.transform((b[0]-a[0])/im.naturalWidth,(b[1]-a[1])/im.naturalWidth,(d[0]-a[0])/im.naturalHeight,(d[1]-a[1])/im.naturalHeight,a[0],a[1]);
           try{ g.filter='invert(1) hue-rotate(180deg) saturate(.6)'; }catch(e){} g.drawImage(im,0,0); g.restore(); }
+        if(HT){ const vs = F.rooms.filter(r=>entsOn(r).length).map(r=>({r, m:rv(r)})).filter(o=>o.m);
+          g.save(); g.globalAlpha = dim?.25:1; poly(pts); g.clip(); const a=pts[0], b=pts[1], d=pts[3];
+          g.transform((b[0]-a[0])/W,(b[1]-a[1])/W,(d[0]-a[0])/D,(d[1]-a[1])/D,a[0],a[1]);
+          if(vs.length){ const avg = vs.reduce((x,o)=>x+o.m.t,0)/vs.length; g.fillStyle = ctlRgb(ctlHeatColor(avg), .3); g.fillRect(0,0,W,D); }
+          g.globalCompositeOperation = 'lighter';
+          vs.forEach(o=>{ const c = ctlHeatColor(o.m.t), cx=o.r.x*W, cy=o.r.y*D, rad = Math.max(W,D)*.36;
+            const gr = g.createRadialGradient(cx,cy,0,cx,cy,rad); gr.addColorStop(0, ctlRgb(c,.85)); gr.addColorStop(.5, ctlRgb(c,.38)); gr.addColorStop(1, ctlRgb(c,0));
+            g.fillStyle = gr; g.fillRect(cx-rad,cy-rad,rad*2,rad*2); });
+          g.restore(); }
         const lb = P.p(0,D,z+.4); g.font='800 15px sans-serif'; g.textAlign='right'; g.fillStyle=act?'#e0f2fe':'#7dd3fc'; g.globalAlpha=dim?.5:1; g.fillText(FL(F.f), Math.min(...pts.map(q=>q[0]))-8, lb[1]+5); g.globalAlpha=1; g.textAlign='left';
         const rs = F.rooms.map(r=>({r, es:entsOn(r)})).filter(o=>o.es.length).sort((a,b)=>P.depth(a.r.x*W,a.r.y*D)-P.depth(b.r.x*W,b.r.y*D));
         if(net && !mdf){ const m = rs.find(o=>/MDF|국선|인입/i.test(o.r.name)); if(m) mdf = {x:m.r.x*W, y:m.r.y*D, i}; }
         rs.forEach(o=>{ const st=roomSt(o.es), x=o.r.x*W-1.2, y=o.r.y*D-1.2, sel = ST.room && ST.room.f===F.f && ST.room.name===o.r.name;
-          g.save(); g.globalAlpha = dim?.35:1; const top = cube(P, x,y,z, 2.4,2.4, 1.6+Math.min(2.4,o.es.length*.25), COL[st], st!=='wait'&&!dim); g.restore();
+          const hv = rv(o.r), hc = hv ? ctlRgb(ctlHeatColor(hv.t)) : null, hcx = hv ? '#'+ctlHeatColor(hv.t).map(v=>v.toString(16).padStart(2,'0')).join('') : null;
+          g.save(); g.globalAlpha = dim?.35:(HT && !hv ? .35 : 1); const top = cube(P, x,y,z, 2.4,2.4, 1.6+Math.min(2.4,o.es.length*.25), HT ? (hcx||'#475569') : COL[st], HT ? !!hv&&!dim : st!=='wait'&&!dim); g.restore();
+          if(hv && !dim){ const tp = top.reduce((a,q)=>[a[0]+q[0]/4,a[1]+q[1]/4],[0,0]); g.save(); g.globalCompositeOperation='lighter'; const gg=g.createRadialGradient(tp[0],tp[1],0,tp[0],tp[1],26); gg.addColorStop(0, ctlRgb(ctlHeatColor(hv.t),.55)); gg.addColorStop(1, ctlRgb(ctlHeatColor(hv.t),0)); g.fillStyle=gg; g.beginPath(); g.arc(tp[0],tp[1],26,0,7); g.fill(); g.restore(); }
           const c = top.reduce((a,q)=>[a[0]+q[0]/4,a[1]+q[1]/4],[0,0]); hits.push({f:F.f, room:o.r, es:o.es, c});
           if(sel){ g.save(); g.strokeStyle='#fff'; g.lineWidth=2; g.shadowColor='#fff'; g.shadowBlur=12; g.beginPath(); g.arc(c[0],c[1]-4,13,0,7); g.stroke(); g.restore(); }
-          if(st==='warn' && !dim){ g.save(); g.fillStyle='#ef4444'; g.shadowColor='#ef4444'; g.shadowBlur=14; g.beginPath(); g.arc(c[0],c[1]-14,5,0,7); g.fill(); g.restore(); }
-          if(ST.names && !dim && (act || ST.floor==null && (st==='warn' || M.length<=4 || rs.length<=3))){ g.font='700 11.5px sans-serif'; g.textAlign='center'; const t=o.r.name.slice(0,12), tw2=g.measureText(t).width+10;
-            g.fillStyle='#0b1a33dd'; g.fillRect(c[0]-tw2/2, c[1]-36, tw2, 17); g.fillStyle=st==='warn'?'#fed7aa':'#e2e8f0'; g.fillText(t, c[0], c[1]-23.5); g.textAlign='left'; }
+          if(st==='warn' && !dim && !HT){ g.save(); g.fillStyle='#ef4444'; g.shadowColor='#ef4444'; g.shadowBlur=14; g.beginPath(); g.arc(c[0],c[1]-14,5,0,7); g.fill(); g.restore(); }
+          if(HT && hv && ST.names && !dim) labels.push(()=>{ const t = `${o.r.name.slice(0,10)}: ${fmt(hv.v)}${HT.Mt.u==='℃'?'℃':' '+HT.Mt.u}`; g.font='700 11.5px sans-serif'; const tw2 = g.measureText(t).width+14, lx = c[0]+18, ly = c[1]-30;
+            ln([c[0],c[1]-6],[lx,ly+9], hc, 1.2); g.save(); g.fillStyle='#0b1a33e6'; g.strokeStyle=hc; g.lineWidth=1.3; g.shadowColor=hc; g.shadowBlur=8;
+            g.beginPath(); if(g.roundRect) g.roundRect(lx,ly,tw2,19,6); else g.rect(lx,ly,tw2,19); g.fill(); g.stroke(); g.restore();
+            g.fillStyle='#f1f5f9'; g.fillText(t, lx+7, ly+13.5); g.beginPath(); g.fillStyle=hc; g.arc(c[0],c[1]-6,3,0,7); g.fill(); });
+          else if(ST.names && !dim && !HT && (act || ST.floor==null && (st==='warn' || M.length<=4 || rs.length<=3))) labels.push(()=>{ g.font='700 11.5px sans-serif'; g.textAlign='center'; const t=o.r.name.slice(0,12), tw2=g.measureText(t).width+10;
+            g.fillStyle='#0b1a33dd'; g.fillRect(c[0]-tw2/2, c[1]-36, tw2, 17); g.fillStyle=st==='warn'?'#fed7aa':'#e2e8f0'; g.fillText(t, c[0], c[1]-23.5); g.textAlign='left'; });
         });
       });
       if(net && mdf){ const zTop=(M.length-1)*P.gap+.6;   // 개념 계통선: MDF → 각 층 IDF/TPS/EPS/통신실
@@ -8856,6 +8905,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         M.forEach((F,i)=>{ const z=i*P.gap+.3; F.rooms.filter(r=>/IDF|TPS|EPS|통신|단자|교환/i.test(r.name) && entsOn(r).length).forEach(r=>{ if(i===mdf.i && Math.abs(r.x*W-mdf.x)<.5) return;
           ln(P.p(mdf.x,mdf.y,z), P.p(r.x*W,mdf.y,z), '#fbbf24aa', 1.6, 6); ln(P.p(r.x*W,mdf.y,z), P.p(r.x*W,r.y*D,z), '#fbbf24aa', 1.6, 6); }); });
         const q=P.p(mdf.x,mdf.y,zTop); g.font='700 11px sans-serif'; g.fillStyle='#67e8f9'; g.fillText('개념 계통', q[0]+6, q[1]); }
+      labels.forEach(f=>f());
       if(!M.length){ g.fillStyle='#94a3b8'; g.font='14px sans-serif'; g.textAlign='center'; g.fillText('층 정보가 있는 점검 위치가 없습니다', w/2, h/2); g.textAlign='left'; }
       ov.querySelectorAll('.ctl-tb [data-v]').forEach(b=>{ const v=b.dataset.v; b.classList.toggle('on', v==='iso'?!ST.exploded: v==='exp'?ST.exploded: v==='plan'?ST.plan: v==='names'?ST.names:false); });
     }
@@ -8869,7 +8919,20 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       el.hidden = false; el.querySelector('[data-px]').onclick=()=>{ ST.room=null; pop(); draw(); };
       el.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>openLoc(R.es[+b.dataset.e]));
     }
-    function refresh(){ left(); right(); draw(); pop(); }
+    function heatInfo(){ if(!ST.heat) return null; const Mt = CTL_MET.find(m=>m.k===ST.heat); const a = rows.filter(r=>r.met===ST.heat); if(!Mt || !a.length) return null;
+      const S = ctlStdFor(Mt.k, a, ST.std); return Object.assign(ctlHeatScale(S, a.map(r=>r.value), Mt.u), {Mt, S}); }
+    function heatBar(){
+      const box = $('[data-hm]'), names = new Set(); M.forEach(F=>F.rooms.forEach(r=>r.ents.forEach(e=>names.add(e.loc.name))));
+      const avail = CTL_MET.filter(m=>rows.some(r=>r.met===m.k && names.has(r.loc)));
+      if(ST.heat && !avail.some(m=>m.k===ST.heat)) ST.heat = null;
+      const H = heatInfo();
+      box.innerHTML = `<div class="sw"><span>측정 분포</span><button class="${!ST.heat?'on':''}" data-hk="">설비 상태</button>${avail.map(m=>`<button class="${ST.heat===m.k?'on':''}" data-hk="${m.k}">${m.n}</button>`).join('')}</div>`
+        + (H ? `<div class="lg"><b>${H.Mt.n} ${H.rel?'· 상대 분포(기준 미설정)':`· ${H.S.src==='law'?'법정':H.S.src==='site'?'현장':'점검표'} 기준 ${ctlStdTxt(H.S,H.Mt.u)}`}</b>
+            <div class="gr">${H.bands.filter(b=>b[1]).map(b=>`<span><i style="background:${b[0]};box-shadow:0 0 6px ${b[0]}"></i>${b[1]}</span>`).join('')}<em>${H.Mt.u}</em></div>
+            ${H.rel?'':'<small>주황 = 기준값 근접 구간(표시용)</small>'}</div>` : '');
+      box.querySelectorAll('[data-hk]').forEach(b=>b.onclick=()=>{ ST.heat = b.dataset.hk || null; if(ST.heat){ ST.met = ST.heat; ST.names = true; } refresh(); });
+    }
+    function refresh(){ left(); right(); heatBar(); draw(); pop(); }
     function home(){ ST.yaw=0; ST.zoom=1; ST.panX=0; ST.panY=0; }
     ov.querySelectorAll('.ctl-tb [data-v]').forEach(b=>b.onclick=()=>{ const v=b.dataset.v; if(v==='iso') ST.exploded=false; else if(v==='exp') ST.exploded=true; else if(v==='plan') ST.plan=!ST.plan; else if(v==='names') ST.names=!ST.names; else home(); draw(); });
     // 포인터: 드래그 회전 · 두 손가락 확대 · 탭 선택
@@ -21040,7 +21103,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v315";
+  const APP_VERSION = "v316";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

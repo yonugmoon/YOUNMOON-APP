@@ -14516,7 +14516,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   /* v304: 모바일(단말기 화면) 여부 */
   const isMobView = ()=>{ const de=document.documentElement; return !de.classList.contains('pc-mode') && !de.classList.contains('tab-mode'); };
   /* v305: 모바일 설비 보기 방식 — 'list'(목록형, v304) | 'card'(카드형) */
-  const catViewMode = ()=>{ let v=null; try{ v=localStorage.getItem('ktmos-catview'); }catch(e){} return v==='card' ? 'card' : 'list'; };
+  let __catView = null;   // v307: 브라우저 저장소가 막힌 경우(content:// 등)에도 선택이 유지되도록 메모리에 먼저 기억
+  const catViewMode = ()=>{ let v=__catView; if(!v){ try{ v=localStorage.getItem('ktmos-catview'); }catch(e){} } return v==='card' ? 'card' : 'list'; };
   const isMobList = ()=> isMobView() && catViewMode()==='list';
   // 설비들을 그룹 헤더와 함께 cat-list 에 붙인다. (평평한 목록 → 접이식 아코디언)
   function appendCatsGrouped(catList, cats){
@@ -14575,9 +14576,9 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     };
     sortCatsStd(cats);   // 나중에 추가한 기본 설비도 표준 순서 자리로 (예: 케이블 설비가 맨 앞)
     if(isMobView()){
-      const cv = catViewMode(); const vt = document.createElement("div"); vt.className = "m2-vt";
+      const cv = catViewMode(); const vt = document.createElement("div"); vt.className = "m2-vt"; vt.setAttribute("data-nofs","1");
       vt.innerHTML = `<span>설비 보기</span><button type="button" data-cv="list" class="${cv==='list'?'on':''}">☰ 목록형</button><button type="button" data-cv="card" class="${cv==='card'?'on':''}">▦ 카드형</button>`;
-      vt.querySelectorAll('[data-cv]').forEach(b=> b.onclick = ()=>{ try{ localStorage.setItem('ktmos-catview', b.dataset.cv); }catch(e){} const y=window.scrollY; renderDetail(); window.scrollTo(0,y); });
+      vt.querySelectorAll('[data-cv]').forEach(b=> b.onclick = (ev)=>{ if(ev) ev.stopPropagation(); __catView = b.dataset.cv; try{ localStorage.setItem('ktmos-catview', b.dataset.cv); }catch(e){} const y=window.scrollY; renderDetail(); window.scrollTo(0,y); });
       catList.appendChild(vt);
     }
     // 현재 점검에 실제로 있는 설비만, CAT_GROUPS 순서(통신/방송/정보/기타)로 묶는다
@@ -20563,7 +20564,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v306";
+  const APP_VERSION = "v307";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

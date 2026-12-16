@@ -1918,6 +1918,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .cat-grid.m2c .ct2-bar{height:6px;margin-top:6px;}
   .cat-grid.m2c .ct2-cnt{font-size:11px!important;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .cat-grid.m2c .cat-tile-name{font-size:13.5px!important;} .cat-grid.m2c .cat-tile-sub{font-size:10.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  /* v309: ＋ 위치 추가 · 위치명 수정 버튼을 눈에 띄게 */
+  .loc-add-btn{background:#FEF2F2!important;border:2px solid #E11D48!important;border-style:solid!important;color:#BE123C!important;font-weight:900!important;font-size:15px!important;border-radius:12px!important;min-height:48px;}
+  .loc-add-btn:active{background:#FFE4E6!important;}
+  .note-toggle.loc-ren-btn{display:inline-flex;align-items:center;gap:4px;background:#EFF6FF;border:1.5px solid #2563EB;color:#1D4ED8;font-weight:800;font-size:13px;border-radius:9px;padding:7px 12px;text-decoration:none;cursor:pointer;}
+  .note-toggle.loc-ren-btn:active{background:#DBEAFE;}
   .cat-grid .cat-tile.m2row{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important;gap:10px;padding:11px 12px!important;min-height:58px;height:auto!important;aspect-ratio:auto!important;width:auto!important;border:0!important;border-bottom:1px solid #EEF1F5!important;border-radius:0!important;box-shadow:none!important;background:#fff;cursor:pointer;margin:0!important;transform:none!important;}
   .cat-grid .cat-tile.m2row:last-child{border-bottom:0!important;}
   .cat-grid .cat-tile.m2row:active{background:#F1F5F9;}
@@ -15473,8 +15478,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const actions = document.createElement("div");
       actions.style.cssText = "display:flex;align-items:center;gap:8px;padding:5px 14px 0;";
       const editBtn = document.createElement("button");
-      editBtn.className = "note-toggle";
-      editBtn.textContent = "위치명 수정";
+      editBtn.className = "note-toggle loc-ren-btn";
+      editBtn.textContent = "✏️ 위치명 수정";
       editBtn.onclick = ()=>{ renamingLocId = activeLoc.id; rerenderCategoryBody(cat); };
       actions.appendChild(editBtn);
       // 가져온 위치를 잘못 활성화했을 때 되돌리기 (입력 내용이 없을 때만 표시)
@@ -20583,7 +20588,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v308";
+  const APP_VERSION = "v309";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

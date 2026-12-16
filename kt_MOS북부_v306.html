@@ -14340,7 +14340,6 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
             : defectCount ? `<button type="button" class="ks bad" id="defect-banner-btn">⚠ 부적합 <b>${defectCount}건</b> 모아보기 ›</button>` : `<span class="ks ok">✓ 부적합 없음</span>`}
           <button type="button" class="ks cmp" id="cmp-banner-btn">🕘 ${cmpSummary ? `개선 ${cmpSummary.g.improved.length}·반복 ${cmpSummary.g.repeat.length}·신규 ${cmpSummary.g.regressed.length}` : '이전 차수 비교'} ›</button>
         </div>` : ''}
-        <div class="dt-info">${SV('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/>')}<span><b>안내:</b> 점검 완료 후 각 설비 하단의 [📷 촬영] 버튼으로 설비 사진을 첨부하세요.</span></div>
         ${(()=>{ if(!current.univ || activeCatId) return ''; const miss = univMissingEquip(current); if(!miss.length) return '';
           return `<div class="univ-eq-note" id="univ-eq-miss">🎓 결과서 설비 현황에 있는데 이 점검에 없는 설비 <b>${miss.length}개</b>: ${miss.map(escapeHtml).join(', ')}<br><button type="button" class="go" id="univ-eq-add">＋ 빠진 설비 한 번에 추가</button></div>`; })()}
         <div id="cat-list"></div>
@@ -20564,7 +20563,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v305";
+  const APP_VERSION = "v306";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

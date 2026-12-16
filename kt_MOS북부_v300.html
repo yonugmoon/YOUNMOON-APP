@@ -3680,6 +3680,10 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     fbSyncTimer = setTimeout(()=>{
       try{
         // 사진 key 목록만 포함 (base64 제외 — Firebase용량 절약)
+        if(Object.values(current.floorMaps||{}).some(m=>!m.v && !m.copyOf && !m._packTried)){   // v300: 실시간 동기화에도 안내도 사진(축소본)이 따라가게
+          Object.values(current.floorMaps||{}).forEach(m=>m._packTried=1);
+          evPackMaps(current, current).then(n=>{ if(n) pushToFirebase(); }).catch(()=>{});
+        }
         const payload = JSON.parse(JSON.stringify(current));
         payload.categories.forEach(cat=>
           cat.locations.forEach(loc=>{ loc.photos = (loc.photos||[]); })
@@ -4289,6 +4293,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
 
         prog.textContent = "피난안내도 사진 포함 중…";
         await evPackMaps(exportData, current);
+        { const miss = evMissCount(exportData); if(miss){ showToast(`⚠ 피난안내도 ${miss}개는 이 기기에도 사진이 없어 함께 보내지 못합니다 — 🦺 피난안내도에서 ✏️ 수정으로 사진을 다시 등록해 주세요.`); } }
         exportData._exportedAt = new Date().toISOString();
         exportData._version = "2.0";
 
@@ -8369,18 +8374,24 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     for(const pass of [0,1]) for(const m of ms){
       if((pass===0) === !!src(m)) continue;          // 원본 안내도 먼저, 복사본은 다음에
       if(m.v){ n++; continue; }
-      if(pass===1 && src(m).v) continue;              // 복사본은 원본 사진을 같이 씀
-      let v = m.img ? await sGet(m.img,false).catch(()=>null) : null;
+      if(pass===1 && src(m).v){ delete m._noimg; continue; }   // 복사본은 원본 사진을 같이 씀
+      const lm0 = live && live.floorMaps && live.floorMaps[m.id];
+      let v = null;
+      if(lm0){ try{ v = await evacImg(lm0); }catch(e){} }   // v300: 화면에 사진을 띄우는 것과 똑같은 방법으로 먼저 찾는다
+      if(!v && m.img) v = await sGet(m.img,false).catch(()=>null);
       if(!v && src(m) && src(m).img) v = await sGet(src(m).img,false).catch(()=>null);
       if(!v) v = await evScanImg([m.id, m.copyOf].filter(Boolean));
-      if(!v) continue;
-      const sm = await evShrink(v, 1400); if(!sm) continue;
-      m.v = sm; n++;
+      if(!v){ m._noimg = true; continue; }            // 보내는 기기에도 사진이 없음 → 받는 쪽에 그렇게 알려 준다
+      let sm = await evShrink(v, 1400); if(!sm && /^data:image\//.test(v) && v.length < 2500000) sm = v;
+      if(!sm){ m._noimg = true; continue; }
+      delete m._noimg; m.v = sm; n++;
       const lm = live && live.floorMaps && live.floorMaps[m.id];
       if(lm && !lm.v){ lm.v = sm; try{ scheduleSave(); }catch(e){} }
     }
+    d._appVer = APP_VERSION;
     return n;
   }
+  function evMissCount(d){ return Object.values((d && d.floorMaps)||{}).filter(m=>m._noimg).length; }
   /* v294: 받은 점검의 피난안내도(사진 포함)를 내 점검에 합친다 */
   function evMergeMaps(mine, theirs){
     const t = theirs && theirs.floorMaps; if(!t || !mine) return false;
@@ -8388,7 +8399,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     for(const [id,m] of Object.entries(t)){
       const my = mine.floorMaps[id];
       if(!my){ mine.floorMaps[id] = JSON.parse(JSON.stringify(m)); ch = true; }
-      else if(!my.v && m.v){ my.v = m.v; ch = true; }
+      else if(!my.v && m.v){ my.v = m.v; delete my._noimg; ch = true; }
     }
     return ch;
   }
@@ -8567,7 +8578,11 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       scheduleSave(); renderSiteStructureSheet(); switchStructTab('evac'); });
     root.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>evacCopyDialog({srcId:b.dataset.copy, back:'evac'}));
     root.querySelectorAll('img[data-evmap]').forEach(async im=>{ let u=''; try{ u=await evacImg((current.floorMaps||{})[im.dataset.evmap]); }catch(e){}
-      if(u) im.src=u; else { const n=im.parentNode.querySelector('.evac-noimg'); if(n) n.hidden=false; } });
+      if(u) im.src=u; else { const n=im.parentNode.querySelector('.evac-noimg'); if(n){ n.hidden=false;
+        const mm=(current.floorMaps||{})[im.dataset.evmap]||{}; const fix=' <b>✏️ 수정</b>에서 안내도 사진을 다시 불러와 💾 저장하면 이 기기에서 보이고, 이후 내보내는 JSON에도 들어갑니다.';
+        n.innerHTML = mm._noimg ? '⚠ 이 안내도는 <b>보낸 분의 기기에도 사진이 없었습니다</b> (표시 위치만 전달됨). 보낸 분이 사진을 다시 등록한 뒤 내보내 주셔야 합니다.'+fix
+          : current._appVer ? '⚠ 이 기기에 도면 사진이 없습니다 ('+escapeHtml(current._appVer)+' 앱에서 받은 파일).'+fix
+          : (current._exportedAt ? '⚠ 이 기기에 도면 사진이 없습니다. 받은 JSON이 <b>v300 이전 앱</b>에서 내보낸 파일이라 사진이 빠졌을 수 있습니다 — 보낸 분께 최신 앱에서 다시 내보내 달라고 해 주세요.' : '⚠ 이 기기에 도면 사진이 없습니다.')+fix; } } });
     root.querySelectorAll('.evac-pin').forEach(p=>p.onclick=()=>{ const card=p.closest('.evac-card'); const row=card.querySelector(`tr[data-row="${p.dataset.pin}"]`); if(row){ card.querySelectorAll('tr.on').forEach(r=>r.classList.remove('on')); row.classList.add('on'); row.scrollIntoView({behavior:'smooth',block:'nearest'}); } });
   }
 
@@ -20254,7 +20269,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v299";
+  const APP_VERSION = "v300";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

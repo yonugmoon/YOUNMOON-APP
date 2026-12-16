@@ -1880,6 +1880,37 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .cgh2 .cgh-arrow svg{width:100%;height:100%;}
   .cat-group-head.cgh2.open .cgh-arrow{transform:rotate(180deg);}
   .cat-group-head.cgh2 + .cat-group-body.open{margin-bottom:12px;}
+  /* v304: 모바일 — 대분류는 색 바탕 + 진행률 크게, 설비는 한 줄 목록 */
+  .cat-group-head.cgh2.m2{flex-wrap:wrap;gap:8px 10px;padding:12px 14px 12px 14px;background:var(--gbg);border:1.5px solid color-mix(in srgb,var(--gc) 28%,#fff);border-left:6px solid var(--gc);border-radius:14px;}
+  .cgh2.m2 .cgh-ic{width:24px;height:24px;}
+  .cgh2.m2 .m2-tx{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0;}
+  .cgh2.m2 .m2-tx b{font-size:16.5px;font-weight:900;color:var(--gc);}
+  .cgh2.m2 .m2-tx small{font-size:11.5px;color:#475569;font-weight:600;}
+  .cgh2.m2 .m2-pc{font-size:22px;font-weight:900;color:#0F172A;letter-spacing:-.5px;flex-shrink:0;}
+  .cgh2.m2 .m2-pc small{font-size:12px;font-weight:800;margin-left:1px;}
+  .m2-bad{flex-shrink:0;display:inline-flex;align-items:center;gap:3px;background:#E11D48;color:#fff;font-size:12px;font-weight:900;border-radius:999px;padding:3px 9px;}
+  .cgh2.m2 .m2-chev{flex-shrink:0;width:22px;height:22px;color:#475569;display:flex;transition:transform .2s;}
+  .cgh2.m2 .m2-chev svg{width:100%;height:100%;}
+  .cat-group-head.cgh2.m2.open .m2-chev{transform:rotate(180deg);}
+  .cgh2.m2 .m2-gbar{flex-basis:100%;height:7px;border-radius:99px;background:rgba(15,23,42,.1);overflow:hidden;}
+  .cgh2.m2 .m2-gbar i{display:block;height:100%;background:var(--gc);border-radius:99px;}
+  .cat-grid.m2g{display:flex!important;flex-direction:column;gap:0!important;background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;padding:0!important;}
+  .cat-grid .cat-tile.m2row{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important;gap:10px;padding:11px 12px!important;min-height:58px;height:auto!important;aspect-ratio:auto!important;width:auto!important;border:0!important;border-bottom:1px solid #EEF1F5!important;border-radius:0!important;box-shadow:none!important;background:#fff;cursor:pointer;margin:0!important;transform:none!important;}
+  .cat-grid .cat-tile.m2row:last-child{border-bottom:0!important;}
+  .cat-grid .cat-tile.m2row:active{background:#F1F5F9;}
+  .m2row .m2-dot{width:22px;height:22px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;background:#CBD5E1;}
+  .m2row.ok .m2-dot{background:#16A34A;} .m2row.run .m2-dot{background:#2563EB;}
+  .m2row .m2-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;}
+  .m2row .m2-nm{font-size:14.5px;font-weight:800;color:#0F172A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .m2row .m2-nm small{font-size:11.5px;font-weight:600;color:#64748B;margin-left:5px;}
+  .m2row .m2-bar{height:5px;border-radius:99px;background:#E2E8F0;overflow:hidden;}
+  .m2row .m2-bar i{display:block;height:100%;border-radius:99px;background:#2563EB;}
+  .m2row.ok .m2-bar i{background:#16A34A;}
+  .m2row .m2-num{flex-shrink:0;text-align:right;display:flex;flex-direction:column;line-height:1.15;min-width:52px;}
+  .m2row .m2-num b{font-size:15px;font-weight:900;color:#0F172A;} .m2row.ok .m2-num b{color:#15803D;} .m2row.none .m2-num b{color:#94A3B8;}
+  .m2row .m2-num small{font-size:10.5px;color:#64748B;font-weight:600;}
+  .m2row .m2-bad{min-width:34px;justify-content:center;} .m2row .m2-nob{min-width:34px;flex-shrink:0;}
+  .m2row .m2-chev{flex-shrink:0;color:#94A3B8;font-size:20px;font-weight:700;margin-left:-2px;}
   @media (max-width:640px){
     .cat-group-head.cgh2{flex-wrap:wrap;gap:8px 10px;padding:12px 12px 12px 14px;}
     .cgh2 .cgh-tx{width:auto;flex:1;}
@@ -14454,6 +14485,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       renderDetail();
     });
   }
+  /* v304: 모바일(단말기 화면) 여부 */
+  const isMobView = ()=>{ const de=document.documentElement; return !de.classList.contains('pc-mode') && !de.classList.contains('tab-mode'); };
   // 설비들을 그룹 헤더와 함께 cat-list 에 붙인다. (평평한 목록 → 접이식 아코디언)
   function appendCatsGrouped(catList, cats){
     // 그룹 하나를 [클릭 토글 헤더 + ▽화살표 + 접이식 body] 로 붙이는 헬퍼
@@ -14483,10 +14516,20 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         `<span class="cgh-tx"><b>${label}<i class="cgh-k">${groupCats.length}종</i></b>`+
         `<small>총 ${gLocs}개소<s>•</s>완료 ${gDoneC} | 진행중 ${gRunC}${st.bad?`<s>•</s><span class="r">🚨 부적합 ${st.bad}건</span>`:''}<s>•</s>${SVi('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}사진 ${gPh}장</small></span>`+
         `<span class="cgh-tg">${SVi('<path d="M6 15l6-6 6 6"/>')}<em>${isOpen?'접기':'펼치기'}</em></span>`;
+      if(isMobView()){
+        hdr.classList.add("m2"); hdr.style.cssText = `--gc:${borderCol};--gbg:${bg};`;
+        hdr.innerHTML =
+          `<span class="cgh-ic" style="color:${color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${GIC[key]||GIC["추가"]}</svg></span>`+
+          `<span class="m2-tx"><b>${label}</b><small>${groupCats.length}종 · ${gLocs}개소${gDoneC?` · 완료 ${gDoneC}종`:''}</small></span>`+
+          (st.bad ? `<span class="m2-bad">⚠ ${st.bad}</span>` : '')+
+          `<span class="m2-pc">${st.items?gp:'—'}${st.items?'<small>%</small>':''}</span>`+
+          `<span class="m2-chev">${SVi('<path d="M6 9l6 6 6-6"/>')}</span>`+
+          `<div class="m2-gbar"><i style="width:${gp}%"></i></div>`;
+      }
       const body = document.createElement("div");
       body.className = "cat-group-body" + (isOpen ? " open" : "");
       const grid = document.createElement("div");
-      grid.className = "cat-grid";
+      grid.className = "cat-grid" + (isMobView() ? " m2g" : "");
       groupCats.forEach(c=> grid.appendChild(buildCatTile(c)));
       body.appendChild(grid);
       hdr.onclick = ()=>{
@@ -14529,6 +14572,16 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const tile = document.createElement("div");
     tile.className = "cat-tile ct2 " + st;
     tile.dataset.catid = cat.id;
+    if(isMobView()){
+      tile.className = "cat-tile m2row " + st;
+      tile.innerHTML =
+        `<span class="m2-dot">${st==="ok"?"✓":""}</span>`+
+        `<div class="m2-main"><div class="m2-nm">${escapeHtml(cat.name)}<small>${cat.locations.length}개소${pendN?` · ⏸${pendN} 대기`:""}</small></div>`+
+          `<div class="m2-bar"><i style="width:${cp.total?cp.done/cp.total*100:0}%"></i></div></div>`+
+        `<div class="m2-num"><b>${cp.total?Math.floor(pc)+'%':'—'}</b><small>${cp.done}/${cp.total}</small></div>`+
+        (badCount ? `<span class="m2-bad">⚠ ${badCount}</span>` : `<span class="m2-nob"></span>`)+
+        `<span class="m2-chev">›</span>`;
+    } else
     tile.innerHTML =
       `<div class="ct2-top">`+
         (st==="ok" ? `<span class="ct2-st ok">${SVi('<path d="M6 12l4 4 8-8"/>')}점검완료</span>`
@@ -20473,7 +20526,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v303";
+  const APP_VERSION = "v304";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

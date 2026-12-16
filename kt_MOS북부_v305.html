@@ -1895,6 +1895,29 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .cgh2.m2 .m2-gbar{flex-basis:100%;height:7px;border-radius:99px;background:rgba(15,23,42,.1);overflow:hidden;}
   .cgh2.m2 .m2-gbar i{display:block;height:100%;background:var(--gc);border-radius:99px;}
   .cat-grid.m2g{display:flex!important;flex-direction:column;gap:0!important;background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden;padding:0!important;}
+  .m2-vt{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:12px;font-weight:700;color:#64748B;}
+  .m2-vt span{margin-right:auto;}
+  .m2-vt button{border:1px solid #CBD5E1;background:#fff;color:#334155;border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;}
+  .m2-vt button.on{background:#0F172A;border-color:#0F172A;color:#fff;}
+  .kp-slim{display:flex;gap:7px;margin:-2px 0 12px;}
+  .kp-slim .ks{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:10px;padding:10px 8px;font-size:13px;font-weight:800;border:1px solid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit;cursor:pointer;}
+  .kp-slim .ks.bad{background:#FDECEC;border-color:#F6B8B8;color:#B42318;} .kp-slim .ks.bad b{font-weight:900;}
+  .kp-slim .ks.ok{background:#ECFBF2;border-color:#A6E3BF;color:#067647;cursor:default;}
+  .kp-slim .ks.cmp{background:#fff;border-color:#CFE0FA;color:#1D4ED8;}
+  /* 카드형(모바일 2열) */
+  .cat-group-head.cgh2 + .cat-group-body .cat-grid.m2c{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}
+  .cat-grid.m2c .cat-tile.ct2{padding:9px 10px 10px;}
+  .cat-grid.m2c .ct2-top{gap:4px;flex-wrap:wrap;}
+  .cat-grid.m2c .ct2-st,.cat-grid.m2c .ct2-bad{font-size:10.5px;padding:2px 6px;gap:3px;}
+  .cat-grid.m2c .ct2-ph{display:none;}
+  .cat-grid.m2c .ct2-body{gap:8px;margin-top:6px;}
+  .cat-grid.m2c .ct2-ic{width:44px;height:44px;} .cat-grid.m2c .ct2-ic:before{height:14px;}
+  .cat-grid.m2c .ct2-ic .cat-tile-ic{width:40px;height:40px;} .cat-grid.m2c .ct2-ic .cat-tile-ic.ph{font-size:24px;}
+  .cat-grid.m2c .cat-tile-name{font-size:13.5px;}
+  .cat-grid.m2c .cat-tile-sub{font-size:10.5px;}
+  .cat-grid.m2c .ct2-bar{height:6px;margin-top:6px;}
+  .cat-grid.m2c .ct2-cnt{font-size:11px!important;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cat-grid.m2c .cat-tile-name{font-size:13.5px!important;} .cat-grid.m2c .cat-tile-sub{font-size:10.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .cat-grid .cat-tile.m2row{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important;gap:10px;padding:11px 12px!important;min-height:58px;height:auto!important;aspect-ratio:auto!important;width:auto!important;border:0!important;border-bottom:1px solid #EEF1F5!important;border-radius:0!important;box-shadow:none!important;background:#fff;cursor:pointer;margin:0!important;transform:none!important;}
   .cat-grid .cat-tile.m2row:last-child{border-bottom:0!important;}
   .cat-grid .cat-tile.m2row:active{background:#F1F5F9;}
@@ -14295,7 +14318,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
             <div class="kp-bar"><i id="kp-bar" style="width:${p.pct}%"></i></div>
             <div class="kp-sub" id="kp-photo">📷 현장 사진 ${totalCatPhotos}장 촬영됨</div>
           </div>
-          ${cmpSummary && cmpSummary.prevBad
+          ${isMobView() ? '' : cmpSummary && cmpSummary.prevBad
             ? `<div class="kp bad"><div class="kp-h">${SV('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>')}전회 부적합</div>
                 <div class="kp-mid"><div><div class="kp-big r">부적합 ${cmpSummary.prevBad}건</div><div class="kp-sub">이전 점검 지적 사항</div></div>
                 <button type="button" class="kp-btn" id="prevbad-banner-btn">${SV('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>')}위치 보기 ›</button></div>
@@ -14303,14 +14326,20 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
             : `<div class="kp ${defectCount?'bad':''}"><div class="kp-h">${SV('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>')}부적합</div>
                 <div class="kp-mid"><div><div class="kp-big ${defectCount?'r':'g'}">${defectCount?`부적합 ${defectCount}건`:'부적합 없음'}</div><div class="kp-sub">이번 점검 지적 사항</div></div>
                 ${defectCount?`<button type="button" class="kp-btn" id="defect-banner-btn">모아보기 ›</button>`:''}</div></div>`}
-          <div class="kp">
+          ${isMobView() ? '' : `<div class="kp">
             <div class="kp-h">${SV('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>')}이전 대비 변동
               <button type="button" class="kp-ref" id="cmp-banner-btn" title="${cmpSummary?'비교 자세히 보기':'이전 차수 불러와 비교하기'}">${SV('<path d="M20 11a8 8 0 0 0-14.8-4M4 4v4h4M4 13a8 8 0 0 0 14.8 4M20 20v-4h-4"/>')}</button></div>
             ${cmpSummary
               ? `<div class="kp-big kp-cmp">개선 ${cmpSummary.g.improved.length} · 반복 ${cmpSummary.g.repeat.length} · 신규 ${cmpSummary.g.regressed.length}</div>`
               : `<button type="button" class="kp-link" style="margin-top:12px" onclick="document.getElementById('cmp-banner-btn').click()">이전 차수 불러와 비교하기 ›</button>`}
-          </div>
+          </div>`}
         </div>
+        ${isMobView() ? `<div class="kp-slim">
+          ${cmpSummary && cmpSummary.prevBad
+            ? `<button type="button" class="ks bad" id="prevbad-banner-btn">⚠ 전회 부적합 <b>${cmpSummary.prevBad}</b> ›</button>${defectCount?`<button type="button" class="ks bad" id="defect-banner-btn">이번 <b>${defectCount}</b> ›</button>`:''}`
+            : defectCount ? `<button type="button" class="ks bad" id="defect-banner-btn">⚠ 부적합 <b>${defectCount}건</b> 모아보기 ›</button>` : `<span class="ks ok">✓ 부적합 없음</span>`}
+          <button type="button" class="ks cmp" id="cmp-banner-btn">🕘 ${cmpSummary ? `개선 ${cmpSummary.g.improved.length}·반복 ${cmpSummary.g.repeat.length}·신규 ${cmpSummary.g.regressed.length}` : '이전 차수 비교'} ›</button>
+        </div>` : ''}
         <div class="dt-info">${SV('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/>')}<span><b>안내:</b> 점검 완료 후 각 설비 하단의 [📷 촬영] 버튼으로 설비 사진을 첨부하세요.</span></div>
         ${(()=>{ if(!current.univ || activeCatId) return ''; const miss = univMissingEquip(current); if(!miss.length) return '';
           return `<div class="univ-eq-note" id="univ-eq-miss">🎓 결과서 설비 현황에 있는데 이 점검에 없는 설비 <b>${miss.length}개</b>: ${miss.map(escapeHtml).join(', ')}<br><button type="button" class="go" id="univ-eq-add">＋ 빠진 설비 한 번에 추가</button></div>`; })()}
@@ -14487,6 +14516,9 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   }
   /* v304: 모바일(단말기 화면) 여부 */
   const isMobView = ()=>{ const de=document.documentElement; return !de.classList.contains('pc-mode') && !de.classList.contains('tab-mode'); };
+  /* v305: 모바일 설비 보기 방식 — 'list'(목록형, v304) | 'card'(카드형) */
+  const catViewMode = ()=>{ let v=null; try{ v=localStorage.getItem('ktmos-catview'); }catch(e){} return v==='card' ? 'card' : 'list'; };
+  const isMobList = ()=> isMobView() && catViewMode()==='list';
   // 설비들을 그룹 헤더와 함께 cat-list 에 붙인다. (평평한 목록 → 접이식 아코디언)
   function appendCatsGrouped(catList, cats){
     // 그룹 하나를 [클릭 토글 헤더 + ▽화살표 + 접이식 body] 로 붙이는 헬퍼
@@ -14516,7 +14548,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         `<span class="cgh-tx"><b>${label}<i class="cgh-k">${groupCats.length}종</i></b>`+
         `<small>총 ${gLocs}개소<s>•</s>완료 ${gDoneC} | 진행중 ${gRunC}${st.bad?`<s>•</s><span class="r">🚨 부적합 ${st.bad}건</span>`:''}<s>•</s>${SVi('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}사진 ${gPh}장</small></span>`+
         `<span class="cgh-tg">${SVi('<path d="M6 15l6-6 6 6"/>')}<em>${isOpen?'접기':'펼치기'}</em></span>`;
-      if(isMobView()){
+      if(isMobList()){
         hdr.classList.add("m2"); hdr.style.cssText = `--gc:${borderCol};--gbg:${bg};`;
         hdr.innerHTML =
           `<span class="cgh-ic" style="color:${color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${GIC[key]||GIC["추가"]}</svg></span>`+
@@ -14529,7 +14561,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const body = document.createElement("div");
       body.className = "cat-group-body" + (isOpen ? " open" : "");
       const grid = document.createElement("div");
-      grid.className = "cat-grid" + (isMobView() ? " m2g" : "");
+      grid.className = "cat-grid" + (isMobList() ? " m2g" : isMobView() ? " m2c" : "");
       groupCats.forEach(c=> grid.appendChild(buildCatTile(c)));
       body.appendChild(grid);
       hdr.onclick = ()=>{
@@ -14543,6 +14575,12 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       catList.appendChild(body);
     };
     sortCatsStd(cats);   // 나중에 추가한 기본 설비도 표준 순서 자리로 (예: 케이블 설비가 맨 앞)
+    if(isMobView()){
+      const cv = catViewMode(); const vt = document.createElement("div"); vt.className = "m2-vt";
+      vt.innerHTML = `<span>설비 보기</span><button type="button" data-cv="list" class="${cv==='list'?'on':''}">☰ 목록형</button><button type="button" data-cv="card" class="${cv==='card'?'on':''}">▦ 카드형</button>`;
+      vt.querySelectorAll('[data-cv]').forEach(b=> b.onclick = ()=>{ try{ localStorage.setItem('ktmos-catview', b.dataset.cv); }catch(e){} const y=window.scrollY; renderDetail(); window.scrollTo(0,y); });
+      catList.appendChild(vt);
+    }
     // 현재 점검에 실제로 있는 설비만, CAT_GROUPS 순서(통신/방송/정보/기타)로 묶는다
     CAT_GROUPS.forEach(g=>{
       const inThis = cats.filter(c=> catGroupKey(c)===g.key);
@@ -14572,7 +14610,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const tile = document.createElement("div");
     tile.className = "cat-tile ct2 " + st;
     tile.dataset.catid = cat.id;
-    if(isMobView()){
+    if(isMobList()){
       tile.className = "cat-tile m2row " + st;
       tile.innerHTML =
         `<span class="m2-dot">${st==="ok"?"✓":""}</span>`+
@@ -20526,7 +20564,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v304";
+  const APP_VERSION = "v305";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

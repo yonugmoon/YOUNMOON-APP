@@ -3554,6 +3554,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         {name:"설치 환경 확인(먼지, 습도, 온도 등)", std:"환경 양호", hasValue:V, unit:"", fields:[{k:"온도",u:"℃"},{k:"습도",u:"%RH"}]},
         {name:"전원 단자 및 연결 상태 확인", std:"연결 이상 없음", hasValue:X},
         {name:"이상 발열 및 소음 상태 확인", std:"이상 없음", hasValue:V, unit:"", fields:[{k:"최고온도",u:"℃"},{k:"소음",u:"dB(A)"}]},
+        {name:"예비전원(UPS 또는 발전기) 배선 및 연결 상태 확인", std:"연결 이상 없음", hasValue:X},   // v297: 유지보수 점검표 서식에 있는 항목 누락 보완
         {name:"접지저항 측정", std:"10Ω 이하", hasValue:V, unit:"Ω"},
         {name:"설비 설치 공간의 조명설비 동작 여부 확인", std:"동작 정상, 300lx 이상", hasValue:V, unit:"lx"},
       ]},
@@ -20157,7 +20158,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v296";
+  const APP_VERSION = "v297";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

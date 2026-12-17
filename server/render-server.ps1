@@ -1,0 +1,138 @@
+﻿<#
+  점검결과서 Word 쪽 배치 서버 (사내 시범 운영용)
+
+  - 사내 Windows PC 한 대에서 실행합니다. 필요한 것: Microsoft Word, Windows PowerShell 5.1 (Windows 기본 포함)
+  - 브라우저의 검수 프로그램이 원본·수정본 .docx 를 보내면, Word로 열어 쪽을 나눈 뒤
+    문서 안의 숨은 책갈피(_KTQA_n)마다 몇 쪽에서 시작하는지 돌려줍니다. 파일은 처리 후 바로 지웁니다.
+  - http://<이 PC 주소>:8765/ 로 접속하면 검수 프로그램 화면도 이 서버에서 바로 열립니다.
+
+  실행: 서버시작.bat (처음 한 번은 설치_관리자로실행.bat 를 관리자 권한으로)
+#>
+param(
+  [int]$Port = 8765,
+  [string]$AppFile = (Join-Path $PSScriptRoot '..\dist\결과서_자동검수.html'),
+  [int]$MaxMB = 400
+)
+$ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+$tmpDir = Join-Path $env:TEMP 'ktqa-render'
+New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
+
+function Log($msg) { Write-Host ("[{0}] {1}" -f (Get-Date -Format 'HH:mm:ss'), $msg) }
+
+# ── Word ──
+$script:word = $null
+function Get-Word {
+  if ($script:word -ne $null) {
+    try { $null = $script:word.Version; return $script:word } catch { Log 'Word 연결이 끊어져 다시 실행합니다'; $script:word = $null }
+  }
+  $w = New-Object -ComObject Word.Application
+  $w.Visible = $false
+  $w.DisplayAlerts = 0            # wdAlertsNone
+  try { $w.Options.UpdateFieldsAtPrint = $false } catch {}
+  try { $w.Options.CheckGrammarAsYouType = $false; $w.Options.CheckSpellingAsYouType = $false } catch {}
+  try { $w.AutomationSecurity = 3 } catch {}   # msoAutomationSecurityForceDisable (매크로 실행 안 함)
+  $script:word = $w
+  Log ("Word {0} 준비됨" -f $w.Version)
+  return $w
+}
+
+function Get-Pages([string]$path) {
+  $w = Get-Word
+  $doc = $null
+  $t0 = Get-Date
+  try {
+    # Open(FileName, ConfirmConversions, ReadOnly, AddToRecentFiles, PasswordDocument, PasswordTemplate, Revert, WritePassword×2, Format, Encoding, Visible)
+    $M = [Type]::Missing
+    $doc = $w.Documents.Open($path, $false, $true, $false, $M, $M, $false, $M, $M, $M, $M, $false)
+    $doc.Repaginate()
+    $pages = $doc.ComputeStatistics(2)   # wdStatisticPages
+    $doc.Bookmarks.ShowHidden = $true
+    $marks = @{}
+    foreach ($bm in $doc.Bookmarks) {
+      $n = $bm.Name
+      if ($n.StartsWith('_KTQA_')) {
+        $r = $bm.Range
+        # 1 = wdActiveEndAdjustedPageNumber (바닥글에 찍히는 쪽), 3 = wdActiveEndPageNumber (실제 몇 번째 쪽)
+        $marks[$n] = @([int]$r.Information(1), [int]$r.Information(3))
+      }
+    }
+    $ms = [int]((Get-Date) - $t0).TotalMilliseconds
+    return @{ ok = $true; pages = $pages; marks = $marks; ms = $ms; word = $w.Version }
+  } finally {
+    if ($doc -ne $null) { try { $doc.Close(0) } catch {}; [void][Runtime.InteropServices.Marshal]::ReleaseComObject($doc) }
+  }
+}
+
+# ── HTTP ──
+function Send($ctx, [int]$code, [string]$type, [byte[]]$bytes) {
+  $res = $ctx.Response
+  $res.StatusCode = $code
+  $res.ContentType = $type
+  $res.Headers.Add('Access-Control-Allow-Origin', '*')
+  $res.Headers.Add('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+  $res.Headers.Add('Access-Control-Allow-Headers', 'Content-Type')
+  $res.Headers.Add('Access-Control-Allow-Private-Network', 'true')
+  $res.Headers.Add('Cache-Control', 'no-store')
+  if ($bytes -ne $null) { $res.ContentLength64 = $bytes.Length; $res.OutputStream.Write($bytes, 0, $bytes.Length) }
+  $res.OutputStream.Close()
+}
+function SendJson($ctx, [int]$code, $obj) { Send $ctx $code 'application/json; charset=utf-8' ($utf8.GetBytes(($obj | ConvertTo-Json -Depth 5 -Compress))) }
+
+$listener = New-Object System.Net.HttpListener
+$listener.Prefixes.Add("http://+:$Port/")
+try { $listener.Start() }
+catch {
+  Log "다른 PC에서 접속받으려면 설치_관리자로실행.bat 를 먼저 관리자 권한으로 실행하세요. 지금은 이 PC(localhost)에서만 받습니다."
+  $listener = New-Object System.Net.HttpListener
+  $listener.Prefixes.Add("http://localhost:$Port/")
+  $listener.Start()
+}
+$null = Get-Word
+$ips = @()
+try { $ips = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | ForEach-Object { $_.IPAddress }) } catch {}
+Log "Word 쪽 배치 서버 시작: 포트 $Port"
+foreach ($ip in $ips) { Log "  접속 주소: http://${ip}:$Port/" }
+Log '끝내려면 이 창을 닫으세요.'
+
+try {
+  while ($listener.IsListening) {
+    $ctx = $listener.GetContext()
+    $req = $ctx.Request
+    $path = $req.Url.AbsolutePath
+    try {
+      if ($req.HttpMethod -eq 'OPTIONS') { Send $ctx 204 'text/plain' $null; continue }
+      if ($req.HttpMethod -eq 'GET' -and $path -eq '/api/health') {
+        $w = Get-Word
+        SendJson $ctx 200 @{ ok = $true; word = $w.Version; server = 'ktqa-render 1' }
+        continue
+      }
+      if ($req.HttpMethod -eq 'GET' -and ($path -eq '/' -or $path -like '/index*')) {
+        if (Test-Path $AppFile) { Send $ctx 200 'text/html; charset=utf-8' ([IO.File]::ReadAllBytes($AppFile)) }
+        else { Send $ctx 404 'text/plain; charset=utf-8' ($utf8.GetBytes('검수 프로그램 파일이 없습니다: ' + $AppFile)) }
+        continue
+      }
+      if ($req.HttpMethod -eq 'POST' -and $path -eq '/api/pages') {
+        if ($req.ContentLength64 -gt ($MaxMB * 1MB)) { SendJson $ctx 413 @{ ok = $false; error = "파일이 너무 큽니다 (최대 $MaxMB MB)" }; continue }
+        $file = Join-Path $tmpDir ([Guid]::NewGuid().ToString() + '.docx')
+        try {
+          $fs = [IO.File]::Create($file)
+          try { $req.InputStream.CopyTo($fs) } finally { $fs.Close() }
+          $mb = [math]::Round((Get-Item $file).Length / 1MB, 1)
+          $r = Get-Pages $file
+          Log ("쪽 계산: {0} MB, {1}쪽, 표시 {2}곳, {3:N1}초 ({4})" -f $mb, $r.pages, $r.marks.Count, ($r.ms / 1000), $req.RemoteEndPoint.Address)
+          SendJson $ctx 200 $r
+        } finally { Remove-Item -Force -ErrorAction SilentlyContinue $file }
+        continue
+      }
+      SendJson $ctx 404 @{ ok = $false; error = 'not found' }
+    } catch {
+      Log ("오류: " + $_.Exception.Message)
+      try { SendJson $ctx 500 @{ ok = $false; error = $_.Exception.Message } } catch {}
+    }
+  }
+} finally {
+  $listener.Stop()
+  if ($script:word -ne $null) { try { $script:word.Quit(0) } catch {} }
+}

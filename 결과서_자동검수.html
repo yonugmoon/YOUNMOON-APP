@@ -183,6 +183,17 @@ table.iss tr:hover td{background:#0f1a2e}
         </div>
       </div>
     </details>
+    <details id="renderBox">
+      <summary>Word 쪽 배치 확인 (사내 서버) <span class="faint" id="renderBadge" style="font-weight:400"></span></summary>
+      <div class="card-b">
+        <div class="muted" style="font-size:12.5px;margin-bottom:6px">사내 PC에서 <span class="mono">server/start-server.bat</span> 를 실행해 두면, 수정본을 만들 때마다 원본과 수정본을 <b>실제 Word로 열어</b> 제목·표의 시작 쪽을 비교합니다. 쪽이 밀린 곳이 있으면 결과 목록 맨 위에 '오류'로 나옵니다. 파일은 사내 서버로만 보내고, 처리 뒤 바로 지웁니다. 비워 두면 사용하지 않습니다.</div>
+        <div class="row">
+          <input type="text" id="renderUrl" placeholder="예: http://192.168.0.10:8765" style="min-width:280px">
+          <button class="btn sm" id="renderTest">연결 확인</button>
+          <span class="muted" id="renderSt"></span>
+        </div>
+      </div>
+    </details>
   </section>
 
   <section class="card">
@@ -308,6 +319,33 @@ table.iss tr:hover td{background:#0f1a2e}
     return out;
   }
 
+  // ── Word 쪽 배치 확인 (사내 렌더링 서버) ──
+  const LSR = 'ktqa-render-url';
+  const renderUrl = () => ($('#renderUrl').value || '').trim().replace(/\/+$/, '');
+  $('#renderUrl').value = localStorage.getItem(LSR) || '';
+  const renderBadge = () => { $('#renderBadge').textContent = renderUrl() ? '— 사용: ' + renderUrl() : '— 사용 안 함'; };
+  renderBadge();
+  $('#renderUrl').onchange = () => { localStorage.setItem(LSR, renderUrl()); renderBadge(); };
+  $('#renderTest').onclick = async () => {
+    const st = $('#renderSt'); st.textContent = '확인 중…';
+    try { const j = await KTQA.renderHealth(renderUrl()); st.textContent = '✅ 연결됨 (Word ' + j.word + ')'; }
+    catch (e) { st.textContent = '❌ 연결 실패: ' + e.message; }
+  };
+  // 이 화면을 렌더링 서버에서 열었으면(http://서버:8765/) 주소를 자동으로 채움
+  if (!renderUrl() && /^https?:$/.test(location.protocol)) {
+    KTQA.renderHealth(location.origin).then(() => { $('#renderUrl').value = location.origin; localStorage.setItem(LSR, location.origin); renderBadge(); }).catch(() => {});
+  }
+  /** 수정본을 만든 뒤 Word로 쪽 배치 비교 (서버 주소가 있을 때만) */
+  async function wordCheck(res, st, bar) {
+    if (!res.render || !res.render.fixed) return;
+    try { await KTQA.verifyWithWord(renderUrl(), res, (m, p) => { st.textContent = m; if (p != null && bar) bar.style.width = p + '%'; }); }
+    catch (e) {
+      res.issues.push({ rule: 'render', ruleName: 'Word 쪽 배치 비교', sev: 'warn', loc: '문서 전체', page: null, fixed: false, msg: 'Word 쪽 배치 서버에 연결하지 못해 쪽 비교를 건너뛰었습니다: ' + e.message });
+      res.summary.warn = (res.summary.warn || 0) + 1;
+    }
+    res.render = null;
+  }
+
   // ── 현황사진 속 국소명·건물명 읽기 (브라우저 안에서만) ──
   const labelReader = (window.KTQA_OCR && KTQA_OCR.available()) ? KTQA_OCR.read : undefined;
 
@@ -329,7 +367,8 @@ table.iss tr:hover td{background:#0f1a2e}
       try {
         const buf = await f.arrayBuffer();
         // 검수만 할 때도 내부적으로는 수정까지 시험해 '자동 수정 가능' 여부를 알아 둠 (파일은 만들지 않음)
-        const res = await KTQA.processDocx(buf, { fix: true, noOutput: !fix, config, imageHasher, labelReader, onProgress: (m, p) => { st.textContent = m; if (p != null) bar.style.width = p + '%'; } });
+        const res = await KTQA.processDocx(buf, { fix: true, noOutput: !fix, config, imageHasher, labelReader, renderMarks: fix && !!renderUrl(), onProgress: (m, p) => { st.textContent = m; if (p != null) bar.style.width = p + '%'; } });
+        await wordCheck(res, st, bar);
         res.elapsed = ((performance.now() - t0) / 1000).toFixed(1);
         const item = { file: f, res }; batch.push(item);
         renderResult(card, f, res, { config, built: fix, noFix: new Set(), actions: new Map(), sugg: new Map(), fixRules: new Map(), item });
@@ -508,7 +547,7 @@ table.iss tr:hover td{background:#0f1a2e}
     </div>`;
     const tbody = card.querySelector('tbody');
     const order = { error: 0, warn: 1, info: 2 };
-    const sorted = issues.slice().sort((a, b) => order[a.sev] - order[b.sev]);
+    const sorted = issues.slice().sort((a, b) => order[a.sev] - order[b.sev] || (b.rule === 'render') - (a.rule === 'render'));   // Word 쪽 비교 결과를 맨 위로
     function draw() {
       const q = view.q.toLowerCase();
       const rows = sorted.filter((i) => view.sev.has(i.sev) && (!view.rule || i.ruleName === view.rule) && (!q || (i.loc + ' ' + i.msg).toLowerCase().includes(q)));
@@ -539,8 +578,9 @@ table.iss tr:hover td{background:#0f1a2e}
       const t0 = performance.now();
       try {
         const config = Object.assign({}, st.config, { noFix: [...st.noFix] });
-        const res2 = await KTQA.processDocx(await file.arrayBuffer(), { fix: true, config, actions: [...st.actions.values()], imageHasher, labelReader,
+        const res2 = await KTQA.processDocx(await file.arrayBuffer(), { fix: true, config, actions: [...st.actions.values()], imageHasher, labelReader, renderMarks: !!renderUrl(),
           onProgress: (m, p) => { bst.textContent = m; if (p != null) bar.style.width = p + '%'; } });
+        await wordCheck(res2, bst, bar);
         res2.elapsed = ((performance.now() - t0) / 1000).toFixed(1);
         st.built = true;
         renderResult(card, file, res2, st);

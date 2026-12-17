@@ -8704,7 +8704,9 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     {k:'lux',  n:'조도',       u:'lx',   t:r=>/lx|lux/i.test(r.unit)},
     {k:'volt', n:'전원전압',   u:'V',    t:r=>r.unit==='V'},
     {k:'ins',  n:'절연저항',   u:'MΩ',   t:r=>/절연/.test(r.itemName)},
-    {k:'noise',n:'소음',       u:'dB(A)',t:r=>/dB\(A\)/i.test(r.unit)}
+    {k:'noise',n:'소음',       u:'dB(A)',t:r=>/dB\(A\)/i.test(r.unit)},
+    {k:'clk',  n:'자시계 오차', u:'초',   t:r=>!!r.clk && /자시계/.test(r.itemName)},
+    {k:'stdt', n:'표준시 오차', u:'초',   t:r=>!!r.clk && /표준시간/.test(r.itemName)}
   ];
   function ctlRows(insp){   // 측정값 + 열화상 ΔT(최고온도 − 주위온도) 계산
     let rows = []; try{ rows = mdRowsFromInspection(insp).rows || []; }catch(e){ rows = []; }
@@ -8764,6 +8766,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     lux:`<circle cx="26" cy="26" r="12" fill="#fde047"/><rect x="21" y="38" width="10" height="9" rx="2" fill="#94a3b8"/><g stroke="#facc15" stroke-width="2"><path d="M26 4v5M8 26h-5M49 26h-5M11 11l3 3M41 11l-3 3"/></g><path d="M58 52h36M58 52V8" stroke="#475569"/><path d="M60 46q12-2 18-14t14-22" stroke="#facc15" fill="none" stroke-width="2"/><circle cx="60" cy="46" r="2.5" fill="#facc15"/><circle cx="92" cy="10" r="2.5" fill="#facc15"/>`,
     volt:`<rect x="2" y="6" width="64" height="48" rx="3" fill="none" stroke="#334155"/><path d="M2 30h64M34 6v48" stroke="#1e3a5f"/><path d="M4 30c6-30 14-30 20 0s14 30 20 0 14-30 20 0" stroke="#facc15" fill="none" stroke-width="2.4"/><rect x="70" y="8" width="24" height="18" rx="3" fill="none" stroke="#475569"/><text x="82" y="21" font-size="10" font-weight="800" fill="#fde047" text-anchor="middle">AC</text><path d="M72 42c3-10 5-10 7 0s4 10 7 0 4-10 6 0" stroke="#facc15" fill="none" stroke-width="1.5"/>`,
     ins:`<rect x="6" y="18" width="56" height="24" rx="12" fill="#334155"/><rect x="18" y="18" width="8" height="24" fill="#64748b"/><rect x="42" y="18" width="8" height="24" fill="#64748b"/><path d="M0 30h6M62 30h8" stroke="#f59e0b" stroke-width="3"/><rect x="70" y="8" width="24" height="44" rx="4" fill="#1e293b" stroke="#475569"/><text x="82" y="35" font-size="10" font-weight="800" fill="#e2e8f0" text-anchor="middle">MΩ</text>`,
+    clk:`<circle cx="31" cy="30" r="22" fill="#0f172a" stroke="#94a3b8" stroke-width="3"/><path d="M31 30V14M31 30l10 6" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="30" r="2.5" fill="#f59e0b"/>`,
+    stdt:`<path d="M8 50l14-14M14 30l12 12" stroke="#94a3b8" stroke-width="3"/><rect x="18" y="20" width="16" height="10" transform="rotate(45 26 25)" fill="#cbd5e1"/><path d="M40 14a14 14 0 0 1 14 14M40 6a22 22 0 0 1 22 22" stroke="#22c55e" stroke-width="2.5" fill="none"/>`,
     noise:`${[6,14,22,30,38,46,54].map((x,i)=>{ const h=[18,30,22,40,26,34,16][i]; return `<rect x="${x}" y="${54-h}" width="6" height="${h}" fill="${h>32?'#f97316':h>24?'#facc15':'#22c55e'}" rx="1"/>`; }).join('')}<rect x="66" y="6" width="28" height="20" rx="3" fill="none" stroke="#475569"/><text x="80" y="20" font-size="10" font-weight="800" fill="#7dd3fc" text-anchor="middle">dB(A)</text><path d="M68 42h2v-6h2v12h2v-16h2v20h2v-14h2v8h2v-4h4" stroke="#7dd3fc" fill="none"/>`
   };
   function ctlGauge(m, S){
@@ -11043,6 +11047,9 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
             rows.push({bld,floor:f,floorLabel:mdFloorLabel(f),loc:loc.name,catName:cat.name,itemName:it.name+' — '+fd.k,fk:fd.k,unit:fd.u||'',value:mdNum(raw),raw,std:it.std||'',result:it.result||''}); });
           return; }
         if(it.hasValue && it.value!=null && String(it.value).trim()!==''){
+          /* v331: 전기시계 오차(자시계·표준시) — 빠름(+)/느림(−)이 평균에서 상쇄되지 않게 절대 오차(초)로 */
+          const clk = it.unit==='초' && /자시계\s*시각\s*오차|표준시간\s*수신/.test(it.name||'');
+          if(clk){ const v=mdNum(it.value); if(v!=null){ rows.push({bld,floor:f,floorLabel:mdFloorLabel(f),loc:loc.name,catName:cat.name,itemName:it.name+' (절대 오차)',unit:'초',value:Math.round(Math.abs(v)*10)/10,raw:String(it.value)+'초 ('+(v>0?'빠름':v<0?'느림':'일치')+')',std:it.std||'',result:it.result||'',clk:true}); } return; }
           rows.push({bld,floor:f,floorLabel:mdFloorLabel(f),loc:loc.name,catName:cat.name,itemName:it.name,unit:it.unit||'',value:mdNum(it.value),raw:String(it.value),std:it.std||'',result:it.result||''});
         }
       });
@@ -22046,7 +22053,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v330";
+  const APP_VERSION = "v331";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

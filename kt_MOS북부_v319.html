@@ -1924,6 +1924,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .loc-add-btn:active{background:#FFE4E6!important;}
   .note-toggle.loc-ren-btn{display:inline-flex;align-items:center;gap:4px;background:#EFF6FF;border:1.5px solid #2563EB;color:#1D4ED8;font-weight:800;font-size:13px;border-radius:9px;padding:7px 12px;text-decoration:none;cursor:pointer;}
   .note-toggle.loc-ren-btn:active{background:#DBEAFE;}
+  /* v319: 위치 영역 버튼 색 구분 — 추가(빨강) · 다른 설비 위치 가져오기(초록) · 위치명 수정(파랑) · 사진 재합성(보라) · 활성화 해지(회색) */
+  .loc-add-btn.cp{background:#ECFDF5!important;border-color:#059669!important;color:#047857!important;}
+  .loc-add-btn.cp:active{background:#D1FAE5!important;}
+  .note-toggle.recomp-btn{display:inline-flex;align-items:center;gap:4px;background:#F5F3FF;border:1.5px solid #7C3AED;color:#6D28D9;font-weight:800;font-size:13px;border-radius:9px;padding:7px 12px;text-decoration:none;}
+  .note-toggle.recomp-btn:active{background:#EDE9FE;}
   .cat-grid .cat-tile.m2row{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important;gap:10px;padding:11px 12px!important;min-height:58px;height:auto!important;aspect-ratio:auto!important;width:auto!important;border:0!important;border-bottom:1px solid #EEF1F5!important;border-radius:0!important;box-shadow:none!important;background:#fff;cursor:pointer;margin:0!important;transform:none!important;}
   .cat-grid .cat-tile.m2row:last-child{border-bottom:0!important;}
   .cat-grid .cat-tile.m2row:active{background:#F1F5F9;}
@@ -16011,7 +16016,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       // 동산보드 사진이 있으면 수동 재합성 버튼 (건물명 변경 등 반영)
       if(activeLoc.photoMeta && Object.keys(activeLoc.photoMeta).length){
         const recomposeBtn = document.createElement("button");
-        recomposeBtn.className = "note-toggle";
+        recomposeBtn.className = "note-toggle recomp-btn";
         recomposeBtn.textContent = "🔄 사진 재합성";
         recomposeBtn.onclick = async ()=>{
           recomposeBtn.textContent = "갱신 중…";
@@ -19699,7 +19704,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         /* v258: 설비 현황 1장 고정 — 현황표·계통 상세도·작성 방법을 한 표로 묶고(표 사이 빈 줄·이중 선 없음)
            쪽 높이(본문 영역)에서 남는 만큼만 빈 행·그림 칸 높이를 계산해 한 쪽에 들어가게 한다 */
         /* v290: Word 실측(쪽 아래 약 2cm 남음) — 여유를 줄여 표가 쪽 하단에 맞게 */
-        const AVAIL = 16838 - 1417 - 1134 - 520 - 900;   // A4 본문 높이(유지보수 여백) − 여유 (v293: 넘침 방지로 약간 넉넉히)
+        const AVAIL = 16838 - 1417 - 1134 - 300;   // v319: 쪽 하단까지 채움(여유 0.5cm)   // A4 본문 높이(유지보수 여백) − 여유 (v293: 넘침 방지로 약간 넉넉히)
         const FIXED = 440 + 340 + 340 + 340 + 454 + 300; // 제목·머리 2행·상세도 제목·작성방법 2행
         const tw = (s, sz)=>{ let w=0; for(const ch of String(s)) w += /[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7AF\u4E00-\u9FFF\uFF00-\uFFEF]/.test(ch) ? sz*10 : /[A-Z0-9]/.test(ch) ? sz*7 : sz*6; return w; };
         const rowH = (r, sz, mn)=>{ let ln=1; cols.forEach((_,i)=>{ const v=String(r[i]||""); if(v) ln=Math.max(ln, Math.ceil(tw(v,sz)/Math.max(200,grid[i]-190))); }); return Math.max(mn, ln*Math.round(sz*13.8)+60); };
@@ -19730,12 +19735,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         // 빈 행 수 — 1쪽형: 그림 칸에서 남는 높이 / 2쪽형: 현황표 쪽 하단까지 (현황표가 한 쪽을 넘으면 넘친 쪽 기준)
         const PAGE1 = AVAIL - 440 - 340 - 340 - ROW;
         let nFill;
-        if(spill){ const used = dataH % PAGE1; nFill = Math.max(0, Math.floor((PAGE1 - used) / ROW)); }
-        else { nFill = Math.floor((imgArea2 - imgRowH) / ROW); }
+        let fillRem = 0;   // v319: 한 행보다 작은 나머지 높이는 마지막 빈 행에 더해 표 끝이 쪽 하단에 닿게
+        if(spill){ const used = dataH % PAGE1, left = PAGE1 - used; nFill = Math.max(0, Math.floor(left / ROW)); fillRem = nFill ? Math.max(0, left - nFill*ROW) : 0; }
+        else { const left = imgArea2 - imgRowH; nFill = Math.max(0, Math.floor(left / ROW)); fillRem = nFill ? Math.max(0, left - nFill*ROW) : 0; }
         let r2 = uRow(340, uc(TW, uP("설비(시스템) 구성",{sz:20,b:true}), {first:1, last:1, span:L, bg:"E5E5E5", top:S12}));
         r2 += uRow(340, cols.map((t,i)=> uc(grid[i], uP(t,{sz:18,b:true}), {first:i===0, last:i===L-1, bg:"E5E5E5"})).join(""));
         e.rows.forEach((r,ri)=>{ r2 += uRow(dmin, cols.map((_,i)=> uc(grid[i], uP(String(r[i]||"").replace(/&amp;/g,"&"),{sz:dsz}), {first:i===0, last:i===L-1, bot: spill&&!nFill&&ri===e.rows.length-1?S12:undefined})).join("")); });
-        for(let k=0;k<nFill;k++) r2 += uRow(ROW, cols.map((_,i)=> uc(grid[i], uP("",{sz:dsz}), {first:i===0, last:i===L-1, bot: spill&&k===nFill-1?S12:undefined})).join(""), {rule:"exact"});
+        for(let k=0;k<nFill;k++) r2 += uRow(ROW + (k===nFill-1 ? fillRem : 0), cols.map((_,i)=> uc(grid[i], uP("",{sz:dsz}), {first:i===0, last:i===L-1, bot: spill&&k===nFill-1?S12:undefined})).join(""), {rule:"exact"});
         if(spill){ body += uTbl(grid, r2); body += PAGE_TOP; r2 = ""; }   // 넘치는 표: 계통 상세도는 새 쪽에서 (제목 행만 남는 일 없음)
         // 설비 계통 상세도 — 같은 표 안 (전체 너비 병합)
         r2 += uRow(340, uc(TW, uP("설비 계통 상세도",{sz:20,b:true}), {first:1, last:1, span:L, bg:"E5E5E5", top:S12}));
@@ -21126,7 +21132,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v318";
+  const APP_VERSION = "v319";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

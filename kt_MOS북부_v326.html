@@ -2006,8 +2006,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .dt-ab.live{background:#E7F7EE;border-color:#16A34A;color:#067647;}
   @media (max-width:640px){
     .bottombar.dt-bottom{flex-direction:column;align-items:stretch;gap:6px;padding-top:7px;}
-    .dt-acts{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;}
-    .dt-ab{flex-direction:column;gap:3px;padding:7px 2px;font-size:11px;border-radius:9px;}
+    .dt-acts{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+    .dt-ab{flex-direction:column;gap:3px;padding:7px 1px;font-size:10.5px;border-radius:9px;letter-spacing:-.3px;}
     .dt-ab svg{width:18px;height:18px;}
     .dt-ab.navy{padding:7px 2px;justify-content:center;}
   }
@@ -15467,6 +15467,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       <div class="dt-acts">
         <button class="dt-ab pri" id="ai-btn">${SV('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M9 15l1.5-6h3L15 15M9.8 13h4.4"/>')}<span>AI 인식</span></button>
         <button class="dt-ab" id="digicam-btn">${SV('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')}<span>디카 촬영</span></button>
+        <button class="dt-ab" id="ar-btn">${SV('<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M12 7.5l4 2.2v4.6l-4 2.2-4-2.2V9.7z"/><path d="M8 9.7l4 2.2 4-2.2M12 11.9v4.6"/>')}<span>AR 체크</span></button>
         <button class="dt-ab" id="struct-btn">${SV('<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 12h7V4M11 16h9M15 12v8"/>')}<span>도면·구조</span></button>
         <button class="dt-ab ${fbSyncActive?'live':''}" id="sync-btn">${SV('<circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/>')}<span>실시간</span></button>
         <button class="dt-ab" id="share-btn">${SV('<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>')}<span>공유</span></button>
@@ -15476,6 +15477,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     app.appendChild(bottom);
     document.getElementById("export-btn").onclick = openExportSheet;
     document.getElementById("digicam-btn").onclick = openDigiCamSheet;
+    document.getElementById("ar-btn").onclick = openArCheck;
     document.getElementById("share-btn").onclick = openShareSheet;
     document.getElementById("sync-btn").onclick = openSyncSheet;
     document.getElementById("struct-btn").onclick = openSiteStructureModal;
@@ -17641,6 +17643,228 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       inp.click();
     };
   }
+  /* ══════════════════════════════════════════════════════════════════
+     📍 설비실 AR 체크 (v326) — QR 부착 없이
+     · 카메라 화면 위에 지금 위치의 점검 항목·결과를 겹쳐 보며 바로 적합/부적합/해당없음 입력
+     · 위치는 목록에서 고르거나, 설비실 문패를 비추고 「🔍 문패 읽기」(글자 인식)로 찾음
+     · ◀ ▶ 로 같은 설비의 이전·다음 위치로 이동 (설비실을 돌며 순서대로 점검)
+     · 실시간 카메라는 https 주소에서만 됨 → 파일로 열면 카메라 없이 같은 화면으로 입력 가능
+  ══════════════════════════════════════════════════════════════════ */
+  function arCss(){
+    if(document.getElementById("arck-css")) return;
+    const s = document.createElement("style"); s.id = "arck-css";
+    s.textContent = `
+    .arck{position:fixed;inset:0;z-index:9000;background:#0B1220;color:#fff;overflow:hidden;font-family:inherit;}
+    .arck video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+    .arck-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:6px;padding:12px 12px 18px;padding-top:max(12px,env(safe-area-inset-top));background:linear-gradient(#000b,#0000);}
+    .arck-top b{font-size:15px;flex:1;white-space:nowrap;}
+    .arck-top button{background:#ffffff26;border:1px solid #ffffff45;color:#fff;border-radius:9px;padding:7px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;}
+    .arck-tag{position:absolute;left:50%;top:max(64px,calc(env(safe-area-inset-top) + 56px));transform:translateX(-50%);background:#0F172Ae6;border:2px solid #22C55E;border-radius:12px;padding:7px 12px;font-size:12.5px;line-height:1.4;text-align:center;max-width:calc(100vw - 32px);box-shadow:0 4px 14px #0008;word-break:keep-all;}
+    .arck-tag b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .arck-tag.bad{border-color:#EF4444;} .arck-tag.part{border-color:#F59E0B;}
+    .arck-msg{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#000c;border-radius:14px;padding:10px 16px;font-size:13.5px;line-height:1.55;text-align:center;max-width:calc(100vw - 32px);}
+    .arck-msg button{display:block;width:100%;margin-top:10px;border:0;border-radius:10px;padding:11px;font:inherit;font-size:14px;font-weight:800;background:#2563EB;color:#fff;cursor:pointer;}
+    .arck-sheet{position:absolute;left:0;right:0;bottom:0;max-height:58vh;display:flex;flex-direction:column;background:#fff;color:#111827;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px #0007;padding-bottom:env(safe-area-inset-bottom);}
+    .arck-sheet.min .arck-list,.arck-sheet.min .arck-ft{display:none;}
+    .arck-sh-hd{display:flex;align-items:center;gap:8px;padding:10px 10px 9px;border-bottom:1px solid #E5E7EB;}
+    .arck-sh-hd .nav{border:1px solid #CBD5E1;background:#F8FAFC;color:#334155;border-radius:9px;width:36px;height:36px;font-size:15px;font-weight:800;cursor:pointer;flex-shrink:0;}
+    .arck-sh-hd .nav:disabled{opacity:.35;}
+    .arck-sh-hd .ttl{flex:1;min-width:0;cursor:pointer;}
+    .arck-sh-hd small{display:block;color:#64748B;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .arck-sh-hd b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    .arck-prog{font-size:12px;font-weight:800;border-radius:20px;padding:4px 9px;background:#EEF2FF;color:#1E3A8A;white-space:nowrap;}
+    .arck-prog.bad{background:#FEE2E2;color:#B91C1C;} .arck-prog.ok{background:#DCFCE7;color:#166534;}
+    .arck-list{overflow:auto;padding:2px 12px;-webkit-overflow-scrolling:touch;}
+    .arck-it{padding:9px 2px;border-bottom:1px solid #F1F5F9;}
+    .arck-nm{font-size:13.5px;font-weight:700;line-height:1.4;}
+    .arck-nm em{font-style:normal;font-size:11px;font-weight:800;color:#B91C1C;background:#FEE2E2;border-radius:6px;padding:1px 6px;margin-left:5px;}
+    .arck-nm .v{font-weight:600;color:#475569;font-size:12px;margin-left:4px;}
+    .arck-std{font-size:11.5px;color:#64748B;margin-top:2px;}
+    .arck-seg{display:flex;gap:6px;margin-top:6px;}
+    .arck-seg button{flex:1;border:1px solid #CBD5E1;background:#fff;color:#334155;border-radius:9px;padding:8px 2px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+    .arck-seg button.on.good{background:#16A34A;border-color:#16A34A;color:#fff;}
+    .arck-seg button.on.bad{background:#DC2626;border-color:#DC2626;color:#fff;}
+    .arck-seg button.on.na{background:#64748B;border-color:#64748B;color:#fff;}
+    .arck-ft{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid #E5E7EB;}
+    .arck-ft button{flex:1;border-radius:10px;padding:11px 6px;font:inherit;font-size:13px;font-weight:800;cursor:pointer;border:1px solid #CBD5E1;background:#fff;color:#1F2937;}
+    .arck-ft button:disabled{opacity:.45;}
+    .arck-ft button.pri{background:#1E3A7B;border-color:#1E3A7B;color:#fff;}
+    .arck-note{padding:14px 4px;font-size:13.5px;line-height:1.6;color:#1F2937;}
+    .arck-pick{position:absolute;inset:0;z-index:2;background:#0B1220f2;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 14px 14px;}
+    .arck-pick .hd{display:flex;align-items:center;gap:8px;margin-bottom:10px;} .arck-pick .hd b{flex:1;font-size:16px;}
+    .arck-pick .hd button{background:#ffffff26;border:1px solid #ffffff45;color:#fff;border-radius:9px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+    .arck-pick input{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid #334155;background:#111A2E;color:#fff;padding:11px 12px;font:inherit;font-size:14.5px;margin-bottom:10px;}
+    .arck-pick .ls{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;}
+    .arck-pick .cg{font-size:12px;color:#94A3B8;font-weight:800;margin:12px 2px 6px;}
+    .arck-pick .lc{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid #273449;background:#131D33;color:#fff;border-radius:10px;padding:11px 12px;margin-bottom:6px;font:inherit;font-size:14px;cursor:pointer;}
+    .arck-pick .lc span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .arck-pick .lc i{font-style:normal;font-size:11.5px;font-weight:800;border-radius:12px;padding:2px 8px;background:#1E293B;color:#CBD5E1;white-space:nowrap;}
+    .arck-pick .lc i.bad{background:#7F1D1D;color:#FECACA;} .arck-pick .lc i.ok{background:#14532D;color:#BBF7D0;}
+    .arck-pick .lc.cur{border-color:#22C55E;}
+    `;
+    document.head.appendChild(s);
+  }
+  async function openArCheck(){
+    if(!current) return;
+    arCss();
+    const ov = document.createElement("div");
+    ov.className = "arck";
+    ov.innerHTML = `<video playsinline muted autoplay></video>
+      <div class="arck-top"><b>📍 설비실 AR 체크</b><button type="button" data-ocr>🔍 문패 읽기</button><button type="button" data-pick>📋 위치</button><button type="button" data-x>✕</button></div>
+      <div class="arck-tag" hidden></div>
+      <div class="arck-msg" hidden></div>
+      <div class="arck-sheet" hidden></div>`;
+    document.body.appendChild(ov);
+    const $a = s => ov.querySelector(s);
+    const v = $a("video"), tag = $a(".arck-tag"), msg = $a(".arck-msg"), sheet = $a(".arck-sheet");
+    const S = { alive:true, stream:null, live:false, cat:null, loc:null, changed:false, busy:false };
+
+    const stopCam = ()=>{ if(S.stream){ S.stream.getTracks().forEach(t=>t.stop()); S.stream = null; } };
+    const vis = ()=>{ if(!document.hidden && S.alive && S.live && (!S.stream || S.stream.getVideoTracks().every(t=>t.readyState==="ended"))) startCam(); };
+    const close = (go)=>{
+      S.alive = false; stopCam(); document.removeEventListener("visibilitychange", vis); ov.remove();
+      if(go) openCatById(go.catId, go.locId);
+      else if(S.changed) renderDetail();
+    };
+    $a("[data-x]").onclick = ()=> close();
+    $a("[data-pick]").onclick = ()=> pick();
+    $a("[data-ocr]").onclick = ()=> readSign();
+
+    const setMsg = (html)=>{ msg.innerHTML = html||""; msg.hidden = !html; };
+    const stat = loc=>{ const its = loc.items||[]; return { tot:its.length, done:its.filter(i=>i.result).length, bad:its.filter(i=>i.result==="불량").length }; };
+    const cls = s=> s.bad ? "bad" : (s.tot && s.done===s.tot) ? "ok" : "";
+
+    function tagHtml(){
+      if(!S.loc){ tag.hidden = true; return; }
+      const s = stat(S.loc);
+      tag.className = "arck-tag " + (s.bad ? "bad" : s.done<s.tot ? "part" : "");
+      tag.innerHTML = `<b>📍 ${escapeHtml(dcLocLabel(S.loc))}</b>${escapeHtml(S.cat.name)} · ✔ ${s.done}/${s.tot}${s.bad?` · 🔴 부적합 ${s.bad}`:""}`;
+      tag.hidden = false;
+    }
+    function sheetHtml(){
+      const cat = S.cat, loc = S.loc;
+      if(!loc){ sheet.hidden = true; return; }
+      sheet.hidden = false;
+      const locs = cat.locations||[], li = locs.indexOf(loc);
+      const s = stat(loc), its = loc.items||[];
+      const prev = it=>{ if(!cmpBase || !cmpBase.idx) return null; const p = cmpBase.idx[cmpKey(cat.id, loc.name, it.name)]; return p && p.result==="불량" ? p : null; };
+      sheet.innerHTML = `<div class="arck-sh-hd"><button type="button" class="nav" data-nv="-1" ${li<=0?"disabled":""}>◀</button>
+          <div class="ttl" data-tg><small>${escapeHtml(cat.name)} · ${li+1}/${locs.length}</small><b>${escapeHtml(dcLocLabel(loc))}</b></div>
+          <span class="arck-prog ${cls(s)}">✔ ${s.done}/${s.tot}${s.bad?` · 부적합 ${s.bad}`:""}</span>
+          <button type="button" class="nav" data-nv="1" ${li>=locs.length-1?"disabled":""}>▶</button></div>
+        <div class="arck-list">${its.length ? its.map((it,i)=>{
+          const pv = prev(it), val = String(it.value||"").trim();
+          return `<div class="arck-it"><div class="arck-nm">${i+1}. ${escapeHtml(it.name||"")}${pv?`<em>전회 부적합</em>`:""}${val?`<span class="v">· ${escapeHtml(val)}${it.unit?" "+escapeHtml(it.unit):""}</span>`:""}</div>
+            ${it.std?`<div class="arck-std">📌 기준: ${escapeHtml(it.std)}</div>`:""}
+            <div class="arck-seg" data-i="${i}">${[["양호","적합","good"],["불량","부적합","bad"],["해당없음","해당없음","na"]].map(([r,l,c])=>`<button type="button" data-r="${r}" class="${c}${it.result===r?" on":""}">${l}</button>`).join("")}</div></div>`;
+        }).join("") : `<div class="arck-note">이 위치에는 점검 항목이 없습니다.</div>`}</div>
+        <div class="arck-ft"><button type="button" data-allok ${s.done>=s.tot?"disabled":""}>남은 ${s.tot-s.done}개 모두 적합</button><button type="button" class="pri" data-open>📋 위치 열기 (값·사진)</button></div>`;
+      sheet.querySelector("[data-tg]").onclick = ()=> sheet.classList.toggle("min");
+      sheet.querySelectorAll("[data-nv]").forEach(b=> b.onclick = ()=>{ const n = locs[li + (+b.dataset.nv)]; if(n) choose(cat, n); });
+      sheet.querySelectorAll(".arck-seg button").forEach(b=> b.onclick = ()=>{
+        const it = its[+b.parentNode.dataset.i]; if(!it) return;
+        it.result = it.result===b.dataset.r ? "" : b.dataset.r;
+        if(isAutoMemoItem(it)) applyAutoMemo(cat, loc);
+        S.changed = true; scheduleSave();
+        const st = sheet.querySelector(".arck-list").scrollTop; sheetHtml(); sheet.querySelector(".arck-list").scrollTop = st; tagHtml();
+      });
+      sheet.querySelector("[data-allok]").onclick = ()=>{
+        const left = its.filter(it=>!it.result); if(!left.length) return;
+        if(!confirm(`결과가 비어 있는 ${left.length}개 항목을 모두 「적합」으로 표시할까요?\n(값을 재야 하는 항목은 「위치 열기」에서 값을 넣어 주세요)`)) return;
+        left.forEach(it=>{ it.result = "양호"; });
+        if(left.some(isAutoMemoItem)) applyAutoMemo(cat, loc);
+        S.changed = true; scheduleSave(); sheetHtml(); tagHtml();
+      };
+      sheet.querySelector("[data-open]").onclick = ()=> close({ catId:cat.id, locId:loc.id });
+    }
+    function choose(cat, loc){
+      S.cat = cat; S.loc = loc; activeLocIds[cat.id] = loc.id;
+      setMsg(""); sheet.classList.remove("min"); sheetHtml(); tagHtml();
+    }
+    /* 위치 고르기 (검색) */
+    function pick(hint){
+      const pk = document.createElement("div"); pk.className = "arck-pick";
+      pk.innerHTML = `<div class="hd"><b>📋 점검할 위치 고르기</b><button type="button" data-c>닫기</button></div>
+        <input type="search" placeholder="위치·설비 이름 검색 (예: MDF, 통신실, 3층)" value="${escapeHtml(hint||"")}"><div class="ls"></div>`;
+      ov.appendChild(pk);
+      const inp = pk.querySelector("input"), ls = pk.querySelector(".ls");
+      const draw = ()=>{
+        const q = locKey(inp.value);
+        let html = "", n = 0;
+        (current.categories||[]).forEach(cat=>{
+          const hitCat = q && locKey(cat.name).includes(q);
+          const L = (cat.locations||[]).filter(l=> !q || hitCat || locKey(l.name).includes(q));
+          if(!L.length) return;
+          html += `<div class="cg">${escapeHtml(cat.name)}</div>`;
+          L.forEach(l=>{ const s = stat(l); n++;
+            html += `<button type="button" class="lc ${S.loc===l?"cur":""}" data-c2="${escapeHtml(cat.id)}" data-l="${escapeHtml(l.id)}"><span>${escapeHtml(dcLocLabel(l))}</span><i class="${cls(s)}">✔ ${s.done}/${s.tot}${s.bad?` · 부적합 ${s.bad}`:""}</i></button>`; });
+        });
+        ls.innerHTML = n ? html : `<div class="arck-note" style="color:#CBD5E1">맞는 위치가 없습니다.</div>`;
+        ls.querySelectorAll(".lc").forEach(b=> b.onclick = ()=>{
+          const cat = current.categories.find(c=>c.id===b.dataset.c2), loc = cat && cat.locations.find(l=>l.id===b.dataset.l);
+          pk.remove(); if(loc) choose(cat, loc);
+        });
+      };
+      inp.oninput = draw; pk.querySelector("[data-c]").onclick = ()=>{ pk.remove(); if(!S.loc) setMsg(startMsg()); };
+      draw();
+    }
+    /* 🔍 문패 읽기: 지금 카메라 화면(또는 사진)의 글자를 읽어 가장 비슷한 위치를 찾음 */
+    async function readSign(){
+      if(S.busy) return;
+      if(!window.Tesseract){ showToast("글자 인식 모듈이 없습니다. 인터넷에 연결한 뒤 다시 열어 주세요."); return; }
+      let src = null;
+      if(S.live && v.videoWidth){
+        const c = document.createElement("canvas"), sc = Math.min(1, 1600/Math.max(v.videoWidth, v.videoHeight));
+        c.width = Math.round(v.videoWidth*sc); c.height = Math.round(v.videoHeight*sc); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+        src = await new Promise(r=> c.toBlob(r, "image/jpeg", 0.92));
+      } else {
+        src = await new Promise(r=>{
+          const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.setAttribute("capture","environment"); inp.style.display = "none";
+          document.body.appendChild(inp); inp.onchange = ()=>{ const f = inp.files && inp.files[0]; inp.remove(); r(f||null); }; inp.click();
+        });
+      }
+      if(!src) return;
+      S.busy = true; const btn = $a("[data-ocr]"); btn.textContent = "⏳ 읽는 중…"; btn.disabled = true;
+      let res; try{ res = await dcOcrSuggest(src); }catch(e){ res = { err:"글자 인식 실패" }; }
+      S.busy = false; btn.textContent = "🔍 문패 읽기"; btn.disabled = false;
+      if(!S.alive) return;
+      if(res && res.target){
+        const cat = current.categories.find(c=>c.id===res.target.catId), loc = cat && cat.locations.find(l=>l.id===res.target.locId);
+        if(loc){ choose(cat, loc); showToast(`문패 「${(res.text||"").slice(0,24)}」 → ${dcLocLabel(loc)}`); if(navigator.vibrate) try{ navigator.vibrate(40); }catch(e){} return; }
+      }
+      const word = (res && res.text || "").replace(/[^0-9A-Za-z가-힣 ]/g," ").replace(/\s+/g," ").trim();
+      showToast(res && res.err ? res.err : word ? `「${word.slice(0,20)}」와 맞는 위치를 못 찾았습니다. 목록에서 골라 주세요.` : "글자를 읽지 못했습니다. 문패를 화면 가득, 밝게 비춰 주세요.");
+      pick(word.split(" ").sort((a,b)=>b.length-a.length)[0] || "");
+    }
+    const startMsg = ()=> S.live
+      ? `설비실 <b>문패</b>를 비추고 <b>🔍 문패 읽기</b>를 누르거나<br><b>📋 위치</b>에서 점검할 곳을 고르세요<button type="button" data-p>📋 위치 고르기</button>`
+      : `📋 점검할 위치를 고르세요<button type="button" data-p>📋 위치 고르기</button>`;
+    msg.addEventListener("click", e=>{ if(e.target.closest("[data-p]")) pick(); });
+    async function startCam(){
+      try{
+        if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error("no mediaDevices"), { name:"NotAllowedError" });
+        S.stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ ideal:"environment" }, width:{ ideal:1920 }, height:{ ideal:1080 } }, audio:false });
+        if(!S.alive){ stopCam(); return; }
+        v.srcObject = S.stream; try{ await v.play(); }catch(e){}
+        S.live = true; if(!S.loc) setMsg(startMsg());
+      }catch(e){
+        S.live = false;
+        const fileOpen = location.protocol!=="https:" && location.hostname!=="localhost";
+        const why = fileOpen ? `📁 앱을 <b>파일로 열어</b> 실시간 카메라가 막혀 있습니다. 카메라 화면은 <b>https://yonugmoon.github.io/YOUNMOON-APP/</b> 주소에서 나옵니다.`
+          : e && e.name==="NotAllowedError" ? `카메라 권한이 막혀 있습니다. 주소창 왼쪽 아이콘 → 권한 → 카메라 → 허용 후 다시 열어 주세요.`
+          : `카메라를 열 수 없습니다. (${escapeHtml(e && (e.name||e.message) || "")})`;
+        if(S.loc) showToast(fileOpen ? "파일로 열어 카메라 화면 없이 표시합니다 (https 주소에서는 카메라가 나옵니다)" : "카메라 없이 표시합니다");
+        else setMsg(why +`<br><span style="color:#94A3B8">카메라 없이도 점검 입력은 그대로 됩니다. 「🔍 문패 읽기」는 사진을 찍어 읽습니다.</span><button type="button" data-p>📋 위치 고르기</button>`);
+      }
+    }
+    document.addEventListener("visibilitychange", vis);
+    /* 설비 화면에서 열었으면 그 설비의 보고 있던 위치로 바로 시작 */
+    const cat0 = activeCatId && (current.categories||[]).find(c=>c.id===activeCatId);
+    const loc0 = cat0 && ((cat0.locations||[]).find(l=>l.id===activeLocIds[cat0.id]) || (cat0.locations||[])[0]);
+    if(loc0) choose(cat0, loc0);
+    startCam();
+  }
+  window.openArCheck = openArCheck;
   window.openDigiCamSheet = openDigiCamSheet;
 
   /* ══════════ ✍️ 현장 카드: 실위치 입력 → 설비 선택 → 화면 QR → 디지털카메라로 촬영 ══════════
@@ -21686,7 +21910,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v325";
+  const APP_VERSION = "v326";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

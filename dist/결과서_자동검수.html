@@ -1675,6 +1675,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
   const rowIsBlank = (tr) => kids(tr, 'tc').every((tc) => !textOf(tc).trim() && !all(tc, 'drawing').length && !kid(kid(tc, 'tcPr'), 'vMerge'));
   function ruleStatusFont(ctx) {
     const { cfg, fix, add } = ctx;
+    let carry = 0;   // 빈 줄이 모자라 다 줄이지 못한 높이(twip) — 다음 현황표의 빈 줄에서 마저 줄임
     for (const b of ctx.blocks) {
       if (b.kind !== 'status') continue;
       // 이름 칸(음영) = 표 글자 크기(10pt), 내용 칸 = statusContentSz, 아래 작성 안내문("1. 계통 상세도는 … 작성한다", 8pt)은 검사하지 않음
@@ -1706,17 +1707,38 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         const hAfter = trs.map((tr) => (fix ? rowHeightEst(tr) : rowHeightEst(tr, (tc) => wantOf.get(tc) || 0)));
         const grow = hAfter.reduce((a, v) => a + v, 0) - hBefore.reduce((a, v) => a + v, 0);
         let note = '';
-        if (grow > 60) {
+        // Word의 실제 줄 높이는 여기서 잴 수 없어 계산이 조금 모자랄 수 있음 → 글자를 키운 표는 0.3cm 여유를 더 줄임
+        const spare = (lab.n || con.n) ? 170 : 0;
+        const need = Math.max(0, grow) + carry + spare;   // 앞 현황표에서 다 줄이지 못한 높이도 함께
+        if (need > 60) {
           const blanks = trs.filter(rowIsBlank);
           let cut = 0; const drop = [];
-          for (let i = blanks.length - 1; i >= 1 && cut < grow; i--) { drop.push(blanks[i]); cut += rowHeightEst(blanks[i]); }
-          if (cut >= grow) {
-            note = ` — 줄바꿈이 늘어 표가 약 ${(grow / 567).toFixed(1)}cm 길어지므로 빈 줄 ${drop.length}개를 줄여 쪽 배치 유지`;
-            if (fix) for (const tr of drop) tr.parentNode.removeChild(tr);
-          } else note = ` — 줄바꿈이 늘어 표가 약 ${(grow / 567).toFixed(1)}cm 길어집니다. 줄일 빈 줄이 모자라 다음 쪽으로 넘칠 수 있으니 확인`;
+          for (let i = blanks.length - 1; i >= 0 && cut < need; i--) { drop.push(blanks[i]); cut += rowHeightEst(blanks[i]); }
+          if (fix) for (const tr of drop) tr.parentNode.removeChild(tr);
+          const parts2 = [];
+          if (grow > 60) parts2.push(`줄바꿈이 늘어 표가 약 ${(grow / 567).toFixed(1)}cm 길어짐`);
+          if (carry > 60) parts2.push(`앞 현황표에서 못 줄인 ${(carry / 567).toFixed(1)}cm`);
+          if (spare) parts2.push('여유 0.3cm');
+          if (cut >= need - spare && cut < need) { note = ` — ${parts2.join(', ')} → 빈 줄 ${drop.length}개를 줄여 쪽 배치 유지`; carry = 0; }
+          else if (cut >= need) { note = ` — ${parts2.join(', ')} → 빈 줄 ${drop.length}개를 줄여 쪽 배치 유지`; carry = 0; }
+          else {
+            carry = Math.max(0, need - spare - cut);
+            note = ` — ${parts2.join(', ')}${drop.length ? ` → 빈 줄 ${drop.length}개를 줄였지만` : ' → 줄일 빈 줄이 없어'} ${(carry / 567).toFixed(1)}cm 모자람: 이 쪽 아래가 다음 쪽으로 넘칠 수 있으니 확인 (다음 현황표의 빈 줄에서 마저 줄임)`;
+          }
         }
         add('statusFont', note && note.includes('확인') ? 'warn' : 'error', '현황표 ' + parts.join(', ') + note);
         if (fix) markFixed(ctx);
+      } else if (carry > 60) {
+        // 글자 크기는 맞지만 앞 현황표에서 못 줄인 높이가 있으면 이 표의 빈 줄에서 줄임
+        const blanks = trs.filter(rowIsBlank);
+        let cut = 0; const drop = [];
+        for (let i = blanks.length - 1; i >= 0 && cut < carry; i--) { drop.push(blanks[i]); cut += rowHeightEst(blanks[i]); }
+        if (drop.length) {
+          if (fix) for (const tr of drop) tr.parentNode.removeChild(tr);
+          at(ctx, b);
+          add('statusFont', 'info', `현황표 빈 줄 ${drop.length}개 줄임 — 앞 현황표가 ${(carry / 567).toFixed(1)}cm 길어진 만큼 뒤쪽 쪽 배치를 맞춤`, { fixed: !!fix });
+          carry = Math.max(0, carry - cut);
+        }
       }
     }
   }

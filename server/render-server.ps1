@@ -18,6 +18,10 @@ $ErrorActionPreference = 'Stop'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $tmpDir = Join-Path $env:TEMP 'ktqa-render'
 New-Item -ItemType Directory -Force -Path $tmpDir | Out-Null
+# 학습 데이터(승인한 수정안·끈 항목)와 사용 기록(파일 내용·고객사명 없음)을 두는 곳
+$dataDir = Join-Path $PSScriptRoot 'data'
+$logFile = Join-Path $dataDir 'usage.jsonl'
+New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
 
 function Log($msg) { Write-Host ("[{0}] {1}" -f (Get-Date -Format 'HH:mm:ss'), $msg) }
 
@@ -71,13 +75,15 @@ function Send($ctx, [int]$code, [string]$type, [byte[]]$bytes) {
   $res.StatusCode = $code
   $res.ContentType = $type
   $res.Headers.Add('Access-Control-Allow-Origin', '*')
-  $res.Headers.Add('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+  $res.Headers.Add('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS')
   $res.Headers.Add('Access-Control-Allow-Headers', 'Content-Type')
   $res.Headers.Add('Access-Control-Allow-Private-Network', 'true')
   $res.Headers.Add('Cache-Control', 'no-store')
   if ($bytes -ne $null) { $res.ContentLength64 = $bytes.Length; $res.OutputStream.Write($bytes, 0, $bytes.Length) }
   $res.OutputStream.Close()
 }
+function ReadBodyText($req) { $sr = New-Object IO.StreamReader($req.InputStream, $utf8); try { return $sr.ReadToEnd() } finally { $sr.Close() } }
+function SendRawJson($ctx, [string]$text) { Send $ctx 200 'application/json; charset=utf-8' ($utf8.GetBytes($text)) }
 function SendJson($ctx, [int]$code, $obj) { Send $ctx $code 'application/json; charset=utf-8' ($utf8.GetBytes(($obj | ConvertTo-Json -Depth 5 -Compress))) }
 
 $listener = New-Object System.Net.HttpListener
@@ -125,6 +131,42 @@ try {
           SendJson $ctx 200 $r
         } finally { Remove-Item -Force -ErrorAction SilentlyContinue $file }
         continue
+      }
+      # 학습 데이터: GET/PUT /api/data/learned (검수 화면이 읽고, 합쳐서 다시 저장)
+      if ($path.StartsWith('/api/data/') -or $path -eq '/api/log') { New-Item -ItemType Directory -Force -Path $dataDir | Out-Null }
+      if ($path -match '^/api/data/([a-z0-9_-]{1,40})$') {
+        $f = Join-Path $dataDir ($Matches[1] + '.json')
+        if ($req.HttpMethod -eq 'GET') {
+          if (Test-Path $f) { SendRawJson $ctx ([IO.File]::ReadAllText($f, $utf8)) } else { SendRawJson $ctx '{}' }
+          continue
+        }
+        if ($req.HttpMethod -eq 'PUT') {
+          if ($req.ContentLength64 -gt 5MB) { SendJson $ctx 413 @{ ok = $false; error = 'too large' }; continue }
+          $text = ReadBodyText $req
+          $null = $text | ConvertFrom-Json   # JSON이 아니면 오류
+          if (Test-Path $f) { Copy-Item -Force $f ($f + '.bak') }
+          [IO.File]::WriteAllText($f, $text, $utf8)
+          Log ("학습 데이터 저장: {0} ({1} KB, {2})" -f $Matches[1], [math]::Round($text.Length / 1KB, 1), $req.RemoteEndPoint.Address)
+          SendJson $ctx 200 @{ ok = $true }
+          continue
+        }
+      }
+      # 사용 기록: POST /api/log (한 건), GET /api/log (전체)
+      if ($path -eq '/api/log') {
+        if ($req.HttpMethod -eq 'POST') {
+          if ($req.ContentLength64 -gt 256KB) { SendJson $ctx 413 @{ ok = $false; error = 'too large' }; continue }
+          $text = (ReadBodyText $req) -replace "[\r\n]+", ' '
+          $null = $text | ConvertFrom-Json
+          [IO.File]::AppendAllText($logFile, $text + "`n", $utf8)
+          SendJson $ctx 200 @{ ok = $true }
+          continue
+        }
+        if ($req.HttpMethod -eq 'GET') {
+          $lines = @()
+          if (Test-Path $logFile) { $lines = @([IO.File]::ReadAllLines($logFile, $utf8) | Where-Object { $_.Trim() -ne '' }) }
+          SendRawJson $ctx ('[' + ($lines -join ',') + ']')
+          continue
+        }
       }
       SendJson $ctx 404 @{ ok = $false; error = 'not found' }
     } catch {

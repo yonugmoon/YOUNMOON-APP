@@ -193,6 +193,17 @@ table.iss tr:hover td{background:#0f1a2e}
           <button class="btn sm" id="renderTest">연결 확인</button>
           <span class="muted" id="renderSt"></span>
         </div>
+        <label style="display:block;margin-top:8px;font-size:12.5px"><input type="checkbox" id="renderFull"> 사진·그림도 그대로 보내기 <span class="faint">(기본: 사진은 1픽셀 그림으로 바꿔 보냄 — 쪽 배치는 같고 훨씬 빠르며 사진이 PC 밖으로 나가지 않음)</span></label>
+      </div>
+    </details>
+    <details id="learnBox">
+      <summary>학습된 내용 · 사용 통계 <span class="faint" id="learnBadge" style="font-weight:400"></span></summary>
+      <div class="card-b">
+        <div class="muted" style="font-size:12.5px;margin-bottom:6px">'검수 후 골라서 수정'에서 <b>승인한 수정안</b>과 <b>끈 자동 수정 항목</b>을 현장(고객사)별로 기억해, 같은 현장의 다음 결과서에 자동으로 적용합니다.
+          같은 오타 수정을 <b>두 현장 이상</b>에서 승인하면 공통 오타 사전에 들어갑니다. 사내 서버를 쓰면 모두가 같은 학습 내용을 씁니다 (없으면 이 브라우저에만 저장). 잘못 배운 것은 [삭제]하세요.</div>
+        <div id="learnList"></div>
+        <div class="row" style="margin-top:10px"><button class="btn sm" id="statsBtn">📊 사용 통계 보기 (사내 서버)</button><span class="muted" id="statsSt"></span></div>
+        <div id="statsBox"></div>
       </div>
     </details>
   </section>
@@ -549,12 +560,16 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     const JSZipLib = opts.JSZip || root.JSZip;
     const issues = [];
     const ctx = { cfg, fix, issues, loc: '표지' };
-    const add = (rule, sev, msg, o) => issues.push(Object.assign({ rule, ruleName: RULES[rule] || rule, sev, msg, loc: ctx.loc, page: ctx.page || null, fixed: false }, o || {}));
+    const add = (rule, sev, msg, o) => {
+      const it = Object.assign({ rule, ruleName: RULES[rule] || rule, sev, msg, loc: ctx.loc, page: ctx.page || null, fixed: false }, o || {});
+      Object.defineProperty(it, '_el', { value: ctx.blk || null, enumerable: false });   // 어느 블록(표·문단)의 수정인지 — Word 확인 후 되돌릴 때 사용
+      issues.push(it);
+    };
     ctx.add = add;
 
     progress('압축 해제 중…', 2);
     const zip = await JSZipLib.loadAsync(input);
-    ctx.zip = zip;
+    ctx.zip = zip; ctx.JSZip = JSZipLib;
     const parser = new DOMParser();
     const parse = async (path) => {
       const f = zip.file(path);
@@ -588,20 +603,34 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
     progress('문서 구조 파악 중…', 15);
     analyzeStructure(ctx);
-    // Word 쪽 배치 비교(사내 렌더링 서버)용: 제목·표마다 숨은 책갈피를 넣은 원본 사본을 만들어 둠 (사용자에게 주는 수정본에서는 지움)
+    // Word 쪽 배치 확인(사내 렌더링 서버)용: 제목·표마다 숨은 책갈피를 넣은 원본 사본 (사용자에게 주는 수정본에서는 지움)
     let render = null;
-    if (opts.renderMarks) {
+    if (fix && !opts.noOutput && (opts.wordPages || opts.renderMarks)) {
       progress('Word 쪽 비교용 표시 넣는 중…', 16);
       render = { marks: addRenderMarks(ctx) };
-      render.orig = await zipWith(zip, { 'word/document.xml': ctx.doc }, 'uint8array');
+      render.orig = await zipWith(ctx, { 'word/document.xml': ctx.doc }, !cfg.renderFullImages);
+    }
+    // 이 현장에서 전에 승인한 수정안·끈 항목 (학습)
+    if (fix && opts.learnedFor) {
+      const L = opts.learnedFor(ctx.client) || {};
+      ctx.learned = { actions: (L.actions || []).length, noFix: L.noFix || [] };
+      if (L.actions && L.actions.length) { ctx.learnedKeys = new Set(L.actions.map((a) => a.scope + '|' + a.find + '|' + a.replace)); applyActions(ctx, L.actions, '학습된 수정안'); analyzeStructure(ctx); }
+      if (L.noFix && L.noFix.length) {
+        cfg.noFix = [...new Set((cfg.noFix || []).concat(L.noFix))];
+        ctx.loc = '문서 전체'; ctx.page = null;
+        add('learned', 'info', `이 현장에서 전에 고치지 않기로 한 항목은 자동 수정하지 않음: ${L.noFix.map((r) => RULES[r] || r).join(', ')} (다시 고치려면 '수정 내용 바꿔서 다시 만들기'에서 체크)`, { ruleName: '학습' });
+      }
     }
     // 검수 결과에서 사용자가 고른 수정안 적용 (고객사명 오타·다른 현장명·목차 제목 등)
+    const actKey = (a) => a.scope + '|' + a.find + '|' + a.replace;
+    if (ctx.learnedKeys && opts.actions) opts.actions = opts.actions.filter((a) => !ctx.learnedKeys.has(actKey(a)));
     if (fix && opts.actions && opts.actions.length) {
       progress('선택한 수정안 적용 중…', 17);
       applyActions(ctx, opts.actions);
       analyzeStructure(ctx);
     }
-    snapHeights(ctx);   // 고치기 전 표 줄 높이 (쪽 배치 지키기용)
+    snapHeights(ctx);
+    if (render) snapBlocks(ctx, render);   // 되돌리기용: 고치기 전 블록·섹션 사본   // 고치기 전 표 줄 높이 (쪽 배치 지키기용)
 
     const steps = [
       ['layout', ruleLayout], ['pageNumber', rulePageNumber], ['headerLogo', ruleHeaderLogo], ['titleLine', ruleTitleLine],
@@ -618,18 +647,23 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       ctx.fix = fix && !noFix.has(id);   // 검사는 하되 이 항목은 고치지 않음
       progress(RULES[id] + ' 검사 중…', 15 + Math.round((k / steps.length) * 65));
       ctx.loc = '';
-      ctx.page = null;
+      ctx.page = null; ctx.blk = null;
       try { await fn(ctx, opts); } catch (e) { add(id, 'warn', '규칙 실행 중 오류: ' + e.message); console.error(e); }
     }
 
     let output = null;
     if (render) {
-      if (fix && !opts.noOutput) {
-        progress('Word 쪽 비교용 수정본 만드는 중…', 81);
+      if (opts.wordPages) {
+        try { await wordLoop(ctx, render, opts, progress); }
+        catch (e) {
+          console.error(e); ctx.loc = '문서 전체'; ctx.page = null;
+          add('render', 'warn', 'Word 쪽 배치 서버에 연결하지 못해 쪽 비교를 건너뛰었습니다: ' + e.message, { ruleName: 'Word 쪽 배치 확인' });
+          ctx.meta.word = { ok: false };
+        }
+      } else {
         const parts = { 'word/document.xml': ctx.doc };
         if (ctx.dirty.settings) parts['word/settings.xml'] = ctx.settings;
-        for (const p in ctx.parts) if (ctx.parts[p].dirty) parts[p] = ctx.parts[p].doc;
-        render.fixed = await zipWith(zip, parts, 'uint8array');
+        render.fixed = await zipWith(ctx, parts, !cfg.renderFullImages);
       }
       removeRenderMarks(ctx);
     }
@@ -653,48 +687,191 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     progress('완료', 100);
     const sum = { error: 0, warn: 0, info: 0, fixed: 0 };
     for (const i of issues) { sum[i.sev] = (sum[i.sev] || 0) + 1; if (i.fixed) sum.fixed++; }
-    return { issues, summary: sum, meta: ctx.meta, output, render };
+    if (ctx.learned) ctx.meta.learned = ctx.learned;
+    return { issues, summary: sum, meta: ctx.meta, output, render: render && render.fixed ? render : null };
   }
 
   // ───────────────────────── Word 쪽 배치 비교 (사내 렌더링 서버) ─────────────────────────
-  const MARK = '_KTQA_';
+  const MARK = '_KTQA_', MARK_ID0 = 990000;
   /** 본문의 제목·표·문단 맨 앞에 숨은 책갈피(_KTQA_n)를 넣음. Word가 각 책갈피의 쪽을 알려 줌 */
   function addRenderMarks(ctx) {
-    const marks = []; ctx.renderEls = [];
-    let id = 990000;
-    ctx.blocks.forEach((b, k) => {
+    const marks = []; ctx.markEl = []; ctx.markIdx = new Map();
+    let id = MARK_ID0;
+    ctx.blocks.forEach((b) => {
       const p = b.name === 'p' ? b.el : all(b.el, 'p')[0];
       if (!p || ancestor(p, 'txbxContent')) return;
-      const name = MARK + k;
+      const k = marks.length, name = MARK + k;
       const bs = ctx.doc.createElementNS(W, 'w:bookmarkStart'); bs.setAttributeNS(W, 'w:id', String(id)); bs.setAttributeNS(W, 'w:name', name);
       const be = ctx.doc.createElementNS(W, 'w:bookmarkEnd'); be.setAttributeNS(W, 'w:id', String(id)); id++;
       const pPr = kid(p, 'pPr');
       const ref = pPr ? pPr.nextSibling : p.firstChild;
       p.insertBefore(be, ref); p.insertBefore(bs, be);
-      ctx.renderEls.push(bs, be);
+      ctx.markEl[k] = b.el; ctx.markIdx.set(b.el, k);
       const t = textOf(b.el).replace(/\s+/g, ' ').trim();
       const what = b.name === 'tbl' ? (b.kind === 'other' ? '표' : tblLabel(b)) : '';
-      marks.push({ name, heading: b.heading || '', what, text: t.slice(0, 40), page: b.page || null, kind: b.kind });
+      marks.push({ name, heading: b.heading || '', what, text: t.slice(0, 40), page: b.page || null, kind: b.kind, sec: b.sec, toc: !!(b.toc || inTocLine(b.el)) });
     });
     return marks;
   }
   function removeRenderMarks(ctx) {
-    for (const e of ctx.renderEls || []) if (e.parentNode) e.parentNode.removeChild(e);
-    ctx.renderEls = [];
+    const ids = new Set();
+    for (const e of all(ctx.doc, 'bookmarkStart')) if ((e.getAttributeNS(W, 'name') || '').startsWith(MARK)) { ids.add(e.getAttributeNS(W, 'id')); e.parentNode.removeChild(e); }
+    for (const e of all(ctx.doc, 'bookmarkEnd')) if (ids.has(e.getAttributeNS(W, 'id'))) e.parentNode.removeChild(e);
   }
-  /** 일부 XML만 바꾼 사본 zip (그림은 이미 압축돼 있어 STORE로 빠르게) */
-  async function zipWith(zip, parts, type) {
+  function snapBlocks(ctx, render) {
+    render.clones = ctx.markEl.map((el) => el.cloneNode(true));
+    render.secClones = ctx.sections.map((s) => s.sectPr ? s.sectPr.cloneNode(true) : null);
+  }
+  const TINY = {
+    jpg: 'data:/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAABAAEDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD0iiiigD//2Q==',
+    png: 'data:iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGM4ceIEAAS0AlkWLoFAAAAAAElFTkSuQmCC',
+  };
+  const b64bytes = (s) => { const b = atob(s.slice(5)); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+  /**
+   * Word로 보낼 사본 zip. lite: 사진·그림 파일을 1픽셀 그림으로 바꿔 보냄 — Word는 문서에 적힌 그림 크기로 쪽을 나누므로
+   * 쪽 배치는 같고, 파일이 수십 MB → 1~2MB로 줄어 빠르며 사진이 PC 밖으로 나가지 않음
+   */
+  async function zipWith(ctx, parts, lite) {
     const ser = new XMLSerializer();
-    for (const p in parts) { let s = ser.serializeToString(parts[p]); if (!/^<\?xml/.test(s)) s = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' + s; zip.file(p, s); }
-    return zip.generateAsync({ type, compression: 'STORE' });
+    const xml = {};
+    for (const p in parts) { let s = ser.serializeToString(parts[p]); if (!/^<\?xml/.test(s)) s = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n' + s; xml[p] = s; }
+    const zip = ctx.zip;
+    if (!lite) { for (const p in xml) zip.file(p, xml[p]); return zip.generateAsync({ type: 'uint8array', compression: 'STORE' }); }
+    const Z = ctx.JSZip;
+    const out = new Z();
+    ctx.zipCache = ctx.zipCache || new Map();
+    for (const name of Object.keys(zip.files)) {
+      const f = zip.files[name];
+      if (f.dir) continue;
+      if (xml[name] != null) { out.file(name, xml[name]); continue; }
+      const m = /^word\/media\/.+\.(jpe?g|png)$/i.exec(name);
+      if (m) { out.file(name, b64bytes(/png/i.test(m[1]) ? TINY.png : TINY.jpg)); continue; }
+      if (!ctx.zipCache.has(name)) ctx.zipCache.set(name, await f.async('uint8array'));
+      out.file(name, ctx.zipCache.get(name));
+    }
+    return out.generateAsync({ type: 'uint8array', compression: 'DEFLATE', compressionOptions: { level: 1 } });
   }
+  /** el(고친 블록)에만 있는 책갈피를 c(되돌릴 원래 블록)의 첫 문단으로 옮김 */
+  function keepBookmarks(el, c) {
+    const have = new Set(all(c, 'bookmarkStart').map((b) => b.getAttributeNS(W, 'name')));
+    const p = c.localName === 'p' ? c : all(c, 'p')[0];
+    if (!p) return;
+    const pPr = kid(p, 'pPr');
+    for (const bs of all(el, 'bookmarkStart')) {
+      const name = bs.getAttributeNS(W, 'name') || '';
+      if (have.has(name) || name.startsWith(MARK)) continue;
+      const id = bs.getAttributeNS(W, 'id');
+      const be = all(el, 'bookmarkEnd').find((e) => e.getAttributeNS(W, 'id') === id);
+      const ref = pPr ? pPr.nextSibling : p.firstChild;
+      if (be) p.insertBefore(be, ref);
+      p.insertBefore(bs, be || ref);
+    }
+  }
+  /** 원본·수정본의 Word 쪽(실제 쪽) 차이가 바뀌는 곳들 */
+  function shiftSteps(marks, a, b) {
+    const out = []; let prev = 0;
+    for (let k = 0; k < marks.length; k++) {
+      const pa = a.marks[marks[k].name], pb = b.marks[marks[k].name];
+      if (!pa || !pb) continue;
+      const d = pb[1] - pa[1];
+      if (d !== prev) { out.push({ k, d, from: prev, pa: pa[1] }); prev = d; }
+    }
+    return out;
+  }
+  /**
+   * Word로 그려 확인 → 쪽이 밀린 곳이 있으면 그 바로 앞 쪽(들)의 수정을 되돌리고 다시 확인 (자동 반복)
+   */
+  async function wordLoop(ctx, render, opts, progress) {
+    const { cfg, add } = ctx;
+    const lite = !cfg.renderFullImages;
+    const maxTries = cfg.wordMaxTries || 5;
+    const ser = new XMLSerializer();
+    progress('Word로 원본 쪽 배치 계산 중… (사내 서버)', 83);
+    const A = await opts.wordPages(render.orig);
+    render.orig = null;
+    const marks = render.marks;
+    const reverted = new Set(), secReverted = new Set(), accepted = new Set(), winOf = new Map();
+    let tries = 0, B = null, shift = null;
+    const partsNow = () => {
+      const parts = { 'word/document.xml': ctx.doc };
+      if (ctx.dirty.settings) parts['word/settings.xml'] = ctx.settings;
+      for (const p in ctx.parts) if (ctx.parts[p].dirty) parts[p] = ctx.parts[p].doc;
+      return parts;
+    };
+    const changed = (j) => !reverted.has(j) && !marks[j].toc && ser.serializeToString(ctx.markEl[j]) !== ser.serializeToString(render.clones[j]);
+    for (;;) {
+      tries++;
+      progress(`Word로 수정본 쪽 배치 계산 중… (${tries}번째, 사내 서버)`, Math.min(97, 84 + tries * 3));
+      B = await opts.wordPages(await zipWith(ctx, partsNow(), lite));
+      // 쪽 차이가 커지는 곳들 (원본보다 더 밀리거나 더 당겨지기 시작하는 곳)
+      const steps = shiftSteps(marks, A, B).filter((st) => Math.abs(st.d) > Math.abs(st.from));
+      shift = steps[0] || null;
+      if (!shift || tries > maxTries) break;
+      let acted = false;
+      for (const st of steps) {
+        if (accepted.has(st.k)) continue;
+        // 같은 곳을 다시 고쳐야 하면 범위를 넓힘 (앞 1쪽 → 2쪽 → 3쪽)
+        let win = winOf.get(st.k) || 0, cands = [];
+        while (!cands.length && win < 3) {
+          win++;
+          for (let j = st.k - 1; j >= 0; j--) {
+            const pj = A.marks[marks[j].name]; if (!pj) continue;
+            if (pj[1] < st.pa - win) break;
+            if (changed(j)) cands.push(j);
+          }
+          if (changed(st.k)) cands.push(st.k);   // 밀린 표 자신이 길어진 경우 (표 중간에서 쪽이 넘어감)
+        }
+        winOf.set(st.k, win);
+        if (cands.length) {
+          for (const j of cands) {
+            const el = ctx.markEl[j], c = render.clones[j].cloneNode(true);
+            if (!el.parentNode) continue;
+            keepBookmarks(el, c);   // 목차 연결용 책갈피 등 고치면서 새로 넣은 책갈피는 살림
+            el.parentNode.replaceChild(c, el);
+            ctx.markEl[j] = c; reverted.add(j);
+          }
+          ctx.dirty.doc = true; acted = true; break;
+        }
+        // 블록 수정이 없으면 그 섹션의 여백 수정을 되돌림
+        const si = marks[st.k].sec;
+        const sp = ctx.sections[si] && ctx.sections[si].sectPr, c = render.secClones[si];
+        if (sp && c && sp.parentNode && !secReverted.has(si) && ser.serializeToString(sp) !== ser.serializeToString(c)) {
+          const nc = c.cloneNode(true);
+          sp.parentNode.replaceChild(nc, sp); ctx.sections[si].sectPr = nc;
+          secReverted.add(si); ctx.dirty.doc = true; acted = true; break;
+        }
+        accepted.add(st.k);   // 되돌릴 수정이 없는 곳 (예: 목차) → 그대로 두고 다음 곳으로
+      }
+      if (!acted) break;
+    }
+    // 되돌린 블록의 수정 항목은 '수정됨'에서 빼고 사유를 붙임
+    const revRules = new Set();
+    for (const it of ctx.issues) {
+      const k = it._el ? ctx.markIdx.get(it._el) : null;
+      const bySec = it.rule === 'layout' && /^섹션 (\d+)/.test(it.loc || '') && secReverted.has(Number(/^섹션 (\d+)/.exec(it.loc)[1]) - 1);
+      if (it.fixed && ((k != null && reverted.has(k)) || bySec)) {
+        it.fixed = false; it.reverted = true; revRules.add(it.rule);
+        it.msg += ' — Word로 확인해 보니 이 수정 때문에 뒤쪽 쪽이 밀려 되돌림 (원래대로 둠)';
+      }
+    }
+    const where = (j) => { const m = marks[j]; return [m.heading, m.what].filter(Boolean).join(' · ') || `'${m.text.slice(0, 15)}'`; };
+    ctx.loc = '문서 전체'; ctx.page = null; ctx.blk = null;
+    const nRev = reverted.size + secReverted.size;
+    if (nRev) {
+      const list = [...reverted].sort((a, b) => a - b).map(where).concat([...secReverted].map((i) => `섹션 ${i + 1} 여백`));
+      add('render', 'info', `Word로 확인해 쪽을 밀리게 한 수정 ${nRev}곳을 자동으로 되돌렸습니다 (${tries}번 확인): ${[...new Set(list)].slice(0, 8).join(' / ')}${list.length > 8 ? ' 외' : ''}`, { ruleName: 'Word 쪽 배치 확인' });
+    }
+    for (const it of compareRender(marks, A, B)) issues_push(ctx, it);
+    ctx.meta.word = { ok: true, tries, shifted: !!shift, reverted: nRev, revertedRules: [...revRules], pagesOrig: A.pages, pagesFixed: B.pages };
+  }
+  function issues_push(ctx, it) { ctx.issues.push(Object.assign(it, { ruleName: 'Word 쪽 배치 확인' })); }
   /**
    * 원본·수정본을 Word로 그린 결과(책갈피별 쪽)를 비교해 검수 항목으로 만듦.
    * a, b: 서버 응답 { pages, marks: { _KTQA_n: [바닥글쪽, 실제쪽] } }
    */
   function compareRender(marks, a, b) {
     const out = [];
-    const mk = (sev, loc, page, msg) => out.push({ rule: 'render', ruleName: 'Word 쪽 배치 비교', sev, loc, page, msg, fixed: false });
+    const mk = (sev, loc, page, msg) => out.push({ rule: 'render', ruleName: 'Word 쪽 배치 확인', sev, loc, page, msg, fixed: false });
     const where = (m) => [m.heading, m.what || (m.text ? `'${m.text.slice(0, 20)}'` : '')].filter(Boolean).join(' · ');
     let prev = 0; const steps = [];
     let same = 0, both = 0;
@@ -713,7 +890,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       return out;
     }
     const s0 = steps[0];
-    mk('error', where(s0.m), s0.pa, `Word로 그려 확인: 여기부터 쪽이 ${s0.d > 0 ? s0.d + '쪽 밀립니다' : -s0.d + '쪽 당겨집니다'} (원본 ${s0.pa}쪽 → 수정본 ${s0.pb}쪽). 바로 앞 쪽의 수정 내용을 확인하세요 · ${tot}, 시작 쪽이 같은 곳 ${same}/${both}`);
+    mk('error', where(s0.m), s0.pa, `Word로 그려 확인: 여기부터 쪽이 ${s0.d > 0 ? s0.d + '쪽 밀립니다' : -s0.d + '쪽 당겨집니다'} (원본 ${s0.pa}쪽 → 수정본 ${s0.pb}쪽). 자동으로 되돌려도 남은 차이입니다 — 바로 앞 쪽을 Word에서 확인하세요 · ${tot}, 시작 쪽이 같은 곳 ${same}/${both}`);
     for (const s of steps.slice(1, 12)) {
       mk(s.d === 0 ? 'info' : 'warn', where(s.m), s.pa, s.d === 0
         ? `Word로 그려 확인: 여기부터 다시 원본과 같은 쪽 (원본 ${s.pa}쪽)`
@@ -722,34 +899,19 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     if (steps.length > 12) mk('info', '문서 전체', null, `쪽 차이가 바뀌는 곳이 ${steps.length - 12}곳 더 있습니다`);
     return out;
   }
-  /** 사내 렌더링 서버에 docx를 보내 책갈피별 쪽을 받음 */
+  /** 사내 렌더링 서버 */
+  const srvUrl = (url, path) => url.replace(/\/+$/, '') + path;
   async function renderPages(url, bytes) {
-    const r = await fetch(url.replace(/\/+$/, '') + '/api/pages', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: bytes });
+    const r = await fetch(srvUrl(url, '/api/pages'), { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: bytes });
     const j = await r.json().catch(() => null);
     if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || ('서버 응답 ' + r.status));
     return j;
   }
   async function renderHealth(url) {
-    const r = await fetch(url.replace(/\/+$/, '') + '/api/health');
+    const r = await fetch(srvUrl(url, '/api/health'));
     const j = await r.json();
     if (!j.ok) throw new Error(j.error || '서버 오류');
     return j;
-  }
-  /** 수정 결과(res.render)를 서버로 보내 비교하고 res.issues/summary에 더함 */
-  async function verifyWithWord(url, res, onProgress) {
-    const R = res.render;
-    if (!R || !R.orig || !R.fixed) return null;
-    const pr = onProgress || (() => {});
-    pr('Word로 원본 쪽 배치 계산 중… (사내 서버)', 20);
-    const a = await renderPages(url, R.orig);
-    pr('Word로 수정본 쪽 배치 계산 중… (사내 서버)', 60);
-    const b = await renderPages(url, R.fixed);
-    pr('쪽 배치 비교 중…', 95);
-    const add = compareRender(R.marks, a, b);
-    for (const i of add) { res.issues.push(i); res.summary[i.sev] = (res.summary[i.sev] || 0) + 1; }
-    res.renderResult = { orig: a, fixed: b, shifted: add.some((i) => i.sev === 'error') };
-    R.orig = R.fixed = null;   // 메모리 정리
-    return res.renderResult;
   }
 
   /** 띄어쓰기 차이를 무시하고 찾는 정규식 */
@@ -762,7 +924,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     scope = scope || 'all';
     return { id: scope + '|' + find + '|' + replace, find, replace, scope, label };
   }
-  function applyActions(ctx, actions) {
+  function applyActions(ctx, actions, tag) {
     for (const a of actions) {
       // find 와 replace 가 같아도 띄어쓰기 통일(looseRe)은 의미가 있으므로 건너뛰지 않음 — 이미 같은 글자는 replaceInParagraph 가 건너뜀
       if (!a || !a.find || a.replace == null || a.replace === '') continue;
@@ -788,6 +950,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         }
       }
       ctx.loc = /^toc/.test(a.scope) ? '목차' : '문서 전체'; ctx.page = null;
+      if (tag) {   // 학습된 수정안: 이미 맞으면 조용히 넘어감
+        if (n) ctx.add('learned', 'info', `${tag} 적용: '${a.find}' → '${a.replace}' ${n}곳 (전에 이 현장에서 승인한 수정)`, { ruleName: '학습', fixed: true });
+        continue;
+      }
       ctx.add('suggest', n ? 'info' : 'warn', n ? (a.find.replace(/\s/g, '') === a.replace.replace(/\s/g, '') ? `수정안 적용: 표기 통일 → '${a.replace}' ${n}곳` : `수정안 적용: '${a.find}' → '${a.replace}' ${n}곳`) : `수정안을 적용할 글자를 찾지 못했습니다: '${a.find}'`,
         { ruleName: '선택 수정', fixed: n > 0 });
     }
@@ -1022,7 +1188,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
       tocLines: toc.length, pagesReliable: ctx.pagesReliable, pageMethod: ctx.pageMethod, renderedPages: phys, markers, tocCheck: ctx.tocCheck,
     };
   }
-  const at = (ctx, b) => { ctx.loc = b.heading || ''; ctx.page = ctx.pagesReliable ? b.page : null; };
+  const at = (ctx, b) => { ctx.loc = b.heading || ''; ctx.page = ctx.pagesReliable ? b.page : null; ctx.blk = b.el; };
   const tblLabel = (b) => (b.kind === 'checklist' ? '점검표' : b.kind === 'status' ? '현황표' : b.kind === 'summary' ? '점검표_종합' : '표');
 
   // ───────────────────────── 규칙: 페이지 레이아웃 ─────────────────────────
@@ -2478,7 +2644,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     }
   }
 
-  root.KTQA = { VERSION, processDocx, DEFAULTS, RULES, verifyWithWord, renderHealth, _internal: { snapGrid, tableModel, replaceInParagraph, lev, classifyTable, compareRender } };
+  root.KTQA = { VERSION, processDocx, DEFAULTS, RULES, renderPages, renderHealth, _internal: { snapGrid, tableModel, replaceInParagraph, lev, classifyTable, compareRender, shiftSteps } };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -2702,6 +2868,8 @@ window.KTQA_OCR_ASSETS = {
   const cfgForRun = () => {
     const c = readCfg(); c.allowedFonts = D.allowedFonts.concat([c.font]);
     if (c.perfTitleKeep) c.typos = c.typos.filter((p) => p[0].replace(/\s/g, '') !== '점검결과서');
+    for (const t of learnedTypos()) if (!c.typos.some((p) => p[0] === t[0])) c.typos.push(t);   // 학습된 공통 오타
+    c.renderFullImages = $('#renderFull').checked;
     return c;
   };
 
@@ -2759,16 +2927,125 @@ window.KTQA_OCR_ASSETS = {
   if (!renderUrl() && /^https?:$/.test(location.protocol)) {
     KTQA.renderHealth(location.origin).then(() => { $('#renderUrl').value = location.origin; localStorage.setItem(LSR, location.origin); renderBadge(); }).catch(() => {});
   }
-  /** 수정본을 만든 뒤 Word로 쪽 배치 비교 (서버 주소가 있을 때만) */
-  async function wordCheck(res, st, bar) {
-    if (!res.render || !res.render.fixed) return;
-    try { await KTQA.verifyWithWord(renderUrl(), res, (m, p) => { st.textContent = m; if (p != null && bar) bar.style.width = p + '%'; }); }
-    catch (e) {
-      res.issues.push({ rule: 'render', ruleName: 'Word 쪽 배치 비교', sev: 'warn', loc: '문서 전체', page: null, fixed: false, msg: 'Word 쪽 배치 서버에 연결하지 못해 쪽 비교를 건너뛰었습니다: ' + e.message });
-      res.summary.warn = (res.summary.warn || 0) + 1;
-    }
-    res.render = null;
+  /** Word 쪽 배치 확인 함수 (서버 주소가 있을 때만): 엔진이 원본·수정본 사본을 보내고, 밀린 곳은 자동으로 되돌려 다시 확인 */
+  const wordPages = () => (renderUrl() ? (bytes) => KTQA.renderPages(renderUrl(), bytes) : undefined);
+  $('#renderFull').checked = localStorage.getItem('ktqa-render-full') === '1';
+  $('#renderFull').onchange = () => localStorage.setItem('ktqa-render-full', $('#renderFull').checked ? '1' : '0');
+
+  // ── 학습 (승인한 수정안·끈 항목) — 사내 서버가 있으면 서버, 없으면 이 브라우저에 저장 ──
+  const LSL = 'ktqa-learned';
+  const emptyL = () => ({ v: 1, sites: {}, global: {} });
+  let learned = emptyL();
+  const siteKey = (c) => (c || '').replace(/\s+/g, '');
+  const now = () => new Date().toISOString().slice(0, 10);
+  async function loadLearned() {
+    try {
+      const j = renderUrl() ? await (await fetch(renderUrl() + '/api/data/learned')).json() : JSON.parse(localStorage.getItem(LSL) || '{}');
+      learned = Object.assign(emptyL(), j);
+    } catch (e) { console.warn('학습 데이터 읽기 실패', e); }
+    drawLearned();
   }
+  async function saveLearned() {
+    if (renderUrl()) {
+      const r = await fetch(renderUrl() + '/api/data/learned', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(learned) });
+      if (!r.ok) throw new Error('서버 저장 실패 ' + r.status);
+    } else localStorage.setItem(LSL, JSON.stringify(learned));
+    drawLearned();
+  }
+  /** 엔진이 고객사를 알아낸 뒤 부름: 이 현장에서 전에 승인한 수정안·끈 항목 */
+  function learnedFor(client) {
+    const S = learned.sites[siteKey(client)];
+    if (!S) return null;
+    return { actions: Object.values(S.actions || {}).map((a) => ({ find: a.find, replace: a.replace, scope: a.scope })), noFix: Object.keys(S.noFix || {}) };
+  }
+  /** 두 현장 이상에서 승인한 같은 수정 → 공통 오타 사전 */
+  const learnedTypos = () => Object.values(learned.global).filter((g) => (g.sites || []).length >= 2).map((g) => [g.find, g.replace]);
+  /** 수정본 만들기 직전: 사용자가 고른 수정안·끈 항목을 이 현장에 기억 */
+  async function learn(client, actions, noFix, shownRules) {
+    const key = siteKey(client); if (!key) return;
+    await loadLearned();   // 다른 사람이 그사이 저장한 것과 합치기
+    const S = learned.sites[key] = learned.sites[key] || { client, actions: {}, noFix: {} };
+    S.client = client; S.t = now();
+    for (const a of actions) {
+      if (!a.find || !a.replace) continue;
+      const id = a.scope + '|' + a.find + '|' + a.replace;
+      const prev = S.actions[id];
+      S.actions[id] = { find: a.find, replace: a.replace, scope: a.scope, n: (prev ? prev.n : 0) + 1, t: now() };
+      if (a.scope === 'all' && a.find.replace(/\s/g, '') !== a.replace.replace(/\s/g, '')) {
+        const gid = a.find + ' => ' + a.replace;
+        const g = learned.global[gid] = learned.global[gid] || { find: a.find, replace: a.replace, sites: [] };
+        if (!g.sites.includes(key)) g.sites.push(key);
+        g.t = now();
+      }
+    }
+    for (const r of shownRules) { if (noFix.includes(r)) S.noFix[r] = now(); else delete S.noFix[r]; }
+    try { await saveLearned(); } catch (e) { console.warn(e); }
+  }
+  function drawLearned() {
+    const sites = Object.entries(learned.sites);
+    const glob = Object.entries(learned.global);
+    $('#learnBadge').textContent = `— 현장 ${sites.length}곳, 공통 오타 ${learnedTypos().length}개` + (renderUrl() ? ' (사내 서버)' : ' (이 브라우저)');
+    const del = (attr, v) => `<button class="btn sm" ${attr}="${esc(v)}" style="padding:1px 8px">삭제</button>`;
+    $('#learnList').innerHTML = (sites.length ? sites.map(([k, S]) => `<div style="margin:6px 0;padding:6px 8px;border:1px solid #ddd;border-radius:6px">
+        <b>${esc(S.client || k)}</b> <span class="faint">${esc(S.t || '')}</span> ${del('data-ldsite', k)}
+        ${Object.entries(S.actions || {}).map(([id, a]) => `<div style="font-size:12.5px">✔ 수정안 '${esc(a.find)}' → '${esc(a.replace)}' <span class="faint">(${a.n}번 승인)</span> ${del('data-ldact', k + '\u0001' + id)}</div>`).join('')}
+        ${Object.keys(S.noFix || {}).map((r) => `<div style="font-size:12.5px">⛔ 자동 수정 안 함: ${esc(KTQA.RULES[r] || r)} ${del('data-ldnf', k + '\u0001' + r)}</div>`).join('')}
+      </div>`).join('') : '<div class="muted">아직 학습된 현장이 없습니다.</div>')
+      + (glob.length ? `<div style="margin-top:8px"><b>공통 오타 사전 후보</b> <span class="faint">(두 현장 이상 승인 시 사용)</span>${glob.map(([id, g]) => `<div style="font-size:12.5px">${g.sites.length >= 2 ? '✅ 사용 중' : '⏳ ' + g.sites.length + '/2'} '${esc(g.find)}' → '${esc(g.replace)}' ${del('data-ldglob', id)}</div>`).join('')}</div>` : '');
+  }
+  $('#learnList').onclick = async (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    await loadLearned();
+    if (b.dataset.ldsite) delete learned.sites[b.dataset.ldsite];
+    if (b.dataset.ldact) { const [k, id] = b.dataset.ldact.split('\u0001'); if (learned.sites[k]) delete learned.sites[k].actions[id]; }
+    if (b.dataset.ldnf) { const [k, r] = b.dataset.ldnf.split('\u0001'); if (learned.sites[k]) delete learned.sites[k].noFix[r]; }
+    if (b.dataset.ldglob) delete learned.global[b.dataset.ldglob];
+    try { await saveLearned(); } catch (err) { alert(err.message); }
+  };
+  loadLearned();
+  $('#renderUrl').addEventListener('change', loadLearned);
+
+  // ── 사용 기록 (사내 서버에만, 파일 내용·고객사명·파일명은 보내지 않음) ──
+  function logUsage(res, mode, extra) {
+    if (!renderUrl()) return;
+    const rules = {};
+    for (const i of res.issues) {
+      if (i.sev === 'info' && !i.fixed && !i.reverted) continue;
+      const r = rules[i.rule] = rules[i.rule] || [0, 0, 0];
+      r[0] += i.count || 1; if (i.fixed) r[1] += i.count || 1; if (i.reverted) r[2] += 1;
+    }
+    const m = res.meta || {};
+    const e = Object.assign({ t: new Date().toISOString(), v: KTQA.VERSION, mode, type: m.reportType, pages: m.renderedPages, sec: Number(res.elapsed) || null,
+      rules, learned: m.learned ? { actions: m.learned.actions, noFix: m.learned.noFix.length } : null, word: m.word || null }, extra || {});
+    fetch(renderUrl() + '/api/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(e) }).catch(() => {});
+  }
+  $('#statsBtn').onclick = async () => {
+    const st = $('#statsSt'), box = $('#statsBox');
+    if (!renderUrl()) { st.textContent = '사내 서버 주소를 먼저 넣으세요'; return; }
+    st.textContent = '불러오는 중…';
+    try {
+      const L = await (await fetch(renderUrl() + '/api/log')).json();
+      const docs = L.filter((e) => e.mode !== 'rebuild');
+      const R = {};
+      const get = (r) => (R[r] = R[r] || { docs: 0, n: 0, fixed: 0, off: 0, rev: 0 });
+      for (const e of L) {
+        for (const [r, v] of Object.entries(e.rules || {})) { const x = get(r); if (e.mode !== 'rebuild') { x.docs++; x.n += v[0]; x.fixed += v[1]; } x.rev += v[2] || 0; }
+        for (const r of e.noFix || []) get(r).off++;
+      }
+      const W = L.filter((e) => e.word && e.word.ok);
+      const rows = Object.entries(R).filter(([r]) => KTQA.RULES[r]).sort((a, b) => (b[1].off + b[1].rev) - (a[1].off + a[1].rev) || b[1].docs - a[1].docs);
+      const span = L.length ? `${L[0].t.slice(0, 10)} ~ ${L[L.length - 1].t.slice(0, 10)}` : '-';
+      box.innerHTML = `<div style="margin:8px 0">기간 ${span} · 결과서 처리 <b>${docs.length}</b>건 (다시 만들기 ${L.length - docs.length}건) ·
+        Word 확인 <b>${W.length}</b>건 — 되돌림 발생 ${W.filter((e) => e.word.reverted).length}건, 되돌린 뒤에도 쪽 차이 남음 <b>${W.filter((e) => e.word.shifted).length}</b>건 ·
+        학습 적용 ${L.filter((e) => e.learned && (e.learned.actions || e.learned.noFix)).length}건</div>
+        <div class="tw"><table class="iss"><thead><tr><th>검수 항목</th><th>걸린 결과서</th><th>지적</th><th>자동 수정</th><th>사용자가 끈 횟수</th><th>Word 확인 후 되돌림</th><th>판단</th></tr></thead><tbody>
+        ${rows.map(([r, x]) => `<tr><td>${esc(KTQA.RULES[r])}</td><td>${x.docs}</td><td>${x.n}</td><td>${x.fixed}</td><td>${x.off}</td><td>${x.rev}</td>
+          <td>${x.off >= 2 || x.rev >= 2 ? '<b style="color:var(--warn)">기준 재검토 필요</b>' : x.docs ? '' : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">기록이 없습니다</td></tr>'}
+        </tbody></table></div>
+        <div class="faint" style="font-size:12px;margin-top:4px">'사용자가 끈 횟수'·'되돌림'이 많은 항목은 기준이 현장과 맞지 않을 가능성이 큽니다. 이 표를 개발 담당에게 전달하면 규칙 개선에 씁니다.</div>`;
+      st.textContent = `기록 ${L.length}건`;
+    } catch (e) { st.textContent = '불러오기 실패: ' + e.message; }
+  };
 
   // ── 현황사진 속 국소명·건물명 읽기 (브라우저 안에서만) ──
   const labelReader = (window.KTQA_OCR && KTQA_OCR.available()) ? KTQA_OCR.read : undefined;
@@ -2791,11 +3068,11 @@ window.KTQA_OCR_ASSETS = {
       try {
         const buf = await f.arrayBuffer();
         // 검수만 할 때도 내부적으로는 수정까지 시험해 '자동 수정 가능' 여부를 알아 둠 (파일은 만들지 않음)
-        const res = await KTQA.processDocx(buf, { fix: true, noOutput: !fix, config, imageHasher, labelReader, renderMarks: fix && !!renderUrl(), onProgress: (m, p) => { st.textContent = m; if (p != null) bar.style.width = p + '%'; } });
-        await wordCheck(res, st, bar);
+        const res = await KTQA.processDocx(buf, { fix: true, noOutput: !fix, config, imageHasher, labelReader, wordPages: wordPages(), learnedFor, onProgress: (m, p) => { st.textContent = m; if (p != null) bar.style.width = p + '%'; } });
         res.elapsed = ((performance.now() - t0) / 1000).toFixed(1);
         const item = { file: f, res }; batch.push(item);
-        renderResult(card, f, res, { config, built: fix, noFix: new Set(), actions: new Map(), sugg: new Map(), fixRules: new Map(), item });
+        logUsage(res, fix ? 'fix' : 'check');
+        renderResult(card, f, res, { config, built: fix, noFix: new Set((res.meta.learned && res.meta.learned.noFix) || []), actions: new Map(), sugg: new Map(), fixRules: new Map(), item });
       } catch (e) {
         console.error(e);
         card.querySelector('.card-b').insertAdjacentHTML('beforeend', `<div class="errbox">처리 실패: ${esc(e.message)}</div>`);
@@ -3001,11 +3278,13 @@ window.KTQA_OCR_ASSETS = {
       btn.disabled = true; prog.style.display = '';
       const t0 = performance.now();
       try {
+        bst.textContent = '선택한 내용 기억하는 중…';
+        await learn(res.meta.client, [...st.actions.values()], [...st.noFix], [...st.fixRules.keys()]);
         const config = Object.assign({}, st.config, { noFix: [...st.noFix] });
-        const res2 = await KTQA.processDocx(await file.arrayBuffer(), { fix: true, config, actions: [...st.actions.values()], imageHasher, labelReader, renderMarks: !!renderUrl(),
+        const res2 = await KTQA.processDocx(await file.arrayBuffer(), { fix: true, config, actions: [...st.actions.values()], imageHasher, labelReader, wordPages: wordPages(), learnedFor,
           onProgress: (m, p) => { bst.textContent = m; if (p != null) bar.style.width = p + '%'; } });
-        await wordCheck(res2, bst, bar);
         res2.elapsed = ((performance.now() - t0) / 1000).toFixed(1);
+        logUsage(res2, 'rebuild', { noFix: [...st.noFix], actions: st.actions.size });
         st.built = true;
         renderResult(card, file, res2, st);
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });

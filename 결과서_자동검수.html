@@ -192,6 +192,17 @@ table.iss tr:hover td{background:#0f1a2e}
           <button class="btn sm" id="renderTest">연결 확인</button>
           <span class="muted" id="renderSt"></span>
         </div>
+        <label style="display:block;margin-top:8px;font-size:12.5px"><input type="checkbox" id="renderFull"> 사진·그림도 그대로 보내기 <span class="faint">(기본: 사진은 1픽셀 그림으로 바꿔 보냄 — 쪽 배치는 같고 훨씬 빠르며 사진이 PC 밖으로 나가지 않음)</span></label>
+      </div>
+    </details>
+    <details id="learnBox">
+      <summary>학습된 내용 · 사용 통계 <span class="faint" id="learnBadge" style="font-weight:400"></span></summary>
+      <div class="card-b">
+        <div class="muted" style="font-size:12.5px;margin-bottom:6px">'검수 후 골라서 수정'에서 <b>승인한 수정안</b>과 <b>끈 자동 수정 항목</b>을 현장(고객사)별로 기억해, 같은 현장의 다음 결과서에 자동으로 적용합니다.
+          같은 오타 수정을 <b>두 현장 이상</b>에서 승인하면 공통 오타 사전에 들어갑니다. 사내 서버를 쓰면 모두가 같은 학습 내용을 씁니다 (없으면 이 브라우저에만 저장). 잘못 배운 것은 [삭제]하세요.</div>
+        <div id="learnList"></div>
+        <div class="row" style="margin-top:10px"><button class="btn sm" id="statsBtn">📊 사용 통계 보기 (사내 서버)</button><span class="muted" id="statsSt"></span></div>
+        <div id="statsBox"></div>
       </div>
     </details>
   </section>
@@ -278,6 +289,8 @@ table.iss tr:hover td{background:#0f1a2e}
   const cfgForRun = () => {
     const c = readCfg(); c.allowedFonts = D.allowedFonts.concat([c.font]);
     if (c.perfTitleKeep) c.typos = c.typos.filter((p) => p[0].replace(/\s/g, '') !== '점검결과서');
+    for (const t of learnedTypos()) if (!c.typos.some((p) => p[0] === t[0])) c.typos.push(t);   // 학습된 공통 오타
+    c.renderFullImages = $('#renderFull').checked;
     return c;
   };
 
@@ -335,16 +348,125 @@ table.iss tr:hover td{background:#0f1a2e}
   if (!renderUrl() && /^https?:$/.test(location.protocol)) {
     KTQA.renderHealth(location.origin).then(() => { $('#renderUrl').value = location.origin; localStorage.setItem(LSR, location.origin); renderBadge(); }).catch(() => {});
   }
-  /** 수정본을 만든 뒤 Word로 쪽 배치 비교 (서버 주소가 있을 때만) */
-  async function wordCheck(res, st, bar) {
-    if (!res.render || !res.render.fixed) return;
-    try { await KTQA.verifyWithWord(renderUrl(), res, (m, p) => { st.textContent = m; if (p != null && bar) bar.style.width = p + '%'; }); }
-    catch (e) {
-      res.issues.push({ rule: 'render', ruleName: 'Word 쪽 배치 비교', sev: 'warn', loc: '문서 전체', page: null, fixed: false, msg: 'Word 쪽 배치 서버에 연결하지 못해 쪽 비교를 건너뛰었습니다: ' + e.message });
-      res.summary.warn = (res.summary.warn || 0) + 1;
-    }
-    res.render = null;
+  /** Word 쪽 배치 확인 함수 (서버 주소가 있을 때만): 엔진이 원본·수정본 사본을 보내고, 밀린 곳은 자동으로 되돌려 다시 확인 */
+  const wordPages = () => (renderUrl() ? (bytes) => KTQA.renderPages(renderUrl(), bytes) : undefined);
+  $('#renderFull').checked = localStorage.getItem('ktqa-render-full') === '1';
+  $('#renderFull').onchange = () => localStorage.setItem('ktqa-render-full', $('#renderFull').checked ? '1' : '0');
+
+  // ── 학습 (승인한 수정안·끈 항목) — 사내 서버가 있으면 서버, 없으면 이 브라우저에 저장 ──
+  const LSL = 'ktqa-learned';
+  const emptyL = () => ({ v: 1, sites: {}, global: {} });
+  let learned = emptyL();
+  const siteKey = (c) => (c || '').replace(/\s+/g, '');
+  const now = () => new Date().toISOString().slice(0, 10);
+  async function loadLearned() {
+    try {
+      const j = renderUrl() ? await (await fetch(renderUrl() + '/api/data/learned')).json() : JSON.parse(localStorage.getItem(LSL) || '{}');
+      learned = Object.assign(emptyL(), j);
+    } catch (e) { console.warn('학습 데이터 읽기 실패', e); }
+    drawLearned();
   }
+  async function saveLearned() {
+    if (renderUrl()) {
+      const r = await fetch(renderUrl() + '/api/data/learned', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(learned) });
+      if (!r.ok) throw new Error('서버 저장 실패 ' + r.status);
+    } else localStorage.setItem(LSL, JSON.stringify(learned));
+    drawLearned();
+  }
+  /** 엔진이 고객사를 알아낸 뒤 부름: 이 현장에서 전에 승인한 수정안·끈 항목 */
+  function learnedFor(client) {
+    const S = learned.sites[siteKey(client)];
+    if (!S) return null;
+    return { actions: Object.values(S.actions || {}).map((a) => ({ find: a.find, replace: a.replace, scope: a.scope })), noFix: Object.keys(S.noFix || {}) };
+  }
+  /** 두 현장 이상에서 승인한 같은 수정 → 공통 오타 사전 */
+  const learnedTypos = () => Object.values(learned.global).filter((g) => (g.sites || []).length >= 2).map((g) => [g.find, g.replace]);
+  /** 수정본 만들기 직전: 사용자가 고른 수정안·끈 항목을 이 현장에 기억 */
+  async function learn(client, actions, noFix, shownRules) {
+    const key = siteKey(client); if (!key) return;
+    await loadLearned();   // 다른 사람이 그사이 저장한 것과 합치기
+    const S = learned.sites[key] = learned.sites[key] || { client, actions: {}, noFix: {} };
+    S.client = client; S.t = now();
+    for (const a of actions) {
+      if (!a.find || !a.replace) continue;
+      const id = a.scope + '|' + a.find + '|' + a.replace;
+      const prev = S.actions[id];
+      S.actions[id] = { find: a.find, replace: a.replace, scope: a.scope, n: (prev ? prev.n : 0) + 1, t: now() };
+      if (a.scope === 'all' && a.find.replace(/\s/g, '') !== a.replace.replace(/\s/g, '')) {
+        const gid = a.find + ' => ' + a.replace;
+        const g = learned.global[gid] = learned.global[gid] || { find: a.find, replace: a.replace, sites: [] };
+        if (!g.sites.includes(key)) g.sites.push(key);
+        g.t = now();
+      }
+    }
+    for (const r of shownRules) { if (noFix.includes(r)) S.noFix[r] = now(); else delete S.noFix[r]; }
+    try { await saveLearned(); } catch (e) { console.warn(e); }
+  }
+  function drawLearned() {
+    const sites = Object.entries(learned.sites);
+    const glob = Object.entries(learned.global);
+    $('#learnBadge').textContent = `— 현장 ${sites.length}곳, 공통 오타 ${learnedTypos().length}개` + (renderUrl() ? ' (사내 서버)' : ' (이 브라우저)');
+    const del = (attr, v) => `<button class="btn sm" ${attr}="${esc(v)}" style="padding:1px 8px">삭제</button>`;
+    $('#learnList').innerHTML = (sites.length ? sites.map(([k, S]) => `<div style="margin:6px 0;padding:6px 8px;border:1px solid #ddd;border-radius:6px">
+        <b>${esc(S.client || k)}</b> <span class="faint">${esc(S.t || '')}</span> ${del('data-ldsite', k)}
+        ${Object.entries(S.actions || {}).map(([id, a]) => `<div style="font-size:12.5px">✔ 수정안 '${esc(a.find)}' → '${esc(a.replace)}' <span class="faint">(${a.n}번 승인)</span> ${del('data-ldact', k + '\u0001' + id)}</div>`).join('')}
+        ${Object.keys(S.noFix || {}).map((r) => `<div style="font-size:12.5px">⛔ 자동 수정 안 함: ${esc(KTQA.RULES[r] || r)} ${del('data-ldnf', k + '\u0001' + r)}</div>`).join('')}
+      </div>`).join('') : '<div class="muted">아직 학습된 현장이 없습니다.</div>')
+      + (glob.length ? `<div style="margin-top:8px"><b>공통 오타 사전 후보</b> <span class="faint">(두 현장 이상 승인 시 사용)</span>${glob.map(([id, g]) => `<div style="font-size:12.5px">${g.sites.length >= 2 ? '✅ 사용 중' : '⏳ ' + g.sites.length + '/2'} '${esc(g.find)}' → '${esc(g.replace)}' ${del('data-ldglob', id)}</div>`).join('')}</div>` : '');
+  }
+  $('#learnList').onclick = async (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    await loadLearned();
+    if (b.dataset.ldsite) delete learned.sites[b.dataset.ldsite];
+    if (b.dataset.ldact) { const [k, id] = b.dataset.ldact.split('\u0001'); if (learned.sites[k]) delete learned.sites[k].actions[id]; }
+    if (b.dataset.ldnf) { const [k, r] = b.dataset.ldnf.split('\u0001'); if (learned.sites[k]) delete learned.sites[k].noFix[r]; }
+    if (b.dataset.ldglob) delete learned.global[b.dataset.ldglob];
+    try { await saveLearned(); } catch (err) { alert(err.message); }
+  };
+  loadLearned();
+  $('#renderUrl').addEventListener('change', loadLearned);
+
+  // ── 사용 기록 (사내 서버에만, 파일 내용·고객사명·파일명은 보내지 않음) ──
+  function logUsage(res, mode, extra) {
+    if (!renderUrl()) return;
+    const rules = {};
+    for (const i of res.issues) {
+      if (i.sev === 'info' && !i.fixed && !i.reverted) continue;
+      const r = rules[i.rule] = rules[i.rule] || [0, 0, 0];
+      r[0] += i.count || 1; if (i.fixed) r[1] += i.count || 1; if (i.reverted) r[2] += 1;
+    }
+    const m = res.meta || {};
+    const e = Object.assign({ t: new Date().toISOString(), v: KTQA.VERSION, mode, type: m.reportType, pages: m.renderedPages, sec: Number(res.elapsed) || null,
+      rules, learned: m.learned ? { actions: m.learned.actions, noFix: m.learned.noFix.length } : null, word: m.word || null }, extra || {});
+    fetch(renderUrl() + '/api/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(e) }).catch(() => {});
+  }
+  $('#statsBtn').onclick = async () => {
+    const st = $('#statsSt'), box = $('#statsBox');
+    if (!renderUrl()) { st.textContent = '사내 서버 주소를 먼저 넣으세요'; return; }
+    st.textContent = '불러오는 중…';
+    try {
+      const L = await (await fetch(renderUrl() + '/api/log')).json();
+      const docs = L.filter((e) => e.mode !== 'rebuild');
+      const R = {};
+      const get = (r) => (R[r] = R[r] || { docs: 0, n: 0, fixed: 0, off: 0, rev: 0 });
+      for (const e of L) {
+        for (const [r, v] of Object.entries(e.rules || {})) { const x = get(r); if (e.mode !== 'rebuild') { x.docs++; x.n += v[0]; x.fixed += v[1]; } x.rev += v[2] || 0; }
+        for (const r of e.noFix || []) get(r).off++;
+      }
+      const W = L.filter((e) => e.word && e.word.ok);
+      const rows = Object.entries(R).filter(([r]) => KTQA.RULES[r]).sort((a, b) => (b[1].off + b[1].rev) - (a[1].off + a[1].rev) || b[1].docs - a[1].docs);
+      const span = L.length ? `${L[0].t.slice(0, 10)} ~ ${L[L.length - 1].t.slice(0, 10)}` : '-';
+      box.innerHTML = `<div style="margin:8px 0">기간 ${span} · 결과서 처리 <b>${docs.length}</b>건 (다시 만들기 ${L.length - docs.length}건) ·
+        Word 확인 <b>${W.length}</b>건 — 되돌림 발생 ${W.filter((e) => e.word.reverted).length}건, 되돌린 뒤에도 쪽 차이 남음 <b>${W.filter((e) => e.word.shifted).length}</b>건 ·
+        학습 적용 ${L.filter((e) => e.learned && (e.learned.actions || e.learned.noFix)).length}건</div>
+        <div class="tw"><table class="iss"><thead><tr><th>검수 항목</th><th>걸린 결과서</th><th>지적</th><th>자동 수정</th><th>사용자가 끈 횟수</th><th>Word 확인 후 되돌림</th><th>판단</th></tr></thead><tbody>
+        ${rows.map(([r, x]) => `<tr><td>${esc(KTQA.RULES[r])}</td><td>${x.docs}</td><td>${x.n}</td><td>${x.fixed}</td><td>${x.off}</td><td>${x.rev}</td>
+          <td>${x.off >= 2 || x.rev >= 2 ? '<b style="color:var(--warn)">기준 재검토 필요</b>' : x.docs ? '' : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">기록이 없습니다</td></tr>'}
+        </tbody></table></div>
+        <div class="faint" style="font-size:12px;margin-top:4px">'사용자가 끈 횟수'·'되돌림'이 많은 항목은 기준이 현장과 맞지 않을 가능성이 큽니다. 이 표를 개발 담당에게 전달하면 규칙 개선에 씁니다.</div>`;
+      st.textContent = `기록 ${L.length}건`;
+    } catch (e) { st.textContent = '불러오기 실패: ' + e.message; }
+  };
 
   // ── 현황사진 속 국소명·건물명 읽기 (브라우저 안에서만) ──
   const labelReader = (window.KTQA_OCR && KTQA_OCR.available()) ? KTQA_OCR.read : undefined;
@@ -367,11 +489,11 @@ table.iss tr:hover td{background:#0f1a2e}
       try {
         const buf = await f.arrayBuffer();
         // 검수만 할 때도 내부적으로는 수정까지 시험해 '자동 수정 가능' 여부를 알아 둠 (파일은 만들지 않음)
-        const res = await KTQA.processDocx(buf, { fix: true, noOutput: !fix, config, imageHasher, labelReader, renderMarks: fix && !!renderUrl(), onProgress: (m, p) => { st.textContent = m; if (p != null) bar.style.width = p + '%'; } });
-        await wordCheck(res, st, bar);
+        const res = await KTQA.processDocx(buf, { fix: true, noOutput: !fix, config, imageHasher, labelReader, wordPages: wordPages(), learnedFor, onProgress: (m, p) => { st.textContent = m; if (p != null) bar.style.width = p + '%'; } });
         res.elapsed = ((performance.now() - t0) / 1000).toFixed(1);
         const item = { file: f, res }; batch.push(item);
-        renderResult(card, f, res, { config, built: fix, noFix: new Set(), actions: new Map(), sugg: new Map(), fixRules: new Map(), item });
+        logUsage(res, fix ? 'fix' : 'check');
+        renderResult(card, f, res, { config, built: fix, noFix: new Set((res.meta.learned && res.meta.learned.noFix) || []), actions: new Map(), sugg: new Map(), fixRules: new Map(), item });
       } catch (e) {
         console.error(e);
         card.querySelector('.card-b').insertAdjacentHTML('beforeend', `<div class="errbox">처리 실패: ${esc(e.message)}</div>`);
@@ -577,11 +699,13 @@ table.iss tr:hover td{background:#0f1a2e}
       btn.disabled = true; prog.style.display = '';
       const t0 = performance.now();
       try {
+        bst.textContent = '선택한 내용 기억하는 중…';
+        await learn(res.meta.client, [...st.actions.values()], [...st.noFix], [...st.fixRules.keys()]);
         const config = Object.assign({}, st.config, { noFix: [...st.noFix] });
-        const res2 = await KTQA.processDocx(await file.arrayBuffer(), { fix: true, config, actions: [...st.actions.values()], imageHasher, labelReader, renderMarks: !!renderUrl(),
+        const res2 = await KTQA.processDocx(await file.arrayBuffer(), { fix: true, config, actions: [...st.actions.values()], imageHasher, labelReader, wordPages: wordPages(), learnedFor,
           onProgress: (m, p) => { bst.textContent = m; if (p != null) bar.style.width = p + '%'; } });
-        await wordCheck(res2, bst, bar);
         res2.elapsed = ((performance.now() - t0) / 1000).toFixed(1);
+        logUsage(res2, 'rebuild', { noFix: [...st.noFix], actions: st.actions.size });
         st.built = true;
         renderResult(card, file, res2, st);
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });

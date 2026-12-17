@@ -1949,6 +1949,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .ck-face em{display:block;font-style:normal;font-size:13px;color:#fde68a;min-height:0}.ck-face em:empty{display:none}
   .ck-snap{background:#fff;border:1.5px solid #93c5fd;border-radius:14px;padding:4px 12px 12px;margin-top:10px}
   .ck-auto{font-weight:600;color:#0f766e;font-size:11.5px;margin-left:4px}
+  .ck-sw{background:#0b1b2e;color:#e2e8f0;border-radius:16px;text-align:center;padding:12px 10px 10px;margin-top:10px;border:3px solid #334155;transition:background .2s}
+  .ck-sw small{display:block;font-size:12.5px;color:#94a3b8;font-weight:700}
+  .ck-sw b{display:block;font:700 46px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:-1px;color:#cbd5e1}
+  .ck-sw em{display:block;font-style:normal;font-size:14px;font-weight:800;color:#fde68a;min-height:0}.ck-sw em:empty{display:none}
+  .ck-sw.run{border-color:#16a34a}.ck-sw.run b{color:#4ade80}.ck-sw.run small{color:#86efac}
+  .ck-sw.stop{border-color:#f59e0b}.ck-sw.stop b{color:#fbbf24}
+  .ck-sw.fl{background:#166534}
+  .ck-stop{background:#dc2626!important;font-size:18px!important;padding:19px!important}
+  .ck-react{display:flex;align-items:center;gap:6px;font-size:13px;color:#334155;margin-top:10px;flex-wrap:wrap}
+  .ck-react .ck-sec{margin:0 0 0 auto;padding:7px 10px;font-size:12.5px}
+  .ck-react label{display:flex!important;align-items:center;gap:6px;margin:0!important;font-size:13px;font-weight:700;color:#334155;flex:1;min-width:0}
+  .ck-react label input{width:auto!important;margin:0!important;flex:none;padding:0}
+  .ck-rt{position:fixed;inset:0;z-index:10040;background:#0f172af0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;color:#e2e8f0;text-align:center}
+  .ck-rt-b{width:min(80vw,320px);height:min(80vw,320px);border-radius:24px;background:#7f1d1d;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  .ck-rt-b.go{background:#16a34a}
+  .ck-rt small{font-size:14px;line-height:1.6}
   .ck-cambtn{display:block;width:100%;margin:10px 0 4px;border:2px solid #0e7490;background:#ecfeff;color:#155e75;border-radius:12px;padding:11px;font-size:15px;font-weight:800;cursor:pointer}
   .ck-cambtn small{display:block;font-size:11.5px;font-weight:600;color:#0e7490;margin-top:2px}
   .ck-cam{position:relative;border-radius:12px;overflow:hidden;background:#000;margin:8px 0 6px;cursor:crosshair}
@@ -9089,9 +9105,12 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
             </div>
           </div>
           <div data-kmin hidden>
-            <label>벽시계에 다음으로 나타날 시각 <small class="ck-auto" data-auto>자동 — 누른 순간 가장 가까운 분</small> <button class="ck-autore" data-autore hidden>↺ 자동으로</button><input data-next inputmode="numeric" maxlength="5" placeholder="09:32"></label>
-            <p class="ck-s">누른(감지된) 순간에서 <b>가장 가까운 분 전환</b>으로 자동 판정합니다. 벽시계가 기기와 30초 이상 다를 때만 직접 입력하세요. 전환 3초 전부터 진동으로 알려 드립니다.</p>
-            <button class="ck-pri" data-mark>분이 바뀌는 순간 누르기</button>
+            
+            <p class="ck-s">⏱ <b>기기 시각이 분(00초)을 넘는 순간 자동으로 시작</b>(진동·삐 소리)하고 초를 셉니다. 벽시계의 <b>분이 바뀌는 순간 「멈춤」</b>만 누르세요. 벽시계가 빠르면 자동 시작 전(초읽기 중)에 눌러도 됩니다. 멈춘 값이 그대로 오차로 기록되고, 다음 분에 다시 자동 시작합니다.</p>
+            <div class="ck-sw" data-sw><small data-swl>준비 중…</small><b data-swv>0.0초</b><em data-swr></em></div>
+            <button class="ck-pri ck-stop" data-mark>⏹ 벽시계 분이 바뀌면 멈춤</button>
+            <div class="ck-react"><label><input type="checkbox" data-rc> 손 반응시간 빼기 <span data-rcv></span></label><button class="ck-sec" data-rcm>반응 속도 재기</button></div>
+            <details class="ck-det"><summary>벽시계가 기기와 30초 이상 다를 때</summary><label>벽시계에 다음으로 나타날 시각 <small class="ck-auto" data-auto>자동 — 누른 순간 가장 가까운 분</small> <button class="ck-autore" data-autore hidden>↺ 자동으로</button><input data-next inputmode="numeric" maxlength="5" placeholder="09:32"></label></details>
           </div>
           <p class="ck-s">기기 시각 오차와 터치 반응시간(약 0.2~0.3초)이 포함된 추정값입니다. 📷 카메라 자동 감지는 손 반응시간이 없고 카메라 지연(대략 0.1초 안팎)만 남습니다. 0.1초 단위로 기록합니다.</p>
         </div>
@@ -9123,6 +9142,52 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       if(!nextEdited){ const v = ckTime(nm*60).slice(0,5); if($('[data-next]').value!==v) $('[data-next]').value = v; }
       const sec = Math.ceil(left); if(sec<=3 && sec>=1 && lastBuzz!==nm*10+sec){ lastBuzz = nm*10+sec; try{ navigator.vibrate && navigator.vibrate(sec===1?160:60); }catch(e){} } };
     tick(); timer = setInterval(tick, 100);
+    // ⏱ 자동 시작·멈춤: 기기 분 전환에서 자동 시작 → 벽시계 분 전환 때 멈춤
+    const lsG = k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, lsS = (k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
+    let swStop = 0, swLastMin = Math.floor(nowSec()/60), actx = null;
+    const beep = ()=>{ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 1000; g.gain.value = .18; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+.15); }catch(e){} };
+    ov.addEventListener('pointerdown', ()=>{ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); }catch(e){} }, {once:true});
+    const rcVal = ()=>{ const v = +(lsG('ck-react')||0); return v>0.05 && v<0.8 ? v : 0; };
+    const rcOn = ()=> $('[data-rc]').checked && rcVal()>0;
+    const rcShow = ()=>{ const v = rcVal(); $('[data-rcv]').textContent = v ? `(${v.toFixed(2)}초)` : '(미측정)'; $('[data-rc]').disabled = !v; if(!v) $('[data-rc]').checked = false; };
+    rcShow(); $('[data-rc]').checked = rcVal()>0 && lsG('ck-rc-on')!=='0';
+    $('[data-rc]').onchange = ()=> lsS('ck-rc-on', $('[data-rc]').checked ? '1' : '0');
+    const swTick = ()=>{
+      if(!live || kind!=='min') return;
+      const ns = nowSec(), mi = Math.floor(ns/60), r = ns % 60, sw = $('[data-sw]');
+      if(mi!==swLastMin){ swLastMin = mi; if(r<1.5){ beep(); try{ navigator.vibrate && navigator.vibrate(250); }catch(e){} sw.classList.add('fl'); setTimeout(()=>sw.classList.remove('fl'), 250); } }
+      if(swStop && performance.now() < swStop) return;
+      swStop = 0; sw.classList.remove('stop');
+      const after = r < 30; sw.classList.toggle('run', after);
+      $('[data-swl]').textContent = after ? `▶ 기기 ${ckTime(mi*60).slice(0,5)} 에서 자동 시작 · 경과` : `기기 ${ckTime(((mi+1)*60)%86400).slice(0,5)} 자동 시작까지`;
+      $('[data-swv]').textContent = after ? '+'+r.toFixed(1)+'초' : '−'+(60-r).toFixed(1)+'초';
+      $('[data-swr]').textContent = '';
+    };
+    const swTimer = setInterval(swTick, 50);
+    const swFreeze = (b, r)=>{ const d = ((b - nearMin(b) + 43200) % 86400 + 86400) % 86400 - 43200, sw = $('[data-sw]');
+      sw.classList.remove('run'); sw.classList.add('stop');
+      $('[data-swl]').textContent = `⏹ 멈춤 — 기기 분 전환 ${d>=0?'후':'전'}`;
+      $('[data-swv]').textContent = (d>=0?'+':'−') + Math.abs(d).toFixed(1) + '초';
+      $('[data-swr]').textContent = r ? `${r.label} · 기록됨` : '';
+      swStop = performance.now() + 6000; try{ navigator.vibrate && navigator.vibrate(40); }catch(e){} };
+    $('[data-rcm]').onclick = ()=>{
+      const p = document.createElement('div'); p.className = 'ck-rt';
+      p.innerHTML = '<b style="font-size:17px">손 반응 속도 재기</b><div class="ck-rt-b" data-rtb>준비…</div><small>네모가 <b style="color:#4ade80">초록색</b>으로 바뀌는 순간 네모를 누르세요 · 5회<br>가운데 값(중앙값)을 반응시간으로 씁니다.</small><button class="ck-sec" data-rtx>닫기</button>';
+      ov.appendChild(p);
+      const box = p.querySelector('[data-rtb]'), res = []; let t0 = 0, to = 0, done = false;
+      const next = ()=>{ box.className = 'ck-rt-b'; box.textContent = `${res.length+1}/5 · 기다리세요…`; t0 = 0; to = setTimeout(()=>{ box.className = 'ck-rt-b go'; box.textContent = '지금!'; t0 = performance.now(); }, 1200 + Math.random()*2300); };
+      box.onpointerdown = e=>{ e.preventDefault(); if(done) return;
+        if(!t0){ clearTimeout(to); box.textContent = '너무 빨라요 — 다시'; setTimeout(next, 800); return; }
+        res.push((performance.now() - t0)/1000);
+        if(res.length < 5){ next(); return; }
+        done = true; const srt = res.slice().sort((a,b)=>a-b), med = srt[2];
+        if(med < 0.08 || med > 0.79){ box.textContent = `측정값 ${med.toFixed(2)}초 — 다시 재 주세요`; return; }
+        lsS('ck-react', med.toFixed(3)); lsS('ck-rc-on', '1'); box.className = 'ck-rt-b'; box.innerHTML = `반응시간<br>${med.toFixed(2)}초`;
+        rcShow(); $('[data-rc]').checked = true; };
+      p.querySelector('[data-rtx]').onclick = ()=>{ clearTimeout(to); p.remove(); };
+      next();
+    };
     ov.querySelectorAll('input').forEach(el=>el.addEventListener('input', reset));
     const list = ()=>{
       const mine = ckMine(loc);
@@ -9146,12 +9211,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       let a = ckRead($('[data-next]').value, false); const d = ckDelta(a, b), n = nearMin(b);
       if(ask && Math.abs(d)>=30 && n!==a && confirm(`입력한 벽시계 시각 ${ckTime(a).slice(0,5)}과 누른 순간이 ${Math.round(Math.abs(d))}초 차이 납니다.\n벽시계가 방금 ${ckTime(n).slice(0,5)}(으)로 바뀐 것이 맞으면 [확인]\n입력한 시각 그대로 기록하려면 [취소]`)) a = n;
       return a; };
-    const recMin = (b, mode)=>{ const a = pickMin(b, mode==='현장 터치(분 전환)'); const r = save(a, b, mode, '기기 시각(KST)', ckTime(a).slice(0,5)+' 전환');
+    const recMin = (b, mode)=>{ const a = pickMin(b, /^(현장 터치\(분|자동 시작)/.test(mode)); const r = save(a, b, mode, '기기 시각(KST)', ckTime(a).slice(0,5)+' 전환');
       if(nextEdited) $('[data-next]').value = ckTime(a+60).slice(0,5); return r; };
     const record = t=>{
       const b0 = nowSec(); reset();
       try{
-        if(t){ recMin(Math.round(b0*10)/10, '현장 터치(분 전환)'); return; }
+        if(t){ const rc = rcOn() ? rcVal() : 0, b = Math.round((b0 - rc)*10)/10;
+          const r = recMin(b, rc ? `자동 시작·멈춤(반응 ${rc.toFixed(2)}초 보정)` : '자동 시작·멈춤'); swFreeze(b, r); return; }
         const a = ckRead($('[data-target]').value, false), b = ckRead($('[data-ref]').value, true);
         const src = $('[data-src]').value.trim() || '기준시계 미기재';
         try{ localStorage.setItem('ck-src', $('[data-src]').value.trim()); }catch(e){}
@@ -9232,7 +9298,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     $('[data-camsz]').addEventListener('input', e=>{ if(!cam) return; cam.roi.s=(+e.target.value)/100; cam.prev=null; cam.pend=null; cam.noise=2; cam.hold=performance.now()+500; camRoi(); });
     $('[data-camv]').addEventListener('loadedmetadata', camRoi); window.addEventListener('resize', camRoi);
     ov.querySelectorAll('[data-ckk]').forEach(b=>b.onclick=()=>{ kind = b.dataset.ckk; ov.querySelectorAll('[data-ckk]').forEach(x=>x.classList.toggle('on', x===b));
-      $('[data-ksec]').hidden = kind!=='sec'; $('[data-kmin]').hidden = kind!=='min'; reset(); camHelp(); if(cam){ cam.paused=false; cam.pend=null; cam.prev=null; } try{ localStorage.setItem('ck-kind', kind); }catch(e){} });
+      $('[data-ksec]').hidden = kind!=='sec'; $('[data-kmin]').hidden = kind!=='min'; $('[data-cam]').style.display = kind==='min' ? 'none' : ''; if(kind==='min') camStop(); reset(); camHelp(); if(cam){ cam.paused=false; cam.pend=null; cam.prev=null; } try{ localStorage.setItem('ck-kind', kind); }catch(e){} });
     $('[data-next]').addEventListener('input', ()=>{ nextEdited = true; $('[data-auto]').textContent = '직접 입력'; $('[data-autore]').hidden = false; });
     $('[data-autore]').onclick = e=>{ e.preventDefault(); nextEdited = false; $('[data-auto]').textContent = '자동 — 누른 순간 가장 가까운 분'; $('[data-autore]').hidden = true; };
     try{ if(localStorage.getItem('ck-kind')==='min') ov.querySelector('[data-ckk="min"]').click(); }catch(e){}
@@ -9240,7 +9306,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const text = ()=> ckMine(loc).map(r=>{ const w = String(r.wall).replace(/ 전환$/,''); return /:\d\d:\d\d$/.test(w) ? `${r.site||'위치 미기재'} — 전기시계가 ${w}을 표시한 순간 ${r.src} 표시값은 ${r.ref}였음. ${r.mode} 기준 추정 편차 ${r.label}.` : `${r.site||'위치 미기재'} — 전기시계가 ${w}로 전환된 순간 ${r.src} 표시값은 ${r.ref}였음. ${r.mode} 기준 추정 편차 ${r.label}.`; }).join('\n');
     $('[data-rep]').onclick = async ()=>{ const t=text(); try{ await navigator.clipboard.writeText(t); showToast('보고서 문구를 복사했습니다.'); }catch(e){ prompt('아래 문구를 복사하세요', t); } };
     $('[data-memo]').onclick = ()=>{ const t=text(); loc.memo = (loc.memo ? loc.memo.replace(/\n?\[전기시계 오차\][\s\S]*$/,'')+'\n' : '') + '[전기시계 오차]\n' + t; scheduleSave(); showToast('위치 메모에 넣었습니다.'); };
-    const close = ()=>{ clearInterval(timer); camStop(); window.removeEventListener('resize', camRoi); ov.remove(); try{ renderDetail(); }catch(e){} };
+    const close = ()=>{ clearInterval(timer); clearInterval(swTimer); try{ actx && actx.close(); }catch(e){} camStop(); window.removeEventListener('resize', camRoi); ov.remove(); try{ renderDetail(); }catch(e){} };
     $('[data-x]').onclick = close; ov.addEventListener('click', e=>{ if(e.target===ov) close(); });
     setMode(false); list();
   }
@@ -21936,7 +22002,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v327";
+  const APP_VERSION = "v328";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

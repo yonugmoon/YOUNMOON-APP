@@ -1063,7 +1063,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .sheet-btn-row button{flex:1;}
   .photo-view{max-width:100%;max-height:100%;border-radius:8px;}
   .photo-view-overlay{padding:16px;}
-  .copy-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:9px 16px;border-radius:20px;z-index:60;}
+  .copy-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:13px;padding:9px 16px;border-radius:20px;z-index:10050;max-width:calc(100vw - 32px);text-align:center;}
 
   /* ══════════════════════════════════════════════════════════
      화면모드 — 단말기(기본) / 태블릿(html.tab-mode) / PC(html.pc-mode)
@@ -17701,6 +17701,11 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     .arck-pick .lc i{font-style:normal;font-size:11.5px;font-weight:800;border-radius:12px;padding:2px 8px;background:#1E293B;color:#CBD5E1;white-space:nowrap;}
     .arck-pick .lc i.bad{background:#7F1D1D;color:#FECACA;} .arck-pick .lc i.ok{background:#14532D;color:#BBF7D0;}
     .arck-pick .lc.cur{border-color:#22C55E;}
+    .arck-shot{position:absolute;right:14px;top:34%;width:66px;height:66px;border-radius:50%;border:4px solid #fff;background:#ffffff38;color:#fff;font-size:25px;box-shadow:0 2px 12px #0009;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1;}
+    .arck-shot small{font-size:10px;font-weight:800;margin-top:2px;}
+    .arck-shot:disabled{opacity:.5;}
+    .arck-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .3s;}
+    .arck-flash.on{opacity:.75;transition:none;}
     `;
     document.head.appendChild(s);
   }
@@ -17713,10 +17718,12 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       <div class="arck-top"><b>📍 설비실 AR 체크</b><button type="button" data-ocr>🔍 문패 읽기</button><button type="button" data-pick>📋 위치</button><button type="button" data-x>✕</button></div>
       <div class="arck-tag" hidden></div>
       <div class="arck-msg" hidden></div>
+      <div class="arck-flash"></div>
+      <button type="button" class="arck-shot" hidden>📸<small>촬영</small></button>
       <div class="arck-sheet" hidden></div>`;
     document.body.appendChild(ov);
     const $a = s => ov.querySelector(s);
-    const v = $a("video"), tag = $a(".arck-tag"), msg = $a(".arck-msg"), sheet = $a(".arck-sheet");
+    const v = $a("video"), tag = $a(".arck-tag"), msg = $a(".arck-msg"), sheet = $a(".arck-sheet"), shot = $a(".arck-shot");
     const S = { alive:true, stream:null, live:false, cat:null, loc:null, changed:false, busy:false };
 
     const stopCam = ()=>{ if(S.stream){ S.stream.getTracks().forEach(t=>t.stop()); S.stream = null; } };
@@ -17749,7 +17756,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const s = stat(loc), its = loc.items||[];
       const prev = it=>{ if(!cmpBase || !cmpBase.idx) return null; const p = cmpBase.idx[cmpKey(cat.id, loc.name, it.name)]; return p && p.result==="불량" ? p : null; };
       sheet.innerHTML = `<div class="arck-sh-hd"><button type="button" class="nav" data-nv="-1" ${li<=0?"disabled":""}>◀</button>
-          <div class="ttl" data-tg><small>${escapeHtml(cat.name)} · ${li+1}/${locs.length}</small><b>${escapeHtml(dcLocLabel(loc))}</b></div>
+          <div class="ttl" data-tg><small>${escapeHtml(cat.name)} · ${li+1}/${locs.length}${(loc.photos||[]).length?` · 📷 ${(loc.photos||[]).length}장`:""}</small><b>${escapeHtml(dcLocLabel(loc))}</b></div>
           <span class="arck-prog ${cls(s)}">✔ ${s.done}/${s.tot}${s.bad?` · 부적합 ${s.bad}`:""}</span>
           <button type="button" class="nav" data-nv="1" ${li>=locs.length-1?"disabled":""}>▶</button></div>
         <div class="arck-list">${its.length ? its.map((it,i)=>{
@@ -17779,8 +17786,32 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     }
     function choose(cat, loc){
       S.cat = cat; S.loc = loc; activeLocIds[cat.id] = loc.id;
-      setMsg(""); sheet.classList.remove("min"); sheetHtml(); tagHtml();
+      setMsg(""); sheet.classList.remove("min"); sheetHtml(); tagHtml(); shot.hidden = false;
     }
+    /* 📸 촬영: 지금 카메라 화면을 이 위치 사진으로 저장 (동산보드 정보표 포함) */
+    shot.onclick = async ()=>{
+      if(!S.loc || shot.disabled) return;
+      const cat = S.cat, loc = S.loc;
+      let src = null;
+      if(S.live && v.videoWidth){
+        const c = document.createElement("canvas"), sc = Math.min(1, 1600/Math.max(v.videoWidth, v.videoHeight));
+        c.width = Math.round(v.videoWidth*sc); c.height = Math.round(v.videoHeight*sc); c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+        src = await new Promise(r=> c.toBlob(r, "image/jpeg", 0.92));
+        const fl = $a(".arck-flash"); fl.classList.add("on"); requestAnimationFrame(()=> requestAnimationFrame(()=> fl.classList.remove("on")));
+      } else {
+        src = await new Promise(r=>{
+          const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.setAttribute("capture","environment"); inp.style.display = "none";
+          document.body.appendChild(inp); inp.onchange = ()=>{ const f = inp.files && inp.files[0]; inp.remove(); r(f||null); }; inp.click();
+        });
+      }
+      if(!src) return;
+      shot.disabled = true;
+      const key = await savePhotoToLoc(cat, loc, src, locBoard(cat, loc));
+      shot.disabled = false;
+      if(!S.alive) return;
+      if(key){ S.changed = true; if(navigator.vibrate) try{ navigator.vibrate(30); }catch(e){} showToast(`📸 사진 저장 · ${dcLocLabel(loc)} (${(loc.photos||[]).length}장)`); if(S.loc===loc){ const st = sheet.querySelector(".arck-list") ? sheet.querySelector(".arck-list").scrollTop : 0; sheetHtml(); const l2 = sheet.querySelector(".arck-list"); if(l2) l2.scrollTop = st; } }
+      else showToast("사진을 저장하지 못했습니다. 다시 눌러 주세요.");
+    };
     /* 위치 고르기 (검색) */
     function pick(hint){
       const pk = document.createElement("div"); pk.className = "arck-pick";
@@ -19589,169 +19620,164 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   }
 
   /* ── 워드 보고서 생성 (CDN 없이 JSZip으로 직접 생성) ── */
-  // ────────────────── AI 사진 분석 ──────────────────
-  const EQUIPMENT_KEYWORDS = {
-    "케이블": ["케이블", "cable", "wire", "선", "배선"],
-    "배관": ["배관", "pipe", "관", "PVC", "금속배관"],
-    "전원": ["전원", "power", "220V", "110V", "AC", "DC"],
-    "배터리": ["배터리", "battery", "UPS", "축전지"],
-    "접지": ["접지", "grounding", "earth", "GND"],
-    "전기": ["전기", "electrical", "breaker", "차단기"],
-    "안테나": ["안테나", "antenna", "수신", "transmitter"],
-    "네트워크": ["네트워크", "network", "router", "switch", "LAN"],
-    "통신": ["통신", "communication", "telephone", "전화"],
-  };
-
-  async function analyzePhotoForEquipment(imageData){
-    try {
-      prog.textContent = "🤖 AI 분석 중...";
-      
-      const result = await __lib("Tesseract").recognize(
-        imageData,
-        "kor+eng",
-        {logger: m => console.log("Tesseract:", m.status, Math.round(m.progress*100)+"%")}
-      );
-      
-      const text = result.data.text.toUpperCase();
-      console.log("인식된 텍스트:", text);
-      
-      // 설비명 자동 판단
-      let detectedEquipment = null;
-      for(const [equipment, keywords] of Object.entries(EQUIPMENT_KEYWORDS)){
-        if(keywords.some(kw => text.includes(kw.toUpperCase()))){
-          detectedEquipment = equipment;
-          break;
-        }
-      }
-      
-      return detectedEquipment || null;
-    } catch(err){
-      console.error("AI 분석 오류:", err);
-      return null;
+  // ────────────────── AI 사진 분석 (v327 다시 만듦) ──────────────────
+  //  · 사진 속 글자(제조사·모델명·LED 표시 글자 등)를 읽어(글자 인식) 어느 설비인지 후보를 고름
+  //  · 후보가 틀리거나 글자를 못 읽어도 설비·위치를 직접 골라 저장할 수 있음
+  //  · 저장은 위치 화면의 사진과 같은 방식 (동산보드 정보표 포함 선택)
+  const AI_EQUIP_RULES = [
+    { re:/^네트워크/, k:["SWITCH","스위치","ZYXEL","CISCO","CATALYST","NETGEAR","TP-LINK","D-LINK","ARUBA","JUNIPER","HUAWEI","DASAN","다산","UBIQUOSS","유비쿼스","HANDREAMNET","한드림넷","PIOLINK","ALCATEL","EXTREME","ROUTER","라우터","FIREWALL","방화벽","LINK/ACT","LNK/ACT","POE","SFP","GIGABIT","1000BASE","10/100","CONSOLE","UPLINK","HUB","허브"], m:[/\bGS\d{3,4}/,/\bWS-C\d/,/\bC9[23]\d{2}/,/\bSG\d{3}/,/\b\d{1,2}HP\b/,/\bPORT\b/] },
+    { re:/영상정보처리|CCTV/, k:["CCTV","NVR","DVR","HIKVISION","HANWHA","WISENET","한화","IDIS","아이디스","DAHUA","AXIS","카메라","CAMERA"] },
+    { re:/전원/, k:["UPS","RECTIFIER","정류기","BATTERY","축전지","배터리","PDU","분전반","BREAKER","차단기","220V","380V","INVERTER"] },
+    { re:/접지/, k:["접지","EARTH","GROUND","GND","접지단자"] },
+    { re:/단자함/, k:["MDF","IDF","단자함","단자대","TERMINAL","PATCH","패치","FDF","OFD","광분배","110BLOCK"] },
+    { re:/^케이블/, k:["CABLE","UTP","CAT5","CAT6","CAT.6","광케이블","FIBER","케이블"] },
+    { re:/배관/, k:["배관","PIPE","트레이","TRAY","덕트","DUCT","전선관"] },
+    { re:/^전화/, k:["PBX","교환기","TELEPHONE","전화","AVAYA","ERICSSON","키폰"] },
+    { re:/방송 음향/, k:["AMPLIFIER","앰프","INTER-M","INTERM","인터엠","SPEAKER","스피커","방송","PAGING","MIXER"] },
+    { re:/안테나/, k:["ANTENNA","안테나","증폭기","분배기","DIVIDER","SPLITTER","헤드엔드"] },
+    { re:/종합유선/, k:["CATV","케이블TV","HFC","SO망"] },
+    { re:/전기시계/, k:["CLOCK","시계","모시계","자시계","GPS TIME"] },
+    { re:/비상벨/, k:["비상벨","SOS","EMERGENCY","비상호출"] },
+    { re:/전자출입/, k:["ACCESS","출입통제","CARD READER","리더기","도어락","DOOR"] },
+    { re:/주차관제/, k:["주차관제","PARKING","LPR","번호인식","출차","입차"] },
+    { re:/홈네트워크/, k:["월패드","WALLPAD","홈넷","COMMAX","코맥스","KOCOM","코콤","현대통신"] },
+    { re:/사이니지/, k:["SIGNAGE","사이니지","DID","KIOSK","키오스크"] },
+    { re:/이동통신/, k:["중계기","REPEATER","LTE","5G","RRU","광중계"] },
+    { re:/국선인입/, k:["인입","국선","SKB","LGU","LG U+","KT "] },
+    { re:/너스콜/, k:["NURSE","너스콜","간호"] },
+    { re:/원격검침/, k:["검침","METER","계량기"] },
+  ];
+  function aiScoreText(text){
+    const T = " " + String(text||"").toUpperCase().replace(/\s+/g," ").replace(/ ?\/ ?/g,"/") + " ";
+    const out = [];
+    (current.categories||[]).forEach(cat=>{
+      const rule = AI_EQUIP_RULES.find(r=>r.re.test(cat.name)); if(!rule) return;
+      const hits = rule.k.filter(k=>T.includes(k.toUpperCase()));
+      (rule.m||[]).forEach(re=>{ const m = T.match(re); if(m) hits.push(m[0].trim()); });
+      if(hits.length) out.push({ cat, hits:[...new Set(hits)], score:hits.length });
+    });
+    return out.sort((a,b)=>b.score-a.score);
+  }
+  async function aiReadText(file){
+    if(!window.Tesseract) return { err:"글자 인식 모듈이 없습니다 (인터넷 연결 후 앱을 다시 열어 주세요)" };
+    try{
+      const run = Tesseract.recognize(file, "kor+eng");
+      const r = await Promise.race([run, new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")), 60000))]);
+      return { text:(r && r.data && r.data.text || "").replace(/\s+/g," ").trim() };
+    }catch(e){ return { err:"글자 인식 실패 (시간 초과 또는 오류)" }; }
+  }
+  /* 사진 1장을 위치 사진으로 저장 (위치 화면 사진과 같은 키·동산보드 방식) → key 또는 null */
+  async function savePhotoToLoc(cat, loc, file, board){
+    let dataUrl = null, origData = null;
+    if(board){ try{ origData = await compressImage(file, 900, 0.82); dataUrl = await composeBoardFromDataUrl(origData, board, 900); }catch(e){ dataUrl = null; origData = null; } }
+    if(!dataUrl){ try{ dataUrl = await compressImage(file, 900, 0.6); }catch(e){ try{ dataUrl = await readAsDataURL(file); }catch(e2){ dataUrl = null; } } }
+    if(!dataUrl) return null;
+    try{ autoSaveToGallery(dataUrl, cat.name); }catch(e){}
+    const key = "photo:"+current.id+":cat:"+cat.id+":loc:"+loc.id+":"+uid();
+    if(!await sSet(key, dataUrl)) return null;
+    if(!loc.photos) loc.photos = [];
+    loc.photos.push(key);
+    if(board && board.status==="부적합"){ if(!loc.badPhotos) loc.badPhotos = []; if(!loc.badPhotos.includes(key)) loc.badPhotos.push(key); }
+    if(board && origData){
+      const origKey = "photoOrig:"+current.id+":cat:"+cat.id+":loc:"+loc.id+":"+uid();
+      if(await sSet(origKey, origData)){ if(!loc.photoMeta) loc.photoMeta = {}; loc.photoMeta[key] = { origKey, board:Object.assign({}, board) }; }
     }
+    scheduleSave();
+    return key;
+  }
+  function locBoard(cat, loc){
+    const its = loc.items||[], bad = its.some(i=>i.result==="불량"), all = its.length && its.every(i=>i.result);
+    return { siteName:current.siteName, buildingName:current.buildingName||"", location:(loc.name&&String(loc.name).trim()) || current.lastDetailLocation || "", equipment:cat.name, status: bad ? "부적합" : all ? "적합" : "", note:"" };
   }
 
   function openAiRecognitionSheet(){
     if(!current || !current.categories) return;
-    
     const ov = document.createElement("div");
     ov.className = "overlay";
     ov.innerHTML = `
-      <div class="sheet" style="max-height:90vh;overflow-y:auto;">
+      <div class="sheet" style="max-height:92vh;overflow-y:auto;">
         <div class="sheet-title">🤖 AI 사진 분석</div>
-        <div style="padding:12px;background:var(--bg);border-radius:10px;margin-bottom:12px;font-size:13px;color:var(--muted);line-height:1.5;">
-          📸 사진을 선택하면 AI가 자동으로 설비를 인식하고 분류합니다.<br>
-          ✓ 인식된 설비에 자동 배치됨
+        <div style="padding:11px 12px;background:var(--bg);border-radius:10px;margin-bottom:12px;font-size:12.5px;color:var(--muted);line-height:1.6;">
+          📸 사진 속 <b>제조사·모델명·표시 글자</b>(예: ZYXEL, Link/ACT, UPS)를 읽어 설비를 추천합니다.<br>
+          추천이 틀리거나 글자를 못 읽어도 아래에서 <b>설비·위치를 직접 골라</b> 저장할 수 있습니다.
         </div>
-        
-        <div id="ai-file-input-wrapper" style="margin-bottom:12px;">
-          <input type="file" id="ai-file-input" accept="image/*" style="display:none;">
-          <button class="primary-btn" style="width:100%;" onclick="document.getElementById('ai-file-input').click();">
-            📷 사진 선택 (또는 드래그)
-          </button>
+        <input type="file" id="ai-file-input" accept="image/*" style="display:none;">
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <button class="primary-btn" id="ai-shot" style="flex:1;margin:0;">📷 촬영</button>
+          <button class="outline-btn" id="ai-pickf" style="flex:1;">🖼 사진 선택</button>
         </div>
-        
-        <div id="ai-preview" style="display:none;margin-bottom:12px;">
-          <img id="ai-preview-img" style="width:100%;border-radius:8px;max-height:300px;object-fit:cover;">
-          <div style="margin-top:8px;padding:12px;background:#f0f0f0;border-radius:8px;font-size:13px;">
-            <div style="margin-bottom:8px;font-weight:700;">🔍 인식 결과:</div>
-            <div id="ai-result" style="color:var(--ink);padding:8px;background:#fff;border-radius:6px;border-left:3px solid var(--accent);">대기 중...</div>
+        <div id="ai-preview" style="display:none;">
+          <img id="ai-preview-img" style="width:100%;border-radius:8px;max-height:260px;object-fit:cover;">
+          <div style="margin-top:8px;padding:11px;background:#F3F4F6;border-radius:8px;font-size:13px;">
+            <div style="font-weight:700;margin-bottom:6px;">🔍 인식 결과</div>
+            <div id="ai-result" style="padding:8px;background:#fff;border-radius:6px;border-left:3px solid var(--accent);line-height:1.55;">대기 중…</div>
+            <div id="ai-cands" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div>
           </div>
+          <div style="margin-top:10px;font-size:12.5px;font-weight:700;">저장할 설비</div>
+          <select id="ai-cat" style="width:100%;padding:10px;border-radius:9px;border:1px solid #D0D5DD;font:inherit;font-size:14px;margin-top:4px;"></select>
+          <div style="margin-top:8px;font-size:12.5px;font-weight:700;">위치</div>
+          <select id="ai-loc" style="width:100%;padding:10px;border-radius:9px;border:1px solid #D0D5DD;font:inherit;font-size:14px;margin-top:4px;"></select>
+          <label style="display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;"><input type="checkbox" id="ai-board" checked> 동산보드(정보표) 넣기</label>
         </div>
-        
-        <div style="display:flex;gap:8px;">
-          <button class="outline-btn" id="ai-cancel" style="flex:1;">취소</button>
-          <button class="primary-btn" id="ai-confirm" style="flex:1;display:none;">✅ 이 설비로 저장</button>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="outline-btn" id="ai-cancel" style="flex:1;">닫기</button>
+          <button class="primary-btn" id="ai-confirm" style="flex:1;margin:0;display:none;">✅ 이 위치에 저장</button>
         </div>
-      </div>
-    `;
+      </div>`;
     document.body.appendChild(ov);
-    
-    let selectedFile = null;
-    let detectedEquipment = null;
-    const fileInput = ov.querySelector("#ai-file-input");
-    const preview = ov.querySelector("#ai-preview");
-    const previewImg = ov.querySelector("#ai-preview-img");
-    const resultDiv = ov.querySelector("#ai-result");
-    const confirmBtn = ov.querySelector("#ai-confirm");
-    
-    fileInput.onchange = async (e) => {
-      selectedFile = e.target.files[0];
+    const $o = s=> ov.querySelector(s);
+    const fileInput = $o("#ai-file-input"), resultDiv = $o("#ai-result"), cands = $o("#ai-cands"), selCat = $o("#ai-cat"), selLoc = $o("#ai-loc"), confirmBtn = $o("#ai-confirm");
+    let selectedFile = null, runId = 0;
+    selCat.innerHTML = current.categories.map(c=>`<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join("");
+    const fillLocs = ()=>{
+      const cat = current.categories.find(c=>c.id===selCat.value); const L = (cat && cat.locations) || [];
+      selLoc.innerHTML = L.map((l,i)=>`<option value="${escapeHtml(l.id)}">${escapeHtml(dcLocLabel(l))}${L.length>1?` (${i+1})`:""}</option>`).join("");
+      if(cat && activeLocIds[cat.id] && L.some(l=>l.id===activeLocIds[cat.id])) selLoc.value = activeLocIds[cat.id];
+    };
+    const setCat = id=>{ selCat.value = id; fillLocs(); };
+    selCat.onchange = fillLocs;
+    // 설비 화면에서 열었으면 그 설비를 기본으로
+    setCat(activeCatId && current.categories.some(c=>c.id===activeCatId) ? activeCatId : current.categories[0].id);
+
+    const pickFile = (cam)=>{ if(cam) fileInput.setAttribute("capture","environment"); else fileInput.removeAttribute("capture"); fileInput.click(); };
+    $o("#ai-shot").onclick = ()=> pickFile(true);
+    $o("#ai-pickf").onclick = ()=> pickFile(false);
+    const handle = async (file)=>{
+      if(!file) return;
+      selectedFile = file; const my = ++runId;
+      $o("#ai-preview-img").src = URL.createObjectURL(file);
+      $o("#ai-preview").style.display = "block"; confirmBtn.style.display = "block";
+      cands.innerHTML = ""; resultDiv.textContent = "🤖 글자 읽는 중… (몇 초 걸립니다)";
+      const r = await aiReadText(file);
+      if(my!==runId) return;
+      if(r.err){ resultDiv.textContent = "⚠ " + r.err + " — 설비·위치를 직접 골라 저장하세요."; return; }
+      const sc = aiScoreText(r.text);
+      const shown = escapeHtml((r.text||"").slice(0,90)) || "(읽은 글자 없음)";
+      if(sc.length){
+        setCat(sc[0].cat.id);
+        resultDiv.innerHTML = `✅ <b>${escapeHtml(sc[0].cat.name)}</b> 추천 <span style="color:var(--muted);font-size:12px;">(근거: ${escapeHtml(sc[0].hits.slice(0,5).join(", "))})</span><div style="font-size:11.5px;color:var(--muted);margin-top:4px;">읽은 글자: ${shown}</div>`;
+        cands.innerHTML = sc.slice(0,4).map(x=>`<button type="button" class="outline-btn" data-c="${escapeHtml(x.cat.id)}" style="padding:6px 10px;font-size:12.5px;">${escapeHtml(x.cat.name)}</button>`).join("");
+        cands.querySelectorAll("[data-c]").forEach(b=> b.onclick = ()=> setCat(b.dataset.c));
+      } else {
+        resultDiv.innerHTML = `❓ 글자로는 설비를 정하지 못했습니다. 아래에서 설비를 골라 주세요.<div style="font-size:11.5px;color:var(--muted);margin-top:4px;">읽은 글자: ${shown}</div>`;
+      }
+    };
+    fileInput.onchange = ()=>{ const f = fileInput.files && fileInput.files[0]; fileInput.value = ""; handle(f); };
+    ov.ondragover = e=>{ e.preventDefault(); };
+    ov.ondrop = e=>{ e.preventDefault(); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if(f && /^image\//.test(f.type)) handle(f); };
+    $o("#ai-cancel").onclick = ()=> ov.remove();
+    confirmBtn.onclick = async ()=>{
       if(!selectedFile) return;
-      
-      const reader = new FileReader();
-      reader.onload = async (evt) => {
-        previewImg.src = evt.target.result;
-        preview.style.display = "block";
-        resultDiv.textContent = "🤖 분석 중...";
-        
-        detectedEquipment = await analyzePhotoForEquipment(evt.target.result);
-        
-        if(detectedEquipment){
-          resultDiv.innerHTML = `✅ <strong>${detectedEquipment}</strong> 감지됨<br><span style="font-size:12px;color:var(--muted);">이 사진을 해당 설비에 저장합니다</span>`;
-          confirmBtn.style.display = "block";
-        } else {
-          resultDiv.textContent = "❌ 설비를 인식하지 못했습니다. 다른 사진을 시도해주세요.";
-          confirmBtn.style.display = "none";
-        }
-      };
-      reader.readAsDataURL(selectedFile);
+      const cat = current.categories.find(c=>c.id===selCat.value), loc = cat && (cat.locations||[]).find(l=>l.id===selLoc.value);
+      if(!cat || !loc){ showToast("저장할 위치가 없습니다. 설비에 위치를 먼저 추가해 주세요."); return; }
+      confirmBtn.disabled = true; confirmBtn.textContent = "저장 중…";
+      const key = await savePhotoToLoc(cat, loc, selectedFile, $o("#ai-board").checked ? locBoard(cat, loc) : null);
+      if(!key){ confirmBtn.disabled = false; confirmBtn.textContent = "✅ 이 위치에 저장"; showToast("사진을 저장하지 못했습니다. 다시 시도해 주세요."); return; }
+      ov.remove();
+      showToast(`📸 ${cat.name} › ${dcLocLabel(loc)} 에 사진을 저장했습니다.`);
+      openCatById(cat.id, loc.id);
     };
-    
-    // 드래그 앤 드롭
-    ov.ondragover = (e) => { e.preventDefault(); e.target.style.opacity = "0.7"; };
-    ov.ondragleave = () => { ov.style.opacity = "1"; };
-    ov.ondrop = (e) => {
-      e.preventDefault();
-      fileInput.files = e.dataTransfer.files;
-      fileInput.onchange({target: {files: e.dataTransfer.files}});
-    };
-    
-    ov.querySelector("#ai-cancel").onclick = () => ov.remove();
-    
-    confirmBtn.onclick = async () => {
-      if(!detectedEquipment || !selectedFile) return;
-      
-      // 해당 설비 찾기
-      let targetCat = null;
-      for(const cat of current.categories){
-        if(cat.name.includes(detectedEquipment)){
-          targetCat = cat;
-          break;
-        }
-      }
-      
-      if(!targetCat){
-        resultDiv.textContent = "❌ 카테고리를 찾을 수 없습니다.";
-        return;
-      }
-      
-      // 기본 위치 선택
-      if(!targetCat.locations || targetCat.locations.length === 0){
-        targetCat.locations = [{name: "기본위치", items: [], photos: []}];
-      }
-      
-      const loc = targetCat.locations[0];
-      
-      // 사진 저장
-      const reader = new FileReader();
-      reader.onload = (evt) => {
-        const key = "photo_"+Date.now()+"_"+Math.random().toString(36).substr(2,9);
-        photoCache[key] = evt.target.result;
-        
-        if(!loc.photos) loc.photos = [];
-        loc.photos.push(key);
-        
-        updateIndexEntry(current);
-        scheduleSave();
-        
-        ov.remove();
-        alert(`✅ 사진이 "${detectedEquipment}"에 저장되었습니다!`);
-      };
-      reader.readAsDataURL(selectedFile);
-    };
-    
-    ov.addEventListener("click", (e) => { if(e.target===ov) ov.remove(); });
+    ov.addEventListener("click", e=>{ if(e.target===ov) ov.remove(); });
   }
 
   async function buildWordReport(onProgress, selectedOnly){
@@ -21910,7 +21936,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v326";
+  const APP_VERSION = "v327";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

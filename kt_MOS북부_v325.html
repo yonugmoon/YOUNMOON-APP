@@ -9183,7 +9183,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       reset();
       if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ $('[data-ckerr]').textContent='이 브라우저에서는 카메라를 쓸 수 없습니다. 크롬·사파리 최신 버전에서 열어 주세요.'; return; }
       let st; try{ st = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:60}}}); }
-      catch(e){ $('[data-ckerr]').textContent='카메라를 열 수 없습니다. 카메라 권한을 허용해 주세요. ('+(e.name||e.message)+')'; return; }
+      catch(e){ if(location.protocol!=='https:' && e.name==='NotAllowedError'){ $('[data-ckerr]').innerHTML='📁 앱을 <b>파일로 열어</b> 브라우저가 실시간 카메라를 막고 있습니다. <b>https://yonugmoon.github.io/YOUNMOON-APP/</b> 주소로 열면 카메라 자동 감지를 쓸 수 있습니다. 지금은 아래 「누르기」 버튼으로 측정하세요.'; return; } $('[data-ckerr]').textContent = e.name==='NotAllowedError' ? '카메라 권한이 막혀 있습니다. 크롬 주소창 왼쪽 아이콘 → 권한 → 카메라 → 허용으로 바꾼 뒤 다시 눌러 주세요.' : '카메라를 열 수 없습니다. ('+(e.name||e.message)+')'; return; }
       const v=$('[data-camv]'); v.srcObject=st; try{ await v.play(); }catch(e){}
       const c=document.createElement('canvas'); c.width=c.height=32;
       cam = {st, v, on:true, roi:{x:.5,y:.5,s:(+$('[data-camsz]').value||26)/100}, prev:null, noise:2, pend:null, hold:performance.now()+800, paused:false, last:0,
@@ -21686,7 +21686,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v324";
+  const APP_VERSION = "v325";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

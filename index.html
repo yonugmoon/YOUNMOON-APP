@@ -3087,6 +3087,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         {name:"유지보수·관리 및 성능점검 대상 현황표 확인", std:"현황표 비치", hasValue:X},
         {name:"VLAN, VPN 등 보안 기능 사용 시 설정 확인", std:"보안 설정 적용", hasValue:X},
         {name:"모시계∼자시계 각 회선별 송출 및 도착전압 측정", std:"정격전압 ±5%", hasValue:V, unit:"V"},
+        {name:"(추가) 표준시간 수신 상태 확인", std:"수신 정상, 표준시 대비 오차 현장 기준 이내", hasValue:V, unit:"초"},
+        {name:"(추가) 자시계 시각 오차 측정(기준시계 대비)", std:"현장 기준 이내", hasValue:V, unit:"초"},
         {name:"예비전원(UPS 또는 발전기) 배선 및 연결 상태 확인", std:"연결 이상 없음", hasValue:X},
         {name:"사용자 인증(비밀번호) 설정 여부 확인", std:"비밀번호 설정", hasValue:X},
         {name:"최신 보안 패치 설치 여부 확인", std:"최신 패치 적용", hasValue:X},
@@ -8313,6 +8315,22 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         });
       });
     }catch(e){}
+    /* v329: 성능점검 전기시계 — (추가) 표준시간 수신 상태 확인 · (추가) 자시계 시각 오차 측정 이 없으면 회선별 전압 측정 아래에 넣는다 */
+    try{
+      if((insp.inspType||"성능")==="성능") insp.categories.forEach(cat=>{
+        if(!/전기시계|시계\s*시스템/.test(cat.name||"")) return;
+        (cat.locations||[]).forEach(loc=>{
+          if(!Array.isArray(loc.items) || !loc.items.length) return;
+          const add = [];
+          if(!loc.items.some(i=>/표준시간\s*수신/.test(i.name||""))) add.push({name:"(추가) 표준시간 수신 상태 확인", std:"수신 정상, 표준시 대비 오차 현장 기준 이내", hasValue:true, unit:"초"});
+          if(!loc.items.some(i=>i.ckAuto || /자시계\s*시각\s*오차/.test(i.name||""))) add.push({name:"(추가) 자시계 시각 오차 측정(기준시계 대비)", std:"현장 기준 이내", hasValue:true, unit:"초"});
+          if(!add.length) return;
+          const mk = add.map(t=>Object.assign(t, { id:uid(), result:"", value:"", vals:{}, note:"", photos:[] }));
+          const gi = loc.items.findIndex(i=>/회선별\s*송출/.test(i.name||""));
+          if(gi>=0) loc.items.splice(gi+1, 0, ...mk); else loc.items.push(...mk);
+        });
+      });
+    }catch(e){}
     if(typeof insp.buildingName === "undefined") insp.buildingName = "";
     if(typeof insp.lastDetailLocation === "undefined") insp.lastDetailLocation = "";
     if(!insp.inspType) insp.inspType = "성능";
@@ -9063,19 +9081,35 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   const ckLabel = d => d ? ((d>0?"+":"−")+Math.abs(d)+"초 "+(d>0?"빠름":"느림")) : "0초 · 표시상 일치";
   const ckMine = loc => (current.clockErr||[]).filter(x=>x.locId===loc.id);
   /* 위치 점검항목에 측정값 반영 — 가장 큰 오차(절대값)를 값으로, 판정은 사용자가 */
+  const CK_STD_ITEM = "(추가) 표준시간 수신 상태 확인";
+  const ckIsSlaveItem = i => i.ckAuto || /자시계\s*시각\s*오차/.test(i.name||"");
+  const ckIsStdItem = i => i.ckStdAuto || /표준시간\s*수신/.test(i.name||"");
   function ckSyncItem(loc){
-    const mine = ckMine(loc); let it = (loc.items||[]).find(i=>i.ckAuto || i.name===CK_ITEM);
-    if(!mine.length){ if(it && it.ckAuto && !it.result){ loc.items = loc.items.filter(i=>i!==it); } else if(it){ it.value=""; it.note=""; } return; }
-    if(!it){ it = {id:uid(), name:CK_ITEM, std:"현장 기준 이내", hasValue:true, unit:"초", result:"", value:"", vals:{}, note:"", photos:[], ckAuto:true}; loc.items.push(it); }
-    const w = mine.reduce((a,x)=>Math.abs(x.delta)>Math.abs(a.delta)?x:a, mine[0]);
-    it.value = String(w.delta);
-    it.note = `측정 ${mine.length}회 · 최대 ${w.label} (${w.mode}, 기준 ${w.src})`;
+    const all = ckMine(loc);
+    if(!Array.isArray(loc.items)) loc.items = [];
+    const put = (recs, isIt, mk, pre, noteRe)=>{
+      let it = loc.items.find(isIt);
+      if(!recs.length){
+        if(it && (it.ckAuto || it.ckStdAuto) && !it.result){ loc.items = loc.items.filter(i=>i!==it); }
+        else if(it && (it.ckNote || noteRe.test(it.note||""))){ it.value=""; it.note=""; it.ckNote=false; }
+        return; }
+      if(!it){ it = mk(); loc.items.push(it); }
+      const w = recs.reduce((a,x)=>Math.abs(x.delta)>Math.abs(a.delta)?x:a, recs[0]);
+      it.hasValue = true; it.unit = "초"; it.value = String(w.delta); it.ckNote = true;
+      it.note = `${pre} ${recs.length}회 · 최대 ${w.label} (${w.mode}, 기준 ${w.src})`;
+    };
+    put(all.filter(x=>x.tgt!=="master"), ckIsSlaveItem,
+      ()=>({id:uid(), name:CK_ITEM, std:"현장 기준 이내", hasValue:true, unit:"초", result:"", value:"", vals:{}, note:"", photos:[], ckAuto:true}), "측정", /^측정 \d+회/);
+    put(all.filter(x=>x.tgt==="master"), ckIsStdItem,
+      ()=>({id:uid(), name:CK_STD_ITEM, std:"수신 정상, 표준시 대비 오차 현장 기준 이내", hasValue:true, unit:"초", result:"", value:"", vals:{}, note:"", photos:[], ckStdAuto:true}), "표준시 대비 측정", /^표준시 대비 측정 \d+회/);
   }
   function ckOpenProgram(cat, loc){
     let live = false, timer = 0;
     const ov = document.createElement("div"); ov.className = "ck-ov";
     ov.innerHTML = `<div class="ck-box"><div class="ck-hd"><div><b>🕐 전기시계 시각 오차</b><small>${escapeHtml(cat.name)} · ${escapeHtml(loc.name||"")} · 24시간제</small></div><button class="ck-x" data-x>✕</button></div>
       <div class="ck-bd">
+        <div class="ck-kind ck-tgt"><span>측정 대상</span><button data-tgt="slave" class="on">자시계(벽시계)<small>자시계 시각 오차 측정</small></button><button data-tgt="master">모시계 · 표준시<small>표준시간 수신 상태</small></button></div>
+        <p class="ck-s" data-tgthelp></p>
         <div class="ck-nav"><button data-ckm="0" class="on">🎥 영상 판독</button><button data-ckm="1">👆 현장 터치</button></div>
         <p class="ck-help" data-ckhelp></p>
         <div data-view>
@@ -9122,12 +9156,22 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           <p>분이 바뀐 벽시계 시각을 00초로 보고 같은 순간의 기준시각을 뺍니다. 양수(+)는 빠름, 음수(−)는 느림입니다. 자정 전후에는 24시간 중 가장 짧은 차이를 계산하므로 12시간 이상 차이가 나는 경우에는 사용할 수 없습니다.</p>
           <p>벽시계가 매분 정각에 표시를 갱신한다는 가정입니다. 같은 위치에서 연속 3회 확인을 권장합니다. 기준시계의 오차, 표시 지연과 판독 해상도를 고려하세요.</p>
           <p>기기 시각을 자동으로 보정하지 않습니다. 표준시 비교에는 한국표준과학연구원(KRISS) 표준시(UTCk) 등으로 동기화한 PC를 활용할 수 있습니다. 합격 여부는 현장 적용 기준으로 판단하세요.</p>
-          <p>측정값은 이 위치의 「${CK_ITEM}」 항목에 가장 큰 오차(초)로 자동 입력됩니다. 적합/부적합 판정은 직접 선택하세요.</p>
+          <p>측정 대상이 <b>자시계</b>이면 「자시계 시각 오차 측정」, <b>모시계 · 표준시</b>이면 「표준시간 수신 상태 확인」 항목에 가장 큰 오차(초)가 자동 입력됩니다. 적합/부적합 판정은 직접 선택하세요.</p>
+          <p>표준시간 수신 상태는 모시계(GPS 수신 장치) 화면의 시각을 표준시와 비교합니다. 이때 기준인 휴대폰은 「자동 날짜 및 시간」이 켜져 있어야 하며, 더 정확히 하려면 KRISS 표준시로 맞춘 PC를 기준시계로 쓰세요(영상 판독). 모시계의 동기·수신 표시(LOCK/SYNC 등)도 함께 확인하세요.</p>
         </details>
       </div></div>`;
     document.body.appendChild(ov);
     const $ = s => ov.querySelector(s);
     const reset = ()=>{ $('[data-ckerr]').textContent=''; $('[data-ckres]').hidden=true; };
+    let tgt = 'slave';
+    const setTgt = t=>{ tgt = t; ov.querySelectorAll('[data-tgt]').forEach(b=>b.classList.toggle('on', b.dataset.tgt===t));
+      $('[data-tgthelp]').innerHTML = t==='master'
+        ? '🛰 <b>모시계(GPS 수신 장치) 화면의 시각</b>을 표준시와 비교합니다 → 「표준시간 수신 상태 확인」에 기록. 휴대폰은 <b>자동 날짜 및 시간</b>이 켜져 있어야 합니다. 모시계의 동기 표시(LOCK/SYNC 등)도 함께 보세요.'
+        : '🕐 <b>자시계(벽시계)</b>를 기준시계와 비교합니다 → 「자시계 시각 오차 측정」에 기록.';
+      $('[data-mark]').textContent = t==='master' ? '⏹ 모시계 분이 바뀌면 멈춤' : '⏹ 벽시계 분이 바뀌면 멈춤';
+      reset(); try{ localStorage.setItem('ck-tgt', t); }catch(e){} };
+    ov.querySelectorAll('[data-tgt]').forEach(b=> b.onclick = ()=> setTgt(b.dataset.tgt));
+    setTgt('slave');
     const setMode = t=>{ live=t; if(!t) camStop(); $('[data-view]').hidden=t; $('[data-live]').hidden=!t;
       ov.querySelectorAll('[data-ckm]').forEach(b=>b.classList.toggle('on', (b.dataset.ckm==='1')===t));
       $('[data-ckhelp]').textContent = t ? '벽시계 표시가 바뀌는 순간과 이 기기의 시각을 비교합니다.' : '벽시계와 초가 보이는 기준시계를 한 화면에 촬영하세요. 영상을 재생하며 벽시계의 분이 바뀐 첫 장면에서 두 시각을 읽어 입력하세요.';
@@ -9192,7 +9236,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const list = ()=>{
       const mine = ckMine(loc);
       $('[data-ckcnt]').textContent = `이 위치 측정 기록 ${mine.length}건`;
-      $('[data-cklist]').innerHTML = mine.length ? mine.slice().reverse().map(r=>`<div class="ck-li"><div><b class="${r.delta>0?'f':r.delta<0?'s':''}">${escapeHtml(r.label)}</b><small>벽시계 ${r.wall}${/전환|:\d\d:/.test(r.wall)?'':' 전환'} / 기준 ${r.ref} · ${escapeHtml(r.src)} · ${r.mode} · ${escapeHtml(r.date||'')}</small></div><button data-ckdel="${r.id}">삭제</button></div>`).join('')
+      $('[data-cklist]').innerHTML = mine.length ? mine.slice().reverse().map(r=>`<div class="ck-li"><div><b class="${r.delta>0?'f':r.delta<0?'s':''}">${r.tgt==='master'?'🛰 모시계 ':'🕐 자시계 '}${escapeHtml(r.label)}</b><small>벽시계 ${r.wall}${/전환|:\d\d:/.test(r.wall)?'':' 전환'} / 기준 ${r.ref} · ${escapeHtml(r.src)} · ${r.mode} · ${escapeHtml(r.date||'')}</small></div><button data-ckdel="${r.id}">삭제</button></div>`).join('')
         : '<p class="ck-s">아직 기록이 없습니다. 같은 위치에서 연속 3회 확인을 권장합니다.</p>';
       ov.querySelectorAll('[data-ckdel]').forEach(b=>b.onclick=()=>{ current.clockErr=(current.clockErr||[]).filter(x=>x.id!==b.dataset.ckdel); ckSyncItem(loc); scheduleSave(); reset(); list(); });
       $('[data-rep]').disabled = $('[data-memo]').disabled = !mine.length;
@@ -9200,7 +9244,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const ckRef = b => new Date(((b%86400)+86400)%86400*1000).toISOString().slice(11, Number.isInteger(b)?19:21);
     const save = (a, b, mode, src, wallTxt)=>{
       const d = Math.round(ckDelta(a, b)*10)/10;
-      const r = {id:uid(), locId:loc.id, catId:cat.id, site:loc.name||'', equip:cat.name, date:todayStr(), mode, src, wall:wallTxt, ref:ckRef(b), delta:d, label:ckLabel(d)};
+      const r = {id:uid(), locId:loc.id, catId:cat.id, site:loc.name||'', equip:cat.name, date:todayStr(), mode, src, wall:wallTxt, ref:ckRef(b), delta:d, label:ckLabel(d), tgt};
       current.clockErr = (current.clockErr||[]).concat(r); ckSyncItem(loc); scheduleSave();
       $('[data-ckres]').hidden = false; $('[data-ckval]').textContent = r.label; $('[data-ckcap]').textContent = `벽시계 ${r.wall} / 기준 ${r.ref} · 추정값 · 점검항목에 반영됨`;
       list(); return r;
@@ -9303,7 +9347,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     $('[data-autore]').onclick = e=>{ e.preventDefault(); nextEdited = false; $('[data-auto]').textContent = '자동 — 누른 순간 가장 가까운 분'; $('[data-autore]').hidden = true; };
     try{ if(localStorage.getItem('ck-kind')==='min') ov.querySelector('[data-ckk="min"]').click(); }catch(e){}
     $('[data-calc]').onclick = ()=>record(false); $('[data-mark]').onclick = ()=>record(true);
-    const text = ()=> ckMine(loc).map(r=>{ const w = String(r.wall).replace(/ 전환$/,''); return /:\d\d:\d\d$/.test(w) ? `${r.site||'위치 미기재'} — 전기시계가 ${w}을 표시한 순간 ${r.src} 표시값은 ${r.ref}였음. ${r.mode} 기준 추정 편차 ${r.label}.` : `${r.site||'위치 미기재'} — 전기시계가 ${w}로 전환된 순간 ${r.src} 표시값은 ${r.ref}였음. ${r.mode} 기준 추정 편차 ${r.label}.`; }).join('\n');
+    const text = ()=> ckMine(loc).map(r=>{ const w = String(r.wall).replace(/ 전환$/,''); return /:\d\d:\d\d$/.test(w) ? `${r.site||'위치 미기재'} — 전기시계가 ${w}을 표시한 순간 ${r.src} 표시값은 ${r.ref}였음. ${r.mode} 기준 추정 편차 ${r.label}.` : `${r.site||'위치 미기재'} — 전기시계가 ${w}로 전환된 순간 ${r.src} 표시값은 ${r.ref}였음. ${r.mode} 기준 추정 편차 ${r.label}.`; }).map((t,i)=> (ckMine(loc)[i].tgt==='master' ? '[표준시간 수신 · 모시계] ' : '[자시계] ') + t.replace(/전기시계가/, ckMine(loc)[i].tgt==='master' ? '모시계가' : '자시계가')).join('\n');
     $('[data-rep]').onclick = async ()=>{ const t=text(); try{ await navigator.clipboard.writeText(t); showToast('보고서 문구를 복사했습니다.'); }catch(e){ prompt('아래 문구를 복사하세요', t); } };
     $('[data-memo]').onclick = ()=>{ const t=text(); loc.memo = (loc.memo ? loc.memo.replace(/\n?\[전기시계 오차\][\s\S]*$/,'')+'\n' : '') + '[전기시계 오차]\n' + t; scheduleSave(); showToast('위치 메모에 넣었습니다.'); };
     const close = ()=>{ clearInterval(timer); clearInterval(swTimer); try{ actx && actx.close(); }catch(e){} camStop(); window.removeEventListener('resize', camRoi); ov.remove(); try{ renderDetail(); }catch(e){} };
@@ -16751,8 +16795,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     // ── 🕐 전기시계 시각 오차 측정 ──
     if(ckIsClockCat(cat) && activeLoc){
       const cs=document.createElement("div"); cs.className="vq-loc-sec ck-loc-sec"; const mine=ckMine(activeLoc);
-      cs.innerHTML=`<div class="vq-loc-top"><div><b>🕐 전기시계 시각 오차 측정</b><span>${mine.length?`이 위치 측정 ${mine.length}건 · 「${CK_ITEM}」 항목에 반영됨`:"벽시계(자시계)와 기준시계를 비교해 빠름·느림(초)을 기록합니다"}</span></div><button class="vq-loc-btn" type="button">${mine.length?"추가 측정":"측정하기"}</button></div>`
-        + mine.slice(-3).reverse().map(x=>`<div class="vq-loc-row"><span>${escapeHtml(x.date||"")}</span><div><b>${escapeHtml(x.label)}</b> · 벽시계 ${x.wall} / 기준 ${x.ref} · ${escapeHtml(x.mode)}</div></div>`).join("");
+      cs.innerHTML=`<div class="vq-loc-top"><div><b>🕐 전기시계 시각 오차 측정</b><span>${mine.length?`이 위치 측정 ${mine.length}건 · 자시계 오차·표준시간 수신 항목에 반영됨`:"벽시계(자시계)와 기준시계를 비교해 빠름·느림(초)을 기록합니다"}</span></div><button class="vq-loc-btn" type="button">${mine.length?"추가 측정":"측정하기"}</button></div>`
+        + mine.slice(-3).reverse().map(x=>`<div class="vq-loc-row"><span>${escapeHtml(x.date||"")}</span><div><b>${x.tgt==='master'?'🛰 모시계 ':'🕐 '}${escapeHtml(x.label)}</b> · ${x.tgt==='master'?'모시계':'벽시계'} ${x.wall} / 기준 ${x.ref} · ${escapeHtml(x.mode)}</div></div>`).join("");
       cs.querySelector(".vq-loc-btn").onclick=()=>ckOpenProgram(cat, activeLoc);
       body.appendChild(cs);
     }
@@ -22002,7 +22046,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v328";
+  const APP_VERSION = "v329";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

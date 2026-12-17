@@ -11,7 +11,8 @@
 param(
   [int]$Port = 8765,
   [string]$AppFile = (Join-Path $PSScriptRoot '..\dist\결과서_자동검수.html'),
-  [int]$MaxMB = 400
+  [int]$MaxMB = 400,
+  [int]$IdleMinutes = 3   # 이 시간 동안 요청이 없으면 Word를 끔 (서버 PC에서 사람이 Word를 써도 겹치지 않게)
 )
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -26,7 +27,27 @@ New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
 function Log($msg) { Write-Host ("[{0}] {1}" -f (Get-Date -Format 'HH:mm:ss'), $msg) }
 
 # ── Word ──
+# 서버 PC에서 사람이 Word를 같이 써도 되도록:
+#  - Word는 요청이 있을 때만 켜고, $IdleMinutes 분 동안 요청이 없으면 끕니다.
+#  - 끌 때 사람이 연 문서가 이 Word에 들어와 있으면 끄지 않고 화면에 보이게 넘겨줍니다 (저장 안 된 작업이 사라지지 않게).
+#  - 서버가 연 문서만 닫습니다.
 $script:word = $null
+$script:lastUse = Get-Date
+function Release-Word {
+  if ($script:word -eq $null) { return }
+  try {
+    if ($script:word.Documents.Count -gt 0) {
+      $script:word.Visible = $true
+      Log '사람이 연 문서가 서버용 Word 안에 있어, 그 Word는 끄지 않고 화면에 보이게 넘겼습니다'
+    } else {
+      $script:word.Quit(0)
+      Log 'Word를 껐습니다 (요청 없음)'
+    }
+  } catch {}
+  try { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($script:word) } catch {}
+  $script:word = $null
+  [GC]::Collect(); [GC]::WaitForPendingFinalizers()
+}
 function Get-Word {
   if ($script:word -ne $null) {
     try { $null = $script:word.Version; return $script:word } catch { Log 'Word 연결이 끊어져 다시 실행합니다'; $script:word = $null }
@@ -66,6 +87,9 @@ function Get-Pages([string]$path) {
     return @{ ok = $true; pages = $pages; marks = $marks; ms = $ms; word = $w.Version }
   } finally {
     if ($doc -ne $null) { try { $doc.Close(0) } catch {}; [void][Runtime.InteropServices.Marshal]::ReleaseComObject($doc) }
+    $script:lastUse = Get-Date
+    # 처리하는 사이 사람이 연 문서가 이 Word로 들어왔으면 넘겨주고, 다음 요청은 새 Word로
+    try { if ($script:word -ne $null -and $script:word.Documents.Count -gt 0) { Release-Word } } catch {}
   }
 }
 
@@ -95,7 +119,8 @@ catch {
   $listener.Prefixes.Add("http://localhost:$Port/")
   $listener.Start()
 }
-$null = Get-Word
+$null = Get-Word   # 시작할 때 Word가 되는지 확인
+Release-Word
 $ips = @()
 try { $ips = @(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notlike '127.*' -and $_.IPAddress -notlike '169.254.*' } | ForEach-Object { $_.IPAddress }) } catch {}
 Log "Word 쪽 배치 서버 시작: 포트 $Port"
@@ -104,14 +129,19 @@ Log '끝내려면 이 창을 닫으세요.'
 
 try {
   while ($listener.IsListening) {
-    $ctx = $listener.GetContext()
+    # 요청을 기다리는 동안 $IdleMinutes 분 넘게 한가하면 Word를 끔
+    $ar = $listener.BeginGetContext($null, $null)
+    while (-not $ar.AsyncWaitHandle.WaitOne(15000)) {
+      if ($script:word -ne $null -and ((Get-Date) - $script:lastUse).TotalMinutes -ge $IdleMinutes) { Release-Word }
+    }
+    $ctx = $listener.EndGetContext($ar)
     $req = $ctx.Request
     $path = $req.Url.AbsolutePath
     try {
       if ($req.HttpMethod -eq 'OPTIONS') { Send $ctx 204 'text/plain' $null; continue }
       if ($req.HttpMethod -eq 'GET' -and $path -eq '/api/health') {
-        $w = Get-Word
-        SendJson $ctx 200 @{ ok = $true; word = $w.Version; server = 'ktqa-render 1' }
+        $w = Get-Word; $script:lastUse = Get-Date
+        SendJson $ctx 200 @{ ok = $true; word = $w.Version; server = 'ktqa-render 2' }
         continue
       }
       if ($req.HttpMethod -eq 'GET' -and ($path -eq '/' -or $path -like '/index*')) {
@@ -176,5 +206,5 @@ try {
   }
 } finally {
   $listener.Stop()
-  if ($script:word -ne $null) { try { $script:word.Quit(0) } catch {} }
+  Release-Word
 }

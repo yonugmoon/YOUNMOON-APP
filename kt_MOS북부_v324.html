@@ -1949,6 +1949,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .ck-face em{display:block;font-style:normal;font-size:13px;color:#fde68a;min-height:0}.ck-face em:empty{display:none}
   .ck-snap{background:#fff;border:1.5px solid #93c5fd;border-radius:14px;padding:4px 12px 12px;margin-top:10px}
   .ck-auto{font-weight:600;color:#0f766e;font-size:11.5px;margin-left:4px}
+  .ck-cambtn{display:block;width:100%;margin:10px 0 4px;border:2px solid #0e7490;background:#ecfeff;color:#155e75;border-radius:12px;padding:11px;font-size:15px;font-weight:800;cursor:pointer}
+  .ck-cambtn small{display:block;font-size:11.5px;font-weight:600;color:#0e7490;margin-top:2px}
+  .ck-cam{position:relative;border-radius:12px;overflow:hidden;background:#000;margin:8px 0 6px;cursor:crosshair}
+  .ck-cam video{display:block;width:100%;height:auto;max-height:46vh;object-fit:contain}
+  .ck-roi{position:absolute;transform:translate(-50%,-50%);border:3px solid #22d3ee;border-radius:8px;box-shadow:0 0 0 2000px rgba(0,0,0,.32);pointer-events:none}
+  .ck-camst{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#334155;font-weight:700} .ck-camst span{flex:1}
+  .ck-camst i{flex:0 0 90px;height:8px;border-radius:4px;background:#e2e8f0;overflow:hidden} .ck-camst s{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#f97316);text-decoration:none}
+  .ck-camsz{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:6px 0} .ck-camsz input{flex:1}
+  .ck-shot{margin:6px 0;border:1.5px solid #cbd5e1;border-radius:10px;padding:6px;background:#f8fafc} .ck-shot img{display:block;width:100%;border-radius:6px} .ck-shot small{display:block;font-size:11.5px;color:#64748b;margin-top:4px}
+  .ck-autore{border:1px solid #94a3b8;background:#fff;border-radius:7px;padding:1px 7px;font-size:11.5px;font-weight:700;cursor:pointer;margin-left:4px}
   .ck-err{color:#ab2c13;font-size:13.5px;margin:8px 0 0;min-height:1px}
   .ck-res{border-radius:15px;padding:14px;background:#e6f7f4;margin-top:12px;text-align:center;color:#096157}.ck-res b{display:block;font-size:27px}.ck-res small{font-size:12.5px}
   .ck-bd h4{margin:18px 0 4px;font-size:15px}
@@ -9061,6 +9071,14 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         <div data-live hidden>
           <div class="ck-kind"><span>벽시계 표시</span><button data-ckk="sec" class="on">초가 보이는 시계<small>초침·초 숫자 · 1초 이내</small></button><button data-ckk="min">분만 보이는 시계<small>분 전환까지 대기</small></button></div>
           <div class="ck-face"><small>기기 시각 · 한국 시간(KST)</small><b data-clock></b><em data-cd></em></div>
+          <button class="ck-cambtn" data-cam>📷 카메라로 자동 감지 <small>누르지 않아도 됩니다 · 손 반응 지연 없음</small></button>
+          <div class="ck-campanel" data-campanel hidden>
+            <div class="ck-cam" data-camwrap><video data-camv playsinline muted autoplay></video><div class="ck-roi" data-roi></div></div>
+            <div class="ck-camst"><span data-camst>카메라 준비 중…</span><i><s data-cammeter></s></i></div>
+            <label class="ck-camsz">감시 상자 크기 <input type="range" data-camsz min="8" max="60" value="26"></label>
+            <p class="ck-s" data-camhelp></p>
+            <div class="ck-shot" data-shotbox hidden><img data-shot alt="감지 순간 화면"><small>감지된 순간 화면 — 벽시계 표시를 여기서 읽을 수 있습니다</small></div>
+          </div>
           <div data-ksec>
             <p class="ck-s">벽시계의 <b>초가 바뀌는 순간</b>(초침이 움직이는 순간) 누르세요. 몇 초든 상관없어 기다릴 필요가 없습니다.</p>
             <button class="ck-pri" data-snap>초가 바뀌는 순간 누르기</button>
@@ -9071,11 +9089,11 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
             </div>
           </div>
           <div data-kmin hidden>
-            <label>벽시계에 다음으로 나타날 시각 <small class="ck-auto" data-auto>기기 시각으로 자동 입력 중</small><input data-next inputmode="numeric" maxlength="5" placeholder="09:32"></label>
-            <p class="ck-s">다음 분이 자동으로 들어갑니다(벽시계가 크게 다르면 직접 고치세요). 전환 3초 전부터 진동으로 알려 드립니다.</p>
+            <label>벽시계에 다음으로 나타날 시각 <small class="ck-auto" data-auto>자동 — 누른 순간 가장 가까운 분</small> <button class="ck-autore" data-autore hidden>↺ 자동으로</button><input data-next inputmode="numeric" maxlength="5" placeholder="09:32"></label>
+            <p class="ck-s">누른(감지된) 순간에서 <b>가장 가까운 분 전환</b>으로 자동 판정합니다. 벽시계가 기기와 30초 이상 다를 때만 직접 입력하세요. 전환 3초 전부터 진동으로 알려 드립니다.</p>
             <button class="ck-pri" data-mark>분이 바뀌는 순간 누르기</button>
           </div>
-          <p class="ck-s">기기 시각 오차와 터치 반응시간(약 0.2~0.3초)이 포함된 추정값입니다. 0.1초 단위로 기록합니다.</p>
+          <p class="ck-s">기기 시각 오차와 터치 반응시간(약 0.2~0.3초)이 포함된 추정값입니다. 📷 카메라 자동 감지는 손 반응시간이 없고 카메라 지연(대략 0.1초 안팎)만 남습니다. 0.1초 단위로 기록합니다.</p>
         </div>
         <p class="ck-err" data-ckerr role="alert"></p>
         <div class="ck-res" data-ckres hidden><b data-ckval></b><small data-ckcap></small></div>
@@ -9091,7 +9109,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     document.body.appendChild(ov);
     const $ = s => ov.querySelector(s);
     const reset = ()=>{ $('[data-ckerr]').textContent=''; $('[data-ckres]').hidden=true; };
-    const setMode = t=>{ live=t; $('[data-view]').hidden=t; $('[data-live]').hidden=!t;
+    const setMode = t=>{ live=t; if(!t) camStop(); $('[data-view]').hidden=t; $('[data-live]').hidden=!t;
       ov.querySelectorAll('[data-ckm]').forEach(b=>b.classList.toggle('on', (b.dataset.ckm==='1')===t));
       $('[data-ckhelp]').textContent = t ? '벽시계 표시가 바뀌는 순간과 이 기기의 시각을 비교합니다.' : '벽시계와 초가 보이는 기준시계를 한 화면에 촬영하세요. 영상을 재생하며 벽시계의 분이 바뀐 첫 장면에서 두 시각을 읽어 입력하세요.';
       reset(); };
@@ -9111,7 +9129,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       $('[data-ckcnt]').textContent = `이 위치 측정 기록 ${mine.length}건`;
       $('[data-cklist]').innerHTML = mine.length ? mine.slice().reverse().map(r=>`<div class="ck-li"><div><b class="${r.delta>0?'f':r.delta<0?'s':''}">${escapeHtml(r.label)}</b><small>벽시계 ${r.wall}${/전환|:\d\d:/.test(r.wall)?'':' 전환'} / 기준 ${r.ref} · ${escapeHtml(r.src)} · ${r.mode} · ${escapeHtml(r.date||'')}</small></div><button data-ckdel="${r.id}">삭제</button></div>`).join('')
         : '<p class="ck-s">아직 기록이 없습니다. 같은 위치에서 연속 3회 확인을 권장합니다.</p>';
-      ov.querySelectorAll('[data-ckdel]').forEach(b=>b.onclick=()=>{ current.clockErr=(current.clockErr||[]).filter(x=>x.id!==b.dataset.del); ckSyncItem(loc); scheduleSave(); reset(); list(); });
+      ov.querySelectorAll('[data-ckdel]').forEach(b=>b.onclick=()=>{ current.clockErr=(current.clockErr||[]).filter(x=>x.id!==b.dataset.ckdel); ckSyncItem(loc); scheduleSave(); reset(); list(); });
       $('[data-rep]').disabled = $('[data-memo]').disabled = !mine.length;
     };
     const ckRef = b => new Date(((b%86400)+86400)%86400*1000).toISOString().slice(11, Number.isInteger(b)?19:21);
@@ -9122,34 +9140,107 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       $('[data-ckres]').hidden = false; $('[data-ckval]').textContent = r.label; $('[data-ckcap]').textContent = `벽시계 ${r.wall} / 기준 ${r.ref} · 추정값 · 점검항목에 반영됨`;
       list(); return r;
     };
+    const nearMin = b => Math.round(b/60)*60 % 86400;
+    const pickMin = (b, ask)=>{   // 벽시계가 바뀐 분: 자동이면 가장 가까운 분 전환
+      if(!nextEdited) return nearMin(b);
+      let a = ckRead($('[data-next]').value, false); const d = ckDelta(a, b), n = nearMin(b);
+      if(ask && Math.abs(d)>=30 && n!==a && confirm(`입력한 벽시계 시각 ${ckTime(a).slice(0,5)}과 누른 순간이 ${Math.round(Math.abs(d))}초 차이 납니다.\n벽시계가 방금 ${ckTime(n).slice(0,5)}(으)로 바뀐 것이 맞으면 [확인]\n입력한 시각 그대로 기록하려면 [취소]`)) a = n;
+      return a; };
+    const recMin = (b, mode)=>{ const a = pickMin(b, mode==='현장 터치(분 전환)'); const r = save(a, b, mode, '기기 시각(KST)', ckTime(a).slice(0,5)+' 전환');
+      if(nextEdited) $('[data-next]').value = ckTime(a+60).slice(0,5); return r; };
     const record = t=>{
       const b0 = nowSec(); reset();
       try{
-        const a = ckRead(t ? $('[data-next]').value : $('[data-target]').value, false);
-        const b = t ? Math.round(b0*10)/10 : ckRead($('[data-ref]').value, true);
-        const src = t ? '기기 시각(KST)' : ($('[data-src]').value.trim() || '기준시계 미기재');
-        if(!t){ try{ localStorage.setItem('ck-src', $('[data-src]').value.trim()); }catch(e){} }
-        save(a, b, t?'현장 터치(분 전환)':'영상 판독', src, ckTime(a).slice(0,5)+' 전환');
-        if(t){ $('[data-next]').value = ckTime(a+60).slice(0,5); } else { $('[data-target]').value=''; $('[data-ref]').value=''; }
+        if(t){ recMin(Math.round(b0*10)/10, '현장 터치(분 전환)'); return; }
+        const a = ckRead($('[data-target]').value, false), b = ckRead($('[data-ref]').value, true);
+        const src = $('[data-src]').value.trim() || '기준시계 미기재';
+        try{ localStorage.setItem('ck-src', $('[data-src]').value.trim()); }catch(e){}
+        save(a, b, '영상 판독', src, ckTime(a).slice(0,5)+' 전환');
+        $('[data-target]').value=''; $('[data-ref]').value='';
       }catch(e){ $('[data-ckerr]').textContent = e.message; }
     };
     // 초가 보이는 시계: 아무 초에서나 누르고, 그 순간 벽시계 시각(시분초)을 확인해 기록
-    $('[data-snap]').onclick = ()=>{ reset(); snapB = Math.round(nowSec()*10)/10; $('[data-wall]').value = ckTime(Math.floor(snapB));
+    let snapMode = '현장 터치(초)';
+    const snapAt = (b, mode)=>{ reset(); snapB = Math.round(b*10)/10; snapMode = mode; $('[data-wall]').value = ckTime(Math.round(b) % 86400);
       $('[data-snapbox]').hidden = false; $('[data-snap]').textContent = '다시 누르기'; try{ navigator.vibrate && navigator.vibrate(40); }catch(e){} };
-    $('[data-snapcx]').onclick = ()=>{ snapB = null; $('[data-snapbox]').hidden = true; $('[data-snap]').textContent = '초가 바뀌는 순간 누르기'; reset(); };
+    const snapEnd = ()=>{ snapB = null; $('[data-snapbox]').hidden = true; $('[data-snap]').textContent = '초가 바뀌는 순간 누르기'; if(cam){ cam.paused = false; cam.prev = null; cam.hold = performance.now()+400; } };
+    $('[data-snap]').onclick = ()=>snapAt(nowSec(), '현장 터치(초)');
+    $('[data-snapcx]').onclick = ()=>{ snapEnd(); reset(); };
     $('[data-snapok]').onclick = ()=>{ reset(); if(snapB==null) return;
-      try{ const a = ckRead($('[data-wall]').value, true); save(a, snapB, '현장 터치(초)', '기기 시각(KST)', ckTime(a));
-        snapB = null; $('[data-snapbox]').hidden = true; $('[data-snap]').textContent = '초가 바뀌는 순간 누르기'; }
+      try{ const a = ckRead($('[data-wall]').value, true); save(a, snapB, snapMode, '기기 시각(KST)', ckTime(a)); snapEnd(); }
       catch(e){ $('[data-ckerr]').textContent = e.message.replace('기준시각을','벽시계 시각을'); } };
+
+    // 📷 카메라 자동 감지 — 감시 상자 안의 화면이 바뀐(그리고 바뀐 채 유지된) 첫 프레임 시각을 기록
+    let cam = null;
+    const camHelp = ()=>{ const h=$('[data-camhelp]'); if(h) h.innerHTML = kind==='min'
+      ? '휴대폰을 벽시계 앞에 <b>고정</b>하고, 화면을 눌러 <b>분 숫자(또는 분침 끝)</b>에 상자를 맞추세요. 초침이 지나가는 곳은 피하세요. 분이 바뀌면 자동으로 기록됩니다.'
+      : '휴대폰을 벽시계 앞에 <b>고정</b>하고, 화면을 눌러 <b>초 숫자(또는 초침 끝)</b>에 상자를 맞추세요. 초가 바뀌는 순간을 잡아 화면을 멈춥니다 — 멈춘 화면에서 벽시계 시각을 확인해 기록하세요.'; };
+    const camRoi = ()=>{ if(!cam) return; const r=$('[data-roi]'), w=$('[data-camwrap]').clientWidth, h=$('[data-camwrap]').clientHeight, sz=cam.roi.s*Math.min(w,h);
+      r.style.left=(cam.roi.x*w)+'px'; r.style.top=(cam.roi.y*h)+'px'; r.style.width=sz+'px'; r.style.height=sz+'px'; };
+    function camStop(){ if(!cam) return; cam.on=false; try{ cam.st.getTracks().forEach(t=>t.stop()); }catch(e){} cam=null;
+      const p=$('[data-campanel]'); if(p) p.hidden=true; const b=$('[data-cam]'); if(b) b.innerHTML='📷 카메라로 자동 감지 <small>누르지 않아도 됩니다 · 손 반응 지연 없음</small>'; }
+    async function camStart(){
+      reset();
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ $('[data-ckerr]').textContent='이 브라우저에서는 카메라를 쓸 수 없습니다. 크롬·사파리 최신 버전에서 열어 주세요.'; return; }
+      let st; try{ st = await navigator.mediaDevices.getUserMedia({audio:false, video:{facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:60}}}); }
+      catch(e){ $('[data-ckerr]').textContent='카메라를 열 수 없습니다. 카메라 권한을 허용해 주세요. ('+(e.name||e.message)+')'; return; }
+      const v=$('[data-camv]'); v.srcObject=st; try{ await v.play(); }catch(e){}
+      const c=document.createElement('canvas'); c.width=c.height=32;
+      cam = {st, v, on:true, roi:{x:.5,y:.5,s:(+$('[data-camsz]').value||26)/100}, prev:null, noise:2, pend:null, hold:performance.now()+800, paused:false, last:0,
+        c, g:c.getContext('2d',{willReadFrequently:true}), sc:document.createElement('canvas')};
+      $('[data-campanel]').hidden=false; $('[data-cam]').innerHTML='⏹ 카메라 끄기'; camHelp(); camRoi();
+      const frame = (now, md)=>{ if(!cam || !cam.on) return;
+        const t = performance.timeOrigin + ((md && (md.captureTime || md.presentationTime)) || performance.now());
+        try{ camStep(t); }catch(e){}
+        if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(frame); else requestAnimationFrame(()=>frame());
+      };
+      if(v.requestVideoFrameCallback) v.requestVideoFrameCallback(frame); else requestAnimationFrame(()=>frame());
+    }
+    function camStep(t){
+      const v=cam.v, vw=v.videoWidth, vh=v.videoHeight; if(!vw || !vh) return;
+      const sz=cam.roi.s*Math.min(vw,vh), sx=Math.max(0,Math.min(vw-sz, cam.roi.x*vw-sz/2)), sy=Math.max(0,Math.min(vh-sz, cam.roi.y*vh-sz/2));
+      cam.g.drawImage(v, sx, sy, sz, sz, 0, 0, 32, 32);
+      const d8=cam.g.getImageData(0,0,32,32).data, cur=new Float32Array(1024);
+      for(let i=0;i<1024;i++) cur[i]=d8[i*4]*.299+d8[i*4+1]*.587+d8[i*4+2]*.114;
+      const df=(a,b)=>{ let s=0; for(let i=0;i<1024;i++) s+=Math.abs(a[i]-b[i]); return s/1024; };
+      const pn=performance.now(); if(!cam.prev){ cam.prev=cur; const st=$('[data-camst]'); if(st && pn<cam.hold) st.textContent='⏳ 다음 변화를 기다리는 중…'; return; }
+      const d=df(cur,cam.prev), thr=Math.max(5, cam.noise*4);
+      if(pn-cam.last>200){ cam.last=pn; const st=$('[data-camst]'), m=$('[data-cammeter]');
+        if(st) st.textContent = cam.paused ? '⏸ 감지됨 — 아래에서 확인 후 기록하세요' : pn<cam.hold ? '⏳ 다음 변화를 기다리는 중…' : `👁 감시 중 · 화면 변화 ${d.toFixed(1)} / 감지 기준 ${thr.toFixed(1)}`;
+        if(m) m.style.width = Math.min(100, d/thr*100)+'%'; }
+      if(cam.pend){
+        if(t - cam.pend.t >= 600){ const keep = df(cur, cam.pend.before) > cam.pend.thr*.6, p = cam.pend; cam.pend = null;
+          if(keep) camFire(p); }
+      } else if(!cam.paused && pn>=cam.hold && d>thr){
+        const sc=cam.sc, k=Math.min(1, 640/vw); sc.width=Math.round(vw*k); sc.height=Math.round(vh*k); sc.getContext('2d').drawImage(v,0,0,sc.width,sc.height);
+        cam.pend = {t, before:cam.prev, thr};
+      } else if(d<=thr) cam.noise = cam.noise*.95 + d*.05;
+      cam.prev = cur;
+    }
+    function camFire(p){
+      const b = ((p.t + 9*3600000) % 86400000) / 1000;
+      let shot=''; try{ shot = cam.sc.toDataURL('image/jpeg', .7); }catch(e){}
+      const sb=$('[data-shotbox]'); if(shot && sb){ $('[data-shot]').src=shot; sb.hidden=false; }
+      try{ navigator.vibrate && navigator.vibrate(120); }catch(e){}
+      if(!live) return;
+      if(kind==='min'){ try{ recMin(Math.round(b*10)/10, '카메라 자동(분 전환)'); }catch(e){ $('[data-ckerr]').textContent=e.message; } cam.hold = performance.now()+20000; cam.prev=null; }
+      else { cam.paused = true; snapAt(b, '카메라 자동(초)'); }
+    }
+    $('[data-cam]').onclick = ()=>{ if(cam) camStop(); else camStart(); };
+    $('[data-camwrap]').addEventListener('click', e=>{ if(!cam) return; const r=e.currentTarget.getBoundingClientRect();
+      cam.roi.x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)); cam.roi.y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)); cam.prev=null; cam.pend=null; cam.noise=2; cam.hold=performance.now()+500; camRoi(); });
+    $('[data-camsz]').addEventListener('input', e=>{ if(!cam) return; cam.roi.s=(+e.target.value)/100; cam.prev=null; cam.pend=null; cam.noise=2; cam.hold=performance.now()+500; camRoi(); });
+    $('[data-camv]').addEventListener('loadedmetadata', camRoi); window.addEventListener('resize', camRoi);
     ov.querySelectorAll('[data-ckk]').forEach(b=>b.onclick=()=>{ kind = b.dataset.ckk; ov.querySelectorAll('[data-ckk]').forEach(x=>x.classList.toggle('on', x===b));
-      $('[data-ksec]').hidden = kind!=='sec'; $('[data-kmin]').hidden = kind!=='min'; reset(); try{ localStorage.setItem('ck-kind', kind); }catch(e){} });
-    $('[data-next]').addEventListener('input', ()=>{ nextEdited = true; $('[data-auto]').textContent = '직접 입력'; });
+      $('[data-ksec]').hidden = kind!=='sec'; $('[data-kmin]').hidden = kind!=='min'; reset(); camHelp(); if(cam){ cam.paused=false; cam.pend=null; cam.prev=null; } try{ localStorage.setItem('ck-kind', kind); }catch(e){} });
+    $('[data-next]').addEventListener('input', ()=>{ nextEdited = true; $('[data-auto]').textContent = '직접 입력'; $('[data-autore]').hidden = false; });
+    $('[data-autore]').onclick = e=>{ e.preventDefault(); nextEdited = false; $('[data-auto]').textContent = '자동 — 누른 순간 가장 가까운 분'; $('[data-autore]').hidden = true; };
     try{ if(localStorage.getItem('ck-kind')==='min') ov.querySelector('[data-ckk="min"]').click(); }catch(e){}
     $('[data-calc]').onclick = ()=>record(false); $('[data-mark]').onclick = ()=>record(true);
     const text = ()=> ckMine(loc).map(r=>{ const w = String(r.wall).replace(/ 전환$/,''); return /:\d\d:\d\d$/.test(w) ? `${r.site||'위치 미기재'} — 전기시계가 ${w}을 표시한 순간 ${r.src} 표시값은 ${r.ref}였음. ${r.mode} 기준 추정 편차 ${r.label}.` : `${r.site||'위치 미기재'} — 전기시계가 ${w}로 전환된 순간 ${r.src} 표시값은 ${r.ref}였음. ${r.mode} 기준 추정 편차 ${r.label}.`; }).join('\n');
     $('[data-rep]').onclick = async ()=>{ const t=text(); try{ await navigator.clipboard.writeText(t); showToast('보고서 문구를 복사했습니다.'); }catch(e){ prompt('아래 문구를 복사하세요', t); } };
     $('[data-memo]').onclick = ()=>{ const t=text(); loc.memo = (loc.memo ? loc.memo.replace(/\n?\[전기시계 오차\][\s\S]*$/,'')+'\n' : '') + '[전기시계 오차]\n' + t; scheduleSave(); showToast('위치 메모에 넣었습니다.'); };
-    const close = ()=>{ clearInterval(timer); ov.remove(); try{ renderDetail(); }catch(e){} };
+    const close = ()=>{ clearInterval(timer); camStop(); window.removeEventListener('resize', camRoi); ov.remove(); try{ renderDetail(); }catch(e){} };
     $('[data-x]').onclick = close; ov.addEventListener('click', e=>{ if(e.target===ov) close(); });
     setMode(false); list();
   }
@@ -21595,7 +21686,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v323";
+  const APP_VERSION = "v324";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

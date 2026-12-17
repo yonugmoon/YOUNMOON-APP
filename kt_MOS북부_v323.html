@@ -8788,7 +8788,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   }
   function ctlOpen(){
     const tw = window.__twB3d; if(!current || !tw || tw.id!==current.id || !tw.ctl){ showToast('건물 구조 화면에서 다시 열어 주세요.'); return; }
-    const T = tw.ctl, ST = {bld: T.blds.find(b=>b!==T.NB) || T.blds[0], floor:null, room:null, layers:new Set(CTL_LAYERS.map(L=>L.k)), exploded:true, plan:true, names:true, yaw:0, zoom:1, panX:0, panY:0, met:null, hist:null, heat:null};
+    const T = tw.ctl, ST = {bld: T.blds.find(b=>b!==T.NB) || T.blds[0], floor:null, room:null, layers:new Set(CTL_LAYERS.map(L=>L.k)), exploded:true, plan:true, names:true, yaw:0, zoom:1, panX:0, panY:0, met:null, hist:null, heat:null, walls:true};
     const COL = {ok:'#22c55e', run:'#3b82f6', warn:'#f97316', wait:'#64748b'};
     const rows = ctlRows(current), kpi = ctlKpi(current);
     const roomRows = room => { const names = new Set(room.ents.map(e=>e.loc.name)); return rows.filter(r=>names.has(r.loc)); };
@@ -8799,7 +8799,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       <div class="ctl-body"><aside class="ctl-l"><h3>공간 및 설비 계통</h3><div class="ctl-bl" data-bl></div><div class="ctl-fl" data-fl></div><h4>설비 레이어 <small>(점검 대분류)</small></h4><div data-ly></div>
         <div class="ctl-qr"><b>QR 위치카드</b> <span class="ctl-tag">2차 예정</span><br><small>설비 QR을 찍으면 3D에서 위치를 바로 찾는 기능입니다.</small></div></aside>
       <main class="ctl-c"><div class="ctl-note">드래그 회전 · 두 손가락/휠 확대 · 층·설비실을 누르면 상세 · 노란 선은 개념 계통(실제 배선 경로 아님)</div><canvas data-cv></canvas><div class="ctl-hm" data-hm></div><div class="ctl-pop" data-pop hidden></div>
-        <div class="ctl-tb"><button data-v="iso">🧊 입체</button><button data-v="exp">🗂 층별 분리</button><button data-v="plan">🗺 평면도</button><button data-v="names">🏷 이름표</button><button data-v="home">↺ 원위치</button></div></main>
+        <div class="ctl-tb"><button data-v="iso">🧊 입체</button><button data-v="exp">🗂 층별 분리</button><button data-v="plan">🗺 평면도</button><button data-v="names">🏷 이름표</button><button data-v="walls" hidden>🧱 벽</button><button data-v="home">↺ 원위치</button></div></main>
       <aside class="ctl-r"><h3>측정값 및 부적합 관리<small>최근 점검 측정값 · 판정은 점검 결과 기준</small></h3><div data-met></div><div class="ctl-h"><b>차수별 이력</b><div data-hist><small>불러오는 중…</small></div></div><h4>부적합 <span data-badn></span></h4><div data-def></div></aside></div>`;
     document.body.appendChild(ov); document.documentElement.classList.add('ctl-open');
     const $ = s => ov.querySelector(s), cv = $('[data-cv]'), g = cv.getContext('2d');
@@ -8819,6 +8819,32 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     }
     let M = model();
     function loadImgs(){ M.forEach(F=>{ if(!F.map || imgs[F.map.id]!==undefined) return; imgs[F.map.id]=null; evacImg(F.map).then(src=>{ if(!src) return; const im=new Image(); im.onload=()=>{ imgs[F.map.id]=im; draw(); }; im.src=src; }).catch(()=>{}); }); }
+    // v323: 피난안내도에서 세운 3D 벽(🧱) — 층 바닥 좌표(0~1)로 바꿔 두고 층마다 그린다
+    const wallC = {};
+    function wallOf(map){
+      const fm = current.floorMaps||{}, w = map.wall || (map.copyOf && fm[map.copyOf] && fm[map.copyOf].wall); if(!w || !w.m || !w.gw || !w.gh) return null;
+      const key = map.id+'|'+(w.ts||0); if(wallC[key]!==undefined) return wallC[key];
+      let out = null;
+      try{ const full = ewUnrle(w.m, w.gw*w.gh), hw = Math.ceil(w.gw/2), hh = Math.ceil(w.gh/2), half = new Uint8Array(hw*hh);
+        for(let y=0;y<w.gh;y++) for(let x=0;x<w.gw;x++) if(full[y*w.gw+x]) half[(y>>1)*hw+(x>>1)] = 1;
+        const H = w.q ? ewHomo(w.q) : null, T = (gx,gy)=>{ const u=Math.min(1,gx*2/w.gw), v=Math.min(1,gy*2/w.gh); return H ? H.fwd(u,v) : [u,v]; };
+        const boxes = ewBoxes(half, hw, hh).map(b=>{ const c=[T(b[0],b[1]),T(b[2],b[1]),T(b[2],b[3]),T(b[0],b[3])]; return {c, mx:(c[0][0]+c[2][0])/2, my:(c[0][1]+c[2][1])/2}; });
+        out = boxes.length ? {boxes, hN:(+w.hM||3)/((+w.mpp||60/Math.max(w.gw,w.gh))*w.gw)} : null; }catch(e){ out = null; }
+      wallC[key] = out; return out;
+    }
+    function drawWalls(P, F, z, act, dim){
+      const Wl = F.map && wallOf(F.map); if(!Wl) return;
+      const hz = Math.max(.6, Math.min(P.gap*.72, Wl.hN*W)), pt = (q,zz)=>P.p(q[0]*W, q[1]*D, zz);
+      const list = Wl.boxes.map(b=>[P.depth(b.mx*W, b.my*D), b]).sort((a,b)=>a[0]-b[0]);
+      g.save(); g.globalAlpha = dim ? .22 : 1;
+      const side = act ? 'rgba(56,189,248,.34)' : 'rgba(56,189,248,.22)', top = act ? 'rgba(224,242,254,.95)' : 'rgba(186,230,253,.75)';
+      for(const [,b] of list){ const c = b.c;
+        const sd = [[0,1],[1,2],[2,3],[3,0]].map(([i,j])=>({i,j,dp:P.depth((c[i][0]+c[j][0])/2*W,(c[i][1]+c[j][1])/2*D)})).sort((x,y)=>x.dp-y.dp);
+        sd.slice(2).forEach(e=>poly([pt(c[e.i],z),pt(c[e.j],z),pt(c[e.j],z+hz),pt(c[e.i],z+hz)], side));
+        poly(c.map(q=>pt(q,z+hz)), top); }
+      g.restore();
+    }
+    const anyWalls = () => M.some(F=>F.map && wallOf(F.map));
     // ── 패널 ──
     function left(){
       $('[data-bl]').innerHTML = T.blds.map(b=>`<button class="${b===ST.bld?'on':''}" data-b="${escapeHtml(b)}">🏢 ${escapeHtml(b)}</button>`).join('');
@@ -8918,6 +8944,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
             const gr = g.createRadialGradient(cx,cy,0,cx,cy,rad); gr.addColorStop(0, ctlRgb(c,.85)); gr.addColorStop(.5, ctlRgb(c,.38)); gr.addColorStop(1, ctlRgb(c,0));
             g.fillStyle = gr; g.fillRect(cx-rad,cy-rad,rad*2,rad*2); });
           g.restore(); }
+        if(ST.walls) drawWalls(P, F, z, act, dim);
         const lb = P.p(0,D,z+.4); g.font='800 15px sans-serif'; g.textAlign='right'; g.fillStyle=act?'#e0f2fe':'#7dd3fc'; g.globalAlpha=dim?.5:1; g.fillText(FL(F.f), Math.min(...pts.map(q=>q[0]))-8, lb[1]+5); g.globalAlpha=1; g.textAlign='left';
         const rs = F.rooms.map(r=>({r, es:entsOn(r)})).filter(o=>o.es.length).sort((a,b)=>P.depth(a.r.x*W,a.r.y*D)-P.depth(b.r.x*W,b.r.y*D));
         if(net && !mdf){ const m = rs.find(o=>/MDF|국선|인입/i.test(o.r.name)); if(m) mdf = {x:m.r.x*W, y:m.r.y*D, i}; }
@@ -8943,7 +8970,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         const q=P.p(mdf.x,mdf.y,zTop); g.font='700 11px sans-serif'; g.fillStyle='#67e8f9'; g.fillText('개념 계통', q[0]+6, q[1]); }
       labels.forEach(f=>f());
       if(!M.length){ g.fillStyle='#94a3b8'; g.font='14px sans-serif'; g.textAlign='center'; g.fillText('층 정보가 있는 점검 위치가 없습니다', w/2, h/2); g.textAlign='left'; }
-      ov.querySelectorAll('.ctl-tb [data-v]').forEach(b=>{ const v=b.dataset.v; b.classList.toggle('on', v==='iso'?!ST.exploded: v==='exp'?ST.exploded: v==='plan'?ST.plan: v==='names'?ST.names:false); });
+      ov.querySelectorAll('.ctl-tb [data-v]').forEach(b=>{ const v=b.dataset.v; b.classList.toggle('on', v==='iso'?!ST.exploded: v==='exp'?ST.exploded: v==='plan'?ST.plan: v==='names'?ST.names: v==='walls'?ST.walls:false); if(v==='walls') b.hidden = !anyWalls(); });
     }
     function pop(){
       const el = $('[data-pop]'), R = ST.room; if(!R){ el.hidden = true; return; }
@@ -8970,7 +8997,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     }
     function refresh(){ left(); right(); heatBar(); draw(); pop(); }
     function home(){ ST.yaw=0; ST.zoom=1; ST.panX=0; ST.panY=0; }
-    ov.querySelectorAll('.ctl-tb [data-v]').forEach(b=>b.onclick=()=>{ const v=b.dataset.v; if(v==='iso') ST.exploded=false; else if(v==='exp') ST.exploded=true; else if(v==='plan') ST.plan=!ST.plan; else if(v==='names') ST.names=!ST.names; else home(); draw(); });
+    ov.querySelectorAll('.ctl-tb [data-v]').forEach(b=>b.onclick=()=>{ const v=b.dataset.v; if(v==='iso') ST.exploded=false; else if(v==='exp') ST.exploded=true; else if(v==='plan') ST.plan=!ST.plan; else if(v==='names') ST.names=!ST.names; else if(v==='walls') ST.walls=!ST.walls; else home(); draw(); });
     // 포인터: 드래그 회전 · 두 손가락 확대 · 탭 선택
     const pts = new Map(); let moved=0, pinch0=0, zoom0=1;
     cv.addEventListener('pointerdown', e=>{ cv.setPointerCapture(e.pointerId); pts.set(e.pointerId,[e.clientX,e.clientY]); moved=0; if(pts.size===2){ const [a,b]=[...pts.values()]; pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]); zoom0=ST.zoom; } });
@@ -21568,7 +21595,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v322";
+  const APP_VERSION = "v323";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

@@ -209,6 +209,9 @@ table.iss tr:hover td{background:#0f1a2e}
 
 <script src="lib/jszip.min.js"></script>
 <script src="lib/ktqa-core.js"></script>
+<script src="lib/tesseract.min.js"></script>
+<script src="lib/ocr-assets.js"></script>
+<script src="lib/ocr-reader.js"></script>
 <script>
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -305,6 +308,9 @@ table.iss tr:hover td{background:#0f1a2e}
     return out;
   }
 
+  // ── 현황사진 속 국소명·건물명 읽기 (브라우저 안에서만) ──
+  const labelReader = (window.KTQA_OCR && KTQA_OCR.available()) ? KTQA_OCR.read : undefined;
+
   // ── 실행 ──
   $('#runBtn').onclick = async () => {
     const fix = document.querySelector('input[name=mode]:checked').value === 'fix';  // false: 검수 후 골라서 수정
@@ -323,7 +329,7 @@ table.iss tr:hover td{background:#0f1a2e}
       try {
         const buf = await f.arrayBuffer();
         // 검수만 할 때도 내부적으로는 수정까지 시험해 '자동 수정 가능' 여부를 알아 둠 (파일은 만들지 않음)
-        const res = await KTQA.processDocx(buf, { fix: true, noOutput: !fix, config, imageHasher, onProgress: (m, p) => { st.textContent = m; if (p != null) bar.style.width = p + '%'; } });
+        const res = await KTQA.processDocx(buf, { fix: true, noOutput: !fix, config, imageHasher, labelReader, onProgress: (m, p) => { st.textContent = m; if (p != null) bar.style.width = p + '%'; } });
         res.elapsed = ((performance.now() - t0) / 1000).toFixed(1);
         const item = { file: f, res }; batch.push(item);
         renderResult(card, f, res, { config, built: fix, noFix: new Set(), actions: new Map(), sugg: new Map(), fixRules: new Map(), item });
@@ -533,7 +539,7 @@ table.iss tr:hover td{background:#0f1a2e}
       const t0 = performance.now();
       try {
         const config = Object.assign({}, st.config, { noFix: [...st.noFix] });
-        const res2 = await KTQA.processDocx(await file.arrayBuffer(), { fix: true, config, actions: [...st.actions.values()], imageHasher,
+        const res2 = await KTQA.processDocx(await file.arrayBuffer(), { fix: true, config, actions: [...st.actions.values()], imageHasher, labelReader,
           onProgress: (m, p) => { bst.textContent = m; if (p != null) bar.style.width = p + '%'; } });
         res2.elapsed = ((performance.now() - t0) / 1000).toFixed(1);
         st.built = true;

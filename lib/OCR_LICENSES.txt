@@ -1,0 +1,12 @@
+사진 속 글자 읽기(점검표 현황사진의 국소명·건물명)에 쓰는 외부 구성요소
+
+- Tesseract.js 6.0.1 (lib/tesseract.min.js, lib/ocr-assets.js 의 worker)
+  https://github.com/naptha/tesseract.js — Apache License 2.0
+  (번들 안 regenerator-runtime: MIT, Facebook, Inc.)
+- tesseract.js-core 6.1.2 (lib/ocr-assets.js 의 core, Tesseract OCR 엔진의 WebAssembly 빌드)
+  https://github.com/naptha/tesseract.js-core — Apache License 2.0
+  Tesseract OCR: https://github.com/tesseract-ocr/tesseract — Apache License 2.0
+- 한국어 학습 데이터 kor.traineddata (4.0.0 best_int, @tesseract.js-data/kor 1.0.0)
+  https://github.com/tesseract-ocr/tessdata_best — Apache License 2.0
+
+Apache License 2.0 전문: https://www.apache.org/licenses/LICENSE-2.0

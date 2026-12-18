@@ -11800,6 +11800,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const vHead = ch.t==='div'?`<text x="${W-2}" y="${T-8}" font-size="${fs-1.5}" fill="#94A3B8" text-anchor="end">중앙과 차이</text>`:'';
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="mdk-svg">${defs}${g}${sw}${rr}${ref}${refTop}${vHead}${moreT}</svg>`;
   }
+  /* v346: 측정 항목 아이콘 (설비가 한눈에 구분되게) */
+  function mdIcon(n, u){ n=String(n||''); u=String(u||'');
+    const L=[[/접지/,'⏚','#7C3AED'],[/절연/,'🛡️','#7C3AED'],[/조도|조명/,'💡','#D97706'],[/온도|발열|열화상/,'🌡️','#DC2626'],[/습도/,'💧','#0284C7'],[/소음/,'🔊','#9333EA'],
+      [/광/,'🔦','#0891B2'],[/전계|수신|RSRP|전파|신호|레벨/,'📡','#2563EB'],[/전압|전원|전류|배터리|충전/,'🔌','#EA580C'],[/시계|시각|시간/,'🕒','#475569'],[/스피커|방송|임피던스/,'📢','#BE185D'],[/인식거리|RF카드|출입/,'🪪','#0D9488'],[/CCTV|영상|카메라/,'📹','#334155']];
+    const f=L.find(x=>x[0].test(n)) || (/Ω/.test(u)?L[0]:/lx/.test(u)?L[2]:/℃/.test(u)?L[3]:/%RH/i.test(u)?L[4]:/dBm|dB/.test(u)?L[7]:/V$/.test(u)?L[8]:null);
+    return f?{i:f[1], c:f[2]}:{i:'📏', c:'#475569'}; }
+  function mdIconHTML(n,u){ const I=mdIcon(n,u); return `<span class="mdi" style="background:${I.c}1A;border-color:${I.c}55;color:${I.c}">${I.i}</span>`; }
   /* v344: 측정한 모든 위치 값 — 펼쳐 보기 */
   function mdAllHTML(a, pts){ const rg=a.rg, u=a.unit||''; const P=pts.filter(p=>p.v!=null); if(P.length<3) return '';
     const L=P.slice().sort((x,y)=>String(x.r.loc).localeCompare(String(y.r.loc),'ko',{numeric:true}));
@@ -11810,7 +11817,10 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   function mdChartNote(ch){ return `<div class="mdk-n ${ch.tone}">${escapeHtml(ch.note)}</div>`; }
   /* ── v337: 분포 차트 — 비스웜·박스 플롯(건물·설비별), 히스토그램, ECDF 누적 곡선, 층별 타일 지도 ── */
   function mdQuant(v,q){ const s=v.slice().sort((a,b)=>a-b); const p=(s.length-1)*q, i=Math.floor(p); return s[i]+(s[Math.min(i+1,s.length-1)]-s[i])*(p-i); }
-  function mdDomain(vs, rg, pad){ const e=vs.slice(); if(rg&&!rg.ac){ if(rg.min!=null) e.push(rg.min); if(rg.max!=null) e.push(rg.max); }
+  /* v346: 혼자 3배 넘게 튀는 값(기준의 3배도 넘는)은 축 범위에서 뺀다 */
+  function mdRobust(vs, rg){ const lim=rg&&!rg.ac?Math.max(Math.abs(rg.max||0),Math.abs(rg.min||0)):0; const s2=vs.slice().sort((x,y)=>x-y);
+    while(s2.length>2 && s2[s2.length-1]>0 && s2[s2.length-1] > 3*Math.max(Math.abs(s2[s2.length-2]), lim, 1e-9)) s2.pop(); return s2; }
+  function mdDomain(vs, rg, pad){ vs=mdRobust(vs, rg); const e=vs.slice(); if(rg&&!rg.ac){ if(rg.min!=null) e.push(rg.min); if(rg.max!=null) e.push(rg.max); }
     let lo=Math.min(...e), hi=Math.max(...e); const sp=(hi-lo)||Math.abs(hi)||1; lo-=sp*(pad||0.08); hi+=sp*(pad||0.08); if(Math.min(...vs)>=0&&lo<0&&!(rg&&rg.min!=null&&rg.min<0)) lo=0; return mdNice(lo,hi,5); }
   function mdRefLines(rg, X, T, B, u, fs){ if(!rg||rg.ac) return ''; let h='';
     if(rg.min!=null&&rg.max!=null) h+=`<rect x="${X(rg.min).toFixed(1)}" y="${T}" width="${Math.max(X(rg.max)-X(rg.min),2).toFixed(1)}" height="${B-T}" fill="#DCFCE7" opacity=".7"/>`;
@@ -11825,7 +11835,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   function mdDistSVG(a, list, o){ o=o||{}; const W=o.W||460, rg=a.rg, u=a.unit||'', fs=11;
     const G=mdGroupsOf(list); if(!G.g.length) return null; const all=G.g.flatMap(x=>x[1].map(r=>r.value)); if(all.length<2) return null;
     const nc=mdDomain(all,rg); const LB=96, L=LB+8, R=W-10, T=22, RH=50, B=T+G.g.length*RH; const H=B+22;
-    const X=v=>L+(v-nc.lo)/(nc.hi-nc.lo)*(R-L); let g='', box=false;
+    const X=v=>L+(Math.min(Math.max(v,nc.lo),nc.hi)-nc.lo)/(nc.hi-nc.lo)*(R-L); let g='', box=false;
     for(let v=nc.lo; v<=nc.hi+1e-9; v+=nc.step) g+=`<line x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${T}" y2="${B}" stroke="#EEF2F6"/><text x="${X(v).toFixed(1)}" y="${B+14}" font-size="${fs-1}" fill="#94A3B8" text-anchor="middle">${mdTick(v)}</text>`;
     g+=mdRefLines(rg,X,T,B,u,fs);
     G.g.forEach(([name,rs],i)=>{ const cy=T+i*RH+RH/2; if(i%2) g=`<rect x="0" y="${cy-RH/2}" width="${W}" height="${RH}" fill="#F8FAFC"/>`+g;
@@ -11845,7 +11855,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     ch.tag=G.lab+' 분포';
     return {ch, svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="mdk-svg">${g}</svg>`}; }
   /* ③ 히스토그램 */
-  function mdHistSVG(a, o){ o=o||{}; const W=o.W||460, rg=a.rg, u=a.unit||'', fs=11; const v=a.vals.map(r=>r.value); if(v.length<15) return null;
+  function mdHistSVG(a, o){ o=o||{}; const W=o.W||460, rg=a.rg, u=a.unit||'', fs=11; const v0=a.vals.map(r=>r.value); if(v0.length<(o.minN||15)) return null;
+    const vr=mdRobust(v0, rg), cap=vr[vr.length-1], v=v0.map(x=>Math.min(x,cap)), nOff=v0.filter(x=>x>cap).length;
     const mn=Math.min(...v), mx=Math.max(...v); const nb=mdNice(mn,mx===mn?mn+1:mx,Math.min(12,Math.max(5,Math.round(Math.sqrt(v.length))+2)));
     const bins=[]; for(let x=nb.lo; x<nb.hi-1e-9; x+=nb.step) bins.push({a:x,b:x+nb.step,n:0}); if(!bins.length) return null;
     v.forEach(x=>{ let i=Math.floor((x-nb.lo)/nb.step+1e-9); i=Math.max(0,Math.min(bins.length-1,i)); bins[i].n++; });
@@ -11859,12 +11870,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     g+=`<text x="${X(bins[bins.length-1].b).toFixed(1)}" y="${B+14}" font-size="${fs-1.5}" fill="#94A3B8" text-anchor="middle">${mdTick(bins[bins.length-1].b)}</text>`;
     g+=mdRefLines(rg,X,T,B,u,fs).replace(/<rect[^>]*\/>/,'');
     const av=a.st.avg; g+=`<line x1="${X(av).toFixed(1)}" x2="${X(av).toFixed(1)}" y1="${T+10}" y2="${B}" stroke="#0F172A" stroke-width="1.3" stroke-dasharray="3 3"/><text x="${(X(av)+4).toFixed(1)}" y="${T+18}" font-size="${fs-1}" font-weight="800" fill="#0F172A">평균 ${mdFmt(av)}${escapeHtml(u)}</text>`;
+    if(nOff) g+=`<text x="${R}" y="${T-6}" font-size="${fs-1}" font-weight="800" fill="#D92D20" text-anchor="end">▶ 축 밖 ${nOff}곳(마지막 칸에 포함)</text>`;
     return {ch:{no:'01', name:'히스토그램', en:'Histogram', tone:'b', tag:'값이 몰린 구간', note:`막대 높이가 그 구간에 든 위치 수입니다. 파란 막대가 가장 많이 몰린 구간(${mdTick(top.a)}~${mdTick(top.b)}${u}, ${top.n}곳), 점선은 평균, 색 선은 참고기준입니다.`},
       svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="mdk-svg">${g}</svg>`}; }
   /* ④ ECDF 누적 곡선 — 한쪽 기준(이상/이하) 항목 */
   function mdEcdfSVG(a, o){ o=o||{}; const W=o.W||460, rg=a.rg, u=a.unit||'', fs=11; if(!rg||rg.ac||(rg.min!=null&&rg.max!=null)) return null;
     const v=a.vals.map(r=>r.value).sort((x,y)=>x-y), n=v.length; if(n<5) return null;
-    const nc=mdDomain(v,rg,0.05), L=36, R=W-12, T=16, B=170, H=B+22, X=x=>L+(x-nc.lo)/(nc.hi-nc.lo)*(R-L), Y=p=>B-p/100*(B-T);
+    const nc=mdDomain(v,rg,0.05), L=36, R=W-12, T=16, B=170, H=B+22, X=x=>L+(Math.min(Math.max(x,nc.lo),nc.hi)-nc.lo)/(nc.hi-nc.lo)*(R-L), Y=p=>B-p/100*(B-T);
     let g=''; [0,25,50,75,100].forEach(p=>g+=`<line x1="${L}" x2="${R}" y1="${Y(p)}" y2="${Y(p)}" stroke="#EEF2F6"/><text x="${L-5}" y="${Y(p)+3.5}" font-size="${fs-1}" fill="#94A3B8" text-anchor="end">${p}%</text>`);
     for(let x=nc.lo; x<=nc.hi+1e-9; x+=nc.step) g+=`<text x="${X(x).toFixed(1)}" y="${B+14}" font-size="${fs-1}" fill="#94A3B8" text-anchor="middle">${mdTick(x)}</text>`;
     let d=`M${L},${Y(0)} L${X(v[0]).toFixed(1)},${Y(0)}`; v.forEach((x,i)=>{ d+=` L${X(x).toFixed(1)},${Y(i/n*100).toFixed(1)} L${X(x).toFixed(1)},${Y((i+1)/n*100).toFixed(1)}`; }); d+=` L${R},${Y(100)}`;
@@ -12018,6 +12030,23 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   #rv .rv4-nc p{font-size:12px;color:#94A3B8;margin:2px 0}#rv .rv4-nc p.ok{color:#4FE3D1}#rv .rv4-pf{margin:0 0 10px;background:#071322;border-radius:14px;padding:10px;break-inside:avoid;page-break-inside:avoid}#rv .rv4-pfh{color:#fff;font-weight:800;font-size:14px;padding:2px 6px}#rv .rv4-pfh span{color:#94A3B8;font-size:12px;margin-left:8px}#rv .rv4-pb{margin-top:12px}
   @media (max-width:820px){ #rv .rv4-g{grid-template-columns:1fr} #rv .rv4{padding:12px} #rv .rv4-seg button{padding:6px 9px;font-size:12.5px} #rv .rv4-key .v{font-size:32px} }
   #rv .rv25 .m25l{display:none;}
+  #rv .rv25-h{font-size:15px;font-weight:800;color:#14213D;margin:18px 0 8px}
+  #rv .rv25g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:6px 0 4px}
+  #rv .rv25c{background:#0E1626;border:1px solid #1E293B;border-radius:16px;overflow:hidden;color:#E2E8F0;cursor:pointer}
+  #rv .rv25c .im{position:relative;aspect-ratio:16/9;background:radial-gradient(120% 90% at 50% 0%,#1B2639 0%,#0D1422 70%);overflow:hidden}
+  #rv .rv25c .im img{width:100%;height:100%;object-fit:cover;display:block}
+  #rv .rv25c .ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:54px;opacity:.9}
+  #rv .rv25c .ico{position:absolute;left:8px;top:8px;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+  #rv .rv25c .val{position:absolute;right:8px;bottom:8px;background:rgba(15,23,42,.9);border:2px solid;border-radius:10px;padding:3px 10px;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}
+  #rv .rv25c .tx{padding:9px 12px 11px}#rv .rv25c .t{font-size:14px;font-weight:800;color:#fff}
+  #rv .rv25c .s{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:#94A3B8;margin-top:3px}#rv .rv25c .s em{font-style:normal;font-weight:800}#rv .rv25c .s em.o{color:#FBBF24}#rv .rv25c .s em.g{color:#34D399}
+  #rv .rv25c .w,#rv .rv25c .r{font-size:11.5px;color:#CBD5E1;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rv .rv25c .r{color:#94A3B8}
+  #rv .rv-fixg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:12px;align-items:start}#rv .rv-fixg .rv-card{margin:0}
+  #rv .rv-km h4{display:flex;align-items:flex-start;gap:9px}#rv .mdi{flex:none;width:34px;height:34px;border-radius:10px;border:1.5px solid;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;line-height:1}
+  #rv .mdk-h{display:flex;align-items:baseline;gap:6px;font-size:13px;font-weight:800;color:#0F172A;margin:10px 0 4px;flex-wrap:wrap}#rv .mdk-h b{color:#2563EB;font-size:12px}#rv .mdk-h span{font-size:11px;font-weight:600;color:#94A3B8}#rv .mdk-h em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:#64748B;background:#F1F5F9;border-radius:6px;padding:1px 7px}
+  #rv .rv25 .m25-card{display:block!important}#rv .rv25 .m25-stage{border-radius:22px 22px 0 0!important;position:relative!important}#rv .rv25 .m25-diag{border-left:none!important;border-top:1px solid rgba(148,163,184,.14)}
+  @media (min-width:1000px){ #rv .rv-km3{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  #rv #rvp .rv-km3{grid-template-columns:repeat(3,minmax(0,1fr))!important}#rv #rvp .rv-fixg{grid-template-columns:repeat(2,minmax(0,1fr))}#rv #rvp .rv25{display:none!important}#rv #rvp .rv25g{grid-template-columns:repeat(3,minmax(0,1fr))}#rv #rvp .rv25g:has(> :nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}
   @media (min-width:900px){ #rv .rv25 .m25-card{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)} #rv .rv25 .m25-stage{aspect-ratio:16/9;align-self:start;border-radius:22px 0 0 0} #rv .rv25 .m25-diag{border-top:none;border-left:1px solid rgba(148,163,184,.14)} }
   #rv .rv3-fig{margin:0 0 10px;}#rv .rv3-fig img{display:block;width:100%;height:auto;border-radius:12px;}#rv .rv3-fig figcaption{font-size:12px;color:#475569;margin-top:5px;font-weight:700;}
   #rv .rv3-pt{margin-top:6px;}#rv .rv3-pb{break-inside:avoid;page-break-inside:avoid;margin-top:14px;}
@@ -12631,7 +12660,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const cards=gs.slice(0,8).map((G,i)=>`<div class="rv-card rv-fix"><div class="pic" data-ppk="${escapeHtml(G.photo||'')}">📷<br>사진 없음</div><div><h4>${i+1}. ${escapeHtml(G.name)} <small style="color:#B4472E">· ${G.list.length}건</small></h4>
         ${G.list.slice(0,5).map(b=>`<p>• <b>${escapeHtml(b.cat.name)}</b> — ${escapeHtml(b.it.name||'')}${b.it.value!=null&&b.it.value!==''?` <span class="why">${escapeHtml(String(b.it.value))}${escapeHtml(b.it.unit||'')}${b.it.std?` (기준: ${escapeHtml(b.it.std)})`:''}</span>`:''}${b.it.note?`<br>&nbsp;&nbsp;📝 ${escapeHtml(b.it.note)}`:''}</p>`).join('')}${G.list.length>5?`<p>외 ${G.list.length-5}건</p>`:''}
         ${G.list.some(b=>b.it.note)?'':'<p style="color:#6B7280">📝 현장 확인 후 보수·교체를 검토하세요.</p>'}</div></div>`).join('');
-      sc('조치가 필요한 곳',4, badList.length ? `<h2>조치가 필요한 곳 <em>${gs.length}곳 · ${badList.length}건</em></h2><p class="rv-lead">점검자가 부적합으로 판정한 항목을 위치별로 묶었습니다. 사진과 함께 무엇이 문제인지 정리했습니다.</p>${cards}${gs.length>8?`<p class="rv-lead">외 ${gs.length-8}곳은 결과서에 모두 실었습니다.</p>`:''}`
+      sc('조치가 필요한 곳',4, badList.length ? `<h2>조치가 필요한 곳 <em>${gs.length}곳 · ${badList.length}건</em></h2><p class="rv-lead">점검자가 부적합으로 판정한 항목을 위치별로 묶었습니다. 사진과 함께 무엇이 문제인지 정리했습니다.</p><div class="rv-fixg">${cards}</div>${gs.length>8?`<p class="rv-lead">외 ${gs.length-8}곳은 결과서에 모두 실었습니다.</p>`:''}`
         : `<h2><span class="g">조치가 필요한 곳이 없습니다</span></h2><p class="rv-lead">점검한 모든 항목이 적합으로 판정되었습니다.</p>`); }
     // 5. 관찰
     { const oi=names.filter(n=>A[n].out.length);
@@ -12639,12 +12668,26 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         <div class="rv-card"><ul class="rv-dev">${oi.slice(0,8).map(n=>{ const a=A[n]; return `<li><b>${escapeHtml(mdShort(n))}</b> — 참고기준 ${escapeHtml(mdRangeText(a.rg,a.unit))} 밖 ${a.out.length}곳: ${a.out.slice(0,4).map(r=>`${escapeHtml(r.loc)} <b>${escapeHtml(String(r.raw))}${escapeHtml(a.unit)}</b>`).join(', ')}${a.out.length>4?' 외':''}</li>`; }).join('')}</ul></div>`
         : `<h2><span class="g">모든 측정값이 참고범위 안</span>입니다</h2><p class="rv-lead">기준이 있는 측정값 ${V.judgedN}건이 모두 사내 참고범위 이내입니다.</p>`); }
     // 6. 핵심 측정
-    { const pick=names.filter(n=>A[n].vals.length>=1).sort((x,y)=>(A[y].rg?1:0)-(A[x].rg?1:0) || (A[y].out.length+A[y].bad.length)-(A[x].out.length+A[x].bad.length) || A[y].vals.length-A[x].vals.length).slice(0,4);
+    { const pick=names.filter(n=>A[n].vals.length>=1).sort((x,y)=>(A[y].rg?1:0)-(A[x].rg?1:0) || (A[y].out.length+A[y].bad.length)-(A[x].out.length+A[x].bad.length) || A[y].vals.length-A[x].vals.length).slice(0,6);
       const head=n=>{ const a=A[n], s=mdShort(n).replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').replace(/\s*(측정|확인)(?=\s*(—|$))/g,'').trim(), u=a.unit; if(a.rg&&a.judged.length){ const ok=a.judged.length-a.out.length; return ok===a.judged.length?`${escapeHtml(s)} ${a.judged.length}곳 <span class="g" style="color:#1F7A4D">모두 기준 이내</span>`:`${escapeHtml(s)} ${a.judged.length}곳 중 <em style="font-style:normal;color:#B4472E">${ok}곳</em>이 기준 이내`; }
         return `${escapeHtml(s)} ${a.vals.length}곳 평균 ${mdFmt(a.st.avg)}${escapeHtml(u)}`; };
-      const cards=pick.map(n=>{ const a=A[n], pts=mdSeries(items[n]), ch=mdPickChart(a,n); const sub=a.rg?`기준 ${escapeHtml(mdRangeText(a.rg,a.unit))} · ${a.repLab} ${mdFmt(a.rep)}${escapeHtml(a.unit)}`:`최소 ${mdFmt(a.st.min)} ~ 최대 ${mdFmt(a.st.max)}${escapeHtml(a.unit)}`;
-        return `<div class="rv-card rv-km"><h4>${head(n)}</h4><div class="mean">${sub}${rvMeaning(n)?' — '+escapeHtml(rvMeaning(n)):''}</div>${mdRowsSVG(a,pts,ch,{W:460,max:6})}${mdAllHTML(a,pts)}${mdChartNote(ch)}<button class="more" data-more="${escapeHtml(n)}">자세히 ›</button></div>`; }).join('');
-      if(pick.length) sc('핵심 측정',6,`<h2>숫자로 확인한 <em>핵심 ${pick.length}가지</em></h2><p class="rv-lead">감으로 보지 않고 계측기로 측정했습니다. 각 그래프의 첫 줄이 결론입니다.</p><div class="rv-grid">${cards}</div>`); }
+      const used={};
+      const chartOf=(n,i)=>{ const a=A[n], pts=mdSeries(items[n]), list=items[n];
+        const tries={
+          rows:()=>{ const ch=mdPickChart(a,n); const sv=mdRowsSVG(a,pts,ch,{W:460,max:6}); return sv?{ch, svg:sv, all:true}:null; },
+          dist:()=>{ if(new Set(list.map(r=>r.bld)).size<2 && list.length<8) return null; return mdDistSVG(a,list,{W:460}); },
+          hist:()=>mdHistSVG(a,{W:460,minN:5}),
+          ecdf:()=>mdEcdfSVG(a,{W:460}),
+          tile:()=>{ const r=mdTileSVG(a,list,{W:460}); return r&&r.H<=300?r:null; } };
+        const pref=[['rows','dist','hist','ecdf','tile'],['dist','hist','rows','ecdf','tile'],['hist','ecdf','dist','rows','tile'],['ecdf','tile','dist','hist','rows'],['tile','dist','hist','rows','ecdf'],['dist','rows','hist','ecdf','tile']][i%6];
+        const order=pref.filter(k=>!used[k]).concat(pref.filter(k=>used[k]));
+        for(const k of order){ let r=null; try{ r=tries[k](); }catch(e){ r=null; } if(r&&r.svg){ used[k]=(used[k]||0)+1; return {k, ...r}; } }
+        return null; };
+      const cards=pick.map((n,i)=>{ const a=A[n], pts=mdSeries(items[n]); const sub=a.rg?`기준 ${escapeHtml(mdRangeText(a.rg,a.unit))} · ${a.repLab} ${mdFmt(a.rep)}${escapeHtml(a.unit)}`:`최소 ${mdFmt(a.st.min)} ~ 최대 ${mdFmt(a.st.max)}${escapeHtml(a.unit)}`;
+        const C=chartOf(n,i); if(!C) return '';
+        const hd=`<div class="mdk-h"><b>${C.ch.no}</b>${escapeHtml(C.ch.name)}<span>${escapeHtml(C.ch.en)}</span>${C.ch.tag?`<em>${escapeHtml(C.ch.tag)}</em>`:''}</div>`;
+        return `<div class="rv-card rv-km"><h4>${mdIconHTML(n,a.unit)}<span>${head(n)}</span></h4><div class="mean">${sub}${rvMeaning(n)?' — '+escapeHtml(rvMeaning(n)):''}</div>${hd}${C.svg}${mdAllHTML(a,pts)}${mdChartNote(C.ch)}<button class="more" data-more="${escapeHtml(n)}">자세히 ›</button></div>`; }).join('');
+      if(pick.length) sc('핵심 측정',6,`<h2>숫자로 확인한 <em>핵심 ${pick.length}가지</em></h2><p class="rv-lead">감으로 보지 않고 계측기로 측정했습니다. 항목마다 그 값에 맞는 그래프로 보여 드립니다 — 위치별 비교, 건물별 분포, 값이 몰린 구간, 기준 충족 비율, 층별 지도.</p><div class="rv-grid rv-km3">${cards}</div>`); }
     // v343: 2.5D 측정 장면 — 대시보드의 장면을 그대로 (가장 먼저 볼 항목·위치부터)
     let rv25=null;
     try{ const n25=names.filter(n=>md25SceneOf(n,A[n]) && A[n].vals.length);
@@ -12652,7 +12695,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         md25Sel=first; const vs=A[first].vals; let li=vs.findIndex(r=>r.result==='불량'); if(li<0) li=vs.findIndex(r=>mdIsOver(r,r._rg)); md25Loc=Math.max(0,li);
         md25Gf='all'; md25Bf='all'; md25Q='';
         const h25=md25HTML(n25,A);
-        if(h25){ rv25=n25; sc('측정 장면 2.5D',S.length+1,`<h2>측정한 자리를 <em>장면</em>으로 다시 봅니다</h2><p class="rv-lead">측정 항목 ${n25.length}가지를 설비 장면 위에 값과 함께 올렸습니다. 위 탭에서 항목을, ‹ › 로 위치를 바꿔 보세요.</p><div class="rv25" data-rv25>${h25}</div>`); } } }catch(e){ console.warn('rv 2.5D', e); }
+        const gal=rv25Gallery(names.filter(n=>A[n].vals.length), A);
+        if(h25){ rv25=n25; sc('측정 장면 2.5D',S.length+1,`<h2>측정한 설비를 <em>장면</em>으로 한눈에</h2><p class="rv-lead">측정 항목 ${gal.n}가지를 설비 장면·아이콘 위에 가장 먼저 볼 값과 함께 올렸습니다. 아래에서 항목을 골라 위치별로 자세히 볼 수 있습니다.</p>${gal.html}<div class="rv25" data-rv25><div class="rv25-h">🔍 자세히 보기 — 항목·위치별 2.5D 장면</div>${h25}</div>`); } } }catch(e){ console.warn('rv 2.5D', e); }
     // 7. 지난 점검 비교 (비동기로 채움)
     sc('지난 점검과 비교',S.length+1,`<div data-rvhist><h2>지난 점검과 비교</h2><p class="rv-lead">이력을 불러오는 중…</p></div>`);
     // 8. 권고
@@ -12674,6 +12718,9 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     let rv3Inst=null;
     if(rv4Plan){ const h4=ov.querySelector('[data-rv4]'); if(h4) try{ rv4Mount(h4, rv4Plan); }catch(e){ console.warn('rv4', e); } }
     if(rv25){ const b25=ov.querySelector('[data-rv25]'); if(b25) try{ md25Bind(b25, rv25, A); }catch(e){ console.warn('rv 2.5D bind', e); } }
+    ov.querySelectorAll('[data-25i]').forEach(c=>c.onclick=()=>{ const n=c.dataset['25i'], b25=ov.querySelector('[data-rv25]'); if(!b25||!rv25||!rv25.includes(n)) return;
+      md25Sel=n; const vs=A[n].vals; let li=vs.findIndex(r=>r.result==='불량'); if(li<0) li=vs.findIndex(r=>mdIsOver(r,r._rg)); md25Loc=Math.max(0,li);
+      const old=b25.querySelector('#m25'); if(!old) return; const t=document.createElement('div'); t.innerHTML=md25HTML(rv25,A); if(t.firstElementChild){ old.replaceWith(t.firstElementChild); md25Bind(b25, rv25, A); b25.scrollIntoView({behavior:'smooth',block:'start'}); } });
     const rv3Tab=i=>ov.querySelectorAll('[data-3d]').forEach(b=>b.classList.toggle('on', +b.dataset['3d']===i));
     const rv3Mk=()=>{ const host=ov.querySelector('[data-rv3]'), rep=ov.querySelector('[data-rv3rep]'); if(!host) return; if(rv3Inst) rv3Inst.stop(); host.innerHTML='';
       rv3Inst = rv3Mount(host, rv3Plan, (F,b)=>{ rep.innerHTML=rv3Report(F, rv3Plan.length>1?b:''); });
@@ -13856,6 +13903,24 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         <div class="m25l-list" id="m25list">${md25ListHTML(rows,a,scl)}</div>
       </div>
     </div>`;
+  }
+  /* v346: 결과 리뷰 — 측정 항목별 2.5D 장면 갤러리 (한 장에 여러 항목) */
+  function rv25Gallery(names, A){
+    const L=names.map(n=>{ const a=A[n], sc=md25SceneOf(n,a), vs=a.vals.filter(r=>r.value!=null); if(!vs.length) return null;
+      const bt=md25Better(a); let w=vs.find(r=>r.result==='불량')||vs.find(r=>mdIsOver(r,r._rg));
+      if(!w){ w = bt ? vs.slice().sort(bt)[vs.length-1] : vs[0]; }
+      const gk=md25Grade(w,a), g=M25G[gk], nOut=vs.filter(r=>r.result==='불량'||mdIsOver(r,r._rg)).length;
+      return {n,a,sc,w,g,gk,nOut,vs}; }).filter(Boolean).sort((x,y)=>(y.nOut?1:0)-(x.nOut?1:0) || (y.sc?1:0)-(x.sc?1:0) || y.vs.length-x.vs.length).slice(0,12);
+    const html=`<div class="rv25g">${L.map(x=>{ const I=mdIcon(x.n,x.a.unit), u=x.a.unit||'', val=`${String(x.w.raw!=null&&x.w.raw!==''?x.w.raw:mdFmt(x.w.value))}${u}`;
+      const nm=mdShort(x.n).replace(/\([^)]*\)/g,'').replace(/\s*(측정|확인)\s*$/,'').trim();
+      return `<div class="rv25c" data-25i="${escapeHtml(x.n)}">
+        <div class="im">${x.sc?`<img src="${MD25_IMG[x.sc.id]}" alt="">`:`<div class="ic" style="color:${I.c}">${I.i}</div>`}
+          <span class="ico" style="background:${I.c}">${I.i}</span><b class="val" style="color:${x.g.glow};border-color:${x.g.glow}">${escapeHtml(val)}</b></div>
+        <div class="tx"><div class="t">${escapeHtml(nm.length>22?nm.slice(0,21)+'…':nm)}</div>
+          <div class="s"><span>${x.vs.length}곳 측정</span>${x.a.rg?(x.nOut?`<em class="o">기준 밖 ${x.nOut}곳</em>`:`<em class="g">모두 기준 이내</em>`):'<em>기준 없음 · 값만</em>'}</div>
+          <div class="w">${escapeHtml(x.nOut?'가장 먼저 볼 곳':'기준에 가장 가까운 곳')} · ${escapeHtml(String(x.w.loc||'').slice(0,20))}</div>
+          ${x.a.rg?`<div class="r">기준 ${escapeHtml(md25Std(x.a))}</div>`:''}</div></div>`; }).join('')}</div>`;
+    return {html, n:L.length};
   }
   function md25Bind(root, names, A){
     const box=root.querySelector('#m25'); if(!box) return;
@@ -23659,7 +23724,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v345";
+  const APP_VERSION = "v346";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

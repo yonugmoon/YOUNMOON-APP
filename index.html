@@ -1646,6 +1646,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .tw-ttl b{display:block;font-size:16px;font-weight:900;color:#fff;}
   .tw-ttl small{display:block;font-size:11.5px;color:#8FA8C6;margin-top:2px;}
   .tw-bcs,.tw-tools{display:flex;flex-wrap:wrap;gap:6px;}
+  .tw-vlg{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:5px;font-size:11.5px;color:#9FB6D3;}.tw-vlg b{color:#E2E8F0;font-size:12.5px;}.tw-vlg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px;}
+  .tw-vsel{max-width:220px;}
   .tw-bc,.tw-tb{border:1px solid #2B4D74;background:rgba(20,45,78,.7);color:#CFE0F5;border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;}
   .tw-bc.on{background:linear-gradient(180deg,#1E5A8C,#164672);border-color:#5BC8FF;color:#fff;box-shadow:0 0 10px rgba(91,200,255,.35);}
   .tw-tb.on{background:#1D4ED8;border-color:#3B82F6;color:#fff;}
@@ -10771,6 +10773,32 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         return {rooms: rooms.concat(auto), map};
       }
 
+      /* v340: 📊 수치 보기 — 실(room)마다 값 높이의 3D 기둥 + 값 라벨, 층마다 평균·기준 밖 카드 */
+      let VROWS=null; const vRows=()=>{ if(!VROWS){ try{ VROWS=ctlRows(current); }catch(e){ VROWS=[]; } } return VROWS; };
+      const VMETS=()=>{ const ks=new Set(vRows().map(r=>r.met)); return [{k:'pct', n:'점검 진행률', u:'%'}].concat(CTL_MET.filter(M=>ks.has(M.k)).map(M=>({k:M.k, n:M.n, u:M.u}))); };
+      const VINFO={};
+      function vInfo(k){ if(VINFO[k]) return VINFO[k]; let o;
+        if(k==='pct') o={k, u:'%', lo:0, hi:100, S:{lo:100}};
+        else { const rs=vRows().filter(r=>r.met===k), vs=rs.map(r=>r.value), S=ctlStdFor(k, rs, null); let lo=Math.min(...vs), hi=Math.max(...vs);
+          if(S){ if(S.lo!=null){ lo=Math.min(lo,S.lo); hi=Math.max(hi,S.lo); } if(S.hi!=null){ lo=Math.min(lo,S.hi); hi=Math.max(hi,S.hi); } }
+          if(lo>=0) lo=0; if(hi===lo) hi=lo+1; const M=CTL_MET.find(x=>x.k===k)||{};
+          const byLoc=new Map(); rs.forEach(r=>{ const key=cmpNorm(r.loc); if(!byLoc.has(key)) byLoc.set(key,[]); byLoc.get(key).push(r.value); });
+          o={k, u:M.u||'', lo, hi, S, byLoc}; }
+        return VINFO[k]=o; }
+      // 실 하나의 대표값: 상한 기준=최대, 하한 기준=최소, 그 외=평균
+      function vRoom(r){ const k=st.val; if(!k) return null; const I=vInfo(k);
+        if(k==='pct'){ const x=stats(r.ents); return x.t?{v:x.pct, n:x.t, st:x.warn?'bad':x.pct===100?'ok':'mid'}:null; }
+        const vs=[]; new Set(r.ents.map(e=>cmpNorm(e.loc.name))).forEach(n=>vs.push(...(I.byLoc.get(n)||[]))); if(!vs.length) return null;
+        const S=I.S; const v = S&&S.hi!=null&&S.lo==null ? Math.max(...vs) : S&&S.lo!=null&&S.hi==null ? Math.min(...vs) : vs.reduce((a,b)=>a+b,0)/vs.length;
+        const out=vs.filter(x=>!ctlIn(S,x)).length; return {v, n:vs.length, out, st:!S?'none':out?'bad':'ok'}; }
+      const VCOL={ok:'#34D399', mid:'#60A5FA', bad:'#F87171', none:'#5BC8FF'};
+      const vFmt=v=>{ const a=Math.abs(v); return (a>=100?Math.round(v):a>=10?Math.round(v*10)/10:Math.round(v*100)/100).toLocaleString('ko-KR'); };
+      function vCol(x,y,z,hgt,w,c){ const x0=x-w/2,x1=x+w/2,y0=y-w/2,y1=y+w/2;
+        return poly([P(x1,y0,z),P(x1,y1,z),P(x1,y1,z+hgt),P(x1,y0,z+hgt)], `fill="${c}" fill-opacity=".55" stroke="${c}" stroke-width=".6"`)
+             + poly([P(x0,y1,z),P(x1,y1,z),P(x1,y1,z+hgt),P(x0,y1,z+hgt)], `fill="${c}" fill-opacity=".78" stroke="${c}" stroke-width=".6"`)
+             + poly([P(x0,y0,z+hgt),P(x1,y0,z+hgt),P(x1,y1,z+hgt),P(x0,y1,z+hgt)], `fill="${c}" stroke="#fff" stroke-opacity=".5" stroke-width=".6" style="filter:drop-shadow(0 0 5px ${c})"`); }
+      function vFloor(b,f){ if(!st.val) return null; const rs=roomsOf(b,f).rooms.map(vRoom).filter(Boolean); if(!rs.length) return null;
+        const I=vInfo(st.val); const avg=rs.reduce((a,x)=>a+x.v,0)/rs.length; return {avg, n:rs.length, out:rs.reduce((a,x)=>a+(x.out||0),0), bad:rs.filter(x=>x.st==='bad').length, u:I.u}; }
       // ── 등각(isometric) 투영 ──
       const PW = 320, PD = 200, C30 = .866;
       const P = (x,y,z) => [ (x-y)*C30, (x+y)*.5 - z ];
@@ -10814,12 +10842,24 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         if(!map){ h += box(.03*PW,.06*PD,.15*PW,.94*PD,z,big?12:3,'rgba(148,163,184,.6)');
           if(big){ const [cx,cy]=P(.09*PW,.5*PD,z+12); h += `<text x="${cx}" y="${cy+4}" text-anchor="middle" class="tw-core">EV·계단</text>`; } }
         items.forEach(it=>{ h += box(it.x0,it.y0,it.x1,it.y1,z,it.hh, it.r.evac? it.c : 'rgba(150,200,255,.55)'); });
+        if(st.val){ const I=vInfo(st.val), MAXH=big?78:(o.label?34:22);
+          items.forEach(it=>{ const R=vRoom(it.r); it.vv=R; if(!R){ h += `<g class="tw-pin" data-room="${escapeHtml(it.r.name)}">${pin(it.x,it.y,z+it.hh,'#475569',big)}</g>`; return; }
+            const t=Math.max(0,Math.min(1,(R.v-I.lo)/((I.hi-I.lo)||1))), hgt=4+t*MAXH, c=VCOL[R.st]; it.vtop=z+it.hh+hgt;
+            h += `<g class="tw-pin tw-vc" data-room="${escapeHtml(it.r.name)}"><title>${escapeHtml(it.r.name)} · ${vFmt(R.v)}${escapeHtml(I.u)}${R.n>1?` (${R.n}건)`:''}</title>${vCol(it.x,it.y,z+it.hh,hgt,big?14:(o.label?12:9),c)}</g>`;
+            if(!big && o.label){ const [sx,sy]=P(it.x,it.y,it.vtop); h += `<text x="${sx}" y="${sy-4}" text-anchor="middle" font-size="9.5" font-weight="900" fill="${c}" stroke="#0B1628" stroke-width="2.6" paint-order="stroke">${vFmt(R.v)}</text>`; } });
+        } else
         items.forEach(it=>{ h += `<g class="tw-pin" data-room="${escapeHtml(it.r.name)}"><title>${escapeHtml(it.r.name)} · ${it.r.ents.length}개소</title>${pin(it.x,it.y,z+it.hh,it.c,big)}</g>`; });
-        if(big){
+        if(big && st.val){ const I=vInfo(st.val);
+          items.forEach(it=>{ const R=it.vv; const [sx,sy]=P(it.x,it.y,it.vtop!=null?it.vtop:z+it.hh); const nm=it.r.name.length>7?it.r.name.slice(0,7)+'…':it.r.name; const vt=R?vFmt(R.v)+I.u:'측정 없음'; const c=R?VCOL[R.st]:'#64748B';
+            const w=Math.max(nm.length*11.5, [...vt].reduce((n,ch)=>n+(/[가-힣]/.test(ch)?15:9.5),0), 48)+12;
+            h += `<g class="tw-lb" data-room="${escapeHtml(it.r.name)}"><rect x="${sx-w/2}" y="${sy-50}" width="${w}" height="38" rx="5" fill="rgba(8,22,40,.94)" stroke="${c}" stroke-width="1.3"/><text x="${sx}" y="${sy-36}" text-anchor="middle" class="tw-t2">${escapeHtml(nm)}</text><text x="${sx}" y="${sy-19}" text-anchor="middle" font-size="${R?15:12}" font-weight="900" fill="${c}">${escapeHtml(vt)}</text><line x1="${sx}" y1="${sy-12}" x2="${sx}" y2="${sy-3}" stroke="${c}" stroke-width="1.2"/></g>`; });
+        } else if(big){
           items.forEach(it=>{ const [sx,sy]=P(it.x,it.y,z+it.hh); const nm=it.r.name.length>8?it.r.name.slice(0,8)+'…':it.r.name; const w=Math.max(nm.length*12.5, 44)+10;
             h += `<g class="tw-lb" data-room="${escapeHtml(it.r.name)}"><rect x="${sx-w/2}" y="${sy-70}" width="${w}" height="30" rx="4" fill="rgba(8,22,40,.92)" stroke="${it.c}" stroke-width="1"/><text x="${sx}" y="${sy-57}" text-anchor="middle" class="tw-t1">${escapeHtml(nm)}</text><text x="${sx}" y="${sy-45}" text-anchor="middle" class="tw-t2">[${it.r.ents.length}개소]</text><line x1="${sx}" y1="${sy-40}" x2="${sx}" y2="${sy-33}" stroke="${it.c}" stroke-width="1"/></g>`; });
         }
-        if(o.label){ const [lx,ly]=P(0,PD*.5,z); h += `<text x="${lx-14}" y="${ly+4}" text-anchor="end" class="tw-fl3">${FS(f)}</text><text x="${lx-14}" y="${ly+17}" text-anchor="end" class="tw-fl4" fill="${ss.warn?COL.warn:ss.pct===100?COL.ok:'#8FB4D8'}">${ss.pct}%</text>`; }
+        if(o.label){ const [lx,ly]=P(0,PD*.5,z); h += `<text x="${lx-14}" y="${ly+4}" text-anchor="end" class="tw-fl3">${FS(f)}</text><text x="${lx-14}" y="${ly+17}" text-anchor="end" class="tw-fl4" fill="${ss.warn?COL.warn:ss.pct===100?COL.ok:'#8FB4D8'}">${ss.pct}%</text>`;
+          const VF=vFloor(b,f); if(VF){ const [rx,ry]=P(PW,PD*.35,z); const I=vInfo(st.val), t=Math.max(0,Math.min(1,(VF.avg-I.lo)/((I.hi-I.lo)||1))), c=VF.bad?VCOL.bad:VCOL[st.val==='pct'?(VF.avg>=100?'ok':'mid'):(I.S?'ok':'none')];
+            h += `<g class="tw-vf"><rect x="${rx+10}" y="${ry-17}" width="92" height="34" rx="6" fill="rgba(8,22,40,.92)" stroke="${c}" stroke-width="1"/><text x="${rx+16}" y="${ry-3}" font-size="11.5" font-weight="900" fill="${c}">${st.val==='pct'?'':'평균 '}${vFmt(VF.avg)}${escapeHtml(VF.u)}</text><rect x="${rx+16}" y="${ry+4}" width="64" height="5" rx="2.5" fill="#1E3A5F"/><rect x="${rx+16}" y="${ry+4}" width="${(64*t).toFixed(1)}" height="5" rx="2.5" fill="${c}"/><text x="${rx+84}" y="${ry+10}" font-size="8.5" fill="${VF.bad?'#FCA5A5':'#8FB4D8'}">${VF.bad?'⚠'+VF.bad:VF.n+'실'}</text></g>`; } }
         return h + `</g>`;
       }
       const DEFS = `<defs><pattern id="twGrid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="rgba(91,200,255,.13)" stroke-width=".6"/></pattern></defs>`;
@@ -10828,7 +10868,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         const fs = floorsOf(b).slice().reverse(), n = fs.length, G = n<=6 ? 150 : Math.max(70, 900/n);
         let h=''; fs.forEach((f,i)=>{ h += plate(b,f,i*G,{sel:f===st.floor,label:true}); });
         const top = -(n-1)*G - 40;
-        return `<svg class="tw-svg${st.zoom===1?' z1':''}" viewBox="-235 ${top} 545 ${300-top}" style="width:${st.zoom*100}%;height:${Math.round(st.zoom*Math.min(640, 300+n*130))}px">${DEFS}${h}</svg>`;
+        return `<svg class="tw-svg${st.zoom===1?' z1':''}" viewBox="-235 ${top} ${st.val?660:545} ${300-top}" style="width:${st.zoom*100}%;height:${Math.round(st.zoom*Math.min(640, 300+n*130))}px">${DEFS}${h}</svg>`;
       }
       const miniSvg = (b,f,sel) => `<svg class="tw-mini" viewBox="-180 -22 460 290">${DEFS}${plate(b,f,0,{sel})}</svg>`;
 
@@ -10865,6 +10905,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
               <button class="tw-tb" data-openall="${allOpen?0:1}">${allOpen?'▴ 모두 접기':'▾ 각 층 모두 펼치기'}</button>
               <button class="tw-tb tw-b3d" data-b3d="1">🏙️ 건물 전경 3D</button>
               <button class="tw-tb tw-ctl" data-ctl="1">🛰 통합 관제</button>
+              <select class="tw-tb tw-vsel" data-val title="3D에 수치 표시">${[{k:'',n:'📊 수치 보기: 끔'}].concat(VMETS().map(M=>({k:M.k,n:'📊 '+M.n+(M.u?` (${M.u})`:'')}))).map(M=>`<option value="${M.k}" ${(st.val||'')===M.k?'selected':''}>${escapeHtml(M.n)}</option>`).join('')}</select>
             </div>
           </div>
           <div class="tw-main">
@@ -10885,6 +10926,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
             <div class="tw-right">
               <div class="tw-rh">
                 <b>${st.mode==='one' ? `${FL(f)} 3D 디지털 트윈 공간 모델 (${escapeHtml(b)})` : `${escapeHtml(b)} 전체 층 3D 디지털 트윈 (${fls.length}개 층)`}</b>
+                ${st.val?(()=>{ const I=vInfo(st.val), M=VMETS().find(x=>x.k===st.val)||{n:''}; const sTxt=st.val==='pct'?'100% = 모든 설비 점검 완료':I.S?'기준 '+ctlStdTxt(I.S,I.u):'기준 없음 · 값 크기만 비교';
+                  return `<div class="tw-vlg"><b>📊 ${escapeHtml(M.n)}</b><span>기둥 높이 = 값 크기 · ${escapeHtml(sTxt)}</span><span><i style="background:${VCOL.ok}"></i>${st.val==='pct'?'완료':'기준 이내'}</span>${st.val==='pct'?`<span><i style="background:${VCOL.mid}"></i>진행 중</span><span><i style="background:${VCOL.bad}"></i>부적합 포함</span>`:I.S?`<span><i style="background:${VCOL.bad}"></i>기준 밖</span>`:`<span><i style="background:${VCOL.none}"></i>값</span>`}</div>`; })():''}
                 <span>${st.mode==='one' ? `${FL(f)} 점검 현황: 총 ${fsx.t}개소 • <em class="ok">완료 ${fsx.done}</em> | <em class="run">진행중 ${fsx.run}</em> | <em class="warn">주의 ${fsx.warn}</em>${fsx.wait?` | <em>미점검 ${fsx.wait}</em>`:''}` : `총 ${bs.t}개소 • <em class="ok">완료 ${bs.done}</em> | <em class="run">진행중 ${bs.run}</em> | <em class="warn">주의 ${bs.warn}</em>`}</span>
               </div>
               <div class="tw-stage">
@@ -10918,6 +10961,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         q('.tw-sc .tw-pl', el=>{ if(st.mode!=='all') return; st.floor = Number(el.getAttribute('data-f')); st.mode='one'; render(); });
         q('[data-zoom]', el=>{ const z = Number(el.getAttribute('data-zoom')); st.zoom = z ? Math.max(.6, Math.min(3, st.zoom*z)) : 1; render(); });
         q('[data-plan]', ()=>{ st.plan = !st.plan; render(); });
+        root.querySelectorAll('[data-val]').forEach(el=>el.addEventListener('change',()=>{ st.val = el.value||null; render(); }));
         q('.tw-evadd', ()=>evacOpenProgram());
         q('[data-b3d]', ()=>b3dOpenProgram());
         q('[data-ctl]', ()=>ctlOpen());
@@ -22911,7 +22955,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v339";
+  const APP_VERSION = "v340";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

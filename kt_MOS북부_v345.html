@@ -12002,7 +12002,20 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   #rv .rv4-recs>div.out{border-color:#B7791F;background:#2A2412}#rv .rv4-recs span{display:flex;align-items:center;gap:2px;min-width:0}#rv .rv4-recs b{font-size:13.5px;color:#fff}#rv .rv4-recs small{font-size:11.5px;color:#94A3B8;margin-left:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #rv .rv4-recs em{font-style:normal;font-weight:900;font-size:15px;color:#4FE3D1;white-space:nowrap}#rv .rv4-recs .out em{color:#FDBA5C}#rv .rv4-recs p{font-size:12.5px;color:#94A3B8;margin:0}
   #rv .rv4-ft{font-size:11.5px;color:#64748B;margin:10px 0 0;line-height:1.5}#rv .rv4-note{font-size:12.5px;color:#94A3B8;margin:10px 2px 2px}
-  #rv .rv4-print{display:none}#rv .rv4-pf{margin:0 0 10px;background:#071322;border-radius:14px;padding:10px;break-inside:avoid;page-break-inside:avoid}#rv .rv4-pfh{color:#fff;font-weight:800;font-size:14px;padding:2px 6px}#rv .rv4-pfh span{color:#94A3B8;font-size:12px;margin-left:8px}#rv .rv4-pb{margin-top:12px}
+  #rv .rv4-print{display:none}
+  #rv #rvp{position:absolute;left:-30000px;top:0;width:297mm;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  #rv #rvp .rvp-page{width:297mm;height:210mm;padding:9mm;box-sizing:border-box;overflow:hidden;position:relative;background:#fff;break-after:page;page-break-after:always;break-inside:avoid;}
+  #rv #rvp .rvp-page:last-child{break-after:auto;page-break-after:auto;}
+  #rv #rvp .rv-sc{display:block!important;max-width:none;margin:0;padding:0;animation:none!important;transform-origin:0 0;page-break-after:auto!important;break-after:auto!important;}
+  #rv #rvp *{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;}
+  #rv #rvp svg *{filter:none!important;}#rv #rvp .rv-t{opacity:1!important;transform:none!important;}
+  #rv #rvp .m25-tabs,#rv #rvp .m25l{display:none!important;}#rv #rvp .rv25 .m25-card{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+  #rv .rv4p .rv4-g{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}#rv .rv4p{padding:14px 16px}#rv .rv4p .rv4-top{margin-bottom:10px}
+  #rv .rv4-key.sm{margin-top:12px;padding:10px 13px}#rv .rv4-key.sm .t{font-size:13px}#rv .rv4-key.sm .v{font-size:28px}
+  #rv .rv4-bl{flex-wrap:wrap;gap:4px 12px}
+  #rv .rv4-nc{display:flex;flex-direction:column;gap:4px}#rv .rv4-nc>div{display:grid;grid-template-columns:38px minmax(0,.9fr) minmax(0,1.6fr);gap:8px;align-items:center;background:#2A1416;border:1px solid #7F1D1D;border-radius:8px;padding:5px 9px;font-size:12px}
+  #rv .rv4-nc.o>div{background:#2A2412;border-color:#B7791F}#rv .rv4-nc b{color:#fff}#rv .rv4-nc span{color:#CBD5E1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rv .rv4-nc em{font-style:normal;color:#FCA5A5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rv .rv4-nc.o em{color:#FDBA5C}
+  #rv .rv4-nc p{font-size:12px;color:#94A3B8;margin:2px 0}#rv .rv4-nc p.ok{color:#4FE3D1}#rv .rv4-pf{margin:0 0 10px;background:#071322;border-radius:14px;padding:10px;break-inside:avoid;page-break-inside:avoid}#rv .rv4-pfh{color:#fff;font-weight:800;font-size:14px;padding:2px 6px}#rv .rv4-pfh span{color:#94A3B8;font-size:12px;margin-left:8px}#rv .rv4-pb{margin-top:12px}
   @media (max-width:820px){ #rv .rv4-g{grid-template-columns:1fr} #rv .rv4{padding:12px} #rv .rv4-seg button{padding:6px 9px;font-size:12.5px} #rv .rv4-key .v{font-size:32px} }
   #rv .rv25 .m25l{display:none;}
   @media (min-width:900px){ #rv .rv25 .m25-card{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)} #rv .rv25 .m25-stage{aspect-ratio:16/9;align-self:start;border-radius:22px 0 0 0} #rv .rv25 .m25-diag{border-top:none;border-left:1px solid rgba(148,163,184,.14)} }
@@ -12039,7 +12052,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   @media (max-width:820px){ #rv .rv-3m.on{grid-template-columns:1fr;} #rv .rv3-wrap{grid-template-columns:1fr;} #rv .rv3{height:540px;min-height:0;} #rv .rv3-sel{max-width:100%;} #rv .rv3-pill{min-width:108px;max-width:140px;padding:5px 8px;} #rv .rv3-pill .s{display:none;} #rv .rv3-lg{display:none;} }
   @media (max-width:640px){ #rv .rv-tl,#rv .rv-pl{grid-template-columns:1fr;} #rv .rv-fix{grid-template-columns:84px 1fr;} #rv .rv-fix .pic{width:84px;height:84px;} #rv .rv-hint{display:none;} #rv .rv-grade .gd{width:80px;height:80px;font-size:40px;} }
   @media print{ body.rv-print > *:not(#rv){display:none!important;} body.rv-print #rv{position:static;background:#fff;} body.rv-print #rv .rv-top,body.rv-print #rv .rv-bot{display:none;}
-    body.rv-print #rv .rv-stage{overflow:visible;} body.rv-print #rv .rv-sc{display:block!important;animation:none;page-break-after:always;break-after:page;} body.rv-print #rv .rv-t{opacity:1;transform:none;animation:none;} body.rv-print #rv .rv-3tabs{display:none;} body.rv-print #rv .rv3-top,body.rv-print #rv .rv3-bot{display:none;} body.rv-print #rv .rv3-wrap{display:none!important;} body.rv-print #rv [data-rv4]{display:none!important;} body.rv-print #rv .rv4-print{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact;} body.rv-print #rv .rv4-pf svg{max-height:200mm;width:100%;} body.rv-print #rv .rv25 .m25-nav,body.rv-print #rv .rv25 .m25-tabs{display:none;} body.rv-print #rv .rv25{-webkit-print-color-adjust:exact;print-color-adjust:exact;} body.rv-print #rv .rv25 .m25-card{display:block;break-inside:avoid;} body.rv-print #rv .rv3-print{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact;} body.rv-print #rv .rv3-fig{break-inside:avoid;page-break-inside:avoid;} body.rv-print #rv .rv3-fig img{max-height:150mm;object-fit:contain;background:#091120;} body.rv-print #rv .rv-3v .rv-3c svg{max-height:none;} body.rv-print #rv .rv-3m{display:grid!important;grid-template-columns:1.2fr 1fr;break-inside:avoid;page-break-inside:avoid;margin-bottom:14px;} body.rv-print #rv .rv-3v{-webkit-print-color-adjust:exact;print-color-adjust:exact;} body.rv-print #rv .rv-card{box-shadow:none;border:1px solid #E5E0D4;} }`;
+    body.rv-print #rv .rv-stage{overflow:visible;} body.rv-print #rv .rv-sc{display:block!important;animation:none;page-break-after:always;break-after:page;} body.rv-print #rv .rv-t{opacity:1;transform:none;animation:none;} body.rv-print #rv .rv-3tabs{display:none;} body.rv-print #rv .rv3-top,body.rv-print #rv .rv3-bot{display:none;} body.rv-print #rv .rv3-wrap{display:none!important;} body.rv-print #rv [data-rv4]{display:none!important;} body.rv-print #rv > :not(#rvp){display:none!important;} body.rv-print #rv #rvp{position:static;left:auto;} body.rv-print #rv .rv4-print{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact;} body.rv-print #rv .rv4-pf svg{max-height:200mm;width:100%;} body.rv-print #rv .rv25 .m25-nav,body.rv-print #rv .rv25 .m25-tabs{display:none;} body.rv-print #rv .rv25{-webkit-print-color-adjust:exact;print-color-adjust:exact;} body.rv-print #rv .rv25 .m25-card{display:block;break-inside:avoid;} body.rv-print #rv .rv3-print{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact;} body.rv-print #rv .rv3-fig{break-inside:avoid;page-break-inside:avoid;} body.rv-print #rv .rv3-fig img{max-height:150mm;object-fit:contain;background:#091120;} body.rv-print #rv .rv-3v .rv-3c svg{max-height:none;} body.rv-print #rv .rv-3m{display:grid!important;grid-template-columns:1.2fr 1fr;break-inside:avoid;page-break-inside:avoid;margin-bottom:14px;} body.rv-print #rv .rv-3v{-webkit-print-color-adjust:exact;print-color-adjust:exact;} body.rv-print #rv .rv-card{box-shadow:none;border:1px solid #E5E0D4;} }`;
     document.head.appendChild(st); }
   /* ═══ v343: 결과 리뷰 「건물 한눈에」 — WebGL 디지털 트윈 (three.js r128, 앱 안에 내장)
      여러 건물을 한 장면에 나란히(같은 층은 같은 높이) · 층 슬래브 + 실 평면 + 유리 커튼월 + 측정 종류별 3D 도형
@@ -12373,10 +12386,11 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     return {svg:h, A, B, C, D, anchors};
   }
   // 왼쪽: 여러 층(최대 6) 분해도
-  function rv4Stack(d, st){
+  function rv4Stack(d, st, all){
     const fl=d.floors.slice().sort((a,c)=>c.f-a.f), n=fl.length, PG=6, pages=Math.max(1,Math.ceil(n/PG));
-    const pg=Math.min(st.page, pages-1), show=fl.slice(pg*PG, pg*PG+PG), k=show.length;
-    const W=780, GAP=104, top=96, U=[300,62], V=[88,-62], OX=104;
+    const pg=all?0:Math.min(st.page, pages-1), show=all?fl:fl.slice(pg*PG, pg*PG+PG), k=show.length;
+    const GAP=(all&&k>6)?Math.max(30,520/(k-1)):104, cs=Math.min(1,(GAP-6)/66), lh=Math.min(34,GAP-4), lf=16*Math.min(1,lh/34);
+    const W=780, top=96, U=[300,62], V=[88,-62], OX=104;
     const H = top + (k-1)*GAP + 62 + 10 + 40;
     let g='', cards='', labs='';
     show.forEach((F,i)=>{ const oy=top+i*GAP, sel=F.f===st.f, v=rv4Val(F, st.mode==='one'?'rep':st.mode, st.key);
@@ -12387,16 +12401,16 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const S=rv4Slab(F, OX, oy, U, V, {sel, marks});
       g = S.svg + g;   // 아래층을 먼저 그리면 위층이 덮으므로 역순으로 쌓는다
       const ly=oy, cy=oy-0;
-      labs+=`<g data-4f="${F.f}" style="cursor:pointer"><rect x="14" y="${ly-17}" width="62" height="34" rx="8" fill="${sel?RV4C.sel:'#12223D'}" stroke="${sel?RV4C.sel:'#2B4C7E'}"/><text x="45" y="${ly+6}" text-anchor="middle" font-size="16" font-weight="800" fill="${sel?'#06302C':'#E2E8F0'}">${escapeHtml(F.code)}</text>${F.bad&&st.mode!=='cnt'?`<path d="M76 ${ly-17}l-9 0 9 9z" fill="${RV4C.bad}"/>`:''}<line x1="76" y1="${ly}" x2="${OX}" y2="${ly}" stroke="#2B4C7E"/></g>`;
+      labs+=`<g data-4f="${F.f}" style="cursor:pointer"><rect x="14" y="${ly-lh/2}" width="62" height="${lh}" rx="8" fill="${sel?RV4C.sel:'#12223D'}" stroke="${sel?RV4C.sel:'#2B4C7E'}"/><text x="45" y="${ly+lf*.37}" text-anchor="middle" font-size="${lf}" font-weight="800" fill="${sel?'#06302C':'#E2E8F0'}">${escapeHtml(F.code)}</text>${F.bad&&st.mode!=='cnt'?`<path d="M76 ${ly-lh/2}l-9 0 9 9z" fill="${RV4C.bad}"/>`:''}<line x1="76" y1="${ly}" x2="${OX}" y2="${ly}" stroke="#2B4C7E"/></g>`;
       const col = v.kind==='info' ? '#7DD3FC' : RV4C[v.kind];
-      const bx=520, bw=248, bh=66, by=cy-bh/2;
+      const bx=520, bw=248, bh=66*cs, by=cy-bh/2;
       cards+=`<g data-4f="${F.f}" style="cursor:pointer"><path d="M${S.C[0].toFixed(1)} ${S.C[1].toFixed(1)}L${bx-14} ${S.C[1].toFixed(1)}L${bx} ${cy}" fill="none" stroke="${col}" stroke-opacity=".7"/><circle cx="${S.C[0].toFixed(1)}" cy="${S.C[1].toFixed(1)}" r="3.4" fill="${col}"/>
         <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="10" fill="${sel?'rgba(20,83,80,.55)':'rgba(15,30,55,.92)'}" stroke="${sel?RV4C.sel:'rgba(100,140,200,.35)'}" stroke-width="${sel?2:1}"/>
-        ${v.kind==='info'?`<circle cx="${bx+18}" cy="${by+20}" r="4.5" fill="#7DD3FC"/>`:rv4Sym(v.kind==='in'?'in':v.kind, bx+18, by+20, .62)}
-        <text x="${bx+30}" y="${by+25}" font-size="15" fill="#CBD5E1">${escapeHtml(v.lab)}${v.sub?` · ${escapeHtml(String(v.sub).slice(0,10))}`:''}</text>
-        <text x="${bx+14}" y="${by+56}" font-size="26" font-weight="900" fill="${col}">${escapeHtml(v.val)}</text></g>`;
+        ${v.kind==='info'?`<circle cx="${bx+18}" cy="${by+20*cs}" r="${4.5*cs}" fill="#7DD3FC"/>`:rv4Sym(v.kind==='in'?'in':v.kind, bx+18, by+20*cs, .62*cs)}
+        <text x="${bx+30}" y="${by+25*cs}" font-size="${15*cs}" fill="#CBD5E1">${escapeHtml(v.lab)}${v.sub?` · ${escapeHtml(String(v.sub).slice(0,10))}`:''}</text>
+        <text x="${bx+14}" y="${by+56*cs}" font-size="${26*cs}" font-weight="900" fill="${col}">${escapeHtml(v.val)}</text></g>`;
     });
-    const nav = pages>1 ? `${pg*PG+1}–${pg*PG+k} / ${n}개 층` : `${n}개 층`;
+    const nav = all ? `${n}개 층 전체` : pages>1 ? `${pg*PG+1}–${pg*PG+k} / ${n}개 층` : `${n}개 층`;
     return { svg:`<svg class="rv4-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="inherit">${g}${labs}${cards}</svg>`, nav, pages, pg };
   }
   // 왼쪽: 선택한 층만 크게 — 실마다 값 카드
@@ -12467,12 +12481,49 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     st.page=pageOf(plan[st.bi], st.f); draw();
     return { st, draw };
   }
-  // 출력(PDF)용 — 건물마다 모든 층(6개씩)을 그림으로 + 층 요약 표
-  function rv4PrintHTML(plan){
-    return plan.map(d=>{ const fl=d.floors.slice().sort((a,c)=>c.f-a.f), pages=Math.ceil(fl.length/6); let h='';
-      const worst=(d.floors.find(F=>F.st==='critical')||d.floors[0]).f;
-      for(let p=0;p<pages;p++){ const S=rv4Stack(d, {mode:'rep', key:null, page:p, f:worst}); h+=`<figure class="rv4-pf"><div class="rv4-pfh">🏢 ${escapeHtml(d.b)} — 층별 대표 측정값 <span>${escapeHtml(S.nav)}</span></div>${S.svg}</figure>`; }
-      return `<div class="rv4-pb">${h}${rv3PrintTable(d)}</div>`; }).join('');
+  // 출력(PDF)용 — 건물 하나를 A4 가로 한 장에: 왼쪽 모든 층, 오른쪽 가장 급한 층 요약 + 건물 전체 부적합 목록
+  function rv4PrintPage(d){
+    const F=d.floors.find(x=>x.st==='critical')||d.floors.find(x=>x.st==='caution')||d.floors[d.floors.length-1];
+    const S=rv4Stack(d, {mode:'rep', key:null, page:0, f:F.f}, true);
+    const v=rv4Val(F,'rep',null), col=v.kind==='info'?'#7DD3FC':RV4C[v.kind];
+    const ok=d.floors.reduce((t,x)=>t+x.ok,0), bad=d.floors.reduce((t,x)=>t+x.bad,0), n=ok+bad, okp=n?ok/n*100:100;
+    const recs=[].concat(...d.floors.map(x=>rv4Recs(x).map(R=>({...R, F:x})))), nOut=recs.filter(r=>r.kind==='out');
+    const bads=[].concat(...d.floors.slice().sort((x,y)=>y.f-x.f).map(x=>x.badItems.map(b=>({...b, F:x})))), MAXB=12;
+    const outs=nOut.slice(0,6);
+    return `<div class="rv4 rv4p"><div class="rv4-top"><div class="rv4-ttl"><b>입체 건물 점검 리뷰</b><span>${escapeHtml(d.b)}</span></div>
+        <div class="rv4-lg"><span>${rv4Chip('in')}범위 이내</span><span>${rv4Chip('out')}범위 밖</span><span>${rv4Chip('ex')}비교 제외</span><span>${rv4Chip('bad')}부적합 판정</span></div></div>
+      <div class="rv4-g"><div class="rv4-l"><div class="rv4-lh"><b>층별 대표 측정값</b><span>${escapeHtml(S.nav)}</span></div>${S.svg}<div class="rv4-lf"><span>층별 대표값은 참고범위 밖 기록을 먼저 표시</span><span>층 간격은 실제 높이와 다릅니다</span></div></div>
+      <div class="rv4-side">
+        <div class="rv4-sh"><b>건물 판정</b><span>${d.floors.length}개 층 · 측정 ${recs.length}건</span></div>
+        <div class="rv4-bar"><i style="width:${okp.toFixed(1)}%"></i><i class="b" style="width:${(100-okp).toFixed(1)}%"></i></div>
+        <div class="rv4-bl"><span>${rv4Chip('in')}적합 ${ok}건</span><span>${rv4Chip('bad')}부적합 ${bad}건</span><span>${rv4Chip('out')}범위 밖 측정 ${nOut.length}건</span></div>
+        <div class="rv4-key sm"><div class="t">${rv4Chip(v.kind==='info'?'info':v.kind)}가장 먼저 볼 층 · ${escapeHtml(F.code)} · ${escapeHtml(v.lab)}</div><div class="v" style="color:${col}">${escapeHtml(v.val)}</div><div class="s"><span>${escapeHtml(v.sub||'')}${v.m&&v.m.S?` · 참고 ${escapeHtml(F.sTxt(v.m)+v.m.u)}`:''}</span>${v.kind==='out'?'<b class="o">범위 밖</b>':v.kind==='in'?'<b class="g">범위 이내</b>':v.kind==='bad'?'<b class="r">부적합</b>':''}</div></div>
+        <div class="rv4-h">▲ 부적합 항목 <em>${bads.length}건</em></div>
+        <div class="rv4-nc">${bads.length?bads.slice(0,MAXB).map(b=>`<div><b>${escapeHtml(b.F.code)}</b><span>${escapeHtml(String(b.loc).replace(d.b,'').trim())}</span><em>${escapeHtml(b.cat)} · ${escapeHtml((b.it.name||'').replace(/\s*\([^)]*\)/g,''))}</em></div>`).join('')+(bads.length>MAXB?`<p>외 ${bads.length-MAXB}건 — 조치 필요 장면 참고</p>`:''):'<p class="ok">부적합 판정 없음</p>'}</div>
+        ${outs.length?`<div class="rv4-h">◆ 범위 밖 측정 <em>${nOut.length}건</em></div><div class="rv4-nc o">${outs.map(R=>`<div><b>${escapeHtml(R.F.code)}</b><span>${escapeHtml(R.r.name)}</span><em>${escapeHtml(R.m.sn)} ${escapeHtml(rv3Fmt(R.r.v)+R.m.u)}${R.m.S?` (${escapeHtml(R.F.sTxt(R.m))})`:''}</em></div>`).join('')}${nOut.length>6?`<p>외 ${nOut.length-6}건</p>`:''}</div>`:''}
+      </div></div></div>`;
+  }
+  // 결과 리뷰 출력 — 장면 하나 = A4 가로 한 장 (넘치면 비율대로 줄여 한 장에 맞춤, 다음 장으로 밀리지 않게)
+  function rvBuildPrint(ov, plan){
+    let box=ov.querySelector('#rvp'); if(box) box.remove();
+    box=document.createElement('div'); box.id='rvp'; ov.appendChild(box);
+    const PW=1054, PH=716;   // 297×210mm − 여백 9mm (96dpi)
+    const pages=[];
+    ov.querySelectorAll('.rv-stage .rv-sc').forEach(sc=>{
+      const tag=sc.dataset.tag||'';
+      if(tag==='건물 한눈에' && plan && plan.length){
+        const rh=sc.querySelector('.rv-rh'), no=sc.querySelector('.rv-tag'), h2=sc.querySelector('h2');
+        plan.forEach(d=>pages.push(`${rh?rh.outerHTML:''}${no?no.outerHTML:''}${h2?h2.outerHTML:''}${rv4PrintPage(d)}`));
+      } else pages.push(sc.innerHTML);
+    });
+    box.innerHTML=pages.map(h=>`<section class="rvp-page"><div class="rvp-in rv-sc on">${h}</div></section>`).join('');
+    box.querySelectorAll('[data-rv4],[data-rv4print],details,.rv-3tabs,.rv4-ctl,.m25-nav,button.more,[data-more]').forEach(e=>e.remove());
+    box.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+    box.querySelectorAll('.rvp-in').forEach(el=>{ let w=PW; el.style.width=w+'px';
+      for(let i=0;i<5;i++){ const h=el.scrollHeight; if(h*(PW/w)<=PH+1) break; w=Math.min(PW*3.2, Math.max(w+20, PW*h/PH)); el.style.width=w.toFixed(0)+'px'; }
+      const sc=Math.min(1, PW/w, PH/el.scrollHeight);
+      el.style.transform=`scale(${sc.toFixed(4)})`; });
+    return box;
   }
   function rvTwApi(){ window.__twApi=null; try{ TW_HEADLESS=true; renderSiteStructureSheet(); }catch(e){ console.warn('rv 3D', e); } finally{ TW_HEADLESS=false; }
     const a=window.__twApi; return a && current && a.id===current.id ? a : null; }
@@ -12644,7 +12695,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     document.addEventListener('keydown',key);
     ov.querySelector('[data-prev]').onclick=()=>show(cur-1); ov.querySelector('[data-next]').onclick=()=>{ if(cur===scs.length-1) close(); else show(cur+1); };
     dots.forEach(d=>d.onclick=()=>show(+d.dataset.go)); ov.querySelector('[data-x]').onclick=close;
-    ov.querySelector('[data-pdf]').onclick=()=>{ ov.querySelectorAll('[data-count]').forEach(el=>{ const to=+el.dataset.count, dec=+(el.dataset.dec||0); if(!isNaN(to)) el.textContent=(+to.toFixed(dec)).toString(); }); try{ const pb=ov.querySelector('[data-rv4print]'); if(pb&&rv4Plan) pb.innerHTML=rv4PrintHTML(rv4Plan); }catch(e){ console.warn('rv4 print', e); } document.body.classList.add('rv-print'); const done=()=>{ document.body.classList.remove('rv-print'); window.removeEventListener('afterprint',done); }; window.addEventListener('afterprint',done); setTimeout(()=>{ window.print(); setTimeout(done,1500); },60); };
+    ov.querySelector('[data-pdf]').onclick=()=>{ ov.querySelectorAll('[data-count]').forEach(el=>{ const to=+el.dataset.count, dec=+(el.dataset.dec||0); if(!isNaN(to)) el.textContent=(+to.toFixed(dec)).toString(); }); let pst=null; try{ rvBuildPrint(ov, rv4Plan); pst=document.createElement('style'); pst.textContent='@page{size:A4 landscape;margin:0}'; document.head.appendChild(pst); }catch(e){ console.warn('rv print', e); }
+      document.body.classList.add('rv-print'); let fin=false; const done=()=>{ if(fin) return; fin=true; document.body.classList.remove('rv-print'); if(pst) pst.remove(); const b=ov.querySelector('#rvp'); if(b) b.remove(); window.removeEventListener('afterprint',done); }; window.addEventListener('afterprint',done); setTimeout(()=>{ window.print(); setTimeout(done,30000); },120); };
     let sx=null, sy=0; const stg=ov.querySelector('.rv-stage');
     stg.addEventListener('touchstart',e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
     stg.addEventListener('touchend',e=>{ if(sx==null) return; const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5) show(cur+(dx<0?1:-1)); sx=null; },{passive:true});
@@ -23607,7 +23659,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v344";
+  const APP_VERSION = "v345";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

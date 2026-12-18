@@ -10600,11 +10600,12 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     renderSiteStructureSheet();
   }
 
+  let TW_HEADLESS = false;   // v341: 결과 리뷰가 3D 트윈 그림만 빌려 쓸 때
   function renderSiteStructureSheet(){
+    const {locMap, floors, roomTypes} = buildAutoStructure();
+    if(TW_HEADLESS) return buildIsoView();
     const existing = document.getElementById('site-struct-overlay');
     if(existing) existing.remove();
-
-    const {locMap, floors, roomTypes} = buildAutoStructure();
 
     // 전체 통계
     const allLocs = Object.values(locMap);
@@ -10858,7 +10859,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
             h += `<g class="tw-lb" data-room="${escapeHtml(it.r.name)}"><rect x="${sx-w/2}" y="${sy-70}" width="${w}" height="30" rx="4" fill="rgba(8,22,40,.92)" stroke="${it.c}" stroke-width="1"/><text x="${sx}" y="${sy-57}" text-anchor="middle" class="tw-t1">${escapeHtml(nm)}</text><text x="${sx}" y="${sy-45}" text-anchor="middle" class="tw-t2">[${it.r.ents.length}개소]</text><line x1="${sx}" y1="${sy-40}" x2="${sx}" y2="${sy-33}" stroke="${it.c}" stroke-width="1"/></g>`; });
         }
         if(o.label){ const [lx,ly]=P(0,PD*.5,z); h += `<text x="${lx-14}" y="${ly+4}" text-anchor="end" class="tw-fl3">${FS(f)}</text><text x="${lx-14}" y="${ly+17}" text-anchor="end" class="tw-fl4" fill="${ss.warn?COL.warn:ss.pct===100?COL.ok:'#8FB4D8'}">${ss.pct}%</text>`;
-          const VF=vFloor(b,f); if(VF){ const [rx,ry]=P(PW,PD*.35,z); const I=vInfo(st.val), t=Math.max(0,Math.min(1,(VF.avg-I.lo)/((I.hi-I.lo)||1))), c=VF.bad?VCOL.bad:VCOL[st.val==='pct'?(VF.avg>=100?'ok':'mid'):(I.S?'ok':'none')];
+          const VF=vFloor(b,f); if(VF){ const [rx,ry]=P(PW,0,z); const I=vInfo(st.val), t=Math.max(0,Math.min(1,(VF.avg-I.lo)/((I.hi-I.lo)||1))), c=VF.bad?VCOL.bad:VCOL[st.val==='pct'?(VF.avg>=100?'ok':'mid'):(I.S?'ok':'none')];
             h += `<g class="tw-vf"><rect x="${rx+10}" y="${ry-17}" width="92" height="34" rx="6" fill="rgba(8,22,40,.92)" stroke="${c}" stroke-width="1"/><text x="${rx+16}" y="${ry-3}" font-size="11.5" font-weight="900" fill="${c}">${st.val==='pct'?'':'평균 '}${vFmt(VF.avg)}${escapeHtml(VF.u)}</text><rect x="${rx+16}" y="${ry+4}" width="64" height="5" rx="2.5" fill="#1E3A5F"/><rect x="${rx+16}" y="${ry+4}" width="${(64*t).toFixed(1)}" height="5" rx="2.5" fill="${c}"/><text x="${rx+84}" y="${ry+10}" font-size="8.5" fill="${VF.bad?'#FCA5A5':'#8FB4D8'}">${VF.bad?'⚠'+VF.bad:VF.n+'실'}</text></g>`; } }
         return h + `</g>`;
       }
@@ -10976,6 +10977,14 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         root.querySelectorAll('image[data-evmap]').forEach(async im=>{ try{ const u = await evacImg((current.floorMaps||{})[im.getAttribute('data-evmap')]); if(u) im.setAttribute('href', u); }catch(e){} });
       }
       setTimeout(render, 0);
+      /* v341: 결과 리뷰 보고서용 — 상태(st)를 잠시 바꿔 그림만 만들고 되돌림 */
+      window.__twApi = { id: current.id, blds, NB, FL, FS, COL: VCOL, fmt: vFmt, mets: VMETS, info: vInfo,
+        floorsOf: b => floorsOf(b),
+        with(k, fn){ const sv={val:st.val, plan:st.plan, zoom:st.zoom, floor:st.floor}; st.val=k; st.plan=false; st.zoom=1; st.floor=null; try{ return fn(); } finally{ Object.assign(st, sv); } },
+        svgAll(b,k){ return this.with(k, ()=>svgAll(b)); },
+        svgOne(b,f,k){ return this.with(k, ()=>svgOne(b,f)); },
+        floor(b,f,k){ return this.with(k, ()=>vFloor(b,f)); },
+        rooms(b,f,k){ return this.with(k, ()=>roomsOf(b,f).rooms.map(r=>({name:r.name, R:vRoom(r)}))); } };
       return `<div id="tw-root" class="tw"></div>`;
     }
 
@@ -11919,10 +11928,24 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   #rv .rv-bot{display:flex;gap:10px;padding:10px 16px 14px;justify-content:space-between;align-items:center;}
   #rv .rv-nav{border:0;border-radius:14px;padding:13px 22px;font-size:16px;font-weight:900;cursor:pointer;}#rv .rv-nav.p{background:#fff;color:#14213D;border:1px solid #D6D0C2;}#rv .rv-nav.n{background:#14213D;color:#fff;}#rv .rv-nav:disabled{opacity:.35;}
   #rv .rv-hint{font-size:12px;color:#9CA3AF;}
+  #rv .rv-rh{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;font-weight:700;color:#9CA3AF;border-bottom:1px solid #E5E0D4;padding-bottom:6px;margin-bottom:12px;letter-spacing:.2px;}
+  #rv .rv-3tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;}#rv .rv-3tabs button{border:1px solid #D6D0C2;background:#fff;border-radius:20px;padding:7px 13px;font-weight:800;font-size:13.5px;color:#14213D;cursor:pointer;}#rv .rv-3tabs button i{font-style:normal;color:#B4472E;}#rv .rv-3tabs button.on{background:#14213D;color:#fff;border-color:#14213D;}#rv .rv-3tabs button.on i{color:#FCA5A5;}
+  #rv .rv-3m{display:none;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start;}#rv .rv-3m.on{display:grid;}
+  #rv .rv-3v{background:#0B1628;border-radius:18px;padding:10px 10px 12px;box-shadow:0 6px 22px rgba(20,33,61,.18);}
+  #rv .rv-3c svg{width:100%!important;height:auto!important;min-width:0!important;display:block;}#rv .rv-3v .rv-3c svg{max-height:min(80vh,980px);}#rv .rv-3c.sm{background:#0B1628;border-radius:12px;padding:4px;}
+  #rv .rv-3lg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;font-weight:700;color:#9DB4CF;padding:4px 6px 0;}#rv .rv-3lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;}
+  #rv .rv-3k{font-size:13px;font-weight:900;color:#6B7280;margin-bottom:4px;}#rv .rv-3h{font-size:clamp(17px,2vw,21px);line-height:1.4;margin:0 0 8px;}#rv .rv-3h em{font-style:normal;color:#B4472E;}#rv .rv-3h .g{color:#1F7A4D;}
+  #rv .rv-3l{margin:0 0 10px;padding-left:18px;}#rv .rv-3l li{font-size:13.5px;line-height:1.5;margin:4px 0;color:#374151;}
+  #rv .rv-3t{width:100%;border-collapse:collapse;font-size:13px;}#rv .rv-3t th{text-align:left;font-size:12px;color:#6B7280;border-bottom:1.5px solid #14213D;padding:5px 6px;}#rv .rv-3t td{border-bottom:1px solid #EEE9DD;padding:6px;}#rv .rv-3t td small{color:#6B7280;}
+  #rv .rv-3t tr.bad td{background:#FDF1EE;}#rv .rv-3t tr.fo td:first-child{box-shadow:inset 3px 0 0 #2563EB;}#rv .rv-3t .b{color:#B4472E;font-weight:900;}#rv .rv-3t .o{color:#1F7A4D;font-weight:800;}#rv .rv-3t .m{color:#6B7280;font-weight:700;}
+  #rv .rv-3z{padding:12px;}
+  @media (max-width:820px){ #rv .rv-3m.on{grid-template-columns:1fr;} }
   @media (max-width:640px){ #rv .rv-tl,#rv .rv-pl{grid-template-columns:1fr;} #rv .rv-fix{grid-template-columns:84px 1fr;} #rv .rv-fix .pic{width:84px;height:84px;} #rv .rv-hint{display:none;} #rv .rv-grade .gd{width:80px;height:80px;font-size:40px;} }
   @media print{ body.rv-print > *:not(#rv){display:none!important;} body.rv-print #rv{position:static;background:#fff;} body.rv-print #rv .rv-top,body.rv-print #rv .rv-bot{display:none;}
-    body.rv-print #rv .rv-stage{overflow:visible;} body.rv-print #rv .rv-sc{display:block!important;animation:none;page-break-after:always;break-after:page;} body.rv-print #rv .rv-t{opacity:1;transform:none;animation:none;} body.rv-print #rv .rv-card{box-shadow:none;border:1px solid #E5E0D4;} }`;
+    body.rv-print #rv .rv-stage{overflow:visible;} body.rv-print #rv .rv-sc{display:block!important;animation:none;page-break-after:always;break-after:page;} body.rv-print #rv .rv-t{opacity:1;transform:none;animation:none;} body.rv-print #rv .rv-3tabs{display:none;} body.rv-print #rv .rv-3v .rv-3c svg{max-height:none;} body.rv-print #rv .rv-3m{display:grid!important;grid-template-columns:1.2fr 1fr;break-inside:avoid;page-break-inside:avoid;margin-bottom:14px;} body.rv-print #rv .rv-3v{-webkit-print-color-adjust:exact;print-color-adjust:exact;} body.rv-print #rv .rv-card{box-shadow:none;border:1px solid #E5E0D4;} }`;
     document.head.appendChild(st); }
+  function rvTwApi(){ window.__twApi=null; try{ TW_HEADLESS=true; renderSiteStructureSheet(); }catch(e){ console.warn('rv 3D', e); } finally{ TW_HEADLESS=false; }
+    const a=window.__twApi; return a && current && a.id===current.id ? a : null; }
   async function rvOpen(){
     if(!current){ showToast('먼저 점검을 열어 주세요'); return; }
     rvCss(); const old=document.getElementById('rv'); if(old) old.remove();
@@ -11936,13 +11959,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     V.rows.forEach(r=>{ if(mdIsOver(r,r._rg)){ const L=LOC.get(cmpNorm(r.loc)); if(L&&L.st==='ok') L.st='dev'; } });
     const locs=[...LOC.values()], nBad=locs.filter(l=>l.st==='bad').length, nDev=locs.filter(l=>l.st==='dev').length, nOk=locs.length-nBad-nDev;
     const eqN=(current.categories||[]).filter(c=>(c.locations||[]).some(l=>!l.pending)).length;
-    const S=[]; const sc=(tag,no,h)=>S.push(`<section class="rv-sc" data-tag="${escapeHtml(tag)}"><div class="rv-tag"><b>${String(no).padStart(2,'0')}</b>${escapeHtml(tag)}</div>${h}</section>`);
+    const S=[]; const sc=(tag,no,h)=>S.push(`<section class="rv-sc" data-tag="${escapeHtml(tag)}"><div class="rv-rh"><span>점검 결과 리뷰 보고서</span><span>${escapeHtml(current.siteName||'')} · ${escapeHtml(current.date||'')}</span></div><div class="rv-tag"><b>${String(S.length+1).padStart(2,'0')}</b>${escapeHtml(tag)}</div>${h}</section>`);
     const site=escapeHtml(current.siteName||''), dt=escapeHtml(current.date||'');
     // 1. 표지
     sc('결과 리뷰',1,`<div class="rv-cover"><div class="rv-site">${site} · ${dt}${current.inspType?' · '+escapeHtml(current.inspType)+' 점검':''}</div>
       <h2>설비 <em>${eqN}종</em> · 위치 <em>${locs.length}곳</em> · 측정 <em>${V.valN}건</em>을<br>하나하나 점검했습니다</h2>
       <div class="rv-verdict ${V.cb?'bad':'ok'}">${V.cb?`🔴 즉시 조치 ${badList.length}건 · 나머지는 정상 운영 중`:'🟢 조치가 필요한 곳 없이 모두 정상 운영 중'}</div>
-      <p class="rv-lead" style="margin-top:18px">이 화면은 점검 결과를 8장면으로 정리했습니다. <b>다음 ▶</b> 또는 화면을 넘겨 보세요.</p></div>`);
+      <p class="rv-lead" style="margin-top:18px">이 화면은 점검 결과를 __RVN__장면으로 정리했습니다. <b>다음 ▶</b> 또는 화면을 넘겨 보세요.</p></div>`);
     // 2. 커버리지
     { const bl=new Map(); locs.forEach(l=>{ if(!bl.has(l.bld)) bl.set(l.bld,new Map()); const fm=bl.get(l.bld); const fk=l.f==null?-9999:l.f; if(!fm.has(fk)) fm.set(fk,[]); fm.get(fk).push(l); });
       let k=0; const step=Math.min(0.06, 2.4/Math.max(1,locs.length));
@@ -11957,6 +11980,57 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       sc('종합 결과',3,`<h2>${nBad?(nBad*3<=locs.length?`<em>${nBad}곳</em>만 조치하면 됩니다`:`<em>${nBad}곳</em>에 조치가 필요합니다`):`<span class="g">모든 위치가 정상</span>입니다`}</h2><p class="rv-lead">점검한 ${locs.length}곳을 세 가지로 나눴습니다.</p>
         <div class="rv-tl"><div class="g"><b data-count="${nOk}">0</b><small>🟢 정상</small></div><div class="y"><b data-count="${nDev}">0</b><small>🟡 관찰 (환경 편차)</small></div><div class="r"><b data-count="${nBad}">0</b><small>🔴 조치 필요</small></div></div>
         <div class="rv-card" style="margin-top:14px"><div class="rv-grade"><div class="gd" style="background:${V.grade==='S'?'#1F7A4D':V.grade==='A'?'#2E6B9F':'#9A5B05'}">${V.grade}</div><div><b style="font-size:20px">종합 설비 건강도 ${V.grade}등급</b><p class="rv-lead" style="margin:4px 0 0">점검 항목 ${V.cg+V.cb}건 중 ${V.cg}건 적합 (적합률 ${pct}%). S 95% 이상 · A 85~95% · B 85% 미만</p></div></div></div>`); }
+    // 3-2. v341: 건물 3D 수치 보고 — 실별 값 기둥 + 보고서 패널
+    { const api=rvTwApi();
+      if(api && api.blds.length){
+        const blds=api.blds.slice(0,3), all=api.mets(), I0=k=>api.info(k);
+        const meas=all.filter(M=>M.k!=='pct').map(M=>{ let out=0; blds.forEach(b=>api.floorsOf(b).forEach(f=>{ const F=api.floor(b,f,M.k); if(F) out+=F.bad; })); return {...M, out, std:!!I0(M.k).S}; })
+          .sort((x,y)=>(y.out>0)-(x.out>0) || (y.std-x.std) || y.out-x.out).slice(0,5);
+        const mets=meas.concat(all.filter(M=>M.k==='pct'));
+        const blocks=[]; let first=null;
+        mets.forEach(M=>blds.forEach(b=>{
+          const I=I0(M.k), u=I.u||'', fs=api.floorsOf(b), isP=M.k==='pct';
+          const rows=fs.map(f=>{ const rs=api.rooms(b,f,M.k).filter(x=>x.R); return {f, F:api.floor(b,f,M.k), rs}; }).filter(r=>r.F);
+          if(!rows.length) return;
+          const rooms=[]; rows.forEach(r=>r.rs.forEach(x=>rooms.push({...x, f:r.f})));
+          const S=I.S, bad=rooms.filter(x=>x.R.st==='bad');
+          const worstOf=arr=>arr.slice().sort((a,c)=> S&&S.lo!=null&&S.hi==null ? a.R.v-c.R.v : c.R.v-a.R.v)[0];
+          const fmt=v=>api.fmt(v)+u, where=x=>`${api.FS(x.f)} ${x.name}`;
+          const avgAll=rooms.reduce((a,x)=>a+x.R.v,0)/rooms.length;
+          let head, lines=[];
+          if(isP){ const done=rooms.filter(x=>x.R.v>=100).length;
+            head = done===rooms.length?`<span class="g">모든 실 점검 완료</span> (${rooms.length}실)`:`${rooms.length}실 평균 진행률 <em>${Math.round(avgAll)}%</em>${done?` · ${done}실 완료`:''}`;
+            const lag=rooms.filter(x=>x.R.v<100).sort((a,c)=>a.R.v-c.R.v).slice(0,3); if(lag.length) lines.push(`진행이 남은 곳: ${lag.map(x=>`${escapeHtml(where(x))} <b>${Math.round(x.R.v)}%</b>`).join(', ')}`);
+            if(bad.length) lines.push(`부적합이 포함된 실 <b style="color:#B4472E">${bad.length}실</b> — 조치 필요 장면에서 자세히 설명합니다.`);
+          } else if(S){ const sTxt=ctlStdTxt(S,u);
+            head = bad.length?`기준(${escapeHtml(sTxt)}) 밖 <em>${bad.length}실</em> · 나머지 ${rooms.length-bad.length}실은 기준 이내`:`<span class="g">${rooms.length}실 모두 기준 이내</span> (${escapeHtml(sTxt)})`;
+            if(bad.length) lines.push(`기준 밖: ${bad.slice(0,4).map(x=>`${escapeHtml(where(x))} <b style="color:#B4472E">${escapeHtml(fmt(x.R.v))}</b>`).join(', ')}${bad.length>4?` 외 ${bad.length-4}실`:''}`);
+            const w=worstOf(rooms); if(w && !bad.length) lines.push(`가장 기준에 가까운 곳: ${escapeHtml(where(w))} <b>${escapeHtml(fmt(w.R.v))}</b>`);
+            lines.push(`전체 ${rooms.length}실 평균 <b>${escapeHtml(fmt(avgAll))}</b>${S.hi!=null&&S.lo==null&&S.hi>0&&avgAll<=S.hi?` — 상한 ${escapeHtml(api.fmt(S.hi)+u)} 대비 ${Math.round((S.hi-avgAll)/S.hi*100)}% 여유`:S.lo!=null&&S.hi==null&&S.lo>0&&avgAll>=S.lo?` — 하한 ${escapeHtml(api.fmt(S.lo)+u)}보다 ${escapeHtml(api.fmt(avgAll-S.lo)+u)} 높음`:''}`);
+          } else { const mx=rooms.slice().sort((a,c)=>c.R.v-a.R.v), hi=mx[0], lo=mx[mx.length-1];
+            head = `${rooms.length}실 평균 <em>${escapeHtml(fmt(avgAll))}</em>`;
+            lines.push(`가장 높은 곳 ${escapeHtml(where(hi))} <b>${escapeHtml(fmt(hi.R.v))}</b> · 가장 낮은 곳 ${escapeHtml(where(lo))} <b>${escapeHtml(fmt(lo.R.v))}</b>`);
+            lines.push('기준이 없는 항목이라 판정 없이 값 크기만 비교했습니다. 이번 값이 다음 점검의 비교 기준이 됩니다.'); }
+          // 가장 주의할 층 — 기준 밖이 많은 층, 없으면 대표값이 가장 나쁜 실이 있는 층
+          const focus = (bad.length ? rows.slice().sort((a,c)=>c.F.bad-a.F.bad)[0].f : (worstOf(rooms)||{}).f);
+          const fr=rows.find(r=>r.f===focus);
+          const tbl=`<table class="rv-3t"><thead><tr><th>층</th><th>측정 실</th><th>${isP?'진행률':S&&S.hi!=null&&S.lo==null?'평균 / 최대':S&&S.lo!=null&&S.hi==null?'평균 / 최소':'평균'}</th><th>판정</th></tr></thead><tbody>${rows.map(r=>{ const vs=r.rs.map(x=>x.R.v); const ext=S&&S.hi!=null&&S.lo==null?Math.max(...vs):S&&S.lo!=null&&S.hi==null?Math.min(...vs):null;
+            return `<tr class="${r.F.bad?'bad':''}${r.f===focus?' fo':''}"><td><b>${api.FS(r.f)}</b></td><td>${r.F.n}실</td><td>${escapeHtml(isP?Math.round(r.F.avg)+'%':fmt(r.F.avg))}${ext!=null&&!isP?` <small>/ ${escapeHtml(fmt(ext))}</small>`:''}</td><td>${r.F.bad?`<span class="b">⚠ ${r.F.bad}실</span>`:isP?(r.F.avg>=100?'<span class="o">완료</span>':'<span class="m">진행 중</span>'):S?'<span class="o">✓ 이내</span>':'<span class="m">—</span>'}</td></tr>`; }).join('')}</tbody></table>`;
+          const id=`${M.k}|${b}`; if(!first) first=id;
+          blocks.push({id, k:M.k, b, html:`<div class="rv-3m" data-3m="${escapeHtml(id)}">
+            <div class="rv-3v"><div class="rv-3c">${api.svgAll(b,M.k)}</div><div class="rv-3lg"><span><i style="background:${api.COL.ok}"></i>${isP?'완료':'기준 이내'}</span>${isP?`<span><i style="background:${api.COL.mid}"></i>진행 중</span>`:''}<span><i style="background:${api.COL.bad}"></i>${isP?'부적합 포함':'기준 밖'}</span>${!isP&&!S?`<span><i style="background:${api.COL.none}"></i>기준 없음</span>`:''}<span>기둥 높이 = 값 크기 · 오른쪽 카드 = 층 평균</span></div></div>
+            <div class="rv-3r"><div class="rv-card"><div class="rv-3k">📊 ${escapeHtml(M.n)}${u?` (${escapeHtml(u)})`:''}${api.blds.length>1?` · ${escapeHtml(b)}`:''}</div><h4 class="rv-3h">${head}</h4>
+              <ul class="rv-3l">${lines.map(x=>`<li>${x}</li>`).join('')}</ul>${tbl}</div>
+              ${fr?`<div class="rv-card rv-3z"><div class="rv-3k">🔎 ${bad.length?'가장 주의할 층':'살펴볼 층'} — ${api.FL(focus)}</div><div class="rv-3c sm">${api.svgOne(b,focus,M.k)}</div></div>`:''}</div></div>`});
+        }));
+        if(blocks.length){
+          const tabs=mets.filter(M=>blocks.some(x=>x.k===M.k)), btab=blds.filter(b=>blocks.some(x=>x.b===b));
+          sc('건물 3D 수치 보고',0,`<h2>건물을 <em>입체로</em> 펼쳐 수치를 확인했습니다</h2><p class="rv-lead">점검한 실마다 측정값을 기둥으로 세웠습니다. 기둥이 높을수록 값이 크고, 색으로 기준 이내·밖을 나눴습니다. 항목을 누르면 바뀝니다.</p>
+            <div class="rv-3tabs">${tabs.map(M=>`<button data-3k="${escapeHtml(M.k)}">${escapeHtml(M.n)}${M.out?` <i>⚠${M.out}</i>`:''}</button>`).join('')}</div>
+            ${btab.length>1?`<div class="rv-3tabs b">${btab.map(b=>`<button data-3b="${escapeHtml(b)}">🏢 ${escapeHtml(b)}</button>`).join('')}</div>`:''}
+            <div data-3first="${escapeHtml(first)}">${blocks.map(x=>x.html).join('')}</div>`);
+        }
+      } }
     // 4. 조치 필요
     { const g=new Map(); badList.forEach(b=>{ const k=cmpNorm(b.loc.name); if(!g.has(k)) g.set(k,{name:b.loc.name, list:[], photo:null}); const G=g.get(k); G.list.push(b); if(!G.photo&&(b.loc.photos||[]).length) G.photo=b.loc.photos[0]; });
       const gs=[...g.values()].sort((x,y)=>y.list.length-x.list.length);
@@ -11988,6 +12062,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const col=(t,c,arr,empty)=>`<div style="border-top-color:${c}"><h4>${t}</h4>${arr.length?`<ul>${arr.slice(0,7).map(x=>`<li>${x}</li>`).join('')}</ul>`:`<p class="rv-lead" style="margin:0;font-size:14px">${empty}</p>`}</div>`;
       sc('권고 · 다음 점검',S.length+1,`<h2>앞으로 이렇게 <em>관리</em>하겠습니다</h2><p class="rv-lead">우선순위대로 정리했습니다.</p><div class="rv-pl">${col('🔴 즉시','#C2412D',now,'즉시 조치할 항목이 없습니다.')}${col('🟡 1개월 내 확인','#D99A1E',month,'관찰 대상이 없습니다.')}${col('🟢 다음 점검 때','#1F7A4D',next,'')}</div>
         <div class="rv-card" style="margin-top:14px;text-align:center"><b style="font-size:18px">점검해 주셔서 감사합니다</b><p class="rv-lead" style="margin:6px 0 0">${site} · ${dt}</p></div>`); }
+    S[0]=S[0].replace('__RVN__', S.length);
     const ov=document.createElement('div'); ov.id='rv';
     ov.innerHTML=`<div class="rv-top"><div class="rv-dots">${S.map((_,i)=>`<i data-go="${i}"></i>`).join('')}</div><span class="rv-n" data-n></span><button class="rv-tb" data-pdf>🖨 PDF</button><button class="rv-tb" data-x>✕</button></div>
       <div class="rv-stage">${S.join('')}</div>
@@ -12007,6 +12082,11 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     stg.addEventListener('touchstart',e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
     stg.addEventListener('touchend',e=>{ if(sx==null) return; const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5) show(cur+(dx<0?1:-1)); sx=null; },{passive:true});
     ov.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{ const n=b.dataset.more; close(); if(!document.getElementById('md-dwrap')) showMeasureDashboard(D); setTimeout(()=>{ try{ mdOpenDetail(n, items[n], A[n]); }catch(e){} },350); });
+    { const w=ov.querySelector('[data-3first]'); if(w){ let [k,b]=w.dataset['3first'].split('|');
+        const upd=()=>{ let id=k+'|'+b; if(!w.querySelector(`[data-3m="${CSS.escape(id)}"]`)){ const any=[...w.querySelectorAll('[data-3m]')].find(e=>e.dataset['3m'].startsWith(k+'|')); if(any){ id=any.dataset['3m']; b=id.split('|').slice(1).join('|'); } }
+          w.querySelectorAll('[data-3m]').forEach(e=>e.classList.toggle('on', e.dataset['3m']===id)); ov.querySelectorAll('[data-3k]').forEach(e=>e.classList.toggle('on', e.dataset['3k']===k)); ov.querySelectorAll('[data-3b]').forEach(e=>e.classList.toggle('on', e.dataset['3b']===b)); };
+        ov.querySelectorAll('[data-3k]').forEach(e=>e.onclick=()=>{ k=e.dataset['3k']; upd(); });
+        ov.querySelectorAll('[data-3b]').forEach(e=>e.onclick=()=>{ b=e.dataset['3b']; upd(); }); upd(); } }
     show(0);
     // 사진 (이 기기 안의 점검 데이터에서만)
     const ld=async(k)=>{ try{ const d=await sGet(k); return typeof d==='string'?d:(d&&d.data)||null; }catch(e){ return null; } };
@@ -22955,7 +23035,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v340";
+  const APP_VERSION = "v341";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

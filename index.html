@@ -1940,7 +1940,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .sb-strips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.sb-strips button{flex:1 1 72px;border:1.5px solid #f59e0b;background:#FFFBEB;color:#92400E;border-radius:10px;padding:6px 4px;font-weight:800;font-size:13px;line-height:1.2}.sb-strips button small{display:block;font-weight:600;font-size:11px;opacity:.8}.sb-strips button.on{border-color:#16a34a;background:#DCFCE7;color:#166534}
   .ck-pri.sb-all{background:#16a34a;margin-top:6px}
   .sb-md{display:flex;gap:4px;margin:6px 0}.sb-md button{flex:1;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 2px;font-size:12.5px;font-weight:700;color:#475569}.sb-md button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
-  .sb-3w{margin-top:6px;border:1px dashed #cbd5e1;border-radius:8px;padding:6px 8px}.sb-3w summary{font-size:12.5px;font-weight:700;color:#1d4ed8}.sb-wr{font-size:12.5px;margin-top:4px;line-height:1.5}
+  .sb-resid{background:#fff;border:1px solid #E2E8F0;border-radius:10px;padding:6px;margin:6px 0;}.sb-3w{margin-top:6px;border:1px dashed #cbd5e1;border-radius:8px;padding:6px 8px}.sb-3w summary{font-size:12.5px;font-weight:700;color:#1d4ed8}.sb-wr{font-size:12.5px;margin-top:4px;line-height:1.5}
   .sb-loc-sec .vq-loc-row button{flex-shrink:0;background:#DCFCE7!important;color:#166534!important}
   .sb-sec{background:#fff;border:1px solid #dbe4ee;border-radius:14px;padding:12px;margin-top:12px}.sb-sec>b{font-size:15px}.sb-sec>b small{color:#748394;font-weight:600}
   .sb-step{font-size:14px;margin:8px 0;color:#14532d;background:#dcfce7;border-radius:9px;padding:8px 10px}
@@ -9390,6 +9390,23 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     return o; }
   function sbPrevZ(catId, loc, b, ci){ try{ return (cmpBase && cmpBase.spk) ? cmpBase.spk[sbSpkKey(catId, loc.name, b.name, ci)] : null; }catch(e){ return null; } }
   const sbF = (x,d)=> (+x.toFixed(d==null?1:d)).toLocaleString('ko-KR');
+  /* v338: 잔차 플롯(차트 도감 1-08) — 가로=기준 Z(설계 또는 지난 차수), 세로=실측이 기준에서 벗어난 % · 분홍 띠=참고 ±20% */
+  function sbResidSVG(pts, o){ o=o||{}; const W=o.W||460, fs=11; pts=pts.filter(p=>p.ref>0&&p.z>0); if(!pts.length) return '';
+    pts.forEach(p=>p.dev=(p.z-p.ref)/p.ref*100);
+    const L=40, R=W-14, T=26, B=200, H=B+34; const xn=mdNice(0,Math.max(...pts.map(p=>p.ref))*1.1,5);
+    const ym=Math.max(30,...pts.map(p=>Math.abs(p.dev)*1.15)), yn=mdNice(-ym,ym,6);
+    const X=v=>L+(v-xn.lo)/(xn.hi-xn.lo)*(R-L), Y=v=>B-(v-yn.lo)/(yn.hi-yn.lo)*(B-T);
+    let g=`<rect x="${L}" y="${Y(20).toFixed(1)}" width="${R-L}" height="${(Y(-20)-Y(20)).toFixed(1)}" fill="#FDE2E4" opacity=".75"/><text x="${R-4}" y="${(Y(20)+12).toFixed(1)}" font-size="${fs-1}" font-weight="800" fill="#C2185B" text-anchor="end">참고 ±20%</text>`;
+    for(let v=yn.lo; v<=yn.hi+1e-9; v+=yn.step) g+=`<line x1="${L}" x2="${R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#EEF2F6"/><text x="${L-5}" y="${(Y(v)+3.5).toFixed(1)}" font-size="${fs-1}" fill="#94A3B8" text-anchor="end">${v>0?'+':''}${mdTick(v)}%</text>`;
+    for(let v=xn.lo; v<=xn.hi+1e-9; v+=xn.step) g+=`<text x="${X(v).toFixed(1)}" y="${B+14}" font-size="${fs-1}" fill="#94A3B8" text-anchor="middle">${mdTick(v)}</text>`;
+    g+=`<line x1="${L}" x2="${R}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" stroke="#0F172A" stroke-width="1.3"/><text x="${R}" y="${B+28}" font-size="${fs-1}" fill="#64748B" text-anchor="end">기준 Z (Ω) →</text>`;
+    g+=`<circle cx="${L+6}" cy="12" r="4.5" fill="#0F172A"/><text x="${L+14}" y="16" font-size="${fs-0.5}" fill="#334155">설계 대비</text><circle cx="${L+86}" cy="12" r="4" fill="#fff" stroke="#0F172A" stroke-width="1.8"/><text x="${L+94}" y="16" font-size="${fs-0.5}" fill="#334155">지난 차수 대비</text>`;
+    pts.forEach(p=>{ const out=Math.abs(p.dev)>=20, c=out?'#E5484D':'#0F172A', x=X(p.ref), y=Y(p.dev);
+      g+= p.k==='d' ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${c}" stroke="#fff" stroke-width="1.2">` : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="#fff" stroke="${c}" stroke-width="2">`;
+      g+=`<title>${escapeHtml(p.lab)} · 기준 ${Math.round(p.ref)}Ω → 실측 ${Math.round(p.z)}Ω (${p.dev>=0?'+':''}${mdFmt(p.dev)}%)</title></circle>`;
+      if(out) g+=`<text x="${(x+(x>W*0.7?-8:8)).toFixed(1)}" y="${(y+(p.dev>0?-6:13)).toFixed(1)}" font-size="${fs-1}" font-weight="800" fill="#C0262D" stroke="#fff" stroke-width="3" paint-order="stroke" text-anchor="${x>W*0.7?'end':'start'}">${escapeHtml(p.lab.length>20?p.lab.slice(0,19)+'…':p.lab)} ${p.dev>0?'+':''}${mdFmt(p.dev,0)}%</text>`; });
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="mdk-svg" style="width:100%;height:auto;display:block">${g}</svg>`; }
+  const SB_RESID_NOTE='가로는 기준 Z(설계값 또는 지난 차수), 세로는 실측이 기준에서 벗어난 %입니다. 점이 가운데 검은 선에 가까울수록 기준과 같고, 분홍 띠(참고 ±20%) 밖의 빨간 점은 위(+)면 스피커 빠짐·단선, 아래(−)면 추가 연결·단락을 확인하세요.';
   function sbSummary(b){
     const A=sbAnalyze(b), W=b.W, Vl=+b.V||70;
     let s=`${b.name||'단자대'}: ${A.br==='none'?'간선 중계':'분기'} 단자대 · 단자 ${A.total}개 중 사용 ${A.used}, 예비 ${A.total-A.used} · 왼쪽 ${A.sl.n}가닥/오른쪽 ${A.sr.n}가닥`;
@@ -9401,11 +9418,11 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     if(ms.length) s+=' · '+ms.join(', ');
     return s;
   }
-  function sbDashRows(loc, base){
+  function sbDashRows(loc, base, catId){
     const out=[];
     (loc.spkBoards||[]).forEach(b=>{ const A=sbAnalyze(b), W=b.W, Vl=+b.V||70;
-      A.circ.forEach((c,ci)=>{ const m=(b.meas||{})[ci]||{}, q=sbCalc(m,W,Vl), nm=`${b.name||'단자대'} 회로${ci+1}(${c.kind})`;
-        if(q.z!=null) out.push(Object.assign({}, base, {itemName:'방송 회로 임피던스', unit:'Ω', value:Math.round(q.z), raw:(q.mode==='z'?`${nm} 임피던스 미터`:`${nm} ${m.v}V ÷ ${sbF(q.p/m.v,3)}A`)+(q.zd?` · 설계 ${Math.round(q.zd)}Ω`:''), std:'', result:'', spk:'z'}));
+      A.circ.forEach((c,ci)=>{ const m=(b.meas||{})[ci]||{}, q=sbCalc(m,W,Vl,catId!=null?sbPrevZ(catId,loc,b,ci):null), nm=`${b.name||'단자대'} 회로${ci+1}(${c.kind})`;
+        if(q.z!=null) out.push(Object.assign({}, base, {itemName:'방송 회로 임피던스', unit:'Ω', value:Math.round(q.z), zd:q.zd||null, zp:q.zp||null, circ:`${b.name||'단자대'} 회로${ci+1}`, raw:(q.mode==='z'?`${nm} 임피던스 미터`:`${nm} ${m.v}V ÷ ${sbF(q.p/m.v,3)}A`)+(q.zd?` · 설계 ${Math.round(q.zd)}Ω`:''), std:'', result:'', spk:'z'}));
         if(q.match!=null) out.push(Object.assign({}, base, {itemName:'방송 스피커 수량 일치율', unit:'%', value:Math.round(q.match), raw:`${nm} 추정 ${sbF(q.n)}개 / 설계 ${m.d}개`, std:'', result:'', spk:'m'}));
       }); });
     return out;
@@ -9446,6 +9463,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           <p class="ck-s">회로마다 측정 방식을 고르세요. <b>V·I</b>: 시험음을 낸 채 두 선 사이 전압과 한 가닥 클램프 전류 · <b>임피던스 미터</b>: 앰프 OFF일 때 1kHz 미터 값 · <b>앰프 OFF</b>: 측정 불가로 기록. <b>통전 중이니 절연 장갑·공구를 쓰세요.</b> 스피커 출력(W)·설계 수량은 알 때만 넣습니다.</p>
           <div class="ck-row"><label>스피커 출력(W, 탭)<input data-w type="number" step="any" min="0.1" value="${escapeHtml(b.W==null?'':String(b.W))}" placeholder="모르면 비움"></label><label>라인 전압<select data-v><option value="70">70V</option><option value="100">100V</option></select></label></div>
           <div data-circ></div></div>
+        <div class="sb-sec" data-residsec hidden><b>④ 회로 잔차 플롯 <small>(설계·지난 Z 대비)</small></b><div class="sb-resid" data-resid></div><p class="ck-s">${SB_RESID_NOTE}</p></div>
         <label class="sb-chk" data-spwrap hidden><input type="checkbox" data-sp checked> 사진을 이 위치 사진으로도 저장</label>
         <button class="ck-pri" data-save>저장</button>
         <button class="ck-pri sb-all" data-saveall hidden></button>
@@ -9560,6 +9578,9 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         if(q.chg!=null) p.push(`지난 ${q.zpAuto?'차수':'측정'} ${sbF(q.zp,0)}Ω → 변화 <b>${q.chg>=0?'+':''}${sbF(q.chg)}%</b>`
           + (Math.abs(q.chg)>=20 ? ` <span class="sb-warn">(참고: ${q.chg>0?'높아짐 → 스피커 빠짐·단선 의심':'낮아짐 → 추가 연결·단락 의심'})</span>` : ''));
         el.innerHTML = p.length ? p.join('<br>') : `<span class="ck-s">${q.mode==='z'?'미터 Z를 넣으면 계산됩니다':'전압과 전류를 넣으면 계산됩니다'}</span>`; });
+      { const rp=[]; A.circ.forEach((c,ci)=>{ const q=sbCalc((b.meas||{})[ci],W,Vl,sbPrevZ(cat.id, loc, b, ci)); if(q.z==null) return;
+          if(q.zd) rp.push({lab:'회로'+(ci+1), ref:q.zd, z:q.z, k:'d'}); if(q.zp) rp.push({lab:'회로'+(ci+1), ref:q.zp, z:q.z, k:'p'}); });
+        const sec=ov.querySelector('[data-residsec]'); if(sec){ sec.hidden=!rp.length; ov.querySelector('[data-resid]').innerHTML=rp.length?sbResidSVG(rp,{W:420}):''; } }
     }
     renderAll();
     const close=()=>ov.remove();
@@ -11526,7 +11547,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           rows.push({bld,floor:f,floorLabel:mdFloorLabel(f),loc:loc.name,catName:cat.name,itemName:it.name,unit:it.unit||'',value:mdNum(it.value),raw:String(it.value),std:it.std||'',result:it.result||''});
         }
       });
-      if(Array.isArray(loc.spkBoards) && loc.spkBoards.length){ try{ rows.push(...sbDashRows(loc, {bld,floor:f,floorLabel:mdFloorLabel(f),loc:loc.name,catName:cat.name})); }catch(e){} }
+      if(Array.isArray(loc.spkBoards) && loc.spkBoards.length){ try{ rows.push(...sbDashRows(loc, {bld,floor:f,floorLabel:mdFloorLabel(f),loc:loc.name,catName:cat.name}, insp===current?cat.id:null)); }catch(e){} }
     }));
     rows.push(...vqRows(insp));
     mdSplitACDC(rows);
@@ -11791,7 +11812,10 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="mdk-svg">${g}</svg>`, H}; }
   function mdExtraCards(a, list){ const out=[];
     const add=r=>{ if(r) out.push(`<div class="mdd-card"><div class="mdk-h"><b>${r.ch.no}</b>${escapeHtml(r.ch.name)}<span>${escapeHtml(r.ch.en)}</span><em>${escapeHtml(r.ch.tag)}</em></div>${r.svg}${mdChartNote(r.ch)}</div>`); };
-    add(mdTileSVG(a,list)); add(mdDistSVG(a,list)); add(mdHistSVG(a)); add(mdEcdfSVG(a)); return out.join(''); }
+    add(mdTileSVG(a,list)); add(mdDistSVG(a,list)); add(mdHistSVG(a)); add(mdEcdfSVG(a));
+    { const rp=[]; list.forEach(r=>{ if(r.spk!=='z'||!(r.value>0)) return; const lab=(r.circ||'회로')+' · '+mdShortLoc(r,8); if(r.zd) rp.push({lab, ref:r.zd, z:r.value, k:'d'}); if(r.zp) rp.push({lab, ref:r.zp, z:r.value, k:'p'}); });
+      if(rp.length) add({ch:{no:'08', name:'잔차 플롯', en:'Residual plot', tone:'r', tag:'설계·지난 Z 대비', note:SB_RESID_NOTE}, svg:sbResidSVG(rp,{W:460})}); }
+    return out.join(''); }
   /* 숫자 올라가는 효과 */
   function mdCountUp(root){
     root.querySelectorAll('[data-count]').forEach(el=>{ const to=+el.dataset.count, dec=+(el.dataset.dec||0); if(isNaN(to)) return; const t0=performance.now(), dur=900;
@@ -13793,7 +13817,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         ${a.kind==='gauge'&&pts.length?`<div class="mdd-card">${mdGaugeSVG(a.rep,rg,u)}</div>`:''}
         ${a.kind==='range'&&pts.length?`<div class="mdd-card">${mdRangeHTML(pts,rg,u,st.avg)}</div>`:''}
         ${pts.length?(()=>{ const ch=mdPickChart(a,name); return `<div class="mdd-card">${mdChartHead(ch)}${mdRowsSVG(a,pts,ch,{W:460,max:20,big:true})}${mdChartNote(ch)}</div>`; })():''}
-        ${pts.length>=2?mdExtraCards(a,list):''}
+        ${pts.length?mdExtraCards(a,list):''}
         <div class="mdd-card"><div class="mdd-ct">분석 결과</div>${notes.map(([k,t])=>`<div class="mdd-note ${k}"><i>${k==='ok'?'✓':k==='bad'?'!':'i'}</i><span>${t}</span></div>`).join('')}</div>
         <div class="mdd-stats">${[['평균',mdFmt(st&&st.avg)],['중앙값',mdFmt(st&&st.med)],['최소',mdFmt(st&&st.min)],['최대',mdFmt(st&&st.max)],['표준편차',mdFmt(st&&st.sd)],['측정',(st?st.n:0)+'곳']].map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join('')}</div>
         <div class="mdd-card" style="padding:0;"><div class="mdd-ct" style="padding:12px 12px 0;">위치별 값 (기준에 가까운 순)</div><table class="mdd-tbl"><thead><tr><th>위치</th><th>설비</th><th>값</th><th>상태</th></tr></thead><tbody>${sorted.map(r=>{ const lv=mdLevel(r.value,rg); return `<tr class="lv-${lv}"><td>${escapeHtml(r.loc)}</td><td>${escapeHtml(r.catName||'')}</td><td><b>${escapeHtml(String(r.raw))}</b>${escapeHtml(u)}</td><td><span class="mdd-st ${lv}">${{bad:'이탈',near:'근접',mid:'보통',ok:'여유',none:'-'}[lv]}</span></td></tr>`; }).join('')}</tbody></table></div>
@@ -22718,7 +22742,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v337";
+  const APP_VERSION = "v338";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

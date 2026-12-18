@@ -8767,8 +8767,9 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       if(!insp){ try{ const raw = await sGet('inspection:'+id, false); insp = raw ? (typeof raw==='string'?JSON.parse(raw):raw) : null; }catch(e){ insp=null; } }
       if(!insp) continue;
       const rows = ctlRows(insp), k = ctlKpi(insp), avg = {};
-      CTL_MET.forEach(M=>{ const v = rows.filter(r=>r.met===M.k).map(r=>r.value); if(v.length) avg[M.k] = Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10; });
-      out.push({id, date: insp.date||'', ts: insp.createdAt||0, type: insp.inspType||'', bad:k.bad, avg, me: id===current.id});
+      const mn = {}, mx = {};
+      CTL_MET.forEach(M=>{ const v = rows.filter(r=>r.met===M.k).map(r=>r.value).filter(x=>isFinite(x)); if(v.length){ avg[M.k] = Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10; mn[M.k]=Math.min(...v); mx[M.k]=Math.max(...v); } });
+      out.push({id, date: insp.date||'', ts: insp.createdAt||0, type: insp.inspType||'', bad:k.bad, avg, mn, mx, me: id===current.id});
     }
     out.sort((a,b)=> String(a.date).localeCompare(String(b.date)) || a.ts-b.ts);
     return out.slice(-6);
@@ -8983,13 +8984,20 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     function hist(){
       const box = $('[data-hist]'); const H = ST.hist; if(!H){ return; }
       if(H.length<2){ box.innerHTML = `<small>같은 사업장의 이전 차수 점검이 아직 없습니다. 차수가 쌓이면 부적합·측정 평균 변화가 그려집니다. (현재 ${H.length}차)</small>`; return; }
-      const Mt = CTL_MET.find(m=>m.k===ST.met), W=300, Hh=120, X=i=>24+i*(W-48)/(H.length-1);
-      const maxB = Math.max(1,...H.map(h=>h.bad)), vs = Mt ? H.map(h=>h.avg[Mt.k]).filter(v=>v!=null) : [];
-      const lo = vs.length?Math.min(...vs):0, hi = vs.length?Math.max(...vs):1, Y = v => 92 - (hi===lo?.5:(v-lo)/(hi-lo))*64;
-      let s = H.map((h,i)=>`<rect x="${X(i)-9}" y="${100-h.bad/maxB*46}" width="18" height="${h.bad/maxB*46}" rx="3" fill="${h.me?'#f87171':'#7f1d1d'}"/><text x="${X(i)}" y="${96-h.bad/maxB*46}" fill="#fca5a5" font-size="10" text-anchor="middle">${h.bad}</text><text x="${X(i)}" y="114" fill="${h.me?'#e2e8f0':'#64748b'}" font-size="10" text-anchor="middle">${escapeHtml(String(h.date).slice(2,7).replace('-','.'))}${h.me?' ●':''}</text>`).join('');
-      if(Mt && vs.length>1){ const pts = H.map((h,i)=>h.avg[Mt.k]!=null?[X(i),Y(h.avg[Mt.k]),h.avg[Mt.k]]:null).filter(Boolean);
-        s += `<polyline points="${pts.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="#38bdf8" stroke-width="2.5"/>` + pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#38bdf8"/><text x="${p[0]}" y="${p[1]-7}" fill="#bae6fd" font-size="10" text-anchor="middle">${fmt(p[2])}</text>`).join(''); }
-      box.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" width="100%">${s}</svg><small><i style="background:#f87171"></i>부적합 위치 수${Mt&&vs.length>1?` · <i style="background:#38bdf8"></i>${Mt.n} 평균(${Mt.u})`:''}</small>`;
+      /* v337: 차트 도감 「캔들스틱」 응용 — 차수마다 심지=최소~최대, 몸통=지난 차수 평균→이번 평균(파랑 낮아짐·주황 높아짐) */
+      const Mt = CTL_MET.find(m=>m.k===ST.met), W=300, Hh=158, X=i=>30+i*(W-48)/(H.length-1);
+      const maxB = Math.max(1,...H.map(h=>h.bad)), has = Mt ? H.filter(h=>h.avg[Mt.k]!=null) : [];
+      const ex = has.flatMap(h=>[h.mn&&h.mn[Mt.k]!=null?h.mn[Mt.k]:h.avg[Mt.k], h.mx&&h.mx[Mt.k]!=null?h.mx[Mt.k]:h.avg[Mt.k]]);
+      let lo = ex.length?Math.min(...ex):0, hi = ex.length?Math.max(...ex):1; if(hi===lo){ hi+=1; lo-=1; } const Y = v => 98 - (v-lo)/(hi-lo)*84;
+      let s = H.map((h,i)=>`<rect x="${X(i)-8}" y="${136-h.bad/maxB*20}" width="16" height="${Math.max(h.bad/maxB*20,h.bad?2:0)}" rx="2" fill="${h.me?'#f87171':'#7f1d1d'}"/><text x="${X(i)}" y="${133-h.bad/maxB*20}" fill="#fca5a5" font-size="9" text-anchor="middle">${h.bad}</text><text x="${X(i)}" y="152" fill="${h.me?'#e2e8f0':'#64748b'}" font-size="10" text-anchor="middle">${escapeHtml(String(h.date).slice(2,7).replace('-','.'))}${h.me?' ●':''}</text>`).join('');
+      s += `<line x1="8" x2="${W-6}" y1="110" y2="110" stroke="#1e3a5f"/>`;
+      if(Mt && has.length){ s += `<text x="4" y="${Y(hi)+3}" fill="#64748b" font-size="9">${fmt(hi)}</text><text x="4" y="${Y(lo)+3}" fill="#64748b" font-size="9">${fmt(lo)}</text>`;
+        let prev=null;
+        H.forEach((h,i)=>{ const v=h.avg[Mt.k]; if(v==null) return; const a=h.mn&&h.mn[Mt.k]!=null?h.mn[Mt.k]:v, b=h.mx&&h.mx[Mt.k]!=null?h.mx[Mt.k]:v;
+          const o=prev==null?v:prev, up=v>o, col=prev==null||v===o?'#94a3b8':up?'#f59e0b':'#38bdf8';
+          s += `<line x1="${X(i)}" x2="${X(i)}" y1="${Y(b)}" y2="${Y(a)}" stroke="${col}" stroke-width="1.6"/><rect x="${X(i)-7}" y="${Math.min(Y(o),Y(v))}" width="14" height="${Math.max(Math.abs(Y(o)-Y(v)),2.5)}" rx="1.5" fill="${col}"${h.me?' stroke="#e2e8f0" stroke-width="1.2"':''}><title>평균 ${fmt(v)} · 최소 ${fmt(a)} ~ 최대 ${fmt(b)} ${Mt.u}</title></rect><text x="${X(i)}" y="${Y(b)-4}" fill="#bae6fd" font-size="9.5" text-anchor="middle">${fmt(v)}</text>`;
+          prev=v; }); }
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${Hh}" width="100%">${s}</svg><small>${Mt&&has.length?`<b>${Mt.n}</b> 차수별 범위(${Mt.u}) — 세로선 최소~최대 · 몸통 지난 평균→이번 평균 <i style="background:#f59e0b"></i>높아짐 <i style="background:#38bdf8"></i>낮아짐 · `:''}<i style="background:#f87171"></i>부적합 위치 수</small>`;
     }
     // ── 3D (등각 투영, 캔버스 2D) ──
     let W = 34, D = 20, hits = [], fh = [];
@@ -11693,6 +11701,97 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   /* 차트 도감식 머리(번호·이름)와 꼬리 문장(왼쪽 색 막대) */
   function mdChartHead(ch){ return `<div class="mdk-h"><b>${ch.no}</b>${escapeHtml(ch.name)}<span>${escapeHtml(ch.en)}</span><em>위치별 비교</em></div>`; }
   function mdChartNote(ch){ return `<div class="mdk-n ${ch.tone}">${escapeHtml(ch.note)}</div>`; }
+  /* ── v337: 분포 차트 — 비스웜·박스 플롯(건물·설비별), 히스토그램, ECDF 누적 곡선, 층별 타일 지도 ── */
+  function mdQuant(v,q){ const s=v.slice().sort((a,b)=>a-b); const p=(s.length-1)*q, i=Math.floor(p); return s[i]+(s[Math.min(i+1,s.length-1)]-s[i])*(p-i); }
+  function mdDomain(vs, rg, pad){ const e=vs.slice(); if(rg&&!rg.ac){ if(rg.min!=null) e.push(rg.min); if(rg.max!=null) e.push(rg.max); }
+    let lo=Math.min(...e), hi=Math.max(...e); const sp=(hi-lo)||Math.abs(hi)||1; lo-=sp*(pad||0.08); hi+=sp*(pad||0.08); if(Math.min(...vs)>=0&&lo<0&&!(rg&&rg.min!=null&&rg.min<0)) lo=0; return mdNice(lo,hi,5); }
+  function mdRefLines(rg, X, T, B, u, fs){ if(!rg||rg.ac) return ''; let h='';
+    if(rg.min!=null&&rg.max!=null) h+=`<rect x="${X(rg.min).toFixed(1)}" y="${T}" width="${Math.max(X(rg.max)-X(rg.min),2).toFixed(1)}" height="${B-T}" fill="#DCFCE7" opacity=".7"/>`;
+    [['max',rg.max,'#F04438','상한 '],['min',rg.min,'#0F172A','하한 ']].forEach(([k,v,c,t])=>{ if(v==null) return; const x=X(v); h+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${T}" y2="${B}" stroke="${c}" stroke-width="1.8"${rg.min!=null&&rg.max!=null?' stroke-dasharray="4 3"':''}/><text x="${x.toFixed(1)}" y="${T-4}" font-size="${fs-1}" font-weight="800" fill="${c==='#F04438'?'#D92D20':c}" text-anchor="middle">${t}${mdTick(v)}${escapeHtml(u)}</text>`; });
+    return h; }
+  function mdGroupsOf(list){ const vals=list.filter(r=>r.value!=null); const bl=[...new Set(vals.map(r=>r.bld))];
+    let key=null, lab=''; if(bl.length>1){ key=r=>r.bld; lab='건물별'; } else { const cs=[...new Set(vals.map(r=>r.catName||''))]; if(cs.length>1){ key=r=>r.catName||'-'; lab='설비별'; } }
+    if(!key) return {lab:'전체', g:[['전체 위치',vals]]};
+    const m=new Map(); vals.forEach(r=>{ const k=String(key(r)||'-'); if(!m.has(k)) m.set(k,[]); m.get(k).push(r); });
+    return {lab, g:[...m.entries()].sort((a,b)=>b[1].length-a[1].length).slice(0,10)}; }
+  /* ① 비스웜 + ② 박스 플롯 */
+  function mdDistSVG(a, list, o){ o=o||{}; const W=o.W||460, rg=a.rg, u=a.unit||'', fs=11;
+    const G=mdGroupsOf(list); if(!G.g.length) return null; const all=G.g.flatMap(x=>x[1].map(r=>r.value)); if(all.length<2) return null;
+    const nc=mdDomain(all,rg); const LB=96, L=LB+8, R=W-10, T=22, RH=50, B=T+G.g.length*RH; const H=B+22;
+    const X=v=>L+(v-nc.lo)/(nc.hi-nc.lo)*(R-L); let g='', box=false;
+    for(let v=nc.lo; v<=nc.hi+1e-9; v+=nc.step) g+=`<line x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${T}" y2="${B}" stroke="#EEF2F6"/><text x="${X(v).toFixed(1)}" y="${B+14}" font-size="${fs-1}" fill="#94A3B8" text-anchor="middle">${mdTick(v)}</text>`;
+    g+=mdRefLines(rg,X,T,B,u,fs);
+    G.g.forEach(([name,rs],i)=>{ const cy=T+i*RH+RH/2; if(i%2) g=`<rect x="0" y="${cy-RH/2}" width="${W}" height="${RH}" fill="#F8FAFC"/>`+g;
+      g+=`<text x="${LB}" y="${cy-2}" font-size="${fs}" font-weight="700" fill="#334155" text-anchor="end">${escapeHtml(String(name).length>9?String(name).slice(0,8)+'…':name)}</text><text x="${LB}" y="${cy+11}" font-size="${fs-2}" fill="#94A3B8" text-anchor="end">${rs.length}곳</text>`;
+      const v=rs.map(r=>r.value);
+      if(v.length>=5){ box=true; const q1=mdQuant(v,.25), q3=mdQuant(v,.75), md=mdQuant(v,.5), iq=q3-q1, wl=Math.min(...v.filter(x=>x>=q1-1.5*iq)), wh=Math.max(...v.filter(x=>x<=q3+1.5*iq));
+        g+=`<line x1="${X(wl).toFixed(1)}" x2="${X(wh).toFixed(1)}" y1="${cy}" y2="${cy}" stroke="#94A3B8" stroke-width="1.4"/><line x1="${X(wl).toFixed(1)}" x2="${X(wl).toFixed(1)}" y1="${cy-6}" y2="${cy+6}" stroke="#94A3B8" stroke-width="1.4"/><line x1="${X(wh).toFixed(1)}" x2="${X(wh).toFixed(1)}" y1="${cy-6}" y2="${cy+6}" stroke="#94A3B8" stroke-width="1.4"/>`;
+        g+=`<rect x="${X(q1).toFixed(1)}" y="${cy-11}" width="${Math.max(X(q3)-X(q1),2).toFixed(1)}" height="22" rx="3" fill="#E2E8F0" fill-opacity=".75" stroke="#64748B" stroke-width="1.2"/><line x1="${X(md).toFixed(1)}" x2="${X(md).toFixed(1)}" y1="${cy-11}" y2="${cy+11}" stroke="#0F172A" stroke-width="2.4"/>`; }
+      // 비스웜: x 순서로 놓고 겹치면 위아래로 비켜 놓는다
+      const r0=rs.length>40?3.2:3.8, offs=[0,1,-1,2,-2,3,-3].filter(o=>Math.abs(o)*r0*1.9<=RH/2-r0-1), placed=[]; rs.slice().sort((x,y)=>x.value-y.value).forEach(r=>{ const x=X(r.value);
+        let k=offs.find(off=>!placed.some(p=>p.o===off&&Math.abs(p.x-x)<r0*2));
+        if(k===undefined){ const cnt=offs.map(off=>placed.filter(p=>p.o===off&&Math.abs(p.x-x)<r0*2).length); k=offs[cnt.indexOf(Math.min(...cnt))]; }
+        placed.push({x,o:k}); const lv=mdLevel(r.value,rg);
+        g+=`<circle cx="${x.toFixed(1)}" cy="${(cy+k*r0*1.9).toFixed(1)}" r="${r0}" fill="${MD_LV_COL[lv]}" fill-opacity=".9" stroke="#fff" stroke-width="1"><title>${escapeHtml(r.loc)} ${escapeHtml(String(r.raw))}${escapeHtml(u)}</title></circle>`; }); });
+    const ch = box? {no:'02', name:'박스 플롯 + 비스웜', en:'Box plot · Beeswarm', tone:'b', note:`${G.lab} 측정 위치를 점 하나씩 모두 찍었습니다. 회색 상자는 가운데 50% 범위, 검은 선은 중앙값, 수염 밖의 점은 튀는 위치입니다.`}
+                   : {no:'04', name:'비스웜', en:'Beeswarm', tone:'b', note:`${G.lab} 측정 위치를 점 하나씩 모두 찍었습니다. 점 색은 상태(초록 여유·주황 근접·빨강 참고범위 밖·파랑 기준 없음)입니다.`};
+    ch.tag=G.lab+' 분포';
+    return {ch, svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="mdk-svg">${g}</svg>`}; }
+  /* ③ 히스토그램 */
+  function mdHistSVG(a, o){ o=o||{}; const W=o.W||460, rg=a.rg, u=a.unit||'', fs=11; const v=a.vals.map(r=>r.value); if(v.length<15) return null;
+    const mn=Math.min(...v), mx=Math.max(...v); const nb=mdNice(mn,mx===mn?mn+1:mx,Math.min(12,Math.max(5,Math.round(Math.sqrt(v.length))+2)));
+    const bins=[]; for(let x=nb.lo; x<nb.hi-1e-9; x+=nb.step) bins.push({a:x,b:x+nb.step,n:0}); if(!bins.length) return null;
+    v.forEach(x=>{ let i=Math.floor((x-nb.lo)/nb.step+1e-9); i=Math.max(0,Math.min(bins.length-1,i)); bins[i].n++; });
+    let lo=nb.lo, hi=nb.hi; if(rg&&!rg.ac){ [rg.min,rg.max].forEach(t=>{ if(t!=null){ lo=Math.min(lo,t); hi=Math.max(hi,t); } }); }
+    const L=34, R=W-10, T=24, B=170, H=B+22, X=x=>L+(x-lo)/(hi-lo)*(R-L), mN=Math.max(...bins.map(b=>b.n)), yc=mdNice(0,mN,4), Y=n=>B-n/yc.hi*(B-T);
+    let g=''; for(let n=0;n<=yc.hi+1e-9;n+=yc.step) g+=`<line x1="${L}" x2="${R}" y1="${Y(n).toFixed(1)}" y2="${Y(n).toFixed(1)}" stroke="#EEF2F6"/><text x="${L-5}" y="${(Y(n)+3.5).toFixed(1)}" font-size="${fs-1}" fill="#94A3B8" text-anchor="end">${mdTick(n)}</text>`;
+    const top=bins.reduce((p,b)=>b.n>p.n?b:p,bins[0]);
+    bins.forEach(b=>{ const lv=mdLevel((b.a+b.b)/2,rg); const c=b===top?'#2563EB':lv==='bad'?'#F04438':lv==='near'?'#F5A524':'#CBD5E1';
+      if(b.n) g+=`<rect x="${(X(b.a)+1).toFixed(1)}" y="${Y(b.n).toFixed(1)}" width="${Math.max(X(b.b)-X(b.a)-2,1).toFixed(1)}" height="${(B-Y(b.n)).toFixed(1)}" rx="2" fill="${c}"><title>${mdTick(b.a)}~${mdTick(b.b)}${escapeHtml(u)} : ${b.n}곳</title></rect>`;
+      g+=`<text x="${X(b.a).toFixed(1)}" y="${B+14}" font-size="${fs-1.5}" fill="#94A3B8" text-anchor="middle">${mdTick(b.a)}</text>`; });
+    g+=`<text x="${X(bins[bins.length-1].b).toFixed(1)}" y="${B+14}" font-size="${fs-1.5}" fill="#94A3B8" text-anchor="middle">${mdTick(bins[bins.length-1].b)}</text>`;
+    g+=mdRefLines(rg,X,T,B,u,fs).replace(/<rect[^>]*\/>/,'');
+    const av=a.st.avg; g+=`<line x1="${X(av).toFixed(1)}" x2="${X(av).toFixed(1)}" y1="${T+10}" y2="${B}" stroke="#0F172A" stroke-width="1.3" stroke-dasharray="3 3"/><text x="${(X(av)+4).toFixed(1)}" y="${T+18}" font-size="${fs-1}" font-weight="800" fill="#0F172A">평균 ${mdFmt(av)}${escapeHtml(u)}</text>`;
+    return {ch:{no:'01', name:'히스토그램', en:'Histogram', tone:'b', tag:'값이 몰린 구간', note:`막대 높이가 그 구간에 든 위치 수입니다. 파란 막대가 가장 많이 몰린 구간(${mdTick(top.a)}~${mdTick(top.b)}${u}, ${top.n}곳), 점선은 평균, 색 선은 참고기준입니다.`},
+      svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="mdk-svg">${g}</svg>`}; }
+  /* ④ ECDF 누적 곡선 — 한쪽 기준(이상/이하) 항목 */
+  function mdEcdfSVG(a, o){ o=o||{}; const W=o.W||460, rg=a.rg, u=a.unit||'', fs=11; if(!rg||rg.ac||(rg.min!=null&&rg.max!=null)) return null;
+    const v=a.vals.map(r=>r.value).sort((x,y)=>x-y), n=v.length; if(n<5) return null;
+    const nc=mdDomain(v,rg,0.05), L=36, R=W-12, T=16, B=170, H=B+22, X=x=>L+(x-nc.lo)/(nc.hi-nc.lo)*(R-L), Y=p=>B-p/100*(B-T);
+    let g=''; [0,25,50,75,100].forEach(p=>g+=`<line x1="${L}" x2="${R}" y1="${Y(p)}" y2="${Y(p)}" stroke="#EEF2F6"/><text x="${L-5}" y="${Y(p)+3.5}" font-size="${fs-1}" fill="#94A3B8" text-anchor="end">${p}%</text>`);
+    for(let x=nc.lo; x<=nc.hi+1e-9; x+=nc.step) g+=`<text x="${X(x).toFixed(1)}" y="${B+14}" font-size="${fs-1}" fill="#94A3B8" text-anchor="middle">${mdTick(x)}</text>`;
+    let d=`M${L},${Y(0)} L${X(v[0]).toFixed(1)},${Y(0)}`; v.forEach((x,i)=>{ d+=` L${X(x).toFixed(1)},${Y(i/n*100).toFixed(1)} L${X(x).toFixed(1)},${Y((i+1)/n*100).toFixed(1)}`; }); d+=` L${R},${Y(100)}`;
+    g+=`<path d="${d}" fill="none" stroke="#0F172A" stroke-width="2"/>`;
+    const t=rg.max!=null?rg.max:rg.min, le=v.filter(x=>x<=t).length/n*100, lt=v.filter(x=>x<t).length/n*100;
+    const ok = rg.max!=null? le : 100-lt, py = rg.max!=null? le : lt;
+    g+=`<line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${Y(py).toFixed(1)}" y2="${B}" stroke="#F04438" stroke-dasharray="3 3"/><line x1="${L}" x2="${X(t).toFixed(1)}" y1="${Y(py).toFixed(1)}" y2="${Y(py).toFixed(1)}" stroke="#F04438" stroke-dasharray="3 3"/><circle cx="${X(t).toFixed(1)}" cy="${Y(py).toFixed(1)}" r="5" fill="#F04438" stroke="#fff" stroke-width="1.5"/>`;
+    const tx=X(t)+(X(t)>W*0.6?-8:8);
+    g+=`<text x="${tx.toFixed(1)}" y="${(Y(py)+(py>85?16:-8)).toFixed(1)}" font-size="${fs+1}" font-weight="900" fill="#D92D20" stroke="#fff" stroke-width="3" paint-order="stroke" text-anchor="${X(t)>W*0.6?'end':'start'}">기준 ${mdTick(t)}${escapeHtml(u)} ${rg.max!=null?'이하':'이상'} ${Math.round(ok)}%</text>`;
+    return {ch:{no:'08', name:'누적 분포 곡선', en:'ECDF', tone:'r', tag:'기준 충족 비율', note:`곡선은 「이 값 이하인 위치가 몇 %인가」를 나타냅니다. 빨간 점이 기준값이며, 전체 ${n}곳 중 ${Math.round(ok)}%가 기준 ${rg.max!=null?'이하':'이상'}입니다.`},
+      svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="mdk-svg">${g}</svg>`}; }
+  /* ⑤ 층별 타일 지도 — 건물 단면처럼 층을 위→아래로, 칸 하나가 측정 위치 */
+  function mdTileSVG(a, list, o){ o=o||{}; const W=o.W||460, rg=a.rg, u=a.unit||'', fs=10.5;
+    const vals=list.filter(r=>r.value!=null&&r.floor!=null); if(new Set(vals.map(r=>r.bld+'|'+r.floor)).size<2) return null;
+    const multiB=new Set(vals.map(r=>r.bld)).size>1; const m=new Map();
+    vals.forEach(r=>{ const k=r.bld+'|'+r.floor; if(!m.has(k)) m.set(k,{b:r.bld,f:r.floor,rs:[]}); m.get(k).rs.push(r); });
+    const rows=[...m.values()].sort((x,y)=>String(x.b).localeCompare(String(y.b),'ko')||(y.f-x.f));
+    const LB=multiB?92:50, tw=52, th=26, gap=4, per=Math.max(1,Math.floor((W-LB-8)/(tw+gap)));
+    const st=a.st, rel=v=>st&&st.max>st.min?(v-st.min)/(st.max-st.min):.5;
+    const fillOf=v=>{ const lv=mdLevel(v,rg); if(lv==='none'){ const t=rel(v); return [`rgb(${Math.round(219-t*160)},${Math.round(234-t*104)},${Math.round(254-t*8)})`, t>.55?'#fff':'#1E3A8A']; }
+      return {ok:['#BBF7D0','#14532D'],mid:['#D9F99D','#365314'],near:['#FDE68A','#78350F'],bad:['#FCA5A5','#7F1D1D']}[lv]; };
+    let y=8, g='', lastB=null;
+    rows.forEach(rw=>{ if(multiB&&rw.b!==lastB){ if(lastB!=null) y+=6; g+=`<text x="4" y="${y+11}" font-size="${fs+0.5}" font-weight="800" fill="#0F172A">${escapeHtml(String(rw.b))}</text>`; y+=18; lastB=rw.b; }
+      const rs=rw.rs.slice().sort((p,q)=>String(p.loc).localeCompare(String(q.loc),'ko')); const lines=Math.ceil(rs.length/per);
+      g+=`<text x="${LB-6}" y="${y+(lines*(th+gap)-gap)/2+4}" font-size="${fs}" font-weight="700" fill="#475569" text-anchor="end">${escapeHtml(mdFloorLabel(rw.f))}</text><line x1="${LB-2}" x2="${W-4}" y1="${y+lines*(th+gap)-gap/2}" y2="${y+lines*(th+gap)-gap/2}" stroke="#E2E8F0"/>`;
+      rs.forEach((r,i)=>{ const x=LB+(i%per)*(tw+gap), yy=y+Math.floor(i/per)*(th+gap); const [f,tc]=fillOf(r.value);
+        g+=`<rect x="${x}" y="${yy}" width="${tw}" height="${th}" rx="5" fill="${f}"${mdIsOver(r,rg)?' stroke="#DC2626" stroke-width="1.6"':''}><title>${escapeHtml(r.loc)} ${escapeHtml(String(r.raw))}${escapeHtml(u)}</title></rect><text x="${x+tw/2}" y="${yy+th/2+4}" font-size="${fs}" font-weight="800" fill="${tc}" text-anchor="middle">${escapeHtml(mdFmt(r.value))}</text>`; });
+      y+=lines*(th+gap)+2; });
+    const H=y+6;
+    return {ch:{no:'07', name:'층별 타일 지도', en:'Tile map', tone:'g', tag:'건물 단면', note: rg&&!rg.ac? '건물 단면처럼 위층을 위에 놓았습니다. 칸 하나가 측정 위치이고 숫자가 값, 색이 상태입니다(초록 여유 · 노랑 기준 근접 · 빨강 참고범위 밖).' : '건물 단면처럼 위층을 위에 놓았습니다. 칸 하나가 측정 위치이고, 기준이 없어 값이 클수록 진한 파랑으로 칠했습니다.'},
+      svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="mdk-svg">${g}</svg>`, H}; }
+  function mdExtraCards(a, list){ const out=[];
+    const add=r=>{ if(r) out.push(`<div class="mdd-card"><div class="mdk-h"><b>${r.ch.no}</b>${escapeHtml(r.ch.name)}<span>${escapeHtml(r.ch.en)}</span><em>${escapeHtml(r.ch.tag)}</em></div>${r.svg}${mdChartNote(r.ch)}</div>`); };
+    add(mdTileSVG(a,list)); add(mdDistSVG(a,list)); add(mdHistSVG(a)); add(mdEcdfSVG(a)); return out.join(''); }
   /* 숫자 올라가는 효과 */
   function mdCountUp(root){
     root.querySelectorAll('[data-count]').forEach(el=>{ const to=+el.dataset.count, dec=+(el.dataset.dec||0); if(isNaN(to)) return; const t0=performance.now(), dur=900;
@@ -12362,6 +12461,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       }
       pages.push({tag:'위치별 측정 분포', title:`${mdShort(n1)} — ${a.vals.length}곳 평균 ${vzNum(a.st.avg)}${u}${thr!=null?(a.out.length?`, 참고범위 밖 ${a.out.length}곳`:`, 전 위치 사내 참고기준 이내`):''}`, sub:`위치별 측정값 (세로 막대${thr!=null?' · 빨간 점선=사내 참고기준':''} · 주황 점선=평균 · 주황 막대=참고범위 밖)`, h});
     }
+    // ── v337: 층별 상태 타일 지도 (차트 도감 카토그램 응용) ──
+    { const cand=names.map(n=>({n, t:mdTileSVG(A[n], items[n], {W:900})})).filter(x=>x.t).sort((x,y)=>(A[y.n].out.length-A[x.n].out.length)||(A[y.n].vals.length-A[x.n].vals.length));
+      if(cand.length){ let h='', y=190; const used=[];
+        for(const c of cand){ const sc=(CW)/900, hh=c.t.H*sc; if(y+hh+80>VZ.H-90) break;
+          h+=vzBox(L-10,y,CW+20,hh+70,{s:VZ.ln})+vzT(L+12,y+34,mdShort(c.n),{fs:18,b:800,max:CW-260})+vzT(R-6,y+34,A[c.n].rg?'사내 참고기준 '+mdRangeText(A[c.n].rg,A[c.n].unit):'참고기준 없음 · 값 크기로 색 표시',{fs:14,c:VZ.gy,a:'end'});
+          h+=mdNest(c.t.svg,L,y+50,CW,hh); y+=hh+90; used.push(c.n); }
+        if(used.length) pages.push({tag:'층별 상태 타일 지도', title:`${used.length}개 측정 항목의 층별 상태 — 건물 단면 타일 지도`, sub:'칸 하나가 측정 위치(숫자=값) · 초록 여유 · 노랑 기준 근접 · 빨강 참고범위 밖', h}); } }
     // ── 5. 참고범위 밖(환경 편차) 분석 ──
     if(V.outN){ let h=''; const oi=names.filter(n=>A[n].out.length).sort((x,y)=>A[y].out.length-A[x].out.length);
       const pal=[VZ.or,VZ.g2,VZ.or2,VZ.g4,'#E3A008','#8FB3A0','#D97757','#B7CFC0'];
@@ -13687,6 +13793,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         ${a.kind==='gauge'&&pts.length?`<div class="mdd-card">${mdGaugeSVG(a.rep,rg,u)}</div>`:''}
         ${a.kind==='range'&&pts.length?`<div class="mdd-card">${mdRangeHTML(pts,rg,u,st.avg)}</div>`:''}
         ${pts.length?(()=>{ const ch=mdPickChart(a,name); return `<div class="mdd-card">${mdChartHead(ch)}${mdRowsSVG(a,pts,ch,{W:460,max:20,big:true})}${mdChartNote(ch)}</div>`; })():''}
+        ${pts.length>=2?mdExtraCards(a,list):''}
         <div class="mdd-card"><div class="mdd-ct">분석 결과</div>${notes.map(([k,t])=>`<div class="mdd-note ${k}"><i>${k==='ok'?'✓':k==='bad'?'!':'i'}</i><span>${t}</span></div>`).join('')}</div>
         <div class="mdd-stats">${[['평균',mdFmt(st&&st.avg)],['중앙값',mdFmt(st&&st.med)],['최소',mdFmt(st&&st.min)],['최대',mdFmt(st&&st.max)],['표준편차',mdFmt(st&&st.sd)],['측정',(st?st.n:0)+'곳']].map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join('')}</div>
         <div class="mdd-card" style="padding:0;"><div class="mdd-ct" style="padding:12px 12px 0;">위치별 값 (기준에 가까운 순)</div><table class="mdd-tbl"><thead><tr><th>위치</th><th>설비</th><th>값</th><th>상태</th></tr></thead><tbody>${sorted.map(r=>{ const lv=mdLevel(r.value,rg); return `<tr class="lv-${lv}"><td>${escapeHtml(r.loc)}</td><td>${escapeHtml(r.catName||'')}</td><td><b>${escapeHtml(String(r.raw))}</b>${escapeHtml(u)}</td><td><span class="mdd-st ${lv}">${{bad:'이탈',near:'근접',mid:'보통',ok:'여유',none:'-'}[lv]}</span></td></tr>`; }).join('')}</tbody></table></div>
@@ -22611,7 +22718,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v336";
+  const APP_VERSION = "v337";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

@@ -13905,16 +13905,61 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     </div>`;
   }
   /* v346: 결과 리뷰 — 측정 항목별 2.5D 장면 갤러리 (한 장에 여러 항목) */
+  /* 장면 이미지가 없는 항목: 가장 가까운 설비 장면(갤러리 전용) */
+  function rv25AltScene(n, u){ n=String(n||''); u=String(u||'');
+    if(/℃/.test(u)||/온도|발열/.test(n)) return 'temp'; if(/%RH/i.test(u)||/습도/.test(n)) return 'humid'; if(/dB\(A\)/i.test(u)||/소음/.test(n)) return 'noise';
+    if(/접지/.test(n)) return 'ground'; if(/광/.test(n)&&/dBm/.test(u)) return 'optical'; if(/RSRP|수신\s*감도/.test(n)) return 'rsrp';
+    if(/인식거리|RF카드/.test(n)) return 'access'; if(/^V$/.test(u)&&/전원|전압/.test(n)) return 'ac'; if(/^dB[µμ]V\/m$/.test(u)) return 'field'; if(/^dB[µμ]V$/.test(u)) return 'tv';
+    return null; }
+  /* 계측 장면 일러스트: 등각 받침 위 설비 아이콘 + 판정 게이지 + 전체 측정값 분포 */
+  function rv25Svg(x, I){
+    const a=x.a, rg=(a.rg&&!a.rg.ac)?a.rg:null, vs=x.vs.map(r=>r.value).filter(v=>isFinite(v));
+    let lo=Math.min(...vs), hi=Math.max(...vs); if(rg){ if(rg.min!=null){ lo=Math.min(lo,rg.min); hi=Math.max(hi,rg.min); } if(rg.max!=null){ lo=Math.min(lo,rg.max); hi=Math.max(hi,rg.max); } }
+    const sp=(hi-lo)||Math.abs(hi)||1; lo-=sp*.12; hi+=sp*.12; if(Math.min(...vs)>=0&&lo<0&&!(rg&&rg.min!=null&&rg.min<0)) lo=0;
+    const t=v=>Math.max(0,Math.min(1,(v-lo)/(hi-lo))), c=I.c, g=x.g.glow, id='g'+Math.random().toString(36).slice(2,8);
+    const cx=252, cy=66, R=36, P=f=>{ const an=Math.PI*(1-f); return [cx+R*Math.cos(an), cy-R*Math.sin(an)]; };
+    const arc=(f0,f1,col,w,op)=>{ const [x0,y0]=P(f0),[x1,y1]=P(f1); return `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" opacity="${op||1}"/>`; };
+    let gauge=arc(0,1,'#334155',9);
+    if(rg){ const f0=rg.min!=null?t(rg.min):0, f1=rg.max!=null?t(rg.max):1; if(f1>f0) gauge+=arc(f0,f1,'#22B573',9,.85); }
+    else gauge+=arc(0,1,c,9,.45);
+    const fw=t(x.w.value), [nx,ny]=P(fw);
+    gauge+=`<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="${g}" stroke-width="3.2" stroke-linecap="round" filter="url(#${id}s)"/><circle cx="${cx}" cy="${cy}" r="5" fill="${g}"/>`;
+    for(let k=0;k<=10;k++){ const an=Math.PI*(1-k/10), r1=R+7, r2=R+(k%5?10:13); gauge+=`<line x1="${(cx+r1*Math.cos(an)).toFixed(1)}" y1="${(cy-r1*Math.sin(an)).toFixed(1)}" x2="${(cx+r2*Math.cos(an)).toFixed(1)}" y2="${(cy-r2*Math.sin(an)).toFixed(1)}" stroke="#64748B" stroke-width="${k%5?1:1.6}"/>`; }
+    const X0=198, X1=306, Y=112; let strip=`<line x1="${X0}" x2="${X1}" y1="${Y}" y2="${Y}" stroke="#334155" stroke-width="6" stroke-linecap="round"/>`;
+    if(rg){ const f0=rg.min!=null?t(rg.min):0, f1=rg.max!=null?t(rg.max):1; strip+=`<line x1="${(X0+f0*(X1-X0)).toFixed(1)}" x2="${(X0+f1*(X1-X0)).toFixed(1)}" y1="${Y}" y2="${Y}" stroke="#22B573" stroke-width="6" stroke-linecap="round" opacity=".55"/>`; }
+    const used={}; x.vs.forEach(r=>{ if(!isFinite(r.value)) return; const px=Math.round(X0+t(r.value)*(X1-X0)); const k=used[px]=(used[px]||0)+1; const lv=r.result==='불량'?'bad':mdLevel(r.value,a.rg);
+      strip+=`<circle cx="${px+Math.floor((k-1)/3)*5*((k-1)%2?-1:1)}" cy="${Y-((k-1)%3)*5}" r="3" fill="${MD_LV_COL[lv]||c}" stroke="#0D1422" stroke-width=".8"/>`; });
+    /* 등각 받침 */
+    const bx=104, by=118, dw=78, dh=36, top=`${bx},${by-dh} ${bx+dw},${by} ${bx},${by+dh} ${bx-dw},${by}`;
+    const side=`<polygon points="${bx-dw},${by} ${bx},${by+dh} ${bx},${by+dh+12} ${bx-dw},${by+12}" fill="#0B1220"/><polygon points="${bx},${by+dh} ${bx+dw},${by} ${bx+dw},${by+12} ${bx},${by+dh+12}" fill="#111A2B"/>`;
+    let grid=''; for(let k=1;k<4;k++){ const f=k/4; grid+=`<line x1="${bx-dw*(1-f)}" y1="${by-dh*f}" x2="${bx+dw*f}" y2="${by+dh*(1-f)}" stroke="${c}" stroke-opacity=".18"/><line x1="${bx+dw*(1-f)}" y1="${by-dh*f}" x2="${bx-dw*f}" y2="${by+dh*(1-f)}" stroke="${c}" stroke-opacity=".18"/>`; }
+    const unit=escapeHtml(a.unit||'');
+    return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" style="position:absolute;inset:0;width:100%;height:100%">
+      <defs><radialGradient id="${id}h" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
+        <linearGradient id="${id}t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22304A"/><stop offset="1" stop-color="#121B2E"/></linearGradient>
+        <filter id="${id}s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <ellipse cx="${bx}" cy="${by+18}" rx="96" ry="40" fill="url(#${id}h)" opacity=".55"/>
+      ${side}<polygon points="${top}" fill="url(#${id}t)" stroke="${c}" stroke-opacity=".75" stroke-width="1.5"/>${grid}
+      <ellipse cx="${bx}" cy="${by}" rx="34" ry="15" fill="none" stroke="${g}" stroke-width="2.2" filter="url(#${id}s)" opacity=".9"/>
+      <ellipse cx="${bx}" cy="${by}" rx="50" ry="22" fill="none" stroke="${g}" stroke-width="1.2" stroke-dasharray="6 5" opacity=".6"/>
+      <circle cx="${bx}" cy="${by-30}" r="30" fill="url(#${id}h)"/>
+      <text x="${bx}" y="${by-16}" text-anchor="middle" font-size="44">${I.i}</text>
+      ${gauge}
+      <text x="${cx}" y="${cy+18}" text-anchor="middle" font-size="10" font-weight="800" fill="#94A3B8">${rg?'기준 범위 · 녹색':'측정 범위'}</text>
+      <text x="${X0}" y="${Y+15}" font-size="9" fill="#64748B">${escapeHtml(mdFmt(lo))}</text><text x="${X1}" y="${Y+15}" text-anchor="end" font-size="9" fill="#64748B">${escapeHtml(mdFmt(hi))}${unit}</text>
+      ${strip}<text x="${(X0+X1)/2}" y="${Y+15}" text-anchor="middle" font-size="9" font-weight="700" fill="#94A3B8">전체 ${x.vs.length}곳</text></svg>`;
+  }
   function rv25Gallery(names, A){
     const L=names.map(n=>{ const a=A[n], sc=md25SceneOf(n,a), vs=a.vals.filter(r=>r.value!=null); if(!vs.length) return null;
       const bt=md25Better(a); let w=vs.find(r=>r.result==='불량')||vs.find(r=>mdIsOver(r,r._rg));
       if(!w){ w = bt ? vs.slice().sort(bt)[vs.length-1] : vs[0]; }
       const gk=md25Grade(w,a), g=M25G[gk], nOut=vs.filter(r=>r.result==='불량'||mdIsOver(r,r._rg)).length;
       return {n,a,sc,w,g,gk,nOut,vs}; }).filter(Boolean).sort((x,y)=>(y.nOut?1:0)-(x.nOut?1:0) || (y.sc?1:0)-(x.sc?1:0) || y.vs.length-x.vs.length).slice(0,12);
+    const seen={}; L.forEach(x=>{ if(x.sc) seen[x.sc.id]=1; }); L.forEach(x=>{ if(x.sc) return; const id=rv25AltScene(x.n,x.a.unit); if(id&&MD25_IMG[id]&&!seen[id]){ seen[id]=1; x.alt=id; } });
     const html=`<div class="rv25g">${L.map(x=>{ const I=mdIcon(x.n,x.a.unit), u=x.a.unit||'', val=`${String(x.w.raw!=null&&x.w.raw!==''?x.w.raw:mdFmt(x.w.value))}${u}`;
       const nm=mdShort(x.n).replace(/\([^)]*\)/g,'').replace(/\s*(측정|확인)\s*$/,'').trim();
       return `<div class="rv25c" data-25i="${escapeHtml(x.n)}">
-        <div class="im">${x.sc?`<img src="${MD25_IMG[x.sc.id]}" alt="">`:`<div class="ic" style="color:${I.c}">${I.i}</div>`}
+        <div class="im">${x.sc?`<img src="${MD25_IMG[x.sc.id]}" alt="">`:x.alt?`<img src="${MD25_IMG[x.alt]}" alt="">`:rv25Svg(x,I)}
           <span class="ico" style="background:${I.c}">${I.i}</span><b class="val" style="color:${x.g.glow};border-color:${x.g.glow}">${escapeHtml(val)}</b></div>
         <div class="tx"><div class="t">${escapeHtml(nm.length>22?nm.slice(0,21)+'…':nm)}</div>
           <div class="s"><span>${x.vs.length}곳 측정</span>${x.a.rg?(x.nOut?`<em class="o">기준 밖 ${x.nOut}곳</em>`:`<em class="g">모두 기준 이내</em>`):'<em>기준 없음 · 값만</em>'}</div>
@@ -23724,7 +23769,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v346";
+  const APP_VERSION = "v347";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

@@ -1930,6 +1930,26 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .ck-ov{position:fixed;inset:0;z-index:10050;background:#0f172a99;display:flex;align-items:flex-end;justify-content:center}
   .ck-box{background:#eef3f7;width:100%;max-width:560px;max-height:94vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden;color:#162b40;font-variant-numeric:tabular-nums}
   @media (min-width:700px){.ck-ov{align-items:center}.ck-box{border-radius:20px}}
+  .sb-loc-sec{background:#F0FDF4!important;border-color:#86EFAC!important}.sb-loc-sec .vq-loc-top b{color:#166534}.sb-loc-sec .vq-loc-top span{color:#14532D}
+  .sb-loc-sec .vq-loc-btn{background:#15803D}.sb-loc-sec .vq-loc-row{border-top-color:#BBF7D0;color:#14532D}.sb-loc-sec .vq-loc-row>span{color:#166534}
+  .sb-loc-sec .vq-loc-row button{flex-shrink:0;background:#DCFCE7!important;color:#166534!important}
+  .sb-sec{background:#fff;border:1px solid #dbe4ee;border-radius:14px;padding:12px;margin-top:12px}.sb-sec>b{font-size:15px}.sb-sec>b small{color:#748394;font-weight:600}
+  .sb-step{font-size:14px;margin:8px 0;color:#14532d;background:#dcfce7;border-radius:9px;padding:8px 10px}
+  .sb-cv{border-radius:10px;overflow:hidden;background:#000}.sb-cv canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:manipulation}
+  .sb-gh,.sb-gr{display:grid;grid-template-columns:1fr 34px 1fr;gap:6px;align-items:center}.sb-gh{font-size:12px;color:#52677d;font-weight:700;text-align:center;margin-top:6px}
+  .sb-gr{margin-top:4px}.sb-gr.sb-cut{margin-top:10px}.sb-gr em{text-align:center;font:700 13px monospace;color:#52677d}
+  .sb-gr button{border:1px solid #cbd5e1;border-radius:9px;padding:9px 4px;font-size:13.5px;font-weight:800;cursor:pointer;position:relative}
+  .sb-gr button.em{border-style:dashed;font-weight:600}.sb-gr button i{display:block;font-style:normal;font-size:10.5px;font-weight:700;opacity:.85}
+  .sb-gr button.bt{box-shadow:inset 0 0 0 2px #16a34a}
+  .sb-seg{margin-top:12px}.sb-seg>span{display:block;font-size:13px;font-weight:700;margin-bottom:5px}.sb-seg>div{display:flex;background:#e2eaf3;border-radius:11px;padding:3px;gap:3px}
+  .sb-seg button{flex:1;border:none;background:none;border-radius:9px;padding:9px 0;font-size:13.5px;font-weight:700;color:#48627f;cursor:pointer}.sb-seg button.on{background:#fff;color:#15803d;box-shadow:0 2px 6px #24487d18}
+  .sb-res{background:#f0fdf4;border:1px solid #86efac;border-radius:14px;padding:12px;margin-top:12px;font-size:13.5px;line-height:1.5}.sb-res>p{margin:8px 0 0}
+  .sb-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.sb-kpis b{display:block;font-size:19px;color:#14532d}.sb-kpis small{font-size:11px;color:#3f6b4f}
+  .sb-c{border-top:1px solid #e2eaf3;padding-top:10px;margin-top:10px}.sb-c>b{font-size:14px}.sb-c>b small{color:#52677d;font-weight:600}
+  .sb-c3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.sb-c3 label{font-size:12.5px!important;margin:6px 0 0!important}.sb-c3 input{padding:9px!important;font-size:15px!important}
+  .sb-out{font-size:13px;margin-top:6px;line-height:1.55;color:#162b40}.sb-warn{color:#b45309}
+  .sb-ov select{width:100%;box-sizing:border-box;border:1px solid #cbd7e3;border-radius:11px;background:#fbfcfe;padding:11px;font-size:16px;margin-top:4px}
+  .sb-chk{display:flex!important;align-items:center;gap:8px;font-weight:600!important;margin-top:14px!important}.sb-chk input{width:auto!important;margin:0!important}
   .ck-hd{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#fff;border-bottom:1px solid #dbe4ee}.ck-hd>div{flex:1}.ck-hd b{display:block;font-size:17px}.ck-hd small{color:#52677d;font-size:12px}
   .ck-x{border:none;background:#eef3f7;border-radius:10px;width:36px;height:36px;font-size:16px;cursor:pointer}
   .ck-bd{overflow:auto;padding:14px 16px 24px}
@@ -8706,7 +8726,9 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     {k:'ins',  n:'절연저항',   u:'MΩ',   t:r=>/절연/.test(r.itemName)},
     {k:'noise',n:'소음',       u:'dB(A)',t:r=>/dB\(A\)/i.test(r.unit)},
     {k:'clk',  n:'자시계 오차', u:'초',   t:r=>!!r.clk && /자시계/.test(r.itemName)},
-    {k:'stdt', n:'표준시 오차', u:'초',   t:r=>!!r.clk && /표준시간/.test(r.itemName)}
+    {k:'stdt', n:'표준시 오차', u:'초',   t:r=>!!r.clk && /표준시간/.test(r.itemName)},
+    {k:'spkz', n:'방송 회로 Z', u:'Ω',    t:r=>r.spk==='z'},
+    {k:'spkm', n:'스피커 일치율', u:'%',  t:r=>r.spk==='m'}
   ];
   function ctlRows(insp){   // 측정값 + 열화상 ΔT(최고온도 − 주위온도) 계산
     let rows = []; try{ rows = mdRowsFromInspection(insp).rows || []; }catch(e){ rows = []; }
@@ -8768,6 +8790,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     ins:`<rect x="6" y="18" width="56" height="24" rx="12" fill="#334155"/><rect x="18" y="18" width="8" height="24" fill="#64748b"/><rect x="42" y="18" width="8" height="24" fill="#64748b"/><path d="M0 30h6M62 30h8" stroke="#f59e0b" stroke-width="3"/><rect x="70" y="8" width="24" height="44" rx="4" fill="#1e293b" stroke="#475569"/><text x="82" y="35" font-size="10" font-weight="800" fill="#e2e8f0" text-anchor="middle">MΩ</text>`,
     clk:`<circle cx="31" cy="30" r="22" fill="#0f172a" stroke="#94a3b8" stroke-width="3"/><path d="M31 30V14M31 30l10 6" stroke="#e2e8f0" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="30" r="2.5" fill="#f59e0b"/>`,
     stdt:`<path d="M8 50l14-14M14 30l12 12" stroke="#94a3b8" stroke-width="3"/><rect x="18" y="20" width="16" height="10" transform="rotate(45 26 25)" fill="#cbd5e1"/><path d="M40 14a14 14 0 0 1 14 14M40 6a22 22 0 0 1 22 22" stroke="#22c55e" stroke-width="2.5" fill="none"/>`,
+    spkz:`<rect x="6" y="8" width="26" height="44" rx="3" fill="#334155"/>${[0,1,2,3,4].map(i=>`<circle cx="13" cy="${15+i*8}" r="2.4" fill="#cbd5e1"/><circle cx="25" cy="${15+i*8}" r="2.4" fill="#cbd5e1"/><path d="M27 ${15+i*8}h14" stroke="${['#dc2626','#1f2937','#dc2626','#1f2937','#facc15'][i]}" stroke-width="2.5"/>`).join('')}<path d="M48 22h8l8-8v32l-8-8h-8z" fill="#94a3b8"/><path d="M70 20q6 10 0 20M76 14q10 16 0 32" stroke="#22c55e" fill="none" stroke-width="2"/><text x="86" y="56" font-size="12" font-weight="800" fill="#e2e8f0" text-anchor="middle">Ω</text>`,
+    spkm:`${[0,1,2,3].map(i=>`<circle cx="${14+i*20}" cy="22" r="8" fill="${i<3?'#22c55e':'#475569'}"/><circle cx="${14+i*20}" cy="22" r="3" fill="#0f172a"/>`).join('')}<rect x="6" y="40" width="80" height="8" rx="4" fill="#334155"/><rect x="6" y="40" width="60" height="8" rx="4" fill="#22c55e"/><text x="90" y="48" font-size="10" font-weight="800" fill="#e2e8f0">%</text>`,
     noise:`${[6,14,22,30,38,46,54].map((x,i)=>{ const h=[18,30,22,40,26,34,16][i]; return `<rect x="${x}" y="${54-h}" width="6" height="${h}" fill="${h>32?'#f97316':h>24?'#facc15':'#22c55e'}" rx="1"/>`; }).join('')}<rect x="66" y="6" width="28" height="20" rx="3" fill="none" stroke="#475569"/><text x="80" y="20" font-size="10" font-weight="800" fill="#7dd3fc" text-anchor="middle">dB(A)</text><path d="M68 42h2v-6h2v12h2v-16h2v20h2v-14h2v8h2v-4h4" stroke="#7dd3fc" fill="none"/>`
   };
   function ctlGauge(m, S){
@@ -9106,6 +9130,165 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       ()=>({id:uid(), name:CK_ITEM, std:"현장 기준 이내", hasValue:true, unit:"초", result:"", value:"", vals:{}, note:"", photos:[], ckAuto:true}), "측정", /^측정 \d+회/);
     put(all.filter(x=>x.tgt==="master"), ckIsStdItem,
       ()=>({id:uid(), name:CK_STD_ITEM, std:"수신 정상, 표준시 대비 오차 현장 기준 이내", hasValue:true, unit:"초", result:"", value:"", vals:{}, note:"", photos:[], ckStdAuto:true}), "표준시 대비 측정", /^표준시 대비 측정 \d+회/);
+  }
+  /* ── v332: 🔌 방송 단자대 분석 — 사진 선 색 인식(기기 안에서만) · 회로 집계 · 전압·전류로 임피던스 ── */
+  const SB_COL = { e:{n:'빈칸',c:'#ffffff',f:'#94a3b8'}, r:{n:'빨강',c:'#dc2626',f:'#fff'}, k:{n:'검정',c:'#1f2937',f:'#fff'}, y:{n:'노랑',c:'#facc15',f:'#422006'}, w:{n:'베이지',c:'#f1d9c4',f:'#5b3b1e'}, o:{n:'기타',c:'#8b5cf6',f:'#fff'} };
+  const SB_ORDER = ['e','r','k','y','w','o'];
+  function sbIsSpkCat(cat){ return /방송\s*음향/.test((cat&&cat.name)||''); }
+  function sbClassify(r,g,b){
+    const mx=Math.max(r,g,b), mn=Math.min(r,g,b), v=mx/255, d=mx-mn, s=mx?d/mx:0;
+    let h=0; if(d){ if(mx===r) h=((g-b)/d)%6; else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4; h*=60; if(h<0) h+=360; }
+    if(v<0.3) return 'k';
+    if(s>=0.38 && (h<=18 || h>=325)) return 'r';
+    if(s>=0.38 && h>=38 && h<=72) return 'y';
+    if(s>=0.12 && h>=8 && h<=42 && v>=0.5) return s<0.38 ? 'w' : (v>0.75 ? 'w' : 'r');
+    return 'e';
+  }
+  function sbSample(px, W, H, x, y, rr){ let R=0,G=0,B=0,n=0;
+    for(let dy=-rr;dy<=rr;dy++) for(let dx=-rr;dx<=rr;dx++){ const X=Math.round(x+dx), Y=Math.round(y+dy); if(X<0||Y<0||X>=W||Y>=H) continue; const i=(Y*W+X)*4; R+=px[i]; G+=px[i+1]; B+=px[i+2]; n++; }
+    return n ? sbClassify(R/n,G/n,B/n) : 'e'; }
+  /* pts: [왼쪽 맨 위 나사, 왼쪽 맨 아래 나사, 오른쪽 맨 위 나사] → 단자마다 바깥쪽 선 색 */
+  function sbRead(px, W, H, pts, N){
+    const TL=pts[0], BL=pts[1], TR=pts[2]; const col={x:TR.x-TL.x, y:TR.y-TL.y};
+    const st = N>1 ? {x:(BL.x-TL.x)/(N-1), y:(BL.y-TL.y)/(N-1)} : {x:0,y:0};
+    const rr = Math.max(1, Math.round(Math.hypot(st.x,st.y)*0.12));
+    const cells=[], marks=[];
+    for(let i=0;i<N;i++){
+      const L={x:TL.x+st.x*i, y:TL.y+st.y*i}, R={x:L.x+col.x, y:L.y+col.y};
+      const side=(o,dir)=>{ const vote={}; [0.8,1.0,1.2,1.4].forEach(f=>{ const x=o.x+col.x*f*dir, y=o.y+col.y*f*dir, c=sbSample(px,W,H,x,y,rr); vote[c]=(vote[c]||0)+1; marks.push({x,y,c}); });
+        const best=Object.keys(vote).filter(k=>k!=='e').sort((a,b)=>vote[b]-vote[a])[0]; return best && vote[best]>=2 ? best : 'e'; };
+      cells.push([side(L,-1), side(R,1)]);
+    }
+    return {cells, marks, rr};
+  }
+  function sbAnalyze(b){
+    const cells=b.cells||[], N=cells.length, L=cells.map(c=>c[0]), R=cells.map(c=>c[1]);
+    const sc=a=>{ const ne=a.filter(c=>c!=='e'), w=ne.filter(c=>c==='w').length, y=a.filter(c=>c==='y').length; return {n:ne.length, w, y, score:(ne.length-w)+y*2-w}; };
+    const sl=sc(L), sr=sc(R); let br=b.branch||'auto';
+    if(br==='auto'){ const trunk=s=> s.n===0 || (s.w/s.n>=0.5 && !s.y);
+      br = (trunk(sl)&&trunk(sr)) ? 'none' : (sr.score>=sl.score ? 'R' : 'L'); }
+    const arr = br==='L' ? L : br==='R' ? R : null, circ=[];
+    if(arr){ let cur=null; arr.forEach((c,i)=>{ if(c==='e'){ cur=null; return; } if(!cur || c==='r'){ cur={rows:[],cols:[]}; circ.push(cur); } cur.rows.push(i+1); cur.cols.push(c); }); }
+    circ.forEach(c=>{ c.kind = c.cols.length===2 ? '2선식' : (c.cols.length===3 && c.cols.includes('y')) ? '3선식' : `기타 ${c.cols.length}가닥`; });
+    const used = sl.n+sr.n;
+    return {N, sl, sr, br, circ, used, total:N*2};
+  }
+  function sbCalc(m, W, Vl){ m=m||{}; const v=parseFloat(m.v), i=parseFloat(m.i), d=parseFloat(m.d), r={};
+    if(v>0 && i>0){ r.z=v/i; r.p=v*i; r.n=r.p/(W||3); }
+    if(d>0){ r.zd=Vl*Vl/((W||3)*d); if(r.n!=null) r.match=r.n/d*100; if(r.z!=null) r.dev=(r.z-r.zd)/r.zd*100; }
+    return r; }
+  const sbF = (x,d)=> (+x.toFixed(d==null?1:d)).toLocaleString('ko-KR');
+  function sbSummary(b){
+    const A=sbAnalyze(b), W=+b.W||3, Vl=+b.V||70;
+    let s=`${b.name||'단자대'}: ${A.br==='none'?'간선 중계':'분기'} 단자대 · 단자 ${A.total}개 중 사용 ${A.used}, 예비 ${A.total-A.used} · 왼쪽 ${A.sl.n}가닥/오른쪽 ${A.sr.n}가닥`;
+    if(A.circ.length){ const k2=A.circ.filter(c=>c.kind==='2선식').length, k3=A.circ.filter(c=>c.kind==='3선식').length, ko=A.circ.length-k2-k3;
+      s+=` · 분기 ${A.circ.length}회로(2선식 ${k2}, 3선식 ${k3}${ko?`, 기타 ${ko}`:''})`; }
+    const ms=A.circ.map((c,ci)=>{ const m=(b.meas||{})[ci]||{}, q=sbCalc(m,W,Vl); if(q.z==null) return '';
+      return `회로${ci+1} ${sbF(q.z,0)}Ω(추정 ${sbF(q.n)}개${q.match!=null?` / 설계 ${m.d}개 · ${sbF(q.match,0)}%`:''})`; }).filter(Boolean);
+    if(ms.length) s+=' · '+ms.join(', ');
+    return s;
+  }
+  function sbDashRows(loc, base){
+    const out=[];
+    (loc.spkBoards||[]).forEach(b=>{ const A=sbAnalyze(b), W=+b.W||3, Vl=+b.V||70;
+      A.circ.forEach((c,ci)=>{ const m=(b.meas||{})[ci]||{}, q=sbCalc(m,W,Vl), nm=`${b.name||'단자대'} 회로${ci+1}(${c.kind})`;
+        if(q.z!=null) out.push(Object.assign({}, base, {itemName:'방송 회로 임피던스', unit:'Ω', value:Math.round(q.z), raw:`${nm} ${m.v}V ÷ ${m.i}A`+(q.zd?` · 설계 ${Math.round(q.zd)}Ω`:''), std:'', result:'', spk:'z'}));
+        if(q.match!=null) out.push(Object.assign({}, base, {itemName:'방송 스피커 수량 일치율', unit:'%', value:Math.round(q.match), raw:`${nm} 추정 ${sbF(q.n)}개 / 설계 ${m.d}개`, std:'', result:'', spk:'m'}));
+      }); });
+    return out;
+  }
+  function sbOpen(cat, loc, edit){
+    const b = edit ? JSON.parse(JSON.stringify(edit)) : {id:uid(), name:'단자대 '+(((loc.spkBoards||[]).length)+1), N:10, cells:Array.from({length:10},()=>['e','e']), branch:'auto', W:3, V:70, meas:{}};
+    let px=null, iw=0, ih=0, base=null, pts=[], marks=[], file=null;
+    const ov=document.createElement('div'); ov.className='ck-ov sb-ov';
+    ov.innerHTML=`<div class="ck-box"><div class="ck-hd"><div><b>🔌 방송 단자대 분석</b><small>${escapeHtml(cat.name)} · ${escapeHtml(loc.name||'')}</small></div><button class="ck-x" data-x>✕</button></div>
+      <div class="ck-bd">
+        <div class="ck-row"><label>단자대 이름<input data-nm maxlength="30" value="${escapeHtml(b.name)}"></label><label style="flex:.55">한쪽 단자 수<input data-n type="number" min="2" max="40" value="${b.N}"></label></div>
+        <div class="sb-sec"><b>① 사진으로 선 색 읽기 <small>(선택)</small></b>
+          <input type="file" accept="image/*" capture="environment" data-cap hidden><input type="file" accept="image/*" data-pick hidden>
+          <div class="ck-row"><button class="ck-sec" data-shot>📷 촬영</button><button class="ck-sec" data-pf>🖼 사진 선택</button></div>
+          <div data-imgwrap hidden><p class="sb-step" data-step></p><div class="sb-cv"><canvas data-cv></canvas></div>
+            <div class="ck-row"><button class="ck-sec" data-undo>한 점 취소</button><button class="ck-sec" data-reset>↺ 처음부터</button></div></div>
+          <p class="ck-s">사진은 휴대폰 안에서만 분석하며 외부로 보내지 않습니다. 단자대가 여러 개면 하나씩 따로 분석하세요.</p></div>
+        <div class="sb-sec"><b>② 단자별 선 색</b><p class="ck-s">칸을 누르면 색이 바뀝니다: 빈칸 → 빨강 → 검정 → 노랑 → 베이지 → 기타</p>
+          <div class="sb-gh"><span>왼쪽</span><em>번호</em><span>오른쪽</span></div><div class="sb-grid" data-grid></div>
+          <div class="sb-seg"><span>분기(스피커) 쪽</span><div><button data-br="auto">자동</button><button data-br="L">왼쪽</button><button data-br="R">오른쪽</button><button data-br="none">중계</button></div></div></div>
+        <div class="sb-res" data-res></div>
+        <div class="sb-sec" data-circsec><b>③ 회로별 전압·전류 <small>(선택)</small></b>
+          <p class="ck-s">시험음을 송출한 채 회로 두 선 사이 <b>전압(V)</b>과 한 가닥의 <b>클램프 전류(A)</b>를 넣으세요. 3선식은 비상(강제) 송출 때 값을 씁니다. <b>통전 중이니 절연 장갑·공구를 쓰세요.</b> 설계 수량은 도면을 알 때만 넣습니다.</p>
+          <div class="ck-row"><label>스피커 출력(W, 탭)<input data-w type="number" step="any" min="0.1" value="${b.W}"></label><label>라인 전압<select data-v><option value="70">70V</option><option value="100">100V</option></select></label></div>
+          <div data-circ></div></div>
+        <label class="sb-chk" data-spwrap hidden><input type="checkbox" data-sp checked> 사진을 이 위치 사진으로도 저장</label>
+        <button class="ck-pri" data-save>저장</button>
+        <button class="ck-sec" data-memo style="width:100%">결과 문장을 위치 메모에 넣기</button>
+      </div></div>`;
+    document.body.appendChild(ov);
+    const $=s=>ov.querySelector(s), cv=$('[data-cv]'), ctx=cv.getContext('2d');
+    $('[data-v]').value=String(b.V||70);
+    const STEPS=['① 왼쪽 줄 <b>맨 위 나사</b>를 누르세요','② 왼쪽 줄 <b>맨 아래 나사</b>를 누르세요','③ 오른쪽 줄 <b>맨 위 나사</b>를 누르세요','✅ 읽기 완료 — 점은 읽은 위치입니다. 아래 표에서 틀린 칸만 고치세요'];
+    const draw=()=>{ if(!base) return; ctx.drawImage(base,0,0); const R=Math.max(4,Math.round(iw/140));
+      marks.forEach(m=>{ ctx.beginPath(); ctx.arc(m.x,m.y,R*0.7,0,7); ctx.fillStyle=SB_COL[m.c].c; ctx.fill(); ctx.lineWidth=R*0.3; ctx.strokeStyle='#0ea5e9'; ctx.stroke(); });
+      pts.forEach((p,i)=>{ ctx.beginPath(); ctx.arc(p.x,p.y,R*1.6,0,7); ctx.lineWidth=R*0.5; ctx.strokeStyle='#22c55e'; ctx.stroke(); ctx.fillStyle='#22c55e'; ctx.font=`bold ${R*3}px sans-serif`; ctx.fillText(String(i+1), p.x+R*2, p.y-R*1.5); });
+      $('[data-step]').innerHTML=STEPS[Math.min(3,pts.length)]; };
+    const readNow=()=>{ if(!px || pts.length<3) return; const r=sbRead(px,iw,ih,pts,b.N); marks=r.marks; b.cells=r.cells; renderAll(); draw(); };
+    const loadFile=async f=>{ if(!f) return; file=f; const url=URL.createObjectURL(f);
+      try{ const im=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=url; });
+        const sc=Math.min(1, 1400/Math.max(im.naturalWidth, im.naturalHeight)); iw=Math.round(im.naturalWidth*sc); ih=Math.round(im.naturalHeight*sc);
+        base=document.createElement('canvas'); base.width=iw; base.height=ih; base.getContext('2d').drawImage(im,0,0,iw,ih);
+        px=base.getContext('2d').getImageData(0,0,iw,ih).data; cv.width=iw; cv.height=ih; pts=[]; marks=[];
+        $('[data-imgwrap]').hidden=false; $('[data-spwrap]').hidden=false; draw();
+      }catch(e){ showToast('사진을 열지 못했습니다'); } finally{ URL.revokeObjectURL(url); } };
+    $('[data-shot]').onclick=()=>$('[data-cap]').click(); $('[data-pf]').onclick=()=>$('[data-pick]').click();
+    $('[data-cap]').onchange=e=>loadFile(e.target.files[0]); $('[data-pick]').onchange=e=>loadFile(e.target.files[0]);
+    cv.addEventListener('click', e=>{ if(!base || pts.length>=3) return; const rc=cv.getBoundingClientRect();
+      pts.push({x:(e.clientX-rc.left)*iw/rc.width, y:(e.clientY-rc.top)*ih/rc.height}); if(pts.length===3) readNow(); else draw(); });
+    $('[data-undo]').onclick=()=>{ pts.pop(); marks=[]; draw(); };
+    $('[data-reset]').onclick=()=>{ pts=[]; marks=[]; draw(); };
+    $('[data-n]').onchange=()=>{ const n=Math.max(2,Math.min(40, parseInt($('[data-n]').value)||10)); $('[data-n]').value=n; b.N=n;
+      while(b.cells.length<n) b.cells.push(['e','e']); b.cells.length=n; if(pts.length===3) readNow(); else renderAll(); };
+    $('[data-nm]').oninput=()=>{ b.name=$('[data-nm]').value; };
+    $('[data-w]').oninput=()=>{ b.W=parseFloat($('[data-w]').value)||3; renderOut(); };
+    $('[data-v]').onchange=()=>{ b.V=+$('[data-v]').value; renderOut(); };
+    ov.querySelectorAll('[data-br]').forEach(x=>x.onclick=()=>{ b.branch=x.dataset.br; renderAll(); });
+    function renderAll(){
+      const A=sbAnalyze(b), cmap={}; A.circ.forEach((c,ci)=>c.rows.forEach((r,j)=>{ cmap[r]={ci, first:j===0}; }));
+      ov.querySelectorAll('[data-br]').forEach(x=>x.classList.toggle('on', x.dataset.br===(b.branch||'auto')));
+      $('[data-grid]').innerHTML=b.cells.map((c,i)=>{ const cell=(s)=>{ const k=c[s], C=SB_COL[k], tg=(A.br===(s?'R':'L') && cmap[i+1]) ? `<i>회로${cmap[i+1].ci+1}</i>` : '';
+          return `<button data-c="${i},${s}" class="${k==='e'?'em':''}${tg?' bt':''}" style="background:${C.c};color:${C.f}">${C.n}${tg}</button>`; };
+        return `<div class="sb-gr${cmap[i+1]&&cmap[i+1].first&&i?' sb-cut':''}">${cell(0)}<em>${i+1}</em>${cell(1)}</div>`; }).join('');
+      ov.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{ const [i,s]=x.dataset.c.split(',').map(Number); const k=b.cells[i][s]; b.cells[i][s]=SB_ORDER[(SB_ORDER.indexOf(k)+1)%SB_ORDER.length]; renderAll(); });
+      const k3=A.circ.filter(c=>c.kind==='3선식').length;
+      $('[data-res]').innerHTML=`<div class="sb-kpis"><div><b>${A.br==='none'?'중계':'분기'}</b><small>종류${b.branch==='auto'||!b.branch?'(자동)':''}</small></div><div><b>${A.circ.length}</b><small>분기 회로</small></div><div><b>${A.used}/${A.total}</b><small>사용 단자</small></div><div><b>${A.total-A.used}</b><small>예비 단자</small></div></div>`
+        + `<p>${escapeHtml(sbSummary(b))}</p>`
+        + (A.br==='none' ? `<p class="ck-s">좌우 모두 베이지 간선 위주라 <b>위·아래층으로 넘기는 중계 단자대</b>로 판단했습니다. 스피커 분기 단자대라면 위에서 분기 쪽을 직접 고르세요.</p>` : '')
+        + (k3 ? `<p class="ck-s">3선식 ${k3}회로 → 음량조절기를 끈 상태에서 <b>비상방송 강제 송출 시험</b> 대상입니다.</p>` : '')
+        + `<p class="ck-s">선 색은 추정입니다. 공통·일반·비상선 구분은 단자 라벨이나 도면으로 확인하세요.</p>`;
+      $('[data-circsec]').hidden=!A.circ.length;
+      $('[data-circ]').innerHTML=A.circ.map((c,ci)=>{ const m=(b.meas||{})[ci]||{};
+        return `<div class="sb-c"><b>회로 ${ci+1} · ${c.kind} <small>(단자 ${c.rows[0]}~${c.rows[c.rows.length-1]}, ${c.cols.map(k=>SB_COL[k].n).join('·')})</small></b>
+          <div class="sb-c3"><label>설계 수량<input type="number" step="1" min="0" data-m="${ci}" data-k="d" value="${escapeHtml(m.d||'')}" placeholder="개"></label><label>전압 V<input type="number" step="any" min="0" data-m="${ci}" data-k="v" value="${escapeHtml(m.v||'')}" placeholder="70"></label><label>전류 A<input type="number" step="any" min="0" data-m="${ci}" data-k="i" value="${escapeHtml(m.i||'')}" placeholder="0.43"></label></div>
+          <div class="sb-out" data-out="${ci}"></div></div>`; }).join('');
+      ov.querySelectorAll('[data-m]').forEach(x=>x.oninput=()=>{ b.meas=b.meas||{}; const ci=x.dataset.m; b.meas[ci]=Object.assign({}, b.meas[ci], {[x.dataset.k]:x.value.trim()}); renderOut(); });
+      renderOut();
+    }
+    function renderOut(){
+      const A=sbAnalyze(b), W=+b.W||3, Vl=+b.V||70;
+      A.circ.forEach((c,ci)=>{ const el=ov.querySelector(`[data-out="${ci}"]`); if(!el) return; const m=(b.meas||{})[ci]||{}, q=sbCalc(m,W,Vl), p=[];
+        if(q.z!=null) p.push(`임피던스 <b>${sbF(q.z,0)}Ω</b> · 출력 ${sbF(q.p)}W · 추정 스피커 <b>${sbF(q.n)}개</b>`);
+        if(q.zd!=null) p.push(`설계 임피던스 ${sbF(q.zd,0)}Ω (${Vl}V² ÷ ${W}W × ${m.d}개)`);
+        if(q.dev!=null) p.push(`설계 대비 ${q.dev>=0?'+':''}${sbF(q.dev)}% · 수량 일치율 <b>${sbF(q.match,0)}%</b>`
+          + (Math.abs(q.dev)>=20 ? ` <span class="sb-warn">(참고: ${q.dev>0?'설계보다 높음 → 스피커 누락·단선 여부 확인':'설계보다 낮음 → 추가 연결·탭 설정·단락 여부 확인'})</span>` : ''));
+        el.innerHTML = p.length ? p.join('<br>') : '<span class="ck-s">전압과 전류를 넣으면 계산됩니다</span>'; });
+    }
+    renderAll();
+    const close=()=>ov.remove();
+    $('[data-x]').onclick=close;
+    const collect=()=>{ b.name=($('[data-nm]').value||'').trim()||'단자대'; b.date=todayStr(); return b; };
+    const upsert=()=>{ collect(); if(!Array.isArray(loc.spkBoards)) loc.spkBoards=[]; const i=loc.spkBoards.findIndex(x=>x.id===b.id); if(i>=0) loc.spkBoards[i]=b; else loc.spkBoards.push(b); };
+    $('[data-memo]').onclick=()=>{ collect(); const line='[방송 단자대] '+sbSummary(b); loc.memo = (loc.memo ? loc.memo.replace(/\s+$/,'')+'\n' : '') + line; scheduleSave(); showToast('위치 메모에 넣었습니다'); };
+    $('[data-save]').onclick=async()=>{ upsert();
+      if(file && $('[data-sp]').checked){ try{ await savePhotoToLoc(cat, loc, file, Object.assign(locBoard(cat, loc), {note:b.name})); }catch(e){} file=null; }
+      scheduleSave(); close(); showToast('방송 단자대 분석을 저장했습니다'); try{ renderDetail(); }catch(e){} };
   }
   function ckOpenProgram(cat, loc){
     let live = false, timer = 0;
@@ -11053,6 +11236,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           rows.push({bld,floor:f,floorLabel:mdFloorLabel(f),loc:loc.name,catName:cat.name,itemName:it.name,unit:it.unit||'',value:mdNum(it.value),raw:String(it.value),std:it.std||'',result:it.result||''});
         }
       });
+      if(Array.isArray(loc.spkBoards) && loc.spkBoards.length){ try{ rows.push(...sbDashRows(loc, {bld,floor:f,floorLabel:mdFloorLabel(f),loc:loc.name,catName:cat.name})); }catch(e){} }
     }));
     rows.push(...vqRows(insp));
     mdSplitACDC(rows);
@@ -16808,6 +16992,17 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       body.appendChild(cs);
     }
 
+    // ── 🔌 방송 단자대 분석 (v332) ──
+    if(sbIsSpkCat(cat) && activeLoc){
+      const ss=document.createElement("div"); ss.className="vq-loc-sec sb-loc-sec"; const bs=activeLoc.spkBoards||[];
+      ss.innerHTML=`<div class="vq-loc-top"><div><b>🔌 방송 단자대 분석</b><span>${bs.length?`단자대 ${bs.length}개 · 측정 대시보드에 반영됨`:"단자함 사진으로 선 색을 읽어 회로 수·2선/3선·예비 단자를 집계하고, 전압·전류로 임피던스를 계산합니다"}</span></div><button class="vq-loc-btn" type="button">${bs.length?"단자대 추가":"분석하기"}</button></div>`
+        + bs.map(x=>`<div class="vq-loc-row"><span>${escapeHtml(x.date||"")}</span><div>${escapeHtml(sbSummary(x))}</div><button type="button" data-sbed="${x.id}" title="열어서 수정">✎</button><button type="button" data-sbdel="${x.id}" title="삭제">✕</button></div>`).join("");
+      ss.querySelector(".vq-loc-btn").onclick=()=>sbOpen(cat, activeLoc);
+      ss.querySelectorAll("[data-sbed]").forEach(x=>x.onclick=()=>{ const r=bs.find(v=>v.id===x.dataset.sbed); if(r) sbOpen(cat, activeLoc, r); });
+      ss.querySelectorAll("[data-sbdel]").forEach(x=>x.onclick=()=>{ if(!confirm("이 단자대 분석을 삭제할까요?")) return; activeLoc.spkBoards=bs.filter(v=>v.id!==x.dataset.sbdel); scheduleSave(); renderDetail(); });
+      body.appendChild(ss);
+    }
+
     // ── 위치별 메모 (1개) ──
     const memoSec = document.createElement("div");
     memoSec.style.cssText = "padding:10px 14px 12px;border-top:1px solid var(--border);";
@@ -22053,7 +22248,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v331";
+  const APP_VERSION = "v332";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

@@ -9161,6 +9161,101 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     }
     return {cells, marks, rr};
   }
+  /* 자동 인식: 단자대(선이 끝나는 세로 띠) → 나사 줄 → 좌우 선 색. hint={x,y}가 있으면 그 단자대를 고릅니다 */
+  function sbAuto(px, W0, H0, hint){
+    const s = Math.max(1, Math.round(Math.max(W0,H0)/760)), W = Math.floor(W0/s), H = Math.floor(H0/s);
+    const C = new Uint8Array(W*H), BR = new Uint8Array(W*H), V = new Float32Array(W*H), RGB = new Float32Array(W*H*3), K = {e:0,r:1,k:2,y:3,w:4}, KN = ['e','r','k','y','w'];
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++){ let R=0,G=0,B=0,n=0;
+      for(let dy=0;dy<s;dy++) for(let dx=0;dx<s;dx++){ const i=((y*s+dy)*W0+(x*s+dx))*4; R+=px[i]; G+=px[i+1]; B+=px[i+2]; n++; }
+      const j=y*W+x; RGB[j*3]=R/n; RGB[j*3+1]=G/n; RGB[j*3+2]=B/n; V[j]=Math.max(R,G,B)/n; }
+    /* 주변 밝기(적분 영상) — 그림자 진 배경을 검정 선으로 오인하지 않게 상대 밝기로 판단 */
+    const I = new Float64Array((W+1)*(H+1)); for(let y=0;y<H;y++){ let row=0; for(let x=0;x<W;x++){ row+=V[y*W+x]; I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+row; } }
+    const rad = Math.max(4, Math.round(Math.max(W,H)/22));
+    for(let y=0;y<H;y++) for(let x=0;x<W;x++){ const j=y*W+x, R=RGB[j*3], G=RGB[j*3+1], B=RGB[j*3+2], mx=V[j], mn=Math.min(R,G,B);
+      const xa=Math.max(0,x-rad), xb=Math.min(W,x+rad+1), ya=Math.max(0,y-rad), yb=Math.min(H,y+rad+1);
+      const mean=(I[yb*(W+1)+xb]-I[ya*(W+1)+xb]-I[yb*(W+1)+xa]+I[ya*(W+1)+xa])/((xb-xa)*(yb-ya));
+      let c = sbClassify(R,G,B); if(mx < Math.min(95, mean*0.62)) c='k'; else if(c==='k') c='e';
+      if(c==='e' && mx>120 && mx>mean*1.1){ const sat=(mx-mn)/mx; let hh=0; const dl=mx-mn; if(dl){ if(mx===R) hh=((G-B)/dl)%6; else if(mx===G) hh=(B-R)/dl+2; else hh=(R-G)/dl+4; hh*=60; if(hh<0) hh+=360; }
+        if(sat>=0.05 && sat<0.38 && (hh<=45 || hh>=340)) c='w'; }  /* 밝은 배경보다 더 밝고 살짝 붉은 흰빛 = 베이지(백색) 선 */
+      const r2=Math.max(3,Math.round(rad/4)), xc=Math.max(0,x-r2), xd=Math.min(W,x+r2+1), yc=Math.max(0,y-r2), yd=Math.min(H,y+r2+1);
+      const ms=(I[yd*(W+1)+xd]-I[yc*(W+1)+xd]-I[yd*(W+1)+xc]+I[yc*(W+1)+xc])/((xd-xc)*(yd-yc));
+      C[j]=K[c]; BR[j] = (mx>90 && (mx>mean*1.12 || mx>ms*1.18) && (mx-mn)/mx<0.2) ? 1 : 0; }
+    /* 가로로 길게 이어진 밝은 띠(베이지 선·라벨 가장자리)는 나사가 아님 */
+    { const lim=Math.max(6, Math.round(W*0.05)); for(let y=0;y<H;y++){ let st=-1; for(let x=0;x<=W;x++){ const b=x<W && BR[y*W+x]; if(b && st<0) st=x; if(!b && st>=0){ if(x-st>lim) for(let j=st;j<x;j++) BR[y*W+j]=0; st=-1; } } } }
+    /* 1) 세로줄마다 밝은 덩어리(나사)가 일정 간격으로 반복되는 사슬 찾기 */
+    const chainOf = (cs)=>{ let best=null; const n=cs.length;
+      for(let i=0;i<n;i++) for(let j=i+1;j<n && j<i+4;j++){ const d=cs[j]-cs[i]; if(d<H*0.015 || d>H*0.13) continue;
+        const ch=[cs[i],cs[j]]; let last=cs[j], miss=0;
+        for(;;){ let nx=null; for(const c of cs){ if(c>last && Math.abs(c-last-d)<=d*0.22){ nx=c; break; } } if(nx==null && miss<1){ for(const c of cs){ if(c>last && Math.abs(c-last-2*d)<=d*0.3){ nx=c; miss++; break; } } } if(nx==null) break; ch.push(nx); last=nx; }
+        if(!best || ch.length>best.ch.length) best={ch, d}; }
+      return best; };
+    const cols=[];
+    for(let x=0;x<W;x++){ const cs=[]; let st=-1;
+      for(let y=0;y<=H;y++){ const b = y<H && (BR[y*W+x] || (x+1<W && BR[y*W+x+1])); if(b && st<0) st=y; if(!b && st>=0){ const h=y-st; if(h>=2 && h<=H*0.06) cs.push((st+y-1)/2); st=-1; } }
+      const c = cs.length>=4 ? chainOf(cs) : null; if(c && c.ch.length>=4) cols.push({x, len:c.ch.length, d:c.d, ch:c.ch}); }
+    /* 2) 이웃한 줄끼리 묶어 나사 열 만들기 */
+    const groups=[]; cols.forEach(c=>{ const g=groups[groups.length-1]; if(g && c.x-g.x2<=2 && Math.abs(c.d-g.d)<=g.d*0.25){ g.x2=c.x; if(c.len>g.best.len) g.best=c; } else groups.push({x1:c.x, x2:c.x, d:c.d, best:c}); });
+    groups.forEach(g=>{ g.x=(g.x1+g.x2)/2; g.len=g.best.len; g.d=g.best.d; });
+    const G = groups.filter(g=>g.len>=4);
+    /* 3) 간격이 비슷하고 1.1~4.5칸 떨어져 행이 맞는 두 열 = 단자대 하나 */
+    const pairs=[];
+    for(let i=0;i<G.length;i++) for(let j=i+1;j<G.length;j++){ const a=G[i], b=G[j], d=(a.d+b.d)/2, dx=b.x-a.x;
+      if(Math.abs(a.d-b.d)>d*0.2 || dx<d*1.1 || dx>d*4.5) continue;
+      const ac=a.best.ch, bc=b.best.ch, oo=[]; ac.forEach(y=>{ const r=bc.find(v=>Math.abs(v-y)<=d*0.45); if(r!=null) oo.push(r-y); }); oo.sort((p,q)=>p-q);
+      const o=oo.length?oo[oo.length>>1]:0, match=ac.filter(y=>bc.some(v=>Math.abs(v-y-o)<=d*0.25)).length;
+      if(match<3 || (a.x2-a.x1+1)<d*0.15 || (b.x2-b.x1+1)<d*0.15) continue;
+      pairs.push({a, b, d, off:o, score:match*10+a.len+b.len}); }
+    if(!pairs.length) return null;
+    let pr;
+    if(hint){ const hx=hint.x/s, dist=p=>(hx<p.a.x-p.d?p.a.x-p.d-hx:hx>p.b.x+p.d?hx-p.b.x-p.d:0); pr = pairs.slice().sort((p,q)=>dist(p)-dist(q) || q.score-p.score)[0]; }
+    else pr = pairs.slice().sort((p,q)=>q.score-p.score)[0];
+    const d0 = pr.d, off = pr.off, xL = pr.a.x, xR = pr.b.x;
+    /* 4) 규칙 격자: 나사 점의 위상으로 행 위치를 정하고, 몸체·나사가 이어지는 만큼 위아래로 늘림 */
+    const pts = pr.a.best.ch.concat(pr.b.best.ch.map(y=>y-off)).sort((p,q)=>p-q);
+    const d2=[]; for(let i=1;i<pts.length;i++){ const g=pts[i]-pts[i-1]; if(g>=d0*0.8 && g<=d0*1.2) d2.push(g); } d2.sort((p,q)=>p-q);
+    const dd0 = d2.length ? d2[d2.length>>1] : d0;
+    let pd = dd0;
+    const lineVote = (yy, x0, dir)=>{ if(yy<0||yy>=H) return null; const v=[0,0,0,0,0]; let n=0;
+      for(let t=0.7;t<=2.0;t+=0.1){ const x=Math.round(x0+dir*t*pd); if(x<0||x>=W) continue; v[C[yy*W+x]]++; n++; }
+      if(!n) return null; let bk=0; for(let c=1;c<5;c++) if(v[c]>v[bk]) bk=c; return {c:bk, f:v[bk]/n}; };
+    /* 행 위상: 좌우 선 띠의 중심(선은 나사 높이로 들어감). 선이 없으면 나사 점으로 */
+    const wc=[]; [[xL,-1,0],[xR,1,off]].forEach(([x0,dir,o])=>{ let st=-1, cc=0; const ya=Math.max(0,Math.round(pts[0]-2*pd)), yb=Math.min(H-1,Math.round(pts[pts.length-1]+2*pd));
+      for(let y=ya;y<=yb+1;y++){ const v = y<=yb ? lineVote(y,x0,dir) : null, c = (v && v.f>=0.5) ? v.c : 0;
+        if(st>=0 && c!==cc){ const h=y-st; if(h>=2 && h<=pd*0.8) wc.push({y:(st+y-1)/2-o, w:h}); st=-1; } if(c && st<0){ st=y; cc=c; } } });
+    /* 간격·위상 동시 맞춤: 선 중심(없으면 나사 점)이 가장 잘 겹치는 간격을 0.85~1.15배 범위에서 찾기 */
+    const src = pts.map(y=>({y,w:1}));
+    let dd=dd0, bestR=-1, ph=0;
+    for(let q=0.85;q<=1.151;q+=0.005){ const D=dd0*q; let sx=0, sy=0, sw=0; src.forEach(p=>{ const t=2*Math.PI*p.y/D; sx+=Math.cos(t)*p.w; sy+=Math.sin(t)*p.w; sw+=p.w; });
+      const R=Math.hypot(sx,sy)/sw; if(R>bestR+1e-9){ bestR=R; dd=D; ph=Math.atan2(sy,sx)/(2*Math.PI)*D; } }
+    if(ph<0) ph+=dd; pd = dd;
+    const body=(y)=>{ let t=0,n=0; const xa=Math.max(0,Math.round(xL-0.5*dd)), xb=Math.min(W-1,Math.round(xR+0.5*dd));
+      for(let yy=Math.round(y-0.35*dd); yy<=Math.round(y+0.35*dd); yy++){ if(yy<0||yy>=H) continue; for(let x=xa;x<=xb;x++){ const i=yy*W+x; if(C[i]===2||BR[i]) t++; n++; } } return n ? t/n : 0; };
+    /* 나사 있음: 나사 자리 주변에서 가장 밝은 점이 주변 평균보다 뚜렷이 밝음(그늘 진 아래쪽 나사도 잡히게 상대 대비) */
+    const scr=(y)=>{ let hit=0; [xL, xR].forEach((x0,k)=>{ const yo=y+(k?off:0), r=Math.max(2,Math.round(0.3*dd)); let mx=0, sm=0, n=0;
+        for(let yy=Math.round(yo-r); yy<=Math.round(yo+r); yy++) for(let x=Math.round(x0-r); x<=Math.round(x0+r); x++){ if(yy<0||yy>=H||x<0||x>=W) continue; const v=V[yy*W+x]; if(v>mx) mx=v; sm+=v; n++; }
+        if(n && mx>60 && mx>sm/n*1.3) hit++; }); return hit; };
+    const ok=(y)=> y>=0 && y<H && body(y)>=0.2 && scr(y)>=2;
+    let k0=Math.round((pts[0]-ph)/dd), k1=Math.round((pts[pts.length-1]-ph)/dd);
+    while(k0>-500 && ok(ph+(k0-1)*dd)) k0--; while(k1<500 && ok(ph+(k1+1)*dd)) k1++;
+    while(k1>k0+1 && !ok(ph+k0*dd)) k0++; while(k1>k0+1 && !ok(ph+k1*dd)) k1--;
+    const rows=[]; for(let k=k0;k<=k1;k++) rows.push(ph+k*dd);
+    /* 원근(비스듬한 사진)으로 간격이 조금씩 변하므로, 가까운 나사 점에 맞추고 사이는 보간 */
+    { const an=rows.map(y=>{ let b=null; pts.forEach(p=>{ if(Math.abs(p-y)<=dd*0.3 && (b==null || Math.abs(p-y)<Math.abs(b-y))) b=p; }); return b; });
+      const idx=an.map((v,i)=>v!=null?i:-1).filter(i=>i>=0);
+      if(idx.length>=2){ rows.forEach((y,i)=>{ if(an[i]!=null){ rows[i]=an[i]; return; } let a=idx.filter(j=>j<i).pop(), b=idx.find(j=>j>i);
+          if(a==null){ a=idx[0]; b=idx[1]; } else if(b==null){ b=a; a=idx[idx.length-2]; }
+          rows[i]=an[a]+(an[b]-an[a])*(i-a)/(b-a); }); } }
+    /* 5) 선 색: 나사 바깥쪽 1.0~3.0칸을 가로로 훑어 다수결(위아래 0.42칸 안에서 가장 뚜렷한 띠) */
+    const sideAt = (y, x0, dir)=>{ let best=null; const r=Math.max(1,Math.round(dd*0.3));
+      for(let dy=-r; dy<=r; dy++){ const o=lineVote(Math.round(y+dy), x0, dir); if(o && o.c && (!best || o.f>best.f+0.02 || (Math.abs(o.f-best.f)<=0.02 && Math.abs(dy)<Math.abs(best.dy)))) best={c:o.c, f:o.f, dy}; }
+      return (best && best.f>=0.45) ? {c:KN[best.c], dy:best.dy} : {c:'e', dy:0}; };
+    const raw = rows.map(y=>[sideAt(y, xL, -1), sideAt(y+off, xR, 1)]);
+    const cells = raw.map(r=>[r[0].c, r[1].c]);
+    while(cells.length>2 && cells[0][0]==='e' && cells[0][1]==='e'){ cells.shift(); raw.shift(); rows.shift(); }
+    while(cells.length>2 && cells[cells.length-1][0]==='e' && cells[cells.length-1][1]==='e'){ cells.pop(); raw.pop(); rows.pop(); }
+    const marks=[]; rows.forEach((y,i)=>{ marks.push({x:(xL-1.3*dd)*s, y:(y+raw[i][0].dy)*s, c:cells[i][0]}, {x:(xR+1.3*dd)*s, y:(y+off+raw[i][1].dy)*s, c:cells[i][1]}); });
+    return { cells, marks, box:{x1:(xL-0.7*dd)*s, x2:(xR+0.7*dd)*s, y1:(rows[0]-0.6*dd)*s, y2:(rows[rows.length-1]+off+0.6*dd)*s}, rows:rows.map(y=>y*s), p:dd*s, many:pairs.length>1 };
+  }
   function sbAnalyze(b){
     const cells=b.cells||[], N=cells.length, L=cells.map(c=>c[0]), R=cells.map(c=>c[1]);
     const sc=a=>{ const ne=a.filter(c=>c!=='e'), w=ne.filter(c=>c==='w').length, y=a.filter(c=>c==='y').length; return {n:ne.length, w, y, score:(ne.length-w)+y*2-w}; };
@@ -9208,8 +9303,9 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           <input type="file" accept="image/*" capture="environment" data-cap hidden><input type="file" accept="image/*" data-pick hidden>
           <div class="ck-row"><button class="ck-sec" data-shot>📷 촬영</button><button class="ck-sec" data-pf>🖼 사진 선택</button></div>
           <div data-imgwrap hidden><p class="sb-step" data-step></p><div class="sb-cv"><canvas data-cv></canvas></div>
-            <div class="ck-row"><button class="ck-sec" data-undo>한 점 취소</button><button class="ck-sec" data-reset>↺ 처음부터</button></div></div>
-          <p class="ck-s">사진은 휴대폰 안에서만 분석하며 외부로 보내지 않습니다. 단자대가 여러 개면 하나씩 따로 분석하세요.</p></div>
+            <div class="ck-row" data-autobar><button class="ck-sec" data-reauto>↻ 자동 인식 다시</button><button class="ck-sec" data-manual>✋ 직접 지정</button></div>
+            <div class="ck-row" data-manbar hidden><button class="ck-sec" data-undo>한 점 취소</button><button class="ck-sec" data-toauto>↻ 자동 인식으로</button></div></div>
+          <p class="ck-s">사진을 넣으면 <b>단자대·나사·선 색을 자동으로 찾습니다.</b> 단자대가 정면으로, 화면에 크게 나오게 찍을수록 정확합니다. 사진은 휴대폰 안에서만 분석하며 외부로 보내지 않습니다.</p></div>
         <div class="sb-sec"><b>② 단자별 선 색</b><p class="ck-s">칸을 누르면 색이 바뀝니다: 빈칸 → 빨강 → 검정 → 노랑 → 베이지 → 기타</p>
           <div class="sb-gh"><span>왼쪽</span><em>번호</em><span>오른쪽</span></div><div class="sb-grid" data-grid></div>
           <div class="sb-seg"><span>분기(스피커) 쪽</span><div><button data-br="auto">자동</button><button data-br="L">왼쪽</button><button data-br="R">오른쪽</button><button data-br="none">중계</button></div></div></div>
@@ -9225,27 +9321,45 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     document.body.appendChild(ov);
     const $=s=>ov.querySelector(s), cv=$('[data-cv]'), ctx=cv.getContext('2d');
     $('[data-v]').value=String(b.V||70);
-    const STEPS=['① 왼쪽 줄 <b>맨 위 나사</b>를 누르세요','② 왼쪽 줄 <b>맨 아래 나사</b>를 누르세요','③ 오른쪽 줄 <b>맨 위 나사</b>를 누르세요','✅ 읽기 완료 — 점은 읽은 위치입니다. 아래 표에서 틀린 칸만 고치세요'];
+    const STEPS=['✋ 직접 지정: 한쪽 줄의 <b>맨 위 나사</b>를 누르세요','같은 줄의 <b>맨 아래 나사</b>를 누르세요','반대쪽 줄의 <b>맨 위 나사</b>를 누르세요','✅ 읽기 완료 — 점은 읽은 위치입니다. 아래 표에서 틀린 칸만 고치세요'];
+    let mode='auto', autoMsg='', box=null, rowsY=[];
     const draw=()=>{ if(!base) return; ctx.drawImage(base,0,0); const R=Math.max(4,Math.round(iw/140));
-      marks.forEach(m=>{ ctx.beginPath(); ctx.arc(m.x,m.y,R*0.7,0,7); ctx.fillStyle=SB_COL[m.c].c; ctx.fill(); ctx.lineWidth=R*0.3; ctx.strokeStyle='#0ea5e9'; ctx.stroke(); });
+      if(mode==='auto' && box){ ctx.lineWidth=R*0.6; ctx.strokeStyle='#22c55e'; ctx.strokeRect(box.x1,box.y1,box.x2-box.x1,box.y2-box.y1);
+        ctx.font=`bold ${R*3}px sans-serif`; ctx.fillStyle='#16a34a'; ctx.textAlign='center'; rowsY.forEach((y,i)=>{ ctx.fillText(String(i+1), (box.x1+box.x2)/2, y+R); }); ctx.textAlign='left'; }
+      marks.forEach(m=>{ ctx.beginPath(); ctx.arc(m.x,m.y,R*1.1,0,7); ctx.fillStyle=SB_COL[m.c].c; ctx.fill(); ctx.lineWidth=R*0.3; ctx.strokeStyle='#0ea5e9'; ctx.stroke(); });
       pts.forEach((p,i)=>{ ctx.beginPath(); ctx.arc(p.x,p.y,R*1.6,0,7); ctx.lineWidth=R*0.5; ctx.strokeStyle='#22c55e'; ctx.stroke(); ctx.fillStyle='#22c55e'; ctx.font=`bold ${R*3}px sans-serif`; ctx.fillText(String(i+1), p.x+R*2, p.y-R*1.5); });
-      $('[data-step]').innerHTML=STEPS[Math.min(3,pts.length)]; };
-    const readNow=()=>{ if(!px || pts.length<3) return; const r=sbRead(px,iw,ih,pts,b.N); marks=r.marks; b.cells=r.cells; renderAll(); draw(); };
+      $('[data-step]').innerHTML = mode==='auto' ? autoMsg : STEPS[Math.min(3,pts.length)];
+      $('[data-autobar]').hidden = mode!=='auto'; $('[data-manbar]').hidden = mode==='auto'; };
+    /* 직접 지정: 누른 순서와 상관없이 — 세로로 가장 먼 두 점 = 한 줄의 위·아래, 나머지 = 반대 줄 */
+    const orderPts=(P)=>{ const pr=[[0,1],[0,2],[1,2]].sort((a,b)=>Math.abs(P[b[0]].y-P[b[1]].y)-Math.abs(P[a[0]].y-P[a[1]].y))[0];
+      let top=P[pr[0]], bot=P[pr[1]]; if(top.y>bot.y){ const t=top; top=bot; bot=t; } const o=P[3-pr[0]-pr[1]];
+      if(o.x>top.x) return [top, bot, o]; return [o, {x:o.x+bot.x-top.x, y:o.y+bot.y-top.y}, top]; };
+    const readNow=()=>{ if(!px || pts.length<3) return; const r=sbRead(px,iw,ih,orderPts(pts),b.N); marks=r.marks; b.cells=r.cells; renderAll(); draw(); };
+    const runAuto=(hint)=>{ if(!px) return; mode='auto'; pts=[]; autoMsg='🔍 단자대를 찾는 중…'; marks=[]; box=null; draw();
+      setTimeout(()=>{ let r=null; try{ r=sbAuto(px,iw,ih,hint); }catch(e){ r=null; }
+        if(r && r.cells.length>=2){ b.N=r.cells.length; $('[data-n]').value=b.N; b.cells=r.cells; marks=r.marks; box=r.box; rowsY=r.rows;
+          autoMsg=`✅ 자동 인식: 단자 <b>${r.cells.length}줄</b>을 찾았습니다. 초록 상자·점이 읽은 위치입니다. 틀린 칸은 아래 표에서 누르세요.`+(r.many?'<br>단자대가 여러 개면 <b>사진에서 원하는 단자대를 누르세요.</b>':'<br>다른 단자대를 읽으려면 사진에서 그 단자대를 누르세요.');
+          renderAll(); }
+        else { autoMsg='⚠️ 단자대를 자동으로 찾지 못했습니다. 정면에서 더 크게 다시 찍거나 「✋ 직접 지정」을 쓰세요.'; }
+        draw(); }, 30); };
     const loadFile=async f=>{ if(!f) return; file=f; const url=URL.createObjectURL(f);
       try{ const im=await new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=url; });
         const sc=Math.min(1, 1400/Math.max(im.naturalWidth, im.naturalHeight)); iw=Math.round(im.naturalWidth*sc); ih=Math.round(im.naturalHeight*sc);
         base=document.createElement('canvas'); base.width=iw; base.height=ih; base.getContext('2d').drawImage(im,0,0,iw,ih);
         px=base.getContext('2d').getImageData(0,0,iw,ih).data; cv.width=iw; cv.height=ih; pts=[]; marks=[];
-        $('[data-imgwrap]').hidden=false; $('[data-spwrap]').hidden=false; draw();
+        $('[data-imgwrap]').hidden=false; $('[data-spwrap]').hidden=false; runAuto(null);
       }catch(e){ showToast('사진을 열지 못했습니다'); } finally{ URL.revokeObjectURL(url); } };
     $('[data-shot]').onclick=()=>$('[data-cap]').click(); $('[data-pf]').onclick=()=>$('[data-pick]').click();
     $('[data-cap]').onchange=e=>loadFile(e.target.files[0]); $('[data-pick]').onchange=e=>loadFile(e.target.files[0]);
-    cv.addEventListener('click', e=>{ if(!base || pts.length>=3) return; const rc=cv.getBoundingClientRect();
-      pts.push({x:(e.clientX-rc.left)*iw/rc.width, y:(e.clientY-rc.top)*ih/rc.height}); if(pts.length===3) readNow(); else draw(); });
+    cv.addEventListener('click', e=>{ if(!base) return; const rc=cv.getBoundingClientRect(), p={x:(e.clientX-rc.left)*iw/rc.width, y:(e.clientY-rc.top)*ih/rc.height};
+      if(mode==='auto'){ runAuto(p); return; }
+      if(pts.length>=3) return; pts.push(p); if(pts.length===3) readNow(); else draw(); });
     $('[data-undo]').onclick=()=>{ pts.pop(); marks=[]; draw(); };
-    $('[data-reset]').onclick=()=>{ pts=[]; marks=[]; draw(); };
+    $('[data-reauto]').onclick=()=>runAuto(null);
+    $('[data-toauto]').onclick=()=>runAuto(null);
+    $('[data-manual]').onclick=()=>{ mode='manual'; pts=[]; marks=[]; box=null; draw(); };
     $('[data-n]').onchange=()=>{ const n=Math.max(2,Math.min(40, parseInt($('[data-n]').value)||10)); $('[data-n]').value=n; b.N=n;
-      while(b.cells.length<n) b.cells.push(['e','e']); b.cells.length=n; if(pts.length===3) readNow(); else renderAll(); };
+      while(b.cells.length<n) b.cells.push(['e','e']); b.cells.length=n; if(mode==='manual' && pts.length===3) readNow(); else renderAll(); };
     $('[data-nm]').oninput=()=>{ b.name=$('[data-nm]').value; };
     $('[data-w]').oninput=()=>{ b.W=parseFloat($('[data-w]').value)||3; renderOut(); };
     $('[data-v]').onchange=()=>{ b.V=+$('[data-v]').value; renderOut(); };
@@ -22248,7 +22362,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v332";
+  const APP_VERSION = "v333";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

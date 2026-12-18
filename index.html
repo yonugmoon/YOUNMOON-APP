@@ -332,6 +332,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   #mdash-modal .mdv-gv.bad{color:#B42318;background:#FEF3F2;}
   #mdash-modal .mdv-gv span{font-size:10.5px;font-weight:700;opacity:.75;margin-left:3px;}
   #mdash-modal .mdv-mini{margin-top:4px;}
+  #mdash-modal .mdk-svg{width:100%;height:auto;display:block;}
+  #mdash-modal .mdk-h{display:flex;align-items:baseline;gap:5px;font-size:11.5px;font-weight:800;color:#0F172A;margin:6px 0 2px;}
+  #mdash-modal .mdk-h b{color:#2563EB;font-size:11px;}#mdash-modal .mdk-h span{font-size:10px;font-weight:600;color:#94A3B8;}#mdash-modal .mdk-h em{margin-left:auto;font-style:normal;font-size:10px;font-weight:700;color:#64748B;background:#F1F5F9;border-radius:6px;padding:1px 6px;}
+  #mdash-modal .mdk-n{font-size:11px;line-height:1.45;color:#475569;background:#F8FAFC;border-left:3.5px solid #2563EB;border-radius:0 6px 6px 0;padding:5px 8px;margin-top:4px;}
+  #mdash-modal .mdk-n.r{border-left-color:#F04438;}#mdash-modal .mdk-n.g{border-left-color:#94A3B8;}
   #mdash-modal .mdv-sec{font-size:14px;font-weight:900;color:#0F172A;margin:20px 2px 10px;}
   #mdash-modal .mdv-sec span{font-size:11.5px;color:#64748B;font-weight:600;margin-left:6px;}
   #mdash-modal .mdv-rings{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;}
@@ -11617,6 +11622,77 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     return `<div class="mdr"><div class="mdr-lab" style="left:${X(rg.min!=null?rg.min:lo)}%;width:${X(rg.max!=null?rg.max:hi)-X(rg.min!=null?rg.min:lo)}%">참고기준 ${escapeHtml(mdRangeText(rg,unit))}</div>
       <div class="mdr-track">${band}${dots}<div class="mdr-mk ${ov?'over':''}" style="--x:${X(avg)}%"><em>${mdFmt(avg)}${escapeHtml(unit)}</em></div></div><div class="mdr-ticks">${ticks}</div></div>`;
   }
+  /* ── v336: 차트 도감 적용 — 점검 항목의 기준 형태에 맞는 「위치별 비교」 차트 ──
+     상한형(이하) → 롤리팝(03) · 하한형(이상) → 불릿(09) · 범위형 → 편차 막대(06·50)
+     ± 값(오차·변화율) → 0 기준 편차 막대(06) · % 값 → 불릿(09, 100%) · 기준 없음 → 클리블랜드 점(08)
+     위치는 시간 순서가 아니므로 꺾은선 대신 「정렬된 가로 막대·점」으로 비교한다. 색과 문장은 모두 인라인(워드 그림에도 그대로). */
+  const MD_LV_COL={ok:'#22B573',mid:'#7CC96B',near:'#F5A524',bad:'#F04438',none:'#3B82F6'};
+  function mdPickChart(a, name){
+    const rg=a.rg, vs=a.vals.map(r=>r.value), u=a.unit||'';
+    if(rg && rg.min!=null && rg.max!=null) return {t:'div', no:'06', name:'편차 막대', en:'Diverging bar', tone:'b', note:`가운데 검은 선이 참고범위(${mdRangeText(rg,u)})의 중앙입니다. 막대가 초록 띠 안에 있으면 범위 이내, 띠 밖이면 범위 밖입니다.`};
+    if(rg && rg.max!=null) return {t:'lol', no:'03', name:'롤리팝', en:'Lollipop', tone:'r', note:`빨간 세로선이 상한(${mdRangeText(rg,u)})입니다. 점이 선에서 왼쪽으로 멀수록 여유가 크며, 기준에 가까운 곳부터 위에 놓았습니다.`};
+    if(rg && rg.min!=null) return {t:'bul', no:'09', name:'불릿', en:'Bullet', tone:'b', note:`검은 세로선이 하한(${mdRangeText(rg,u)})입니다. 막대가 선을 넘으면 기준 이상이며, 기준에 가까운 곳부터 위에 놓았습니다.`};
+    const neg=vs.some(v=>v<0), pos=vs.some(v=>v>0);
+    if((neg&&pos) || (neg && /오차|변화|편차|차이/.test(String(name||'')))) return {t:'div0', no:'06', name:'편차 막대', en:'Diverging bar', tone:'b', note:'가운데 0선을 기준으로 오른쪽은 +, 왼쪽은 −입니다. 막대가 길수록 0에서 많이 벗어난 위치입니다.'};
+    if(u==='%' && vs.length && vs.every(v=>v>=0&&v<=100)) return {t:'pct', no:'09', name:'불릿', en:'Bullet', tone:'b', note:'회색 바탕이 100% 전체이고 색 막대가 측정값입니다. 큰 값부터 위에 놓았습니다.'};
+    return {t:'dot', no:'08', name:'클리블랜드 점', en:'Cleveland dot', tone:'g', note:'숫자 기준이 없어 값의 분포만 비교합니다. 큰 값부터 위에 놓았고, 회색 점선은 중앙값입니다.'};
+  }
+  function mdShortLoc(r, n){ n=n||9; const s=String(r.loc||'-').replace(/\s+/g,' ').trim(); return s.length>n? s.slice(0,n-1)+'…' : s; }
+  /* 가로 행 차트 SVG — o:{W, max(행 수), big} */
+  function mdRowsSVG(a, pts, ch, o){
+    o=o||{}; const W=o.W||360, big=!!o.big, rg=a.rg, u=a.unit||'';
+    let P=pts.filter(p=>p.v!=null); if(rg&&rg.ac) P=P.filter(p=>mdApplies(p.v,rg));
+    if(!P.length) return '';
+    const md=P.map(p=>p.v).slice().sort((x,y)=>x-y), med=md.length%2?md[(md.length-1)/2]:(md[md.length/2-1]+md[md.length/2])/2;
+    const c = ch.t==='div' ? (rg.min+rg.max)/2 : 0;
+    const key={ lol:p=>-p.v, bul:p=>p.v, div:p=>-Math.abs(p.v-c)/((rg.max-rg.min)||1), div0:p=>-Math.abs(p.v), pct:p=>-p.v, dot:p=>-p.v }[ch.t];
+    P=P.slice().sort((x,y)=>(y.over-x.over)||(key(x)-key(y)));
+    const max=o.max||8, rows=P.slice(0,max), more=P.length-rows.length;
+    const vs=P.map(p=>p.v); let lo, hi;
+    if(ch.t==='lol'||ch.t==='bul'){ const lim=ch.t==='lol'?rg.max:rg.min, mn=Math.min(...vs,lim), mx=Math.max(...vs,lim), pd=((mx-mn)||Math.abs(mx)||1)*0.1;
+      lo = mn>=0 ? 0 : mn-pd; hi = mx<=0 && mn<0 ? mx+pd : mx+pd; }
+    else if(ch.t==='pct'){ lo=0; hi=100; }
+    else if(ch.t==='div'){ const d=Math.max(...vs.map(v=>Math.abs(v-c)), (rg.max-rg.min)/2)*1.18||1; lo=c-d; hi=c+d; }
+    else if(ch.t==='div0'){ const d=Math.max(...vs.map(Math.abs))*1.15||1; lo=-d; hi=d; }
+    else { const sp=(Math.max(...vs)-Math.min(...vs))||Math.abs(vs[0])||1; lo=Math.min(...vs)-sp*0.12; hi=Math.max(...vs)+sp*0.12; if(Math.min(...vs)>=0&&lo<0) lo=0; }
+    const nc=(ch.t==='div'||ch.t==='div0')?null:mdNice(lo,hi,big?6:4); if(nc){ lo=nc.lo; hi=nc.hi; }
+    const fs=big?11:10, LB=big?112:84, VW=big?54:46, L=LB+8, R=W-VW, T=big?24:20, RH=big?22:18, B=T+rows.length*RH;
+    const H=B+20+(more?14:0);
+    const X=v=>L+(Math.min(Math.max(v,lo),hi)-lo)/(hi-lo)*(R-L);
+    let g='';
+    // 눈금
+    let ticks=[]; if(nc){ for(let v=lo; v<=hi+1e-9; v+=nc.step) ticks.push(v); } else { const st=mdNice(lo,hi,big?6:4).step; for(let v=Math.ceil(lo/st-1e-9)*st; v<=hi+1e-9; v+=st) ticks.push(+v.toFixed(6)); }
+    ticks.forEach(v=>{ g+=`<line x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${T-4}" y2="${B}" stroke="#EEF2F6" stroke-width="1"/><text x="${X(v).toFixed(1)}" y="${B+13}" font-size="${fs-1}" fill="#94A3B8" text-anchor="middle">${mdTick(v)}</text>`; });
+    // 기준 표시
+    let ref='', refTop='';
+    const lab=(x,t,col,anc)=>`<text x="${x.toFixed(1)}" y="${T-8}" font-size="${fs-0.5}" font-weight="800" fill="${col}" text-anchor="${anc||'middle'}">${escapeHtml(t)}</text>`;
+    const anc=x=> x>W-60?'end':x<L+40?'start':'middle';
+    if(ch.t==='div'){ const x1=X(rg.min), x2=X(rg.max); g=`<rect x="${x1.toFixed(1)}" y="${T-4}" width="${Math.max(x2-x1,2).toFixed(1)}" height="${B-T+4}" fill="#DCFCE7" opacity=".85"/>`+g;
+      ref=`<line x1="${X(c).toFixed(1)}" x2="${X(c).toFixed(1)}" y1="${T-4}" y2="${B}" stroke="#0F172A" stroke-width="1.6"/>`; refTop=lab(X(c),'중앙 '+mdTick(+c.toFixed(2))+u,'#0F172A'); }
+    if(ch.t==='div0'){ ref=`<line x1="${X(0).toFixed(1)}" x2="${X(0).toFixed(1)}" y1="${T-4}" y2="${B}" stroke="#0F172A" stroke-width="1.6"/>`; refTop=lab(X(0),'0','#0F172A'); }
+    if(ch.t==='lol'){ ref=`<line x1="${X(rg.max).toFixed(1)}" x2="${X(rg.max).toFixed(1)}" y1="${T-4}" y2="${B}" stroke="#F04438" stroke-width="2"/>`; refTop=lab(X(rg.max),'상한 '+mdTick(rg.max)+u,'#D92D20',anc(X(rg.max))); }
+    if(ch.t==='bul'){ ref=`<line x1="${X(rg.min).toFixed(1)}" x2="${X(rg.min).toFixed(1)}" y1="${T-4}" y2="${B}" stroke="#0F172A" stroke-width="2.4"/>`; refTop=lab(X(rg.min),'하한 '+mdTick(rg.min)+u,'#0F172A',anc(X(rg.min))); }
+    if(ch.t==='dot'&&P.length>=2){ ref=`<line x1="${X(med).toFixed(1)}" x2="${X(med).toFixed(1)}" y1="${T-4}" y2="${B}" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4 3"/>`; refTop=lab(X(med),'중앙값 '+mdFmt(med)+u,'#64748B',anc(X(med))); }
+    if(ch.t==='pct') refTop=lab(R,'100%','#64748B','end');
+    // 행
+    let rr='';
+    rows.forEach((p,i)=>{ const y=T+i*RH+RH/2, lv=mdLevel(p.v,rg), col=MD_LV_COL[lv], tip=`<title>${escapeHtml(p.r.loc)} ${escapeHtml(String(p.r.raw))}${escapeHtml(u)}</title>`;
+      if(i%2===1) rr+=`<rect x="0" y="${(y-RH/2).toFixed(1)}" width="${W}" height="${RH}" fill="#F8FAFC"/>`;
+      rr+=`<text x="${LB}" y="${(y+fs*0.36).toFixed(1)}" font-size="${fs}" fill="#334155" text-anchor="end">${escapeHtml(mdShortLoc(p.r, big?12:8))}</text>`;
+      const bh=big?10:8;
+      if(ch.t==='lol'){ rr+=`<line x1="${X(lo<=0&&hi>=0?0:lo).toFixed(1)}" x2="${X(p.v).toFixed(1)}" y1="${y}" y2="${y}" stroke="#CBD5E1" stroke-width="2"/><circle cx="${X(p.v).toFixed(1)}" cy="${y}" r="${big?5.5:4.6}" fill="${col}" stroke="#fff" stroke-width="1.4">${tip}</circle>`; }
+      else if(ch.t==='bul'||ch.t==='pct'){ rr+=`<rect x="${L}" y="${(y-bh/2-2).toFixed(1)}" width="${(R-L).toFixed(1)}" height="${bh+4}" rx="2" fill="#EEF2F6"/><rect x="${X(lo<=0&&hi>=0?0:lo).toFixed(1)}" y="${(y-bh/2).toFixed(1)}" width="${Math.max(X(p.v)-X(lo<=0&&hi>=0?0:lo),1.5).toFixed(1)}" height="${bh}" rx="2" fill="${ch.t==='pct'?'#3B82F6':col}">${tip}</rect>`; }
+      else if(ch.t==='div'||ch.t==='div0'){ const z=X(ch.t==='div'?c:0), x=X(p.v); rr+=`<rect x="${Math.min(z,x).toFixed(1)}" y="${(y-bh/2).toFixed(1)}" width="${Math.max(Math.abs(x-z),1.5).toFixed(1)}" height="${bh}" rx="2" fill="${ch.t==='div0'?(p.v<0?'#3B82F6':'#F97316'):col}">${tip}</rect>`; }
+      else { rr+=`<line x1="${L}" x2="${R}" y1="${y}" y2="${y}" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${X(p.v).toFixed(1)}" cy="${y}" r="${big?5.5:4.6}" fill="#3B82F6" stroke="#fff" stroke-width="1.4">${tip}</circle>`; }
+      const vt=(ch.t==='div'?(p.v-c>=0?'+':'')+mdFmt(p.v-c):mdFmt(p.v));
+      rr+=`<text x="${W-2}" y="${(y+fs*0.36).toFixed(1)}" font-size="${fs}" font-weight="800" fill="${lv==='bad'?'#D92D20':lv==='near'?'#B45309':'#0F172A'}" text-anchor="end">${escapeHtml(ch.t==='div'?vt:vt+u)}</text>`; });
+    const moreT = more? `<text x="${W-2}" y="${H-3}" font-size="${fs-1}" fill="#94A3B8" text-anchor="end">기준에 가까운 ${rows.length}곳 표시 · 외 ${more}곳</text>` : '';
+    const vHead = ch.t==='div'?`<text x="${W-2}" y="${T-8}" font-size="${fs-1.5}" fill="#94A3B8" text-anchor="end">중앙과 차이</text>`:'';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="mdk-svg">${g}${rr}${ref}${refTop}${vHead}${moreT}</svg>`;
+  }
+  /* 차트 도감식 머리(번호·이름)와 꼬리 문장(왼쪽 색 막대) */
+  function mdChartHead(ch){ return `<div class="mdk-h"><b>${ch.no}</b>${escapeHtml(ch.name)}<span>${escapeHtml(ch.en)}</span><em>위치별 비교</em></div>`; }
+  function mdChartNote(ch){ return `<div class="mdk-n ${ch.tone}">${escapeHtml(ch.note)}</div>`; }
   /* 숫자 올라가는 효과 */
   function mdCountUp(root){
     root.querySelectorAll('[data-count]').forEach(el=>{ const to=+el.dataset.count, dec=+(el.dataset.dec||0); if(isNaN(to)) return; const t0=performance.now(), dur=900;
@@ -12036,8 +12112,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     if(names.length){
       body+=sec('2. 측정 항목별 결과');
       if(o.style==='cards'){
-        body+=pp(rn('측정 항목마다 위치별 측정값을 게이지·범위·추이 그래프로 나타냈습니다. 초록 띠는 사내 참고범위, 주황 점은 참고범위 밖 위치(환경 편차)입니다.',{sz:16,color:'555555'}),{after:80});
-        const imgs=[]; for(const n of names){ const c=await mdSvgToCanvas(mdCardSVG(n,A[n],mdSeries(items[n])),520,360,2); if(c) imgs.push(c); if(o.onProgress) o.onProgress(`항목 그래프 만드는 중… ${imgs.length}/${names.length}`); }
+        body+=pp(rn('측정 항목마다 기준 형태에 맞는 그래프로 나타냈습니다. 상한 기준은 게이지·롤리팝, 하한 기준은 불릿, 범위 기준은 범위 띠·편차 막대, 기준이 없으면 점 그래프입니다. 그래프 아래 문장이 읽는 법입니다.',{sz:16,color:'555555'}),{after:80});
+        const imgs=[]; for(const n of names){ const c=await mdSvgToCanvas(mdCardSVG(n,A[n],mdSeries(items[n])),520,390,2); if(c) imgs.push(c); if(o.onProgress) o.onProgress(`항목 그래프 만드는 중… ${imgs.length}/${names.length}`); }
         const hw=Math.floor(TW/2);
         for(let k=0;k<imgs.length;k+=2){ body+=tbl([hw,TW-hw], `<w:tr><w:trPr><w:cantSplit/></w:trPr>`+tc(pp(pic(imgs[k],7.9),{jc:'center',after:60}),hw,{nb:true})+tc(imgs[k+1]?pp(pic(imgs[k+1],7.9),{jc:'center',after:60}):pp(rn('')),TW-hw,{nb:true})+`</w:tr>`); }
       } else {
@@ -12757,9 +12833,10 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     names.forEach((n,ci)=>{
       const a=A[n], pts=mdSeries(items[n]); const st=a.st; const icon=a.bad.length?'<i class="mdv-ic red">!</i>':!a.rg?'<i class="mdv-ic none">–</i>':a.out.length?'<i class="mdv-ic bad">~</i>':'<i class="mdv-ic ok">✓</i>';
       let chart='';
-      if(a.kind==='gauge' && pts.length) chart=mdGaugeSVG(a.rep, a.rg, a.unit)+`<div class="mdv-gv ${a.out.length?'bad':''}">${mdFmt(a.rep)}${escapeHtml(a.unit)} <span>${a.repLab}</span></div>`;
-      else if(a.kind==='range' && pts.length) chart=mdRangeHTML(pts, a.rg, a.unit, st.avg)+(pts.length>=3?`<div class="mdv-mini">${mdLineSVG(pts,a.rg,a.unit,{W:360,H:96})}</div>`:'');
-      else chart=mdLineSVG(pts, a.rg, a.unit, {W:360,H:170});
+      const ch=mdPickChart(a,n);
+      if(a.kind==='gauge' && pts.length) chart=mdGaugeSVG(a.rep, a.rg, a.unit)+`<div class="mdv-gv ${a.out.length?'bad':''}">${mdFmt(a.rep)}${escapeHtml(a.unit)} <span>${a.repLab}</span></div>`+(pts.length>=2?`<div class="mdv-mini">${mdChartHead(ch)}${mdRowsSVG(a,pts,ch,{W:360,max:5})}${mdChartNote(ch)}</div>`:'');
+      else if(a.kind==='range' && pts.length) chart=mdRangeHTML(pts, a.rg, a.unit, st.avg)+(pts.length>=2?`<div class="mdv-mini">${mdChartHead(ch)}${mdRowsSVG(a,pts,ch,{W:360,max:5})}${mdChartNote(ch)}</div>`:'');
+      else if(pts.length) chart=mdChartHead(ch)+mdRowsSVG(a,pts,ch,{W:360,max:8})+mdChartNote(ch);
       h+=`<button class="mdv-card ${a.bad.length?'bad':a.out.length?'dev':''}" data-open="${escapeHtml(n)}" style="animation-delay:${(ci*0.04).toFixed(2)}s">
         <div class="mdv-ch">${icon}<span class="mdv-ct" title="${escapeHtml(n)}">${escapeHtml(mdShort(n))}</span><span class="mdv-cv"><b data-count="${a.rep==null?'':a.rep}" data-dec="${a.rep!=null&&Math.abs(a.rep)<10?2:1}">${mdFmt(a.rep)}</b><small>${escapeHtml(a.unit)}</small></span></div>
         <div class="mdv-cs"><span>${a.repLab} · ${a.vals.length}곳</span><span>${a.rg?'참고기준 '+escapeHtml(mdRangeText(a.rg,a.unit)):'참고기준 없음'}</span></div>
@@ -12791,15 +12868,23 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     return t;
   }
   function mdCardSVG(n, a, pts){
-    const W=520, H=360, out=a.out.length, u=a.unit;
+    const W=520, H=390, out=a.out.length, u=a.unit;
     const icCol=a.bad.length?'#F04438':!a.rg?'#94A3B8':out?'#F5A524':'#22B573', icTx=a.bad.length?'!':!a.rg?'–':out?'~':'✓';
     const ttl=mdShort(n); const tShort=ttl.length>22?ttl.slice(0,21)+'…':ttl;
-    let body='';
-    if(a.kind==='gauge' && pts.length){ body+=mdNest(mdGaugeSVG(a.rep,a.rg,u,true),110,82,300,175);
-      body+=`<rect x="${W/2-70}" y="262" width="140" height="26" rx="8" fill="${out?'#FEF3F2':'#ECFDF3'}"/><text x="${W/2}" y="280" text-anchor="middle" font-size="14" font-weight="900" fill="${out?'#B42318':'#067647'}">${mdFmt(a.rep)}${escapeHtml(u)} <tspan font-size="10.5" font-weight="700">${a.repLab}</tspan></text>`; }
-    else if(a.kind==='range' && pts.length){ body+=`<g transform="translate(10,86)">${mdRangeSVG(pts,a.rg,u,a.st.avg,W-20)}</g>`;
-      if(pts.length>=3) body+=mdNest(mdLineSVG(pts,a.rg,u,{W:360,H:96}),14,184,W-28,128); }
-    else body+=mdNest(mdLineSVG(pts,a.rg,u,{W:360,H:170}),12,80,W-24,236);
+    let body=''; const ch=mdPickChart(a,n);
+    const chT=(x,y)=>`<text x="${x}" y="${y}" font-size="11" font-weight="800" fill="#0F172A"><tspan fill="#2563EB">${ch.no}</tspan> ${escapeHtml(ch.name)} <tspan font-size="9.5" font-weight="600" fill="#94A3B8">${escapeHtml(ch.en)} · 위치별 비교</tspan></text>`;
+    if(a.kind==='gauge' && pts.length){
+      if(pts.length>=2){ body+=mdNest(mdGaugeSVG(a.rep,a.rg,u,true),8,88,214,135);
+        body+=`<rect x="${115-62}" y="232" width="124" height="24" rx="8" fill="${out?'#FEF3F2':'#ECFDF3'}"/><text x="115" y="249" text-anchor="middle" font-size="13" font-weight="900" fill="${out?'#B42318':'#067647'}">${mdFmt(a.rep)}${escapeHtml(u)} <tspan font-size="10" font-weight="700">${a.repLab}</tspan></text>`;
+        body+=chT(236,92)+mdNest(mdRowsSVG(a,pts,ch,{W:300,max:7}),232,98,W-246,200); }
+      else { body+=mdNest(mdGaugeSVG(a.rep,a.rg,u,true),110,82,300,175);
+        body+=`<rect x="${W/2-70}" y="262" width="140" height="26" rx="8" fill="${out?'#FEF3F2':'#ECFDF3'}"/><text x="${W/2}" y="280" text-anchor="middle" font-size="14" font-weight="900" fill="${out?'#B42318':'#067647'}">${mdFmt(a.rep)}${escapeHtml(u)} <tspan font-size="10.5" font-weight="700">${a.repLab}</tspan></text>`; } }
+    else if(a.kind==='range' && pts.length){ body+=`<g transform="translate(10,80)">${mdRangeSVG(pts,a.rg,u,a.st.avg,W-20)}</g>`;
+      if(pts.length>=2){ body+=chT(20,176)+mdNest(mdRowsSVG(a,pts,ch,{W:460,max:5}),14,180,W-28,126); } }
+    else if(pts.length){ body+=chT(20,92)+mdNest(mdRowsSVG(a,pts,ch,{W:420,max:9}),14,98,W-28,206); }
+    const noteLines=(t=>{ const L=[]; let cur=''; for(const w of t.split(' ')){ if((cur+' '+w).length>46&&cur){ L.push(cur); cur=w; } else cur=cur?cur+' '+w:w; } if(cur) L.push(cur); return L.slice(0,2); })(ch.note);
+    const ncol=ch.tone==='r'?'#F04438':ch.tone==='g'?'#94A3B8':'#2563EB';
+    body+= pts.length? `<rect x="18" y="310" width="${W-36}" height="${noteLines.length*14+8}" rx="4" fill="#F8FAFC"/><rect x="18" y="310" width="3.5" height="${noteLines.length*14+8}" fill="${ncol}"/>`+noteLines.map((l,i)=>`<text x="28" y="${323+i*14}" font-size="10.5" fill="#475569">${escapeHtml(l)}</text>`).join('') : '';
     const foot = a.bad.length?`<tspan fill="#D92D20" font-weight="800">부적합 ${a.bad.length}곳</tspan>`:out?`<tspan fill="#B45309" font-weight="800">참고범위 밖 ${out}곳 (환경 편차)</tspan>`:a.rg?`<tspan fill="#067647" font-weight="800">범위 이내 ${a.judged.length}/${a.judged.length}</tspan>`:'참고기준 없음';
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><style>${MD_SVG_CSS}</style>
       <rect x="1.5" y="1.5" width="${W-3}" height="${H-3}" rx="16" fill="#fff" stroke="${a.bad.length?'#FDA29B':out?'#FCD34D':'#E2E8F0'}" stroke-width="${a.bad.length||out?2.5:1.5}"/>
@@ -12809,8 +12894,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       <text x="50" y="64" font-size="11.5" fill="#64748B">${a.repLab} · ${a.vals.length}곳</text>
       <text x="${W-18}" y="64" text-anchor="end" font-size="11.5" fill="#64748B">${a.rg?'참고기준 '+escapeHtml(mdRangeText(a.rg,u)):'참고기준 없음'}</text>
       ${body}
-      <line x1="18" x2="${W-18}" y1="326" y2="326" stroke="#E2E8F0" stroke-dasharray="4 3"/>
-      <text x="20" y="347" font-size="12" fill="#64748B">${foot}</text><text x="${W-18}" y="347" text-anchor="end" font-size="11" fill="#94A3B8">위치별 ${pts.length}곳</text></svg>`;
+      <line x1="18" x2="${W-18}" y1="356" y2="356" stroke="#E2E8F0" stroke-dasharray="4 3"/>
+      <text x="20" y="377" font-size="12" fill="#64748B">${foot}</text><text x="${W-18}" y="377" text-anchor="end" font-size="11" fill="#94A3B8">위치별 ${pts.length}곳</text></svg>`;
   }
   function mdSvgToCanvas(svg, w, h, scale){ scale=scale||2;
     return new Promise(res=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=w*scale; c.height=h*scale; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); res(c); }; im.onerror=()=>res(null); im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); }); }
@@ -13601,7 +13686,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         </div>
         ${a.kind==='gauge'&&pts.length?`<div class="mdd-card">${mdGaugeSVG(a.rep,rg,u)}</div>`:''}
         ${a.kind==='range'&&pts.length?`<div class="mdd-card">${mdRangeHTML(pts,rg,u,st.avg)}</div>`:''}
-        <div class="mdd-card"><div class="mdd-ct">위치별 측정값 추이</div>${mdLineSVG(pts,rg,u,{W:460,H:230,big:true})}</div>
+        ${pts.length?(()=>{ const ch=mdPickChart(a,name); return `<div class="mdd-card">${mdChartHead(ch)}${mdRowsSVG(a,pts,ch,{W:460,max:20,big:true})}${mdChartNote(ch)}</div>`; })():''}
         <div class="mdd-card"><div class="mdd-ct">분석 결과</div>${notes.map(([k,t])=>`<div class="mdd-note ${k}"><i>${k==='ok'?'✓':k==='bad'?'!':'i'}</i><span>${t}</span></div>`).join('')}</div>
         <div class="mdd-stats">${[['평균',mdFmt(st&&st.avg)],['중앙값',mdFmt(st&&st.med)],['최소',mdFmt(st&&st.min)],['최대',mdFmt(st&&st.max)],['표준편차',mdFmt(st&&st.sd)],['측정',(st?st.n:0)+'곳']].map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join('')}</div>
         <div class="mdd-card" style="padding:0;"><div class="mdd-ct" style="padding:12px 12px 0;">위치별 값 (기준에 가까운 순)</div><table class="mdd-tbl"><thead><tr><th>위치</th><th>설비</th><th>값</th><th>상태</th></tr></thead><tbody>${sorted.map(r=>{ const lv=mdLevel(r.value,rg); return `<tr class="lv-${lv}"><td>${escapeHtml(r.loc)}</td><td>${escapeHtml(r.catName||'')}</td><td><b>${escapeHtml(String(r.raw))}</b>${escapeHtml(u)}</td><td><span class="mdd-st ${lv}">${{bad:'이탈',near:'근접',mid:'보통',ok:'여유',none:'-'}[lv]}</span></td></tr>`; }).join('')}</tbody></table></div>
@@ -22526,7 +22611,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v335";
+  const APP_VERSION = "v336";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

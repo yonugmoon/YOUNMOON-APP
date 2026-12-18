@@ -1934,6 +1934,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .sb-loc-sec .vq-loc-btn{background:#15803D}.sb-loc-sec .vq-loc-row{border-top-color:#BBF7D0;color:#14532D}.sb-loc-sec .vq-loc-row>span{color:#166534}
   .sb-strips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.sb-strips button{flex:1 1 72px;border:1.5px solid #f59e0b;background:#FFFBEB;color:#92400E;border-radius:10px;padding:6px 4px;font-weight:800;font-size:13px;line-height:1.2}.sb-strips button small{display:block;font-weight:600;font-size:11px;opacity:.8}.sb-strips button.on{border-color:#16a34a;background:#DCFCE7;color:#166534}
   .ck-pri.sb-all{background:#16a34a;margin-top:6px}
+  .sb-md{display:flex;gap:4px;margin:6px 0}.sb-md button{flex:1;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 2px;font-size:12.5px;font-weight:700;color:#475569}.sb-md button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+  .sb-3w{margin-top:6px;border:1px dashed #cbd5e1;border-radius:8px;padding:6px 8px}.sb-3w summary{font-size:12.5px;font-weight:700;color:#1d4ed8}.sb-wr{font-size:12.5px;margin-top:4px;line-height:1.5}
   .sb-loc-sec .vq-loc-row button{flex-shrink:0;background:#DCFCE7!important;color:#166534!important}
   .sb-sec{background:#fff;border:1px solid #dbe4ee;border-radius:14px;padding:12px;margin-top:12px}.sb-sec>b{font-size:15px}.sb-sec>b small{color:#748394;font-weight:600}
   .sb-step{font-size:14px;margin:8px 0;color:#14532d;background:#dcfce7;border-radius:9px;padding:8px 10px}
@@ -8730,10 +8732,15 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     {k:'clk',  n:'자시계 오차', u:'초',   t:r=>!!r.clk && /자시계/.test(r.itemName)},
     {k:'stdt', n:'표준시 오차', u:'초',   t:r=>!!r.clk && /표준시간/.test(r.itemName)},
     {k:'spkz', n:'방송 회로 Z', u:'Ω',    t:r=>r.spk==='z'},
-    {k:'spkm', n:'스피커 일치율', u:'%',  t:r=>r.spk==='m'}
+    {k:'spkm', n:'스피커 일치율', u:'%',  t:r=>r.spk==='m'},
+    {k:'spku', n:'단자 사용률', u:'%',    t:r=>r.spk==='u'},
+    {k:'spks', n:'예비 단자',   u:'개',   t:r=>r.spk==='s'},
+    {k:'spkd', n:'측정 완료율', u:'%',    t:r=>r.spk==='d'},
+    {k:'spkc', n:'Z 변화율',    u:'%',    t:r=>r.spk==='c'}
   ];
   function ctlRows(insp){   // 측정값 + 열화상 ΔT(최고온도 − 주위온도) 계산
     let rows = []; try{ rows = mdRowsFromInspection(insp).rows || []; }catch(e){ rows = []; }
+    try{ rows.push(...sbCtlRows(insp)); }catch(e){}
     const hi = {}, amb = {};
     rows.forEach(r=>{ if(!/열화상|발열/.test(r.itemName) || !isFinite(r.value)) return; const base = r.loc+'|'+r.itemName.replace(/ — .*$/,'');
       if(r.fk==='최고온도') hi[base]=r; else if(r.fk==='주위온도') amb[base]=r; });
@@ -8794,6 +8801,10 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     stdt:`<path d="M8 50l14-14M14 30l12 12" stroke="#94a3b8" stroke-width="3"/><rect x="18" y="20" width="16" height="10" transform="rotate(45 26 25)" fill="#cbd5e1"/><path d="M40 14a14 14 0 0 1 14 14M40 6a22 22 0 0 1 22 22" stroke="#22c55e" stroke-width="2.5" fill="none"/>`,
     spkz:`<rect x="6" y="8" width="26" height="44" rx="3" fill="#334155"/>${[0,1,2,3,4].map(i=>`<circle cx="13" cy="${15+i*8}" r="2.4" fill="#cbd5e1"/><circle cx="25" cy="${15+i*8}" r="2.4" fill="#cbd5e1"/><path d="M27 ${15+i*8}h14" stroke="${['#dc2626','#1f2937','#dc2626','#1f2937','#facc15'][i]}" stroke-width="2.5"/>`).join('')}<path d="M48 22h8l8-8v32l-8-8h-8z" fill="#94a3b8"/><path d="M70 20q6 10 0 20M76 14q10 16 0 32" stroke="#22c55e" fill="none" stroke-width="2"/><text x="86" y="56" font-size="12" font-weight="800" fill="#e2e8f0" text-anchor="middle">Ω</text>`,
     spkm:`${[0,1,2,3].map(i=>`<circle cx="${14+i*20}" cy="22" r="8" fill="${i<3?'#22c55e':'#475569'}"/><circle cx="${14+i*20}" cy="22" r="3" fill="#0f172a"/>`).join('')}<rect x="6" y="40" width="80" height="8" rx="4" fill="#334155"/><rect x="6" y="40" width="60" height="8" rx="4" fill="#22c55e"/><text x="90" y="48" font-size="10" font-weight="800" fill="#e2e8f0">%</text>`,
+    spku:`<rect x="30" y="4" width="36" height="52" rx="3" fill="#334155"/>${[0,1,2,3,4,5].map(i=>`<circle cx="40" cy="${11+i*8}" r="2.6" fill="#cbd5e1"/><circle cx="56" cy="${11+i*8}" r="2.6" fill="#cbd5e1"/><path d="M4 ${11+i*8}h32" stroke="${i<4?'#d6b48a':'#475569'}" stroke-width="2.5"/>${i<4?`<path d="M60 ${11+i*8}h32" stroke="${['#dc2626','#1f2937','#facc15','#dc2626'][i]}" stroke-width="2.5"/>`:''}`).join('')}`,
+    spks:`<rect x="30" y="4" width="36" height="52" rx="3" fill="#334155"/>${[0,1,2,3,4,5].map(i=>`<circle cx="40" cy="${11+i*8}" r="2.6" fill="${i>3?'#22c55e':'#cbd5e1'}"/><circle cx="56" cy="${11+i*8}" r="2.6" fill="${i>3?'#22c55e':'#cbd5e1'}"/>`).join('')}<text x="80" y="54" font-size="11" font-weight="800" fill="#22c55e" text-anchor="middle">예비</text>`,
+    spkd:`<rect x="6" y="10" width="84" height="10" rx="5" fill="#334155"/><rect x="6" y="10" width="58" height="10" rx="5" fill="#38bdf8"/>${[0,1,2,3].map(i=>`<rect x="${8+i*22}" y="30" width="18" height="22" rx="3" fill="${i<3?'#22c55e':'#475569'}"/><path d="M${12+i*22} 41l4 4 6-8" stroke="#0f172a" stroke-width="2" fill="none" opacity="${i<3?1:0}"/>`).join('')}`,
+    spkc:`<path d="M6 44 L26 40 L46 42 L66 22 L86 18" stroke="#f59e0b" stroke-width="3" fill="none"/>${[[6,44],[26,40],[46,42],[66,22],[86,18]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2" fill="#fbbf24"/>`).join('')}<text x="20" y="20" font-size="12" font-weight="800" fill="#e2e8f0">ΔZ</text>`,
     noise:`${[6,14,22,30,38,46,54].map((x,i)=>{ const h=[18,30,22,40,26,34,16][i]; return `<rect x="${x}" y="${54-h}" width="6" height="${h}" fill="${h>32?'#f97316':h>24?'#facc15':'#22c55e'}" rx="1"/>`; }).join('')}<rect x="66" y="6" width="28" height="20" rx="3" fill="none" stroke="#475569"/><text x="80" y="20" font-size="10" font-weight="800" fill="#7dd3fc" text-anchor="middle">dB(A)</text><path d="M68 42h2v-6h2v12h2v-16h2v20h2v-14h2v8h2v-4h4" stroke="#7dd3fc" fill="none"/>`
   };
   function ctlGauge(m, S){
@@ -9339,32 +9350,68 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const used = sl.n+sr.n;
     return {N, sl, sr, br, circ, used, total:N*2};
   }
-  function sbCalc(m, W, Vl){ m=m||{}; const v=parseFloat(m.v), i=parseFloat(m.i), d=parseFloat(m.d), r={};
-    if(v>0 && i>0){ r.z=v/i; r.p=v*i; r.n=r.p/(W||3); }
-    if(d>0){ r.zd=Vl*Vl/((W||3)*d); if(r.n!=null) r.match=r.n/d*100; if(r.z!=null) r.dev=(r.z-r.zd)/r.zd*100; }
+  /* v335: 측정 방식(V·I / 임피던스 미터 Z / 앰프 OFF), 출력 W 몰라도 계산, 3선식 세 가닥 전류로 선 구분, 지난 차수 대비 변화
+     정격 부하 = 라인전압² ÷ Z (시험음 크기와 무관). 추정 개수 = 정격 부하 ÷ W(알 때만) */
+  function sbWires(m){ m=m||{}; const t1=[m.i1,m.i2,m.i3].map(parseFloat), t2=[m.j1,m.j2,m.j3].map(parseFloat);
+    if(t1.filter(x=>x>=0).length<3) return null; const mx=Math.max(...t1); if(!(mx>0)) return null;
+    const on1=t1.map(x=>x>mx*0.15), off=on1.map((o,k)=>o?-1:k).filter(k=>k>=0);
+    if(off.length!==1) return {bad:true};
+    const r={norm:off[0], pair:[0,1,2].filter(k=>k!==off[0]), cur:(t1[on1.indexOf(true)]+t1[on1.lastIndexOf(true)])/2};
+    if(t2.filter(x=>x>=0).length===3){ const m2=Math.max(...t2); if(m2>0){ const on2=t2.map(x=>x>m2*0.15), both=r.pair.filter(k=>on2[k]);
+      if(both.length===1 && on2[r.norm]){ r.com=both[0]; r.emg=r.pair.find(k=>k!==both[0]); } else r.bad2=true; } }
     return r; }
+  function sbCalc(m, W, Vl, zPrev){ m=m||{}; const mode=m.mode||'vi', v=parseFloat(m.v), d=parseFloat(m.d), r={mode};
+    W=parseFloat(W); Vl=+Vl||70;
+    if(mode==='off'){ r.off=true; }
+    else if(mode==='z'){ const z=parseFloat(m.z); if(z>0) r.z=z; }
+    else { let i=parseFloat(m.i); if(!(i>0)){ const w=sbWires(m); if(w && !w.bad && w.cur>0) i=w.cur; } if(v>0 && i>0){ r.z=v/i; r.p=v*i; } }
+    if(r.z!=null){ r.pr=Vl*Vl/r.z; if(W>0) r.n=r.pr/W; }
+    if(d>0){ if(W>0) r.zd=Vl*Vl/(W*d); if(r.n!=null) r.match=r.n/d*100; if(r.z!=null && r.zd) r.dev=(r.z-r.zd)/r.zd*100; if(r.pr!=null && !(W>0)) r.wper=r.pr/d; }
+    const zp = parseFloat(m.zp)>0 ? parseFloat(m.zp) : (zPrev>0 ? zPrev : null);
+    if(zp){ r.zp=zp; r.zpAuto=!(parseFloat(m.zp)>0); if(r.z!=null) r.chg=(r.z-zp)/zp*100; }
+    return r; }
+  const sbSpkKey = (catId, locName, bName, ci)=> catId+'¦'+cmpNorm(locName)+'¦'+String(bName||'').trim()+'¦'+ci;
+  function sbSpkIndex(insp){ const o={};
+    (insp.categories||[]).forEach(cat=>(cat.locations||[]).forEach(loc=>(loc.spkBoards||[]).forEach(b=>{ const A=sbAnalyze(b);
+      A.circ.forEach((c,ci)=>{ const q=sbCalc((b.meas||{})[ci], b.W, b.V); if(q.z!=null) o[sbSpkKey(cat.id, loc.name, b.name, ci)]=Math.round(q.z*10)/10; }); })));
+    return o; }
+  function sbPrevZ(catId, loc, b, ci){ try{ return (cmpBase && cmpBase.spk) ? cmpBase.spk[sbSpkKey(catId, loc.name, b.name, ci)] : null; }catch(e){ return null; } }
   const sbF = (x,d)=> (+x.toFixed(d==null?1:d)).toLocaleString('ko-KR');
   function sbSummary(b){
-    const A=sbAnalyze(b), W=+b.W||3, Vl=+b.V||70;
+    const A=sbAnalyze(b), W=b.W, Vl=+b.V||70;
     let s=`${b.name||'단자대'}: ${A.br==='none'?'간선 중계':'분기'} 단자대 · 단자 ${A.total}개 중 사용 ${A.used}, 예비 ${A.total-A.used} · 왼쪽 ${A.sl.n}가닥/오른쪽 ${A.sr.n}가닥`;
     if(A.circ.length){ const k2=A.circ.filter(c=>c.kind==='2선식').length, k3=A.circ.filter(c=>c.kind==='3선식').length, ko=A.circ.length-k2-k3;
       s+=` · 분기 ${A.circ.length}회로(2선식 ${k2}, 3선식 ${k3}${ko?`, 기타 ${ko}`:''})`; }
-    const ms=A.circ.map((c,ci)=>{ const m=(b.meas||{})[ci]||{}, q=sbCalc(m,W,Vl); if(q.z==null) return '';
-      return `회로${ci+1} ${sbF(q.z,0)}Ω(추정 ${sbF(q.n)}개${q.match!=null?` / 설계 ${m.d}개 · ${sbF(q.match,0)}%`:''})`; }).filter(Boolean);
+    const ms=A.circ.map((c,ci)=>{ const m=(b.meas||{})[ci]||{}, q=sbCalc(m,W,Vl); if(q.off) return `회로${ci+1} 앰프 OFF 측정 불가`; if(q.z==null) return '';
+      const ex=[q.mode==='z'?'임피던스 미터':'V÷I', `부하 ${sbF(q.pr)}W`]; if(q.n!=null) ex.push(`추정 ${sbF(q.n)}개`); if(q.match!=null) ex.push(`설계 ${m.d}개 · ${sbF(q.match,0)}%`); else if(q.wper!=null) ex.push(`1개당 평균 ${sbF(q.wper)}W`);
+      return `회로${ci+1} ${sbF(q.z,0)}Ω(${ex.join(', ')})`; }).filter(Boolean);
     if(ms.length) s+=' · '+ms.join(', ');
     return s;
   }
   function sbDashRows(loc, base){
     const out=[];
-    (loc.spkBoards||[]).forEach(b=>{ const A=sbAnalyze(b), W=+b.W||3, Vl=+b.V||70;
+    (loc.spkBoards||[]).forEach(b=>{ const A=sbAnalyze(b), W=b.W, Vl=+b.V||70;
       A.circ.forEach((c,ci)=>{ const m=(b.meas||{})[ci]||{}, q=sbCalc(m,W,Vl), nm=`${b.name||'단자대'} 회로${ci+1}(${c.kind})`;
-        if(q.z!=null) out.push(Object.assign({}, base, {itemName:'방송 회로 임피던스', unit:'Ω', value:Math.round(q.z), raw:`${nm} ${m.v}V ÷ ${m.i}A`+(q.zd?` · 설계 ${Math.round(q.zd)}Ω`:''), std:'', result:'', spk:'z'}));
+        if(q.z!=null) out.push(Object.assign({}, base, {itemName:'방송 회로 임피던스', unit:'Ω', value:Math.round(q.z), raw:(q.mode==='z'?`${nm} 임피던스 미터`:`${nm} ${m.v}V ÷ ${sbF(q.p/m.v,3)}A`)+(q.zd?` · 설계 ${Math.round(q.zd)}Ω`:''), std:'', result:'', spk:'z'}));
         if(q.match!=null) out.push(Object.assign({}, base, {itemName:'방송 스피커 수량 일치율', unit:'%', value:Math.round(q.match), raw:`${nm} 추정 ${sbF(q.n)}개 / 설계 ${m.d}개`, std:'', result:'', spk:'m'}));
       }); });
     return out;
   }
+  /* 통합 관제 전용(측정 결과표에는 넣지 않음): 단자 사용률·예비 단자·측정 완료율·지난 차수 대비 Z 변화율 */
+  function sbCtlRows(insp){ const out=[];
+    (insp.categories||[]).forEach(cat=>(cat.locations||[]).forEach(loc=>{ if(loc.pending || !Array.isArray(loc.spkBoards) || !loc.spkBoards.length) return;
+      const f=extractFloor(loc.name), base={bld:extractBuilding(loc.name)||'(건물 미지정)', floor:f, floorLabel:mdFloorLabel(f), loc:loc.name, catName:cat.name, std:'', result:''};
+      loc.spkBoards.forEach(b=>{ const A=sbAnalyze(b), nm=b.name||'단자대';
+        if(A.total) out.push(Object.assign({}, base, {itemName:'방송 단자 사용률', unit:'%', value:Math.round(A.used/A.total*100), raw:`${nm} 사용 ${A.used}/${A.total}`, spk:'u'}));
+        out.push(Object.assign({}, base, {itemName:'방송 예비 단자', unit:'개', value:A.total-A.used, raw:`${nm} 예비 ${A.total-A.used}개`, spk:'s'}));
+        if(A.circ.length){ let done=0, off=0; A.circ.forEach((c,ci)=>{ const q=sbCalc((b.meas||{})[ci], b.W, b.V); if(q.z!=null) done++; else if(q.off) off++; });
+          out.push(Object.assign({}, base, {itemName:'방송 회로 측정 완료율', unit:'%', value:Math.round(done/A.circ.length*100), raw:`${nm} 측정 ${done}/${A.circ.length}회로`+(off?` · 앰프 OFF ${off}`:''), spk:'d'})); }
+        if(insp===current) A.circ.forEach((c,ci)=>{ const q=sbCalc((b.meas||{})[ci], b.W, b.V, sbPrevZ(cat.id, loc, b, ci));
+          if(q.chg!=null) out.push(Object.assign({}, base, {itemName:'방송 회로 Z 변화율', unit:'%', value:Math.round(q.chg*10)/10, raw:`${nm} 회로${ci+1} ${sbF(q.zp,0)}→${sbF(q.z,0)}Ω`, spk:'c'})); });
+      }); }));
+    return out; }
   function sbOpen(cat, loc, edit){
-    const b = edit ? JSON.parse(JSON.stringify(edit)) : {id:uid(), name:'단자대 '+(((loc.spkBoards||[]).length)+1), N:10, cells:Array.from({length:10},()=>['e','e']), branch:'auto', W:3, V:70, meas:{}};
+    const b = edit ? JSON.parse(JSON.stringify(edit)) : {id:uid(), name:'단자대 '+(((loc.spkBoards||[]).length)+1), N:10, cells:Array.from({length:10},()=>['e','e']), branch:'auto', W:'', V:70, meas:{}};
     let px=null, iw=0, ih=0, base=null, pts=[], marks=[], file=null;
     const ov=document.createElement('div'); ov.className='ck-ov sb-ov';
     ov.innerHTML=`<div class="ck-box"><div class="ck-hd"><div><b>🔌 방송 단자대 분석</b><small>${escapeHtml(cat.name)} · ${escapeHtml(loc.name||'')}</small></div><button class="ck-x" data-x>✕</button></div>
@@ -9383,8 +9430,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           <div class="sb-seg"><span>분기(스피커) 쪽</span><div><button data-br="auto">자동</button><button data-br="L">왼쪽</button><button data-br="R">오른쪽</button><button data-br="none">중계</button></div></div></div>
         <div class="sb-res" data-res></div>
         <div class="sb-sec" data-circsec><b>③ 회로별 전압·전류 <small>(선택)</small></b>
-          <p class="ck-s">시험음을 송출한 채 회로 두 선 사이 <b>전압(V)</b>과 한 가닥의 <b>클램프 전류(A)</b>를 넣으세요. 3선식은 비상(강제) 송출 때 값을 씁니다. <b>통전 중이니 절연 장갑·공구를 쓰세요.</b> 설계 수량은 도면을 알 때만 넣습니다.</p>
-          <div class="ck-row"><label>스피커 출력(W, 탭)<input data-w type="number" step="any" min="0.1" value="${b.W}"></label><label>라인 전압<select data-v><option value="70">70V</option><option value="100">100V</option></select></label></div>
+          <p class="ck-s">회로마다 측정 방식을 고르세요. <b>V·I</b>: 시험음을 낸 채 두 선 사이 전압과 한 가닥 클램프 전류 · <b>임피던스 미터</b>: 앰프 OFF일 때 1kHz 미터 값 · <b>앰프 OFF</b>: 측정 불가로 기록. <b>통전 중이니 절연 장갑·공구를 쓰세요.</b> 스피커 출력(W)·설계 수량은 알 때만 넣습니다.</p>
+          <div class="ck-row"><label>스피커 출력(W, 탭)<input data-w type="number" step="any" min="0.1" value="${escapeHtml(b.W==null?'':String(b.W))}" placeholder="모르면 비움"></label><label>라인 전압<select data-v><option value="70">70V</option><option value="100">100V</option></select></label></div>
           <div data-circ></div></div>
         <label class="sb-chk" data-spwrap hidden><input type="checkbox" data-sp checked> 사진을 이 위치 사진으로도 저장</label>
         <button class="ck-pri" data-save>저장</button>
@@ -9448,7 +9495,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     $('[data-n]').onchange=()=>{ const n=Math.max(2,Math.min(40, parseInt($('[data-n]').value)||10)); $('[data-n]').value=n; b.N=n;
       while(b.cells.length<n) b.cells.push(['e','e']); b.cells.length=n; if(mode==='manual' && pts.length===3) readNow(); else renderAll(); };
     $('[data-nm]').oninput=()=>{ b.name=$('[data-nm]').value; };
-    $('[data-w]').oninput=()=>{ b.W=parseFloat($('[data-w]').value)||3; renderOut(); };
+    $('[data-w]').oninput=()=>{ b.W=$('[data-w]').value.trim(); renderOut(); };
     $('[data-v]').onchange=()=>{ b.V=+$('[data-v]').value; renderOut(); };
     ov.querySelectorAll('[data-br]').forEach(x=>x.onclick=()=>{ b.branch=x.dataset.br; renderAll(); });
     function renderAll(){
@@ -9465,21 +9512,41 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         + (k3 ? `<p class="ck-s">3선식 ${k3}회로 → 음량조절기를 끈 상태에서 <b>비상방송 강제 송출 시험</b> 대상입니다.</p>` : '')
         + `<p class="ck-s">선 색은 추정입니다. 공통·일반·비상선 구분은 단자 라벨이나 도면으로 확인하세요.</p>`;
       $('[data-circsec]').hidden=!A.circ.length;
-      $('[data-circ]').innerHTML=A.circ.map((c,ci)=>{ const m=(b.meas||{})[ci]||{};
+      $('[data-circ]').innerHTML=A.circ.map((c,ci)=>{ const m=(b.meas||{})[ci]||{}, md=m.mode||'vi', ev=k=>escapeHtml(m[k]==null?'':String(m[k])), pz=sbPrevZ(cat.id, loc, b, ci);
+        const inp=(k,lab,ph,st)=>`<label>${lab}<input type="number" step="${st||'any'}" min="0" data-m="${ci}" data-k="${k}" value="${ev(k)}" placeholder="${ph}"></label>`;
+        const tl=k=>`단자${c.rows[k]}(${SB_COL[c.cols[k]].n})`;
+        const three = c.kind==='3선식' && md==='vi' ? `<details class="sb-3w"${(m.i1||m.j1)?' open':''}><summary>세 가닥 전류로 공통·비상·일반 구분 (선택)</summary>
+            <p class="ck-s">시험①: 음량조절기 끄고 <b>비상 강제 송출</b> → 세 가닥을 하나씩. 시험②(선택): <b>일반 방송</b> + 음량조절기 최대.</p>
+            <div class="sb-c3">${[0,1,2].map(k=>inp('i'+(k+1),'① '+tl(k),'A')).join('')}</div>
+            <div class="sb-c3">${[0,1,2].map(k=>inp('j'+(k+1),'② '+tl(k),'A')).join('')}</div><div class="sb-wr" data-wr="${ci}"></div></details>` : '';
+        const fields = md==='off' ? `<div class="sb-c3">${inp('d','설계 수량','개','1')}</div>`
+          : md==='z' ? `<div class="sb-c3">${inp('d','설계 수량','개','1')}${inp('z','미터 Z Ω','165')}${inp('zp','지난 Z Ω', pz?String(pz):'선택')}</div>`
+          : `<div class="sb-c3">${inp('d','설계 수량','개','1')}${inp('v','전압 V','70')}${inp('i','전류 A','0.43')}</div><div class="sb-c3">${inp('zp','지난 Z Ω', pz?String(pz):'선택')}</div>`;
         return `<div class="sb-c"><b>회로 ${ci+1} · ${c.kind} <small>(단자 ${c.rows[0]}~${c.rows[c.rows.length-1]}, ${c.cols.map(k=>SB_COL[k].n).join('·')})</small></b>
-          <div class="sb-c3"><label>설계 수량<input type="number" step="1" min="0" data-m="${ci}" data-k="d" value="${escapeHtml(m.d||'')}" placeholder="개"></label><label>전압 V<input type="number" step="any" min="0" data-m="${ci}" data-k="v" value="${escapeHtml(m.v||'')}" placeholder="70"></label><label>전류 A<input type="number" step="any" min="0" data-m="${ci}" data-k="i" value="${escapeHtml(m.i||'')}" placeholder="0.43"></label></div>
+          <div class="sb-md">${[['vi','V·I 측정'],['z','임피던스 미터'],['off','앰프 OFF']].map(([k,n])=>`<button data-mode="${ci}" data-mv="${k}" class="${md===k?'on':''}">${n}</button>`).join('')}</div>
+          ${fields}${three}
           <div class="sb-out" data-out="${ci}"></div></div>`; }).join('');
       ov.querySelectorAll('[data-m]').forEach(x=>x.oninput=()=>{ b.meas=b.meas||{}; const ci=x.dataset.m; b.meas[ci]=Object.assign({}, b.meas[ci], {[x.dataset.k]:x.value.trim()}); renderOut(); });
+      ov.querySelectorAll('[data-mode]').forEach(x=>x.onclick=()=>{ b.meas=b.meas||{}; const ci=x.dataset.mode; b.meas[ci]=Object.assign({}, b.meas[ci], {mode:x.dataset.mv}); renderAll(); });
       renderOut();
     }
     function renderOut(){
-      const A=sbAnalyze(b), W=+b.W||3, Vl=+b.V||70;
-      A.circ.forEach((c,ci)=>{ const el=ov.querySelector(`[data-out="${ci}"]`); if(!el) return; const m=(b.meas||{})[ci]||{}, q=sbCalc(m,W,Vl), p=[];
-        if(q.z!=null) p.push(`임피던스 <b>${sbF(q.z,0)}Ω</b> · 출력 ${sbF(q.p)}W · 추정 스피커 <b>${sbF(q.n)}개</b>`);
+      const A=sbAnalyze(b), W=b.W, Vl=+b.V||70;
+      A.circ.forEach((c,ci)=>{ const el=ov.querySelector(`[data-out="${ci}"]`); if(!el) return; const m=(b.meas||{})[ci]||{}, q=sbCalc(m,W,Vl,sbPrevZ(cat.id, loc, b, ci)), p=[];
+        const wr=ov.querySelector(`[data-wr="${ci}"]`); if(wr){ const w=sbWires(m), tl=k=>`단자${c.rows[k]}(${SB_COL[c.cols[k]].n})`;
+          wr.innerHTML = !w ? '' : w.bad ? '<span class="sb-warn">시험①에서 전류가 거의 0인 선이 하나로 나뉘지 않습니다. 배선이 다를 수 있으니 라벨·도면으로 확인하세요.</span>'
+            : (w.com!=null ? `공통 <b>${tl(w.com)}</b> · 비상 <b>${tl(w.emg)}</b> · 일반 <b>${tl(w.norm)}</b>`
+               : `일반 <b>${tl(w.norm)}</b> · 공통/비상 <b>${tl(w.pair[0])}·${tl(w.pair[1])}</b>`+(w.bad2?' <span class="sb-warn">(시험② 결과가 맞지 않아 공통·비상은 구분하지 않음)</span>':'')+` → 전압은 ${tl(w.pair[0])}–${tl(w.pair[1])} 사이에서`)
+              + (!(parseFloat(m.i)>0) ? ` · 전류 ${sbF(w.cur,3)}A를 계산에 씀` : ''); }
+        if(q.off){ el.innerHTML='<span class="ck-s">앰프 OFF — <b>측정 불가</b>로 기록됩니다. 앰프를 켜는 날(비상방송 점검 등) 다시 측정하세요.</span>'; return; }
+        if(q.z!=null){ const x=[`임피던스 <b>${sbF(q.z,0)}Ω</b>`, `정격 ${Vl}V 기준 회로 부하 ${sbF(q.pr)}W`]; if(q.n!=null) x.push(`추정 스피커 <b>${sbF(q.n)}개</b>`); p.push(x.join(' · ')); }
         if(q.zd!=null) p.push(`설계 임피던스 ${sbF(q.zd,0)}Ω (${Vl}V² ÷ ${W}W × ${m.d}개)`);
         if(q.dev!=null) p.push(`설계 대비 ${q.dev>=0?'+':''}${sbF(q.dev)}% · 수량 일치율 <b>${sbF(q.match,0)}%</b>`
           + (Math.abs(q.dev)>=20 ? ` <span class="sb-warn">(참고: ${q.dev>0?'설계보다 높음 → 스피커 누락·단선 여부 확인':'설계보다 낮음 → 추가 연결·탭 설정·단락 여부 확인'})</span>` : ''));
-        el.innerHTML = p.length ? p.join('<br>') : '<span class="ck-s">전압과 전류를 넣으면 계산됩니다</span>'; });
+        if(q.wper!=null) p.push(`스피커 1개당 평균 <b>${sbF(q.wper,2)}W</b> (출력 W를 몰라 부하 ÷ 설계 수량으로 계산)`);
+        if(q.chg!=null) p.push(`지난 ${q.zpAuto?'차수':'측정'} ${sbF(q.zp,0)}Ω → 변화 <b>${q.chg>=0?'+':''}${sbF(q.chg)}%</b>`
+          + (Math.abs(q.chg)>=20 ? ` <span class="sb-warn">(참고: ${q.chg>0?'높아짐 → 스피커 빠짐·단선 의심':'낮아짐 → 추가 연결·단락 의심'})</span>` : ''));
+        el.innerHTML = p.length ? p.join('<br>') : `<span class="ck-s">${q.mode==='z'?'미터 Z를 넣으면 계산됩니다':'전압과 전류를 넣으면 계산됩니다'}</span>`; });
     }
     renderAll();
     const close=()=>ov.remove();
@@ -14732,7 +14799,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     cmpBase = {
       meta: { siteName:data.siteName||'', date:data.date||'', inspType:data.inspType||'', inspector:data.inspector||'' },
       idx: buildCompareIndex(data),
-      locs: buildBaseLocs(data)
+      locs: buildBaseLocs(data),
+      spk: (()=>{ try{ return sbSpkIndex(data); }catch(e){ return {}; } })()
     };
     sSet("cmpbase:"+current.id, JSON.stringify(cmpBase));
     let warn = '';
@@ -22458,7 +22526,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v334";
+  const APP_VERSION = "v335";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

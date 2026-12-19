@@ -22290,17 +22290,19 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       if(!window.__dxMode){
       const _mtPh = (current && (current.inspType==="유지보수"||current.inspType==="유지보수2"));
       const PH_GUIDE_USE = _mtPh ? PH_GUIDE_MT : PH_GUIDE;
-      out += `<w:tr>${PX}<w:trPr><w:trHeight w:val="454"/><w:jc w:val="center"/></w:trPr>`+
+      out += `<w:tr>${PX}<w:trPr><w:cantSplit/><w:trHeight w:val="454"/><w:jc w:val="center"/></w:trPr>`+
         `<w:tc><w:tcPr><w:tcW w:w="${TW}" w:type="dxa"/><w:gridSpan w:val="${S.full}"/>${phB("9","none","3","none")}`+
         `<w:shd w:val="clear" w:color="auto" w:fill="D8D8D8"/><w:vAlign w:val="center"/></w:tcPr>`+
-        `<w:p><w:pPr><w:spacing w:after="0"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="맑은 고딕" w:eastAsia="맑은 고딕"/><w:sz w:val="20"/></w:rPr><w:t>${_mtPh?"유지보수·관리 점검 사진 기록":"작 성 방 법"}</w:t></w:r></w:p></w:tc></w:tr>`;
+        `<w:p><w:pPr><w:keepNext/><w:spacing w:after="0"/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="맑은 고딕" w:eastAsia="맑은 고딕"/><w:sz w:val="20"/></w:rPr><w:t>${_mtPh?"유지보수·관리 점검 사진 기록":"작 성 방 법"}</w:t></w:r></w:p></w:tc></w:tr>`;
 
       // 작성방법 3줄 행
+      // v353: 유지보수 사진 기록 안내는 9pt · 줄 간격 고정(행 높이 안에 들어가도록) · 행이 쪽 사이에서 갈라지지 않게
+      const gSz = _mtPh ? 18 : 16, gLn = _mtPh ? `w:line="232" w:lineRule="exact"` : `w:line="240" w:lineRule="auto"`;
       const guideParas = PH_GUIDE_USE.map(line=>
-        `<w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="312" w:hanging="252"/></w:pPr>`+
-        `<w:r><w:rPr><w:rFonts w:ascii="맑은 고딕" w:eastAsia="맑은 고딕"/><w:sz w:val="16"/></w:rPr><w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r></w:p>`
+        `<w:p><w:pPr><w:spacing w:after="0" ${gLn}/><w:ind w:left="312" w:hanging="252"/></w:pPr>`+
+        `<w:r><w:rPr><w:rFonts w:ascii="맑은 고딕" w:eastAsia="맑은 고딕" w:hAnsi="맑은 고딕"/><w:sz w:val="${gSz}"/><w:szCs w:val="${gSz}"/></w:rPr><w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r></w:p>`
       ).join("");
-      out += `<w:tr>${PX}<w:trPr><w:trHeight w:val="1123"/><w:jc w:val="center"/></w:trPr>`+
+      out += `<w:tr>${PX}<w:trPr><w:cantSplit/><w:trHeight w:val="1123"/><w:jc w:val="center"/></w:trPr>`+
         `<w:tc><w:tcPr><w:tcW w:w="${TW}" w:type="dxa"/><w:gridSpan w:val="${S.full}"/>${phB("3","none","3","none")}<w:vAlign w:val="center"/></w:tcPr>`+
         guideParas+`</w:tc></w:tr>`;
       }
@@ -23824,7 +23826,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v352";
+  const APP_VERSION = "v353";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

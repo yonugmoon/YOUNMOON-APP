@@ -10760,6 +10760,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         if(map){
           evacMatch(map).rows.forEach(r=>{
             const es = r.locs.map(c=>inF.get(c.cat.id+':'+c.loc.id)).filter(Boolean);
+            if(!es.length) return;   // v349: 점검 위치와 연결되지 않은 안내도 표시(예: 종류만 고른 「TPS실」)는 3D·실 목록에서 제외
             es.forEach(e=>used.add(key(e)));
             rooms.push({name:r.m.room, x:r.m.x, y:r.m.y, ents:es, evac:true});
           });
@@ -23790,7 +23791,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v348";
+  const APP_VERSION = "v349";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

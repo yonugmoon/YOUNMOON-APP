@@ -227,6 +227,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .evac-hd{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap;} .evac-hd b{font-size:14px;} .evac-hd span{flex:1;font-size:11.5px;color:var(--muted);}
   .evac-hd button{border:1px solid var(--border);background:#fff;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:700;cursor:pointer;} .evac-hd button.evac-wall{background:#fff7ed;border-color:#fdba74;color:#9a3412;}
   .evac-hd button.evac-fold{padding:4px 6px;line-height:0;background:#F1F5F9;color:#334155;} .evac-fold svg{transition:transform .15s} .evac-card.fold .evac-fold svg{transform:rotate(-90deg)} .evac-card.fold .evac-body{display:none;} .evac-card.fold .evac-hd{margin-bottom:0;}
+  .evac-bg{border:1.5px solid #CBD5E1;border-radius:14px;margin-bottom:12px;background:#F8FAFC;overflow:hidden;}
+  .evac-bh{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;user-select:none;background:#EEF2F7;} .evac-bh:hover{background:#E2E8F0;}
+  .evac-bh b{font-size:15px;white-space:nowrap;} .evac-bh span:last-child{flex:1;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .evac-bchv{display:inline-flex;color:#334155;} .evac-bchv svg{transition:transform .15s} .evac-bg.fold .evac-bchv svg{transform:rotate(-90deg)}
+  .evac-bb{padding:10px 10px 0;} .evac-bb .evac-card{background:#fff;} .evac-bg.fold .evac-bb{display:none;}
   .evac-foldall{display:flex;gap:6px;justify-content:flex-end;margin:-2px 0 8px;} .evac-foldall button{border:1px solid var(--border);background:#fff;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;}
   .evac-hd .evac-name{cursor:pointer;border-bottom:1.5px dashed #94A3B8;} .evac-hd .evac-name i{font-style:normal;font-size:12px;}
   .evac-hd .evac-merge{border-color:#7C3AED;color:#6D28D9;background:#F5F3FF;}
@@ -10501,8 +10506,15 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       <button id="evac-add" style="flex-shrink:0;background:#0F766E;color:#fff;border:none;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:800;cursor:pointer;">📷 안내도 등록·표시</button></div>`;
     if(!maps.length) return h+`<div style="text-align:center;padding:22px 10px;color:var(--muted);font-size:12.5px;border:1.5px dashed var(--border);border-radius:12px;">아직 등록한 피난안내도가 없습니다.<br>각 층 피난안내도를 촬영하고 설비실 위치를 표시해 💾 저장하세요.</div>`;
     const FD=evacFoldGet();
-    if(maps.length>1) h+=`<div class="evac-foldall"><button data-foldall="1">모두 접기</button><button data-foldall="0">모두 펼치기</button></div>`;
+    if(maps.length>1) h+=`<div class="evac-foldall"><button data-foldall="b">건물별로 접기</button><button data-foldall="1">층 모두 접기</button><button data-foldall="0">모두 펼치기</button></div>`;
+    let curB=null;
+    const CHV='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
     maps.forEach(map=>{
+      const bn=String(map.building||'건물');
+      if(bn!==curB){ if(curB!==null) h+=`</div></div>`; curB=bn;
+        const bm=maps.filter(m=>String(m.building||'건물')===bn), bf=!!FD['b:'+bn];
+        const nRoom=bm.reduce((n,m)=>n+(m.markers||[]).filter(x=>x.room).length,0);
+        h+=`<div class="evac-bg${bf?' fold':''}" data-bg="${escapeHtml(bn)}"><div class="evac-bh" data-bfold="${escapeHtml(bn)}" role="button" tabindex="0" aria-expanded="${bf?'false':'true'}"><span class="evac-bchv">${CHV}</span><b>🏢 ${escapeHtml(bn)}</b><span>안내도 ${bm.length}장 · 설비실 ${nRoom}곳 · ${escapeHtml(bm.map(m=>m.floor||'층').join(', ').slice(0,60))}</span></div><div class="evac-bb">`; }
       const R=evacMatch(map); const nItems=new Set(); R.rows.forEach(r=>r.locs.forEach(c=>nItems.add(c.cat.id)));
       const fd=!!FD[map.id];
       h+=`<div class="evac-card${fd?' fold':''}" data-mapid="${escapeHtml(map.id)}">
@@ -10513,6 +10525,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         ${R.unplaced.length?`<tr><td style="color:var(--muted);">안내도에 미표시</td><td>${(()=>{ const byLoc={}; R.unplaced.forEach(c=>{ (byLoc[c.loc.name]=byLoc[c.loc.name]||[]).push(c); }); return Object.keys(byLoc).map(n=>`<div class="evac-loc"><small>${escapeHtml(n)}</small>${byLoc[n].map(evacChip).join('')}</div>`).join(''); })()}</td></tr>`:''}
         </table></div></div>`;
     });
+    if(curB!==null) h+=`</div></div>`;
     return h;
   }
   /* v350: 피난안내도 카드 접기·펼치기 (기기에 기억) */
@@ -10524,8 +10537,15 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const add=root.querySelector('#evac-add'); if(add) add.onclick=()=>evacOpenProgram();
     root.querySelectorAll('[data-fold]').forEach(b=>b.onclick=()=>{ const card=b.closest('.evac-card'); const o=evacFoldGet(), fd=!card.classList.contains('fold');
       if(fd) o[b.dataset.fold]=1; else delete o[b.dataset.fold]; evacFoldSet(o); evacFoldApply(card, fd); });
-    root.querySelectorAll('[data-foldall]').forEach(b=>b.onclick=()=>{ const fd=b.dataset.foldall==='1', o=evacFoldGet();
-      root.querySelectorAll('.evac-card').forEach(card=>{ const id=card.dataset.mapid; if(fd) o[id]=1; else delete o[id]; evacFoldApply(card, fd); }); evacFoldSet(o); });
+    const bApply=(g,fd)=>{ g.classList.toggle('fold',fd); const hh=g.querySelector('[data-bfold]'); if(hh) hh.setAttribute('aria-expanded', fd?'false':'true'); };
+    root.querySelectorAll('[data-bfold]').forEach(hh=>{ const t=()=>{ const g=hh.closest('.evac-bg'), o=evacFoldGet(), k='b:'+hh.dataset.bfold, fd=!g.classList.contains('fold'); if(fd) o[k]=1; else delete o[k]; evacFoldSet(o); bApply(g,fd); };
+      hh.onclick=t; hh.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); t(); } }; });
+    root.querySelectorAll('[data-foldall]').forEach(b=>b.onclick=()=>{ const v=b.dataset.foldall, o=evacFoldGet();
+      if(v==='b'){ root.querySelectorAll('.evac-bg').forEach(g=>{ o['b:'+g.dataset.bg]=1; bApply(g,true); }); }
+      else { const fd=v==='1';
+        root.querySelectorAll('.evac-card').forEach(card=>{ const id=card.dataset.mapid; if(fd) o[id]=1; else delete o[id]; evacFoldApply(card, fd); });
+        root.querySelectorAll('.evac-bg').forEach(g=>{ delete o['b:'+g.dataset.bg]; bApply(g,false); }); }
+      evacFoldSet(o); });
     root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>evacOpenProgram(b.dataset.open));
     root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{ if(!confirm('이 층 피난안내도를 점검에서 지울까요? (안내도 프로그램에 저장된 원본은 남습니다)')) return;
       const m=(current.floorMaps||{})[b.dataset.del]; delete current.floorMaps[b.dataset.del];
@@ -23804,7 +23824,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v350";
+  const APP_VERSION = "v351";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

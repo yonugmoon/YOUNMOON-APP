@@ -12762,7 +12762,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       next.push('이번 측정값을 다음 점검의 비교 기준으로 사용');
       const col=(t,c,arr,empty)=>`<div style="border-top-color:${c}"><h4>${t}</h4>${arr.length?`<ul>${arr.slice(0,7).map(x=>`<li>${x}</li>`).join('')}</ul>`:`<p class="rv-lead" style="margin:0;font-size:14px">${empty}</p>`}</div>`;
       sc('권고 · 다음 점검',S.length+1,`<h2>앞으로 이렇게 <em>관리</em>하겠습니다</h2><p class="rv-lead">우선순위대로 정리했습니다.</p><div class="rv-pl">${col('🔴 즉시','#C2412D',now,'즉시 조치할 항목이 없습니다.')}${col('🟡 1개월 내 확인','#D99A1E',month,'관찰 대상이 없습니다.')}${col('🟢 다음 점검 때','#1F7A4D',next,'')}</div>
-        <div class="rv-card" style="margin-top:14px;text-align:center"><b style="font-size:18px">점검 기간 중 협조해 주셔서 감사합니다</b><p class="rv-lead" style="margin:6px 0 0">${site} · ${dt}</p></div>`); }
+        <div class="rv-card" style="margin-top:14px;text-align:center"><b style="font-size:18px">점검 기간중 협조해 주셔서 감사합니다</b><p class="rv-lead" style="margin:6px 0 0">${site} · ${dt}</p></div>`); }
     S[0]=S[0].replace('__RVN__', S.length);
     const ov=document.createElement('div'); ov.id='rv';
     ov.innerHTML=`<div class="rv-top"><div class="rv-dots">${S.map((_,i)=>`<i data-go="${i}"></i>`).join('')}</div><span class="rv-n" data-n></span><button class="rv-tb" data-pdf>🖨 PDF</button><button class="rv-tb" data-x>✕</button></div>
@@ -23824,7 +23824,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v351";
+  const APP_VERSION = "v352";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

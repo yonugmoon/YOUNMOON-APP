@@ -1011,6 +1011,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .note-toggle{font-size:12px;color:var(--accent);background:none;border:none;padding:0;font-weight:600;}
   .note-area{width:100%;border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:8px;resize:vertical;min-height:54px;color:var(--ink);}
 
+  .item-added .item-added-tag{display:inline-block;font-size:10.5px;font-weight:800;color:#7C3AED;background:#F3E8FF;border:1px solid #DDD6FE;border-radius:6px;padding:1px 6px;margin-bottom:3px;}
+  .item-added > div:first-child{position:relative;padding-right:64px;}
+  .item-del{position:absolute;right:0;top:0;font-size:11.5px;font-weight:800;color:var(--bad);background:var(--bad-weak);border:1.5px solid var(--bad);border-radius:999px;padding:3px 9px;cursor:pointer;}
   .add-item-form, .add-cat-form{background:var(--bg);border-top:1px solid var(--border);padding:13px 14px;}
   .add-item-form .text-input, .add-cat-form .text-input{margin-bottom:8px;}
   .checkbox-row{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);margin-bottom:8px;}
@@ -16267,7 +16270,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       items: baseItems.map(it=>({
         id:uid(), name:it.name, std:it.std, hasValue:it.hasValue, unit:it.unit||"",
         fields: it.fields ? JSON.parse(JSON.stringify(it.fields)) : undefined, delta: it.delta,
-        result:"", value:"", vals:{}, note:"", photos:[]
+        result:"", value:"", vals:{}, note:"", photos:[], ...(it.added?{added:true}:{})
       }))
     };
   }
@@ -18512,7 +18515,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
             items: baseItems.map(it=>({
               id:uid(), name:it.name, std:it.std, hasValue:it.hasValue, unit:it.unit||"",
               fields: it.fields ? JSON.parse(JSON.stringify(it.fields)) : undefined, delta: it.delta,
-              result:"", value:"", vals:{}, note:"", photos:[]
+              result:"", value:"", vals:{}, note:"", photos:[], ...(it.added?{added:true}:{})
             }))
           };
           cat.locations.push(newLoc);
@@ -18695,6 +18698,16 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     top.innerHTML = `<div class="item-name">${escapeHtml(item.name)}</div>` +
       (item.std ? `<div class="item-std">📌 기준: ${escapeHtml(item.std)}</div>` : "") + prevHtml;
     row.appendChild(top);
+    // v354: 직접 추가한 점검 항목은 삭제할 수 있다
+    if(isAddedItem(cat, item)){
+      row.classList.add("item-added");
+      const del = document.createElement("button");
+      del.className = "item-del"; del.type = "button"; del.title = "추가한 항목 삭제";
+      del.textContent = "🗑 삭제";
+      del.onclick = (e)=>{ e.stopPropagation(); deleteAddedItem(cat, loc, item); };
+      top.querySelector(".item-name").before(Object.assign(document.createElement("span"),{className:"item-added-tag",textContent:"추가 항목"}));
+      top.appendChild(del);
+    }
 
     // segmented result control
     const seg = document.createElement("div");
@@ -21250,6 +21263,33 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     if(tabCheck) tabCheck.textContent = p.done+"/"+p.total;
   }
 
+  /* v354: 직접 추가한 점검 항목인지 — 추가 표시가 있거나, 설비 기본 점검 목록에 없는 항목 */
+  function isAddedItem(cat, item){
+    if(!item) return false; if(item.added) return true;
+    let T=[]; try{ T = tplByType((current&&current.inspType)||"성능") || []; }catch(e){}
+    const tc = T.find(c=>c.name===cat.name) || T.find(c=>c.id===cat.id);
+    if(!tc) return T.length>0;   // 기본 목록에 없는 설비(직접 입력 설비)의 항목은 모두 직접 추가한 것
+    const nm = s=>String(s||"").replace(/\s+/g,"");
+    return !tc.items.some(t=> nm(t.name)===nm(item.name));
+  }
+  async function deleteAddedItem(cat, loc, item){
+    const nm = s=>String(s||"").replace(/\s+/g,"");
+    const others = (cat.locations||[]).filter(l=> l!==loc && (l.items||[]).some(it=> nm(it.name)===nm(item.name) && isAddedItem(cat, it)));
+    const hasData = !!(item.result || String(item.value||"").trim() || (item.photos||[]).length || item.note);
+    if(!confirm(`「${item.name}」 항목을 이 위치에서 삭제할까요?${hasData?"\n\n이 항목에 입력한 판정·측정값"+((item.photos||[]).length?"·사진":"")+"도 함께 지워집니다.":""}`)) return;
+    let all = false;
+    if(others.length) all = confirm(`같은 설비의 다른 위치 ${others.length}곳에도 「${item.name}」 항목이 있습니다.\n\n[확인] 모든 위치에서 삭제\n[취소] 이 위치에서만 삭제`);
+    const targets = all ? [loc, ...others] : [loc];
+    let n = 0;
+    for(const l of targets){
+      const rm = (l.items||[]).filter(it=> l===loc ? it===item : (nm(it.name)===nm(item.name) && isAddedItem(cat, it)));
+      for(const it of rm){ for(const k of (it.photos||[])){ try{ await sDelete(k); }catch(e){} } }
+      l.items = (l.items||[]).filter(it=> !rm.includes(it)); n += rm.length;
+    }
+    scheduleSave(); rerenderCategoryBody(cat); refreshBadges();
+    showToast(`🗑 「${item.name}」 항목을 ${targets.length>1?`${targets.length}개 위치에서 `:""}삭제했습니다.`);
+  }
+
   /* ---- Add item inline form (scoped to a location) ---- */
   function buildAddItemEl(cat, loc){
     const wrap = document.createElement("div");
@@ -21287,7 +21327,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         loc.items.push({
           id: uid(), name, std: wrap.querySelector("#ni-std").value.trim(),
           hasValue: hv.checked, unit: unitInput.value.trim(),
-          result:"", value:"", note:"", photos:[]
+          result:"", value:"", note:"", photos:[], added:true
         });
         addingItemFor = null;
         scheduleSave();
@@ -23826,7 +23866,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v353";
+  const APP_VERSION = "v354";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

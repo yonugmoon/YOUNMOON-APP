@@ -259,6 +259,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   .cat-del-hdr:active{background:var(--bad);color:#fff;}
   /* 실행취소 스낵바 */
   .undo-snack{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f2430;color:#fff;border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:16px;font-size:13px;font-weight:600;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.32);max-width:90%;}
+  .cat-trash-btn{display:block;width:100%;margin-top:8px;background:#F0FDF4;color:#166534;border:1.5px dashed #86EFAC;border-radius:12px;padding:11px;font-size:13px;font-weight:800;cursor:pointer;}
+  .ctr-row{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;}
+  .ctr-row > div{flex:1;min-width:0;} .ctr-row b{font-size:14px;display:block;} .ctr-row small{font-size:11.5px;color:var(--muted);line-height:1.5;}
+  .ctr-res{background:#16A34A;color:#fff;border:none;border-radius:9px;padding:8px 12px;font-weight:800;cursor:pointer;}
+  .ctr-del{position:relative;overflow:hidden;background:#fff;color:var(--bad);border:1.5px solid var(--bad);border-radius:9px;padding:7px 9px;font-size:11.5px;font-weight:800;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;}
+  .ctr-del span{position:relative;z-index:1;} .ctr-del::before{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:#FECACA;} .ctr-del.lp-on::before{width:100%;transition:width var(--lp,900ms) linear;}
   .undo-snack .undo-btn{background:none;border:none;color:#8ec5ff;font-weight:800;font-size:13.5px;cursor:pointer;white-space:nowrap;padding:2px 4px;}
   /* 부적합 모아보기 */
   .defect-banner-btn{width:100%;background:#FDEAEC;border:1px solid #F3C2C7;color:#B42318;border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;-webkit-tap-highlight-color:transparent;}
@@ -1013,7 +1019,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   .item-added .item-added-tag{display:inline-block;font-size:10.5px;font-weight:800;color:#7C3AED;background:#F3E8FF;border:1px solid #DDD6FE;border-radius:6px;padding:1px 6px;margin-bottom:3px;}
   .item-added > div:first-child{position:relative;padding-right:64px;}
-  .item-del{position:absolute;right:0;top:0;font-size:11.5px;font-weight:800;color:var(--bad);background:var(--bad-weak);border:1.5px solid var(--bad);border-radius:999px;padding:3px 9px;cursor:pointer;}
+  .item-del{position:absolute;right:0;top:0;font-size:11.5px;font-weight:800;color:var(--bad);background:var(--bad-weak);border:1.5px solid var(--bad);border-radius:999px;padding:4px 10px;cursor:pointer;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;}
+  .item-del span{position:relative;z-index:1;} .item-del::before{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:#FCA5A5;}
+  .item-del.lp-on::before{width:100%;transition:width var(--lp,900ms) linear;} .item-added > div:first-child{padding-right:120px;}
   .add-item-form, .add-cat-form{background:var(--bg);border-top:1px solid var(--border);padding:13px 14px;}
   .add-item-form .text-input, .add-cat-form .text-input{margin-bottom:8px;}
   .checkbox-row{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);margin-bottom:8px;}
@@ -17630,7 +17638,48 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const p = _pendingCatDel; _pendingCatDel = null;
     if(p.timer) clearTimeout(p.timer);
     if(p.bar) p.bar.remove();
-    (async()=>{ for(const key of p.photoKeys){ await sDelete(key); } })();
+    // v355: 사진은 지우지 않는다 — 설비는 「삭제한 설비」 보관함에 30일간 남아 언제든 복원할 수 있다
+  }
+  const CAT_TRASH_DAYS = 30;
+  function catTrashList(){ if(!current) return []; if(!Array.isArray(current.catTrash)) current.catTrash=[]; return current.catTrash; }
+  async function catTrashPurge(force){   // 오래된 항목(또는 force 대상) 사진까지 영구 삭제
+    const T=catTrashList(), lim=Date.now()-CAT_TRASH_DAYS*864e5, keep=[], drop=[];
+    T.forEach(x=> ((force&&force(x)) || x.at<lim ? drop : keep).push(x));
+    if(!drop.length) return 0;
+    current.catTrash=keep; scheduleSave();
+    for(const x of drop){ for(const l of (x.cat.locations||[])){ for(const k of (l.photos||[])){ try{ await sDelete(k); }catch(e){} } } }
+    return drop.length;
+  }
+  function catTrashRestore(x){
+    const T=catTrashList(); const i=T.indexOf(x); if(i<0) return;
+    T.splice(i,1);
+    const cat=JSON.parse(JSON.stringify(x.cat));
+    if(current.categories.some(c=>c.id===cat.id)){ cat.id=uid(); if(current.categories.some(c=>c.name===cat.name)) cat.name=cat.name+" (복원)"; }
+    current.categories.splice(Math.max(0,Math.min(x.idx??current.categories.length, current.categories.length)),0,cat);
+    openCategoryIds.add(cat.id); scheduleSave(); renderDetail();
+    showToast(`♻️ '${cat.name}' 설비를 복원했습니다.`);
+  }
+  function openCatTrash(){
+    catTrashPurge();
+    const T=catTrashList();
+    const ov=document.createElement("div"); ov.className="overlay center top-layer";
+    const stat=c=>{ const L=c.locations||[]; return `위치 ${L.length}곳 · 점검 ${L.reduce((s,l)=>s+(l.items||[]).filter(it=>it.result).length,0)}건 · 사진 ${L.reduce((s,l)=>s+(l.photos||[]).length,0)}장`; };
+    const dd=t=>{ const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+    const left=t=>Math.max(0,Math.ceil((t+CAT_TRASH_DAYS*864e5-Date.now())/864e5));
+    const draw=()=>{ const L=catTrashList().slice().reverse();
+      ov.innerHTML=`<div class="sheet" style="max-width:420px;">
+        <div class="sheet-title">♻️ 삭제한 설비 <small style="color:var(--muted);font-weight:600;">${L.length}개 · ${CAT_TRASH_DAYS}일 보관</small></div>
+        <div style="font-size:12px;color:var(--muted);margin:-4px 0 10px;line-height:1.5;">지운 설비는 점검 결과·사진과 함께 여기 보관됩니다. <b>복원</b>을 누르면 원래 자리로 돌아갑니다.</div>
+        ${L.length? L.map((x,i)=>`<div class="ctr-row"><div><b>${escapeHtml(x.cat.name)}</b><small>${stat(x.cat)}<br>삭제 ${dd(x.at)} · ${left(x.at)}일 뒤 자동 비움</small></div>
+          <button class="ctr-res" data-i="${i}">복원</button><button class="ctr-del" data-i="${i}" title="길게 눌러 영구 삭제"><span>영구 삭제</span></button></div>`).join("")
+          : `<div style="text-align:center;color:var(--muted);padding:20px 0;font-size:13px;">삭제한 설비가 없습니다.</div>`}
+        <button class="ghost-btn" id="ctr-close" style="width:100%;margin-top:10px;border:1px solid var(--border);border-radius:10px;padding:11px;font-weight:700;">닫기</button></div>`;
+      ov.querySelector("#ctr-close").onclick=()=>{ ov.remove(); renderDetail(); };
+      ov.querySelectorAll(".ctr-res").forEach(b=>b.onclick=()=>{ catTrashRestore(L[+b.dataset.i]); draw(); });
+      ov.querySelectorAll(".ctr-del").forEach(b=>bindLongPress(b, async()=>{ const x=L[+b.dataset.i]; await catTrashPurge(y=>y===x); showToast(`'${x.cat.name}' 을(를) 영구 삭제했습니다.`); draw(); }, ()=>showToast("영구 삭제는 길게(1초) 누르세요")));
+    };
+    draw(); document.body.appendChild(ov);
+    ov.addEventListener("click",e=>{ if(e.target===ov){ ov.remove(); renderDetail(); } });
   }
 
   function confirmDeleteCategory(cat){
@@ -17650,7 +17699,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         </div>
         <div style="font-size:12.5px;color:var(--muted);line-height:1.65;margin:0 4px 16px;">
           삭제 대상: <b style="color:var(--bad);">점검 ${doneCnt}건(항목 ${itemCnt}개)${photoCnt?` · 사진 ${photoCnt}장`:""}</b><br>
-          <span style="color:var(--muted);">삭제 후 <b>실행취소</b>로 되돌릴 수 있어요.</span>
+          <span style="color:var(--muted);">삭제 후에도 <b>♻️ 삭제한 설비</b>에서 ${CAT_TRASH_DAYS}일 동안 복원할 수 있어요.</span>
         </div>
         <div class="sheet-btn-row">
           <button id="cd-cancel" class="ghost-btn" style="flex:1;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:14px;font-weight:700;">취소</button>
@@ -17671,6 +17720,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const photoKeys = (cat.locations||[]).reduce((a,l)=> a.concat(l.photos||[]), []);
 
     current.categories = current.categories.filter(c=>c.id!==cat.id);
+    const _tr = { cat:snapshot, idx, at:Date.now() }; catTrashList().push(_tr);
     openCategoryIds.delete(cat.id);
     if(activeCatId===cat.id) activeCatId = null; // 드릴인 화면이면 목록으로 복귀
     scheduleSave();
@@ -17679,7 +17729,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
 
     const bar = document.createElement("div");
     bar.className = "undo-snack";
-    bar.innerHTML = `<span>'${escapeHtml(cat.name)}' 삭제됨</span><button class="undo-btn">↩ 실행취소</button>`;
+    bar.innerHTML = `<span>'${escapeHtml(cat.name)}' 삭제됨 · ♻️ 삭제한 설비에 보관</span><button class="undo-btn">↩ 실행취소</button>`;
     document.body.appendChild(bar);
 
     const timer = setTimeout(()=>{ _commitPendingCatDel(); }, 6000);
@@ -17689,6 +17739,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       if(_pendingCatDel && _pendingCatDel.timer) clearTimeout(_pendingCatDel.timer);
       _pendingCatDel = null;          // 사진 blob은 유예 중이라 아직 살아있음 → 그대로 복원
       bar.remove();
+      { const T=catTrashList(), i=T.indexOf(_tr); if(i>=0) T.splice(i,1); }
       const pos = Math.max(0, Math.min(idx, current.categories.length));
       current.categories.splice(pos, 0, snapshot);
       openCategoryIds.add(cat.id);
@@ -18703,8 +18754,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       row.classList.add("item-added");
       const del = document.createElement("button");
       del.className = "item-del"; del.type = "button"; del.title = "추가한 항목 삭제";
-      del.textContent = "🗑 삭제";
-      del.onclick = (e)=>{ e.stopPropagation(); deleteAddedItem(cat, loc, item); };
+      del.innerHTML = "<span>🗑 길게 눌러 삭제</span>";
+      bindLongPress(del, ()=>deleteAddedItem(cat, loc, item), ()=>showToast("🗑 삭제하려면 버튼을 길게(1초) 누르세요"));
       top.querySelector(".item-name").before(Object.assign(document.createElement("span"),{className:"item-added-tag",textContent:"추가 항목"}));
       top.appendChild(del);
     }
@@ -21272,22 +21323,30 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const nm = s=>String(s||"").replace(/\s+/g,"");
     return !tc.items.some(t=> nm(t.name)===nm(item.name));
   }
-  async function deleteAddedItem(cat, loc, item){
-    const nm = s=>String(s||"").replace(/\s+/g,"");
-    const others = (cat.locations||[]).filter(l=> l!==loc && (l.items||[]).some(it=> nm(it.name)===nm(item.name) && isAddedItem(cat, it)));
-    const hasData = !!(item.result || String(item.value||"").trim() || (item.photos||[]).length || item.note);
-    if(!confirm(`「${item.name}」 항목을 이 위치에서 삭제할까요?${hasData?"\n\n이 항목에 입력한 판정·측정값"+((item.photos||[]).length?"·사진":"")+"도 함께 지워집니다.":""}`)) return;
-    let all = false;
-    if(others.length) all = confirm(`같은 설비의 다른 위치 ${others.length}곳에도 「${item.name}」 항목이 있습니다.\n\n[확인] 모든 위치에서 삭제\n[취소] 이 위치에서만 삭제`);
-    const targets = all ? [loc, ...others] : [loc];
-    let n = 0;
-    for(const l of targets){
-      const rm = (l.items||[]).filter(it=> l===loc ? it===item : (nm(it.name)===nm(item.name) && isAddedItem(cat, it)));
-      for(const it of rm){ for(const k of (it.photos||[])){ try{ await sDelete(k); }catch(e){} } }
-      l.items = (l.items||[]).filter(it=> !rm.includes(it)); n += rm.length;
-    }
+  /* v355: 길게 누르기 — ms 동안 누르고 있으면 run, 짧게 누르면 tap */
+  function bindLongPress(el, run, tap, ms){
+    ms = ms||900; let t=null, done=false;
+    const start = e=>{ if(e.button>0) return; e.preventDefault(); e.stopPropagation(); done=false; el.classList.add("lp-on"); el.style.setProperty("--lp", ms+"ms");
+      t=setTimeout(()=>{ t=null; done=true; el.classList.remove("lp-on"); try{ navigator.vibrate&&navigator.vibrate(30); }catch(_){} run(); }, ms); };
+    const stop = e=>{ if(t){ clearTimeout(t); t=null; el.classList.remove("lp-on"); if(e && e.type==="pointerup" && !done && tap) tap(); } };
+    el.addEventListener("pointerdown", start); el.addEventListener("pointerup", stop); el.addEventListener("pointerleave", stop); el.addEventListener("pointercancel", stop);
+    el.addEventListener("contextmenu", e=>e.preventDefault()); el.addEventListener("click", e=>{ e.preventDefault(); e.stopPropagation(); });
+  }
+  /* v355: 추가 항목 삭제 — 길게 눌러 바로 삭제, 8초 동안 실행취소(사진은 그동안 보존) */
+  let _pendingItemDel = null;
+  function _commitPendingItemDel(){ const p=_pendingItemDel; if(!p) return; _pendingItemDel=null; clearTimeout(p.timer); if(p.bar) p.bar.remove();
+    (async()=>{ for(const k of p.photoKeys){ try{ await sDelete(k); }catch(e){} } })(); }
+  function deleteAddedItem(cat, loc, item){
+    _commitPendingItemDel();
+    const idx = (loc.items||[]).indexOf(item); if(idx<0) return;
+    loc.items.splice(idx,1);
     scheduleSave(); rerenderCategoryBody(cat); refreshBadges();
-    showToast(`🗑 「${item.name}」 항목을 ${targets.length>1?`${targets.length}개 위치에서 `:""}삭제했습니다.`);
+    const bar = document.createElement("div"); bar.className="undo-snack";
+    bar.innerHTML = `<span>「${escapeHtml(item.name)}」 항목 삭제됨</span><button class="undo-btn">↩ 실행취소</button>`;
+    document.body.appendChild(bar);
+    _pendingItemDel = { photoKeys:(item.photos||[]).slice(), bar, timer:setTimeout(_commitPendingItemDel, 8000) };
+    bar.querySelector(".undo-btn").onclick = ()=>{ const p=_pendingItemDel; if(p){ clearTimeout(p.timer); _pendingItemDel=null; } bar.remove();
+      loc.items.splice(Math.min(idx, loc.items.length), 0, item); scheduleSave(); rerenderCategoryBody(cat); refreshBadges(); showToast(`「${item.name}」 항목을 되살렸습니다.`); };
   }
 
   /* ---- Add item inline form (scoped to a location) ---- */
@@ -21355,6 +21414,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       btn.textContent = "+ 설비 추가";
       btn.onclick = ()=>{ addingCategory = true; rerenderCatListTail(); };
       wrap.appendChild(btn);
+      const nT = catTrashList().length;
+      if(nT){ const tb=document.createElement("button"); tb.className="cat-trash-btn"; tb.textContent=`♻️ 삭제한 설비 ${nT}개 — 복원하기`; tb.onclick=openCatTrash; wrap.appendChild(tb); }
       return wrap;
     }
     // Show unselected equipment from master list first, then custom
@@ -23866,7 +23927,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v354";
+  const APP_VERSION = "v355";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

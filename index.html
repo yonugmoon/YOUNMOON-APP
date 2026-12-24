@@ -2602,6 +2602,235 @@ html.ctl-open,html.ctl-open body{overflow:hidden!important}
  .ctl-pop{left:8px;right:8px;width:auto;top:auto;bottom:56px;max-height:45%}
 }
 </style>
+<style id="ds-v356">
+@media screen{
+  /* 홈 세부 */
+  .gh.g2 .gc::before,.gh.g2 .gc::after{display:none!important;content:none!important;}
+  .gc.gc-m .g2-ic{box-shadow:none;}
+  .gh.g2 .gh-user .av{white-space:nowrap;font-size:11.5px;letter-spacing:-.04em;}
+  .gh.g2 .gh-fs{display:flex;align-items:center;gap:8px;width:auto;padding:8px 12px;font-size:13px;font-weight:700;}
+  .gh.g2 .gh-fs b{margin-left:6px;font-size:12px;font-weight:700;color:var(--muted);padding:2px 8px;border-radius:4px;border:1px solid var(--line-2);}
+  .gh.g2 .gh-fs b.on{color:#fff;background:var(--accent);border-color:var(--accent);}
+  /* 목록 표 */
+  .lt-type{background:transparent!important;border:1px solid var(--line-2)!important;color:var(--ink-2)!important;font-weight:700;}
+  .lt-who i{background:#ECEBE5;color:var(--ink-2);}
+  .lt-b{border-radius:6px!important;box-shadow:none!important;}
+  .lt-b.pri{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important;}
+  .lt-b.dng{background:transparent!important;color:var(--bad)!important;border-color:#E2C3C1!important;}
+  .lt-track{background:#E9E8E2!important;border-radius:2px!important;height:5px!important;} .lt-track i{border-radius:2px!important;}
+  .tl-wrap{border-radius:10px!important;border-color:var(--border)!important;box-shadow:none!important;}
+  /* 점검 화면 */
+  .cat-group-head.cgh2{border-left-color:var(--ink)!important;}
+  .cgh2 .cgh-ic{color:var(--ink-2)!important;} .cgh2 .cgh-ic svg{color:var(--ink-2)!important;stroke:currentColor;}
+  .cgh2 .cgh-tx small .r{color:var(--bad);font-weight:700;}
+  .dt-ab{border-radius:6px;border-color:var(--line-2);color:var(--ink);}
+  .dt-ab.pri{background:var(--surface);border-color:var(--line-2);color:var(--ink);}
+  .dt-ab.pri svg{color:var(--accent);}
+  .dt-ab.navy{background:var(--accent);border-color:var(--accent);}
+  .dt-ab.live{background:var(--surface);border-color:var(--line-2);color:var(--good);}
+  .cat-move-hdr{border-radius:6px;}
+  .loc-good-btn{border-radius:5px;}
+  .loc-good-btn.active{background:var(--good-weak)!important;border-color:#B5D3C0!important;color:var(--good)!important;}
+  /* 대시보드 */
+  #mdash-modal .mdv-alert{box-shadow:none!important;border-radius:8px!important;animation:none!important;outline:none!important;}
+  #mdash-modal .md3-k::before{top:-1px;}
+}
+
+/* ═════ v356 디자인 시스템 — 「현장 계측기」 톤
+   원칙: 종이색 바탕 · 잉크색 글자 · 머리카락 선(1px) · 그림자 최소 · 그라데이션/글로우/유리 효과 없음
+         행동 버튼은 잉크(진남) 하나, 상태색은 초록·호박·빨강만, 숫자는 고정폭 숫자
+   화면(screen)에만 적용 — 워드·결과서·인쇄 양식에는 영향 없음 ═════ */
+@media screen{
+  :root{
+    --bg:#F2F2EE; --surface:#FFFFFF; --ink:#16191F; --ink-2:#3A3F4A; --muted:#6A6F7B; --muted-weak:#9A9EA8;
+    --border:#E2E1DA; --line-2:#CFCEC6;
+    --accent:#1B2B4B; --accent-weak:#EDEFF4;
+    --good:#1D7344; --good-weak:#E8F2EC; --bad:#BF2A2F; --bad-weak:#F8E9E8; --na:#9A6200; --na-weak:#F6EEDD;
+    --header:#15181D; --radius:8px;
+    --ds-sh:0 1px 0 rgba(20,22,28,.04);
+  }
+  html,body{background:var(--bg);}
+  body{font-feature-settings:"tnum" 1;-webkit-font-smoothing:antialiased;letter-spacing:-.005em;}
+  #app{background:var(--bg);}
+
+  /* ── 상단 바 공통: 단색 그래파이트, 장식선 제거 ── */
+  .topbar,.lt-nav,.dt-bar,.st-hd{background:#15181D!important;box-shadow:none!important;border-bottom:1px solid #000!important;border-image:none!important;}
+  .topbar::after{display:none!important;}
+  #home-btn{backdrop-filter:none!important;}
+  #home-btn.lt-home,.lt-home{background:transparent!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:none!important;border-radius:6px!important;}
+  #home-btn.lt-home:hover{background:rgba(255,255,255,.08)!important;}
+  .lt-tabs button{border-radius:6px;color:#A9AFBA;}
+  .lt-tabs button.on{background:#fff;color:#15181D;}
+  .lt-act{border-radius:6px;background:transparent;border-color:rgba(255,255,255,.18);color:#DADDE3;}
+  .lt-act.hi{border-color:rgba(255,255,255,.55);color:#fff;background:transparent;}
+  .lt-me .av,.hx-user .av{background:#2A2F38!important;color:#E7E9ED!important;border:1px solid rgba(255,255,255,.18);}
+  .lt-brand{border-right-color:rgba(255,255,255,.12);}
+  .lt-bt small,.lt-me .nm small{color:#8C929E;}
+  .lt-bell i{border-color:#15181D;}
+
+  /* ── 점검 목록 ── */
+  .lt-wave{display:none!important;}
+  .lt-sum{border-radius:10px;border-color:var(--border);box-shadow:none;padding:20px 22px;}
+  .lt-ttl h3{font-size:22px;letter-spacing:-.03em;color:var(--ink);}
+  .lt-stats{border-left-color:var(--border);margin-right:auto;}
+  .lt-stats b{font-size:24px;letter-spacing:-.02em;color:var(--ink)!important;}
+  .lt-stats span{color:var(--muted);}
+  .lt-stats em{background:transparent;border-color:var(--line-2);border-radius:4px;color:var(--ink);}
+  .lt-new{background:var(--accent)!important;border-radius:6px!important;box-shadow:none!important;padding:13px 22px!important;letter-spacing:-.01em;}
+  .lt-new:hover{background:#0F1A30!important;}
+  .lt-tbl-wrap{border-radius:10px;border-color:var(--border);box-shadow:none;}
+  .lt-tbl th{background:#FAFAF8;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.02em;border-bottom-color:var(--border);}
+  .lt-tbl td{border-bottom-color:#EEEDE8;}
+  .lt-tbl tbody tr:hover{background:#FAFAF7;}
+  .lt-type{border-radius:4px!important;}
+
+  /* ── 점검 화면 상단 ── */
+  .dt-site{clip-path:none!important;background:transparent!important;border:none!important;border-left:1px solid rgba(255,255,255,.14)!important;border-radius:0!important;padding:.3em 1em!important;}
+  .dt-tag{background:transparent;color:#9EA4AF;border:1px solid rgba(255,255,255,.2);border-radius:4px;}
+  .dt-meta,.dt-eq,.dt-back{border-radius:6px!important;border-color:rgba(255,255,255,.16)!important;background:transparent!important;}
+  .dt-type,.dt-loc{border-radius:4px;}
+  .kp,.ad-group{border-radius:10px;border-color:var(--border);box-shadow:none;}
+  .kp-h{font-size:12.5px;color:var(--muted);font-weight:700;letter-spacing:.01em;}
+  .kp-h svg{color:var(--muted-weak);}
+  .kp-big{font-size:19px;letter-spacing:-.02em;}
+  .kp-big em{color:var(--ink);}
+  .kp-bar{height:4px;border-radius:2px;background:#E9E8E2;}
+  .kp-bar i{background:var(--accent)!important;border-radius:2px;}
+  .kp.bad{background:var(--surface);border-color:var(--border);box-shadow:inset 3px 0 0 var(--bad);}
+  .kp.bad .kp-h{color:var(--bad);}
+  .kp-btn{border-radius:6px;border-color:#E3B9B7;}
+  .dt-info{background:var(--surface);border-color:var(--border);color:var(--ink-2);border-radius:8px;box-shadow:inset 3px 0 0 var(--accent);}
+  .dt-info svg{color:var(--accent);} .dt-info b{color:var(--ink);}
+  .cat-group-head.cgh2{border-radius:10px;border-color:var(--border);box-shadow:none;border-left-width:3px;}
+  .cgh2 .cgh-chips em{border-radius:4px;}
+  .defect-banner-btn{border-radius:8px;}
+
+  /* ── 설비 화면 (드릴인) ── */
+  .drillin-back{background:transparent!important;border:none!important;box-shadow:none!important;padding:6px 2px!important;color:var(--ink-2)!important;font-size:14px!important;}
+  .drillin-back:hover{color:var(--ink)!important;text-decoration:underline;text-underline-offset:3px;}
+  .drillin-back .di-arw{font-size:20px;}
+  .drillin-head{background:var(--surface)!important;border-left:3px solid var(--accent)!important;border-radius:10px 10px 0 0!important;}
+  .cat.drillin .cat-body{border-radius:0 0 10px 10px;}
+  .loc-add-btn,.loc-add-btn.cp{background:var(--surface)!important;border:1px dashed var(--line-2)!important;color:var(--ink)!important;font-weight:700!important;font-size:14px!important;border-radius:8px!important;min-height:44px;}
+  .loc-add-btn:hover,.loc-add-btn.cp:hover{border-color:var(--accent)!important;border-style:solid!important;}
+  .note-toggle.loc-ren-btn,.note-toggle.recomp-btn{background:var(--surface);border:1px solid var(--line-2);color:var(--ink-2);border-radius:6px;font-weight:700;}
+  .undo-snack{border-radius:8px!important;background:#15181D!important;}
+  .copy-toast{border-radius:6px!important;}
+  .cat-trash-btn{background:transparent;color:var(--ink-2);border:1px dashed var(--line-2);border-radius:8px;}
+
+  /* ── 공통 시트·버튼 ── */
+  .sheet{border-radius:12px;}
+  .overlay .sheet{box-shadow:0 20px 50px rgba(15,17,22,.22);}
+
+  /* ── 측정 대시보드 ── */
+  #mdash-modal .mdv{background:var(--bg);}
+  #mdash-modal .mdv-top{border-bottom-color:var(--border);}
+  #mdash-modal .mdv-title{font-size:18px;letter-spacing:-.03em;color:var(--ink);}
+  #mdash-modal .mdv-sub b{color:var(--ink);}
+  #mdash-modal .mdv-btn,#mdash-modal .mdv-btn.fm,#mdash-modal .mdv-btn.vq,#mdash-modal .mdv-btn.ev,#mdash-modal .mdv-btn.view{background:var(--surface);border:1px solid var(--line-2);color:var(--ink-2);border-radius:6px;font-weight:700;}
+  #mdash-modal .mdv-btn:hover{border-color:var(--ink-2);color:var(--ink);}
+  #mdash-modal .mdv-btn.rv{background:var(--accent);border-color:var(--accent);color:#fff;}
+  #mdash-modal .mdv-btn.view{background:var(--accent-weak);border-color:var(--accent);color:var(--accent);}
+  #mdash-modal .mdv-sel{border-radius:6px;border-color:var(--line-2);}
+  #mdash-modal .mdv-seg button{border-radius:5px;}
+  #mdash-modal .mdv-seg button.on{color:var(--ink);box-shadow:0 0 0 1px var(--line-2);}
+  #mdash-modal .mdn button{border-radius:6px;border-color:var(--line-2);}
+  #mdash-modal .mdn button.on{background:var(--accent);border-color:var(--accent);}
+  #mdash-modal .md3-ks4{gap:0;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+  #mdash-modal .md3-k,#mdash-modal .md3-k.c1,#mdash-modal .md3-k.c2,#mdash-modal .md3-k.c2w,#mdash-modal .md3-k.c3,#mdash-modal .md3-k.c3ok,#mdash-modal .md3-k.c4{
+    background:var(--surface)!important;color:var(--ink);border-radius:0;box-shadow:none;animation:none;transform:none!important;min-height:0;padding:16px 18px 15px;border-left:1px solid var(--border);}
+  #mdash-modal .md3-k:first-child{border-left:none;}
+  #mdash-modal .md3-k::before{content:"";position:absolute;left:18px;top:0;width:28px;height:3px;background:var(--ink);}
+  #mdash-modal .md3-k.c2::before{background:var(--good);} #mdash-modal .md3-k.c2w::before{background:var(--na);}
+  #mdash-modal .md3-k.c3::before{background:var(--bad);} #mdash-modal .md3-k.c3ok::before{background:var(--good);}
+  #mdash-modal .md3-shine{display:none!important;}
+  #mdash-modal .md3-kno{font-size:11px;color:var(--muted-weak);opacity:1;letter-spacing:.08em;font-family:var(--mono);}
+  #mdash-modal .md3-kl{color:var(--muted);opacity:1;margin-top:8px;}
+  #mdash-modal .md3-kv{font-size:34px;letter-spacing:-.03em;color:var(--ink);}
+  #mdash-modal .md3-k.c3 .md3-kv{color:var(--bad);}
+  #mdash-modal .md3-kv small{color:var(--muted);opacity:1;}
+  #mdash-modal .md3-ks{color:var(--muted);opacity:1;}
+  @media (max-width:760px){ #mdash-modal .md3-k:nth-child(3){border-left:none;} #mdash-modal .md3-k:nth-child(n+3){border-top:1px solid var(--border);} }
+
+  /* ── 홈 (v356 새 구성) ── */
+  body:has(.gh){background:var(--bg)!important;}
+  .gh.g2{color:var(--ink);max-width:1040px;padding:28px 22px 40px;}
+  .gh.g2 .gh-bg{display:none;}
+  .g2-top{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--ink);}
+  .g2-brand{flex:1;display:flex;align-items:center;gap:10px;min-width:0;}
+  .g2-brand .kt-mark{height:22px;width:auto;}
+  .g2-brand b{font-size:15px;font-weight:800;letter-spacing:-.01em;}
+  .g2-brand span{font-size:12px;color:var(--muted);padding-left:10px;border-left:1px solid var(--line-2);}
+  .gh.g2 .gh-user{width:36px;height:36px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);backdrop-filter:none;}
+  .gh.g2 .gh-user .av{color:var(--ink);font-size:12px;}
+  .g2-head{display:grid;grid-template-columns:1fr auto;align-items:end;gap:18px;margin:30px 0 22px;}
+  .g2-head h1{margin:0;font-size:clamp(26px,4.4vw,40px);font-weight:800;letter-spacing:-.045em;line-height:1.12;color:var(--ink);}
+  .g2-head p{margin:10px 0 0;font-size:13px;color:var(--muted);}
+  .g2-kpi{display:flex;border:1px solid var(--border);border-radius:8px;background:var(--surface);}
+  .g2-kpi span{display:flex;flex-direction:column;gap:2px;padding:10px 16px;min-width:76px;border-left:1px solid var(--border);}
+  .g2-kpi span:first-child{border-left:none;}
+  .g2-kpi small{font-size:11px;color:var(--muted);font-weight:600;}
+  .g2-kpi strong{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:var(--ink);}
+  .g2-kpi .ok{color:var(--good);} .g2-kpi .run{color:var(--accent);}
+  .gh.g2 .gh-vm{display:inline-flex;gap:0;padding:3px;border-radius:7px;background:#E6E5DF;border:none;box-shadow:none;width:auto;max-width:none;}
+  .gh.g2 .gh-vm button{flex:none;height:32px;padding:0 14px;border-radius:5px;color:var(--muted);font-size:13px;}
+  .gh.g2 .gh-vm button.on{background:var(--surface);color:var(--ink);border-color:transparent;box-shadow:0 1px 2px rgba(0,0,0,.08);}
+  .g2-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:26px;}
+  .g2-bar .gh-vmcap{margin:0;font-size:12px;color:var(--muted);}
+  .gh.g2 .gh-fs{margin:0 0 0 auto;background:transparent;border:1px solid var(--line-2);color:var(--ink-2);border-radius:6px;}
+  .gh.g2 .gh-fs small{color:var(--muted);}
+  .g2-lbl{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em;}
+  .g2-lbl b{color:var(--ink);font-size:13px;letter-spacing:0;}
+  .g2-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow:hidden;}
+  .gh.g2 .gc{all:unset;box-sizing:border-box;position:relative;display:grid;grid-template-columns:44px 1fr auto;grid-template-rows:auto auto;column-gap:14px;align-items:center;
+    padding:20px 20px 20px 18px;cursor:pointer;border-top:1px solid var(--border);min-height:96px;transition:background .12s;}
+  .gh.g2 .gc:nth-child(-n+2){border-top:none;} .gh.g2 .gc:nth-child(2n){border-left:1px solid var(--border);}
+  .gh.g2 .gc:hover{background:#FAFAF7;} .gh.g2 .gc:active{background:#F3F3EF;}
+  .gh.g2 .gc:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+  .gc .g2-ic{grid-row:1/3;width:44px;height:44px;border-radius:8px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--ink);background:#FAFAF8;}
+  .gc .g2-ic svg{width:22px;height:22px;}
+  .gh.g2 .gc .gc-t{grid-column:2;grid-row:1/3;gap:4px;}
+  .gh.g2 .gc .gc-t b{font-size:16.5px;color:var(--ink);letter-spacing:-.03em;}
+  .gh.g2 .gc .gc-t small{font-size:12px;color:var(--muted);padding:0;min-height:0;}
+  .gh.g2 .gc .gc-n{all:unset;grid-column:3;grid-row:1/3;font-size:26px;font-weight:800;letter-spacing:-.03em;color:var(--ink);text-align:right;line-height:1;}
+  .gh.g2 .gc .gc-n small{font-size:12px;font-weight:600;color:var(--muted);margin-left:2px;}
+  .gh.g2 .gc .gc-n i{display:block;font-style:normal;font-size:11px;font-weight:600;color:var(--muted-weak);margin-top:6px;letter-spacing:0;}
+  .gh.g2 .gh-sec{margin:34px 0 10px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em;}
+  .gh.g2 .gh-tool{background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:none;backdrop-filter:none;color:var(--ink);padding:16px 18px;}
+  .gh.g2 .gh-tool:hover{border-color:var(--line-2);}
+  .gh.g2 .gh-tool-ic{width:40px;height:40px;border-radius:8px;background:#FAFAF8;border:1px solid var(--border);color:var(--ink);font-size:0;}
+  .gh.g2 .gh-tool-ic svg{width:20px;height:20px;}
+  .gh.g2 .gh-tool-t b{color:var(--ink);font-size:15px;letter-spacing:-.02em;}
+  .gh.g2 .gh-tool-t small{color:var(--muted);}
+  .gh.g2 .gh-open{background:var(--accent);box-shadow:none;border:none;border-radius:6px;color:#fff;padding:9px 14px;font-size:13px;}
+  .gh.g2 .gh-tool .hx-open{border-radius:6px;border-color:var(--line-2);background:transparent;color:var(--ink-2);}
+  .gh.g2 .gh-tool.on .hx-open{color:var(--ink);border-color:var(--ink-2);}
+  .gh.g2 .hx-accp{background:var(--surface);border:1px solid var(--border);border-radius:10px;}
+  .gh.g2 .gh-foot{color:var(--muted-weak);text-align:left;border-top:1px solid var(--border);padding-top:14px;margin-top:36px;font-family:var(--mono);font-size:11px;}
+  @media (max-width:640px){
+    .gh.g2{padding:18px 14px 32px;}
+    .g2-head{grid-template-columns:1fr;margin:22px 0 16px;}
+    .g2-kpi span{flex:1;min-width:0;}
+    .g2-modes{grid-template-columns:1fr;}
+    .gh.g2 .gc:nth-child(2){border-top:1px solid var(--border);} .gh.g2 .gc:nth-child(2n){border-left:none;}
+    .gh.g2 .gc{min-height:80px;padding:16px 16px 16px 14px;}
+    .gh.g2 .gh-vm{width:100%;} .gh.g2 .gh-vm button{flex:1;padding:0 6px;}
+    .gh.g2 .gh-fs{margin-left:0;}
+  }
+}
+
+@media screen{
+  .cat-group-head.cgh2.m2{background:var(--surface)!important;border:1px solid var(--border)!important;border-left:3px solid var(--ink)!important;border-radius:10px!important;}
+  .cgh2.m2 .m2-tx b{color:var(--ink)!important;font-weight:800;}
+  .cgh2.m2 .m2-tx small{color:var(--muted);}
+  .cgh2.m2 .m2-pc{color:var(--ink);font-weight:800;}
+  .cgh2.m2 .m2-gbar{height:4px;border-radius:2px;background:#E9E8E2;} .cgh2.m2 .m2-gbar i{background:var(--accent)!important;border-radius:2px;}
+  .m2-bad{background:transparent;color:var(--bad);border:1px solid #E2C3C1;border-radius:4px;font-weight:800;}
+  .m2-vt button{border-radius:6px;border-color:var(--line-2);} .m2-vt button.on{background:var(--accent);border-color:var(--accent);}
+  .m2row .m2-bar i{background:var(--accent);} .m2row.run .m2-dot{background:var(--accent);} .m2row.ok .m2-dot,.m2row.ok .m2-bar i{background:var(--good);}
+  .cat-grid .cat-tile.m2row:active{background:#F3F3EF;}
+}
+</style>
 <script>
 /* 외부 라이브러리(defer로 받음)가 아직 없을 때 한글 안내 */
 window.__lib = function(n){ if(typeof window[n] === "undefined") throw new Error((n==="Tesseract"?"글자 인식(OCR)":n==="ExcelJS"?"엑셀 처리":"워드 처리")+" 도구를 아직 받는 중이거나 인터넷 연결이 없습니다. 잠시 후 다시 시도해 주세요."); return window[n]; };
@@ -4397,6 +4626,12 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     return " 📷" + p + (sc ? "·✅" + sc : "");
   }
   function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  /* v356: 버튼 앞 장식 이모지 정리 — 기능·문구는 그대로, 머리 이모지만 뗀다 */
+  const DS_EMO = /^[\s\u200d\ufe0f\p{Extended_Pictographic}\u2190-\u21ff\u2600-\u27bf]+/u;
+  const DS_SEL = '#mdash-modal .mdv-btn, #mdash-modal .mdv-seg button, #mdash-modal .mdn button, #struct-tab-wrap .st-b, #struct-tab-wrap .st-b span, #rv .rv-tb, #rv .rv-3tabs button, .lt-act, .loc-add-btn, .note-toggle, .cgh2 .cgh-tx small .r, .tl-head h4, .lt-ttl h3, .lt-type';
+  function dsDeEmoji(){ document.querySelectorAll(DS_SEL).forEach(el=>{ if(el.dataset.de) return; el.dataset.de='1';
+      const w=document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())){ if(!n.nodeValue.trim()) continue; const v=n.nodeValue.replace(DS_EMO,''); if(v!==n.nodeValue && v.trim()) n.nodeValue=v; break; } }); }
+  let _dsRaf=0; try{ new MutationObserver(()=>{ if(_dsRaf) return; _dsRaf=requestAnimationFrame(()=>{ _dsRaf=0; dsDeEmoji(); }); }).observe(document.documentElement,{childList:true,subtree:true}); }catch(e){}
   function showToast(msg){
     const toast = document.createElement("div");
     toast.className = "copy-toast";
@@ -7706,43 +7941,38 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
 
     const ingN = allE.filter(e=>e.done>0 && !(e.total>0 && e.done>=e.total)).length;
     const VMCAP = {mobile:'단말기 화면에 최적화된 점검 뷰', tablet:'태블릿 화면에 맞춘 넓은 점검 뷰', pc:'PC 큰 화면에 맞춘 점검 뷰'};
+    const G2IC = {"m": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14.7 6.3a4 4 0 0 0-5.3 5.3L3.5 17.5a1.8 1.8 0 0 0 2.5 2.5l5.9-5.9a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.2-.4-.4-2.2z\"/></svg>", "p": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 17a8.5 8.5 0 1 1 17 0\"/><path d=\"M12 17l4.2-5.6\"/><circle cx=\"12\" cy=\"17\" r=\"1.3\"/><path d=\"M6.5 12.2l1 .8M12 8.5v1.2M17.5 12.2l-1 .8\"/></svg>", "r": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"6.5\" width=\"18\" height=\"13\" rx=\"1.5\"/><circle cx=\"12\" cy=\"13\" r=\"3.4\"/><path d=\"M8.5 6.5 10 4.5h4l1.5 2\"/></svg>", "u": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9.5 12 4l9 5.5\"/><path d=\"M5.5 10v8.5M10 10v8.5M14 10v8.5M18.5 10v8.5M3 20.5h18\"/></svg>"};
     const gcard = (o)=>`<button type="button" class="gc gc-${o.c}" ${o.k?`data-mode="${o.k}"`:''} ${o.id?`id="${o.id}"`:''} aria-label="${o.t} ${o.n}건">
-        <img class="gc-img" src="${GH_IMG[o.c]}" alt="">
+        <span class="g2-ic">${G2IC[o.c]||''}</span>
         <span class="gc-t"><b>${o.t}</b><small>${o.s}</small></span>
-        <em class="gc-n">${o.n}건</em>
+        <em class="gc-n">${o.n}<small>건</small></em>
       </button>`;
+    const g2d = new Date(), g2day = `${g2d.getFullYear()}.${String(g2d.getMonth()+1).padStart(2,'0')}.${String(g2d.getDate()).padStart(2,'0')}`;
     app.innerHTML = `
-      <div class="gh"><div class="gh-bg" aria-hidden="true"></div>
-        <header class="gh-top">
-          <div class="gh-brand">
-            <div class="gh-logo">${KT_MARK}<span>MOS</span><em>북부</em></div>
-            <h1>정보통신설비 점검 시스템</h1>
-          </div>
+      <div class="gh g2"><div class="gh-bg" aria-hidden="true"></div>
+        <header class="g2-top">
+          <div class="g2-brand">${KT_MARK}<b>MOS 북부</b><span>정보통신설비 점검 시스템</span></div>
           <button class="gh-user" type="button" id="hx-user" title="점검자 이름 변경">${who ? `<span class="av">${escapeHtml((who.replace(/\(.*?\)/g,'').trim()||who).slice(-2))}</span>` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>`}</button>
         </header>
-
-        <div class="gh-vm" id="vm-seg">
+        <div class="g2-head">
+          <div><h1>정보통신설비 점검</h1><p>${g2day} · 점검 기록은 이 기기에 저장됩니다</p></div>
+          <div class="g2-kpi" aria-label="점검 현황">
+            <span><small>전체 점검</small><strong>${totN}</strong></span>
+            <span><small>완료</small><strong class="ok">${doneN}</strong></span>
+            <span><small>진행 중</small><strong class="run">${ingN}</strong></span>
+          </div>
+        </div>
+        <div class="g2-bar"><div class="gh-vm" id="vm-seg">
           <button type="button" data-vm="mobile" class="${vmNow==='mobile'?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/></svg><span>단말기</span></button>
           <button type="button" data-vm="tablet" class="${vmNow==='tablet'?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C5 4 9 4 12 6c3-2 7-2 10-.5V19c-3-1.5-7-1.5-10 .5-3-2-7-2-10-.5z"/><path d="M12 6v13.5"/></svg><span>태블릿</span></button>
           <button type="button" data-vm="pc" class="${vmNow==='pc'?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="1.5"/><path d="M8 20.5h8M12 16.5v4"/></svg><span>PC</span></button>
         </div>
         <p class="gh-vmcap">${VMCAP[vmNow]||VMCAP.mobile}</p>
         ${(window.KTMOS_FS&&KTMOS_FS.supported()) ? `<button type="button" class="gh-fs" id="hx-fs" data-nofs="1">⛶ 전체화면 <small>주소창·하단바 숨김</small><b class="${KTMOS_FS.enabled()?'on':''}">${KTMOS_FS.enabled()?'켜짐':'꺼짐'}</b></button>` : ''}
+        </div>
 
-        <section class="gh-hero" aria-label="점검 및 설비 모니터링">
-          <div class="gh-hero-t">
-            <b>점검 및 설비 모니터링</b>
-            <span class="gh-live"><i></i>실시간 연결됨</span>
-            <div class="gh-kpi">
-              <span><small>총 점검</small><strong>${totN}</strong></span>
-              <span><small>완료</small><strong class="ok">${doneN}</strong></span>
-              <span><small>진행 중</small><strong class="run">${ingN}</strong></span>
-            </div>
-          </div>
-          <img class="gh-hero-img" src="${GH_IMG.hero}" alt="">
-        </section>
-
-        <section class="gh-grid" id="hx-modes" aria-label="점검 유형">
+        <div class="g2-lbl"><b>점검 시작</b>점검 유형을 고르세요</div>
+        <section class="g2-modes" id="hx-modes" aria-label="점검 유형">
           ${gcard({c:'m', k:'유지보수', t:MODE_INFO['유지보수'].label, s:'외관·기능·안전 유지보수 점검', n:cnt('유지보수')})}
           ${gcard({c:'p', k:'성능', t:MODE_INFO['성능'].label, s:'설비 성능 측정·점검', n:cnt('성능')})}
           ${gcard({c:'r', k:'유지보수2', t:MODE_INFO['유지보수2'].label, s:'점검 JSON 불러와 + 부적합 사진', n:cnt('유지보수2')})}
@@ -7752,7 +7982,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         <h3 class="gh-sec">문서 도구</h3>
         <section id="hx-docs">
           <button type="button" class="gh-tool" id="hx-repgen">
-            <img class="gh-tool-img" src="${GH_IMG.doc}" alt="">
+            <span class="gh-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h7.5l4.5 4.5V21h-12z"/><path d="M14 3v4.5h4.5"/><path d="M9.5 12.5h6M9.5 16h6"/></svg></span>
             <span class="gh-tool-t"><b>결과서 자동생성기</b><small>정보통신설비 유지관리 결과서(Word) 자동 생성 · SafeICT 연계 지원</small></span>
             <span class="gh-open">열기 <i>→</i></span>
           </button>
@@ -7761,13 +7991,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         <h3 class="gh-sec">안내</h3>
         <section class="hx-acc" id="hx-equip">
           <button type="button" class="gh-tool sm" data-acc="eq">
-            <span class="gh-tool-ic">🗂</span>
+            <span class="gh-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></span>
             <span class="gh-tool-t"><b>정보통신설비 34종</b><small>아이콘을 누르면 3D 카드로 설명·점검 항목</small></span>
             <span class="hx-open">펼치기 ▾</span>
           </button>
           <div class="hx-accp" id="acc-eq" hidden><div class="hx-eq"><div class="eq-grid" id="eq-grid">${buildEquipCells()}</div></div></div>
           <button type="button" class="gh-tool sm" data-acc="gd">
-            <span class="gh-tool-ic">📖</span>
+            <span class="gh-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5c3-1.3 6-1.3 9 .8 3-2.1 6-2.1 9-.8V19c-3-1.3-6-1.3-9 .8-3-2.1-6-2.1-9-.8z"/><path d="M12 6.3v13.5"/></svg></span>
             <span class="gh-tool-t"><b>사용법 안내</b><small>처음이라면 순서대로 · 점검 화면 사용법 따라하기</small></span>
             <span class="hx-open">펼치기 ▾</span>
           </button>
@@ -12126,7 +12356,88 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   @media (max-width:820px){ #rv .rv-3m.on{grid-template-columns:1fr;} #rv .rv3-wrap{grid-template-columns:1fr;} #rv .rv3{height:540px;min-height:0;} #rv .rv3-sel{max-width:100%;} #rv .rv3-pill{min-width:108px;max-width:140px;padding:5px 8px;} #rv .rv3-pill .s{display:none;} #rv .rv3-lg{display:none;} }
   @media (max-width:640px){ #rv .rv-tl,#rv .rv-pl{grid-template-columns:1fr;} #rv .rv-fix{grid-template-columns:84px 1fr;} #rv .rv-fix .pic{width:84px;height:84px;} #rv .rv-hint{display:none;} #rv .rv-grade .gd{width:80px;height:80px;font-size:40px;} }
   @media print{ body.rv-print > *:not(#rv){display:none!important;} body.rv-print #rv{position:static;background:#fff;} body.rv-print #rv .rv-top,body.rv-print #rv .rv-bot{display:none;}
-    body.rv-print #rv .rv-stage{overflow:visible;} body.rv-print #rv .rv-sc{display:block!important;animation:none;page-break-after:always;break-after:page;} body.rv-print #rv .rv-t{opacity:1;transform:none;animation:none;} body.rv-print #rv .rv-3tabs{display:none;} body.rv-print #rv .rv3-top,body.rv-print #rv .rv3-bot{display:none;} body.rv-print #rv .rv3-wrap{display:none!important;} body.rv-print #rv [data-rv4]{display:none!important;} body.rv-print #rv > :not(#rvp){display:none!important;} body.rv-print #rv #rvp{position:static;left:auto;} body.rv-print #rv .rv4-print{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact;} body.rv-print #rv .rv4-pf svg{max-height:200mm;width:100%;} body.rv-print #rv .rv25 .m25-nav,body.rv-print #rv .rv25 .m25-tabs{display:none;} body.rv-print #rv .rv25{-webkit-print-color-adjust:exact;print-color-adjust:exact;} body.rv-print #rv .rv25 .m25-card{display:block;break-inside:avoid;} body.rv-print #rv .rv3-print{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact;} body.rv-print #rv .rv3-fig{break-inside:avoid;page-break-inside:avoid;} body.rv-print #rv .rv3-fig img{max-height:150mm;object-fit:contain;background:#091120;} body.rv-print #rv .rv-3v .rv-3c svg{max-height:none;} body.rv-print #rv .rv-3m{display:grid!important;grid-template-columns:1.2fr 1fr;break-inside:avoid;page-break-inside:avoid;margin-bottom:14px;} body.rv-print #rv .rv-3v{-webkit-print-color-adjust:exact;print-color-adjust:exact;} body.rv-print #rv .rv-card{box-shadow:none;border:1px solid #E5E0D4;} }`;
+    body.rv-print #rv .rv-stage{overflow:visible;} body.rv-print #rv .rv-sc{display:block!important;animation:none;page-break-after:always;break-after:page;} body.rv-print #rv .rv-t{opacity:1;transform:none;animation:none;} body.rv-print #rv .rv-3tabs{display:none;} body.rv-print #rv .rv3-top,body.rv-print #rv .rv3-bot{display:none;} body.rv-print #rv .rv3-wrap{display:none!important;} body.rv-print #rv [data-rv4]{display:none!important;} body.rv-print #rv > :not(#rvp){display:none!important;} body.rv-print #rv #rvp{position:static;left:auto;} body.rv-print #rv .rv4-print{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact;} body.rv-print #rv .rv4-pf svg{max-height:200mm;width:100%;} body.rv-print #rv .rv25 .m25-nav,body.rv-print #rv .rv25 .m25-tabs{display:none;} body.rv-print #rv .rv25{-webkit-print-color-adjust:exact;print-color-adjust:exact;} body.rv-print #rv .rv25 .m25-card{display:block;break-inside:avoid;} body.rv-print #rv .rv3-print{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact;} body.rv-print #rv .rv3-fig{break-inside:avoid;page-break-inside:avoid;} body.rv-print #rv .rv3-fig img{max-height:150mm;object-fit:contain;background:#091120;} body.rv-print #rv .rv-3v .rv-3c svg{max-height:none;} body.rv-print #rv .rv-3m{display:grid!important;grid-template-columns:1.2fr 1fr;break-inside:avoid;page-break-inside:avoid;margin-bottom:14px;} body.rv-print #rv .rv-3v{-webkit-print-color-adjust:exact;print-color-adjust:exact;} body.rv-print #rv .rv-card{box-shadow:none;border:1px solid #E5E0D4;} }
+  /* ═════ v356: 결과 리뷰 재편집 — 보고서 지면 톤 (종이·잉크·머리카락 선) ═════ */
+  #rv{background:#F2F2EE;color:#16191F;font-feature-settings:"tnum" 1;}
+  #rv .rv-top{padding:12px 20px 10px;gap:14px;border-bottom:1px solid #E2E1DA;background:#F2F2EE;}
+  #rv .rv-dots{gap:3px;align-items:flex-end;min-width:0;}
+  #rv .rv-dots i{height:auto;border-radius:0;background:none!important;border-top:3px solid #DCDBD3;padding-top:6px;font-style:normal;font-size:11px;font-weight:700;color:#A3A6AE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;transition:border-color .25s,color .25s;}
+  #rv .rv-dots i span{display:block;overflow:hidden;text-overflow:ellipsis;}
+  #rv .rv-dots i.done{border-top-color:#8D919B;color:#6A6F7B;}
+  #rv .rv-dots i.on{border-top-color:#16191F;color:#16191F;font-weight:800;}
+  #rv .rv-n{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:12px;color:#6A6F7B;}
+  #rv .rv-tb{border-radius:6px;border-color:#CFCEC6;font-weight:700;color:#16191F;}
+  #rv .rv-sc{max-width:1120px;padding:26px 28px 34px;animation:rvIn .35s ease both;}
+  @keyframes rvIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  #rv .rv-rh{color:#9A9EA8;border-bottom:1px solid #16191F;font-weight:600;letter-spacing:.02em;margin-bottom:22px;padding-bottom:8px;}
+  #rv .rv-tag{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#6A6F7B;letter-spacing:.02em;margin-bottom:10px;}
+  #rv .rv-tag b{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:12px;color:#16191F;margin:0;padding:2px 7px;border:1px solid #16191F;border-radius:3px;}
+  #rv .rv-tag .rv-ch{color:#BF2A2F;font-weight:800;padding-right:8px;border-right:1px solid #CFCEC6;}
+  #rv h2{font-weight:800;letter-spacing:-.04em;line-height:1.22;margin:0 0 10px;max-width:22em;}
+  #rv h2 em{color:#BF2A2F;} #rv h2 .g{color:#1D7344;}
+  #rv .rv-lead{color:#4A4F5A;max-width:46em;}
+  #rv .rv-card{border-radius:10px;border:1px solid #E2E1DA;box-shadow:none;padding:18px 20px;}
+  #rv .rv-cover{min-height:62vh;border-left:3px solid #16191F;padding-left:28px;}
+  #rv .rv-cover .rv-site{font-size:14px;font-weight:700;color:#6A6F7B;letter-spacing:.02em;}
+  #rv .rv-cover h2{font-size:clamp(28px,4.4vw,50px);}
+  #rv .rv-verdict{border-radius:6px;padding:11px 16px;font-size:clamp(14px,1.7vw,17px);font-weight:800;background:#fff!important;border:1px solid #E2E1DA;box-shadow:inset 4px 0 0 currentColor;}
+  #rv .rv-verdict.ok{color:#1D7344;} #rv .rv-verdict.bad{color:#BF2A2F;}
+  #rv .dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:1px;margin-right:6px;background:currentColor;}
+  #rv .dot.r{background:#BF2A2F;} #rv .dot.y{background:#C28100;} #rv .dot.g{background:#1D7344;}
+  #rv .rv-big{gap:0;background:#fff;border:1px solid #E2E1DA;border-radius:10px;overflow:hidden;}
+  #rv .rv-big div{border-radius:0;box-shadow:none;border-left:1px solid #E2E1DA;padding:16px 18px;}
+  #rv .rv-big div:first-child{border-left:none;}
+  #rv .rv-big b{font-weight:800;letter-spacing:-.035em;}
+  #rv .rv-big small{font-size:12px;font-weight:600;color:#6A6F7B;}
+  #rv .rv-chips span{border-radius:4px;border-color:#E2E1DA;font-weight:600;color:#3A3F4A;}
+  #rv .rv-tl{gap:0;background:#fff;border:1px solid #E2E1DA;border-radius:10px;overflow:hidden;}
+  #rv .rv-tl div{border-radius:0;background:#fff!important;text-align:left;padding:20px 22px;border-left:1px solid #E2E1DA;position:relative;}
+  #rv .rv-tl div:first-child{border-left:none;}
+  #rv .rv-tl div::before{content:"";position:absolute;left:22px;top:0;width:32px;height:3px;}
+  #rv .rv-tl .g::before{background:#1D7344;} #rv .rv-tl .y::before{background:#C28100;} #rv .rv-tl .r::before{background:#BF2A2F;}
+  #rv .rv-tl b{font-weight:800;letter-spacing:-.04em;margin-top:6px;}
+  #rv .rv-tl .g b{color:#1D7344;} #rv .rv-tl .y b{color:#9A6200;} #rv .rv-tl .r b{color:#BF2A2F;}
+  #rv .rv-tl small{color:#3A3F4A;font-size:13px;font-weight:700;}
+  #rv .rv-grade .gd{border-radius:8px;width:88px;height:88px;font-size:44px;}
+  #rv .rv-t{border-radius:3px;}
+  #rv .rv-t.ok{background:#DDEBE2;color:#14452A;} #rv .rv-t.dev{background:#F3E6C8;color:#6B4500;} #rv .rv-t.bad{background:#F2D3D1;color:#7A1A1D;box-shadow:inset 0 0 0 1px #BF2A2F;}
+  #rv .rv-fix{grid-template-columns:108px 1fr;}
+  #rv .rv-fix .pic{width:108px;height:108px;border-radius:6px;background:#F2F2EE;border:1px solid #E2E1DA;}
+  #rv .rv-fix h4{font-size:16px;letter-spacing:-.02em;}
+  #rv .rv-fix .why{color:#BF2A2F;}
+  #rv .rv-fixg .rv-card{box-shadow:inset 3px 0 0 #BF2A2F;}
+  #rv .rv-dev li{border-bottom:1px solid #EEEDE8;padding:6px 0;margin:0;list-style:none;}
+  #rv .rv-dev{padding-left:0;margin:0;}
+  #rv .rv-km .more{color:#1B2B4B;text-decoration:underline;text-underline-offset:3px;}
+  #rv .mdi{border-radius:6px;}
+  #rv .mdk-h b{color:#1B2B4B;}
+  #rv .rv-pl{gap:0;background:#fff;border:1px solid #E2E1DA;border-radius:10px;overflow:hidden;}
+  #rv .rv-pl>div{border-radius:0;border-top:3px solid;border-left:1px solid #E2E1DA;padding:16px 18px;}
+  #rv .rv-pl>div:first-child{border-left:none;}
+  #rv .rv-pl h4{font-size:14px;letter-spacing:-.01em;}
+  #rv .rv-3tabs button{border-radius:6px;border-color:#CFCEC6;font-weight:700;}
+  #rv .rv-3tabs button.on{background:#16191F;border-color:#16191F;}
+  #rv .rv-bot{border-top:1px solid #E2E1DA;padding:12px 20px 14px;}
+  #rv .rv-nav{border-radius:6px;font-size:14px;font-weight:800;padding:12px 22px;}
+  #rv .rv-nav.p{border-color:#CFCEC6;color:#16191F;} #rv .rv-nav.n{background:#16191F;}
+  #rv .rv-hint{font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:11px;color:#A3A6AE;}
+  #rv .rv-thx{margin-top:22px;padding:22px 0 0;border-top:1px solid #16191F;text-align:left;}
+  #rv .rv-thx b{font-size:20px;letter-spacing:-.03em;}
+  @media (max-width:820px){ #rv .rv-dots i span{display:none;} #rv .rv-dots i{padding-top:0;} #rv .rv-sc{padding:18px 16px 26px;} #rv .rv-cover{padding-left:16px;} }
+  @media (max-width:640px){ #rv .rv-tl div,#rv .rv-pl>div{border-left:none;border-top:1px solid #E2E1DA;} #rv .rv-tl div:first-child,#rv .rv-pl>div:first-child{border-top:none;} #rv .rv-pl>div{border-top:3px solid;} #rv .rv-big div{border-top:1px solid #E2E1DA;} }
+
+  #rv .rv-sumk{margin:14px 0 14px;} #rv .rv-sumk b{font-size:clamp(24px,3vw,34px)!important;}
+  #rv .rv-first{padding:0;overflow:hidden;}
+  #rv .rv-fh{display:flex;align-items:baseline;gap:10px;padding:14px 20px;border-bottom:1px solid #E2E1DA;font-weight:800;font-size:15px;}
+  #rv .rv-fh span{font-size:12px;font-weight:600;color:#6A6F7B;}
+  #rv .rv-first ol{list-style:none;margin:0;padding:0;counter-reset:f;}
+  #rv .rv-first li{counter-increment:f;display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1.4fr) auto;gap:12px;align-items:center;padding:12px 20px;border-top:1px solid #EEEDE8;font-size:14px;}
+  #rv .rv-first li:first-child{border-top:none;}
+  #rv .rv-first li::before{content:counter(f,decimal-leading-zero);font-family:ui-monospace,"SF Mono",Consolas,monospace;font-size:12px;color:#9A9EA8;}
+  #rv .rv-first li span{color:#4A4F5A;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #rv .rv-first li em{font-style:normal;font-weight:800;color:#BF2A2F;}
+  @media (max-width:640px){ #rv .rv-first li{grid-template-columns:24px 1fr auto;} #rv .rv-first li span{display:none;} }
+`;
     document.head.appendChild(st); }
   /* ═══ v343: 결과 리뷰 「건물 한눈에」 — WebGL 디지털 트윈 (three.js r128, 앱 안에 내장)
      여러 건물을 한 장면에 나란히(같은 층은 같은 높이) · 층 슬래브 + 실 평면 + 유리 커튼월 + 측정 종류별 3D 도형
@@ -12640,7 +12951,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     // 1. 표지
     sc('결과 리뷰',1,`<div class="rv-cover"><div class="rv-site">${site} · ${dt}${current.inspType?' · '+escapeHtml(current.inspType)+' 점검':''}</div>
       <h2>설비 <em>${eqN}종</em> · 위치 <em>${locs.length}곳</em> · 측정 <em>${V.valN}건</em>을<br>하나하나 점검했습니다</h2>
-      <div class="rv-verdict ${V.cb?'bad':'ok'}">${V.cb?`🔴 즉시 조치 ${badList.length}건 · 나머지는 정상 운영 중`:'🟢 조치가 필요한 곳 없이 모두 정상 운영 중'}</div>
+      <div class="rv-verdict ${V.cb?'bad':'ok'}">${V.cb?`<i class="dot r"></i>즉시 조치 ${badList.length}건 · 나머지는 정상 운영 중`:'<i class="dot g"></i>조치가 필요한 곳 없이 모두 정상 운영 중'}</div>
       <p class="rv-lead" style="margin-top:18px">이 화면은 점검 결과를 __RVN__장면으로 정리했습니다. <b>다음 ▶</b> 또는 화면을 넘겨 보세요.</p></div>`);
     // 2. v342: 건물 한눈에 — WebGL 3D 디지털 트윈
     const TWA = rvTwApi(); let rv3Plan = null;
@@ -12658,17 +12969,21 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     // 2. 커버리지
     { const bl=new Map(); locs.forEach(l=>{ if(!bl.has(l.bld)) bl.set(l.bld,new Map()); const fm=bl.get(l.bld); const fk=l.f==null?-9999:l.f; if(!fm.has(fk)) fm.set(fk,[]); fm.get(fk).push(l); });
       let k=0; const step=Math.min(0.06, 2.4/Math.max(1,locs.length));
-      const tiles=[...bl.entries()].sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'ko')).map(([b,fm])=>`<div class="rv-bld"><b>🏢 ${escapeHtml(b)}</b>${[...fm.entries()].sort((x,y)=>y[0]-x[0]).map(([f,ls])=>`<div class="rv-fl"><em>${f===-9999?'-':escapeHtml(mdFloorLabel(f))}</em><div class="rv-tiles">${ls.map(l=>`<span class="rv-t ${l.st}" style="animation-delay:${(0.3+(k++)*step).toFixed(2)}s" title="${escapeHtml(l.name)} · ${escapeHtml([...l.cats].join(', '))}">${escapeHtml(extractRoomType(l.name)||l.name)}</span>`).join('')}</div></div>`).join('')}</div>`).join('');
+      const tiles=[...bl.entries()].sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'ko')).map(([b,fm])=>`<div class="rv-bld"><b>${escapeHtml(b)}</b>${[...fm.entries()].sort((x,y)=>y[0]-x[0]).map(([f,ls])=>`<div class="rv-fl"><em>${f===-9999?'-':escapeHtml(mdFloorLabel(f))}</em><div class="rv-tiles">${ls.map(l=>`<span class="rv-t ${l.st}" style="animation-delay:${(0.3+(k++)*step).toFixed(2)}s" title="${escapeHtml(l.name)} · ${escapeHtml([...l.cats].join(', '))}">${escapeHtml(extractRoomType(l.name)||l.name)}</span>`).join('')}</div></div>`).join('')}</div>`).join('');
       sc('점검 범위',2,`<h2>건물 구석구석, <em>${locs.length}곳</em>을 직접 확인했습니다</h2>
         <div class="rv-big"><div><small>점검 설비</small><b data-count="${eqN}">0</b><span>종</span></div><div><small>점검 위치</small><b data-count="${locs.length}">0</b><span>곳</span></div><div><small>점검 항목 판정</small><b data-count="${judgedItems}">0</b><span>건</span></div><div><small>측정값</small><b data-count="${V.valN}">0</b><span>건</span></div><div><small>현장 사진</small><b data-count="${photoN}">0</b><span>장</span></div></div>
         ${rv3Plan?'':`<div class="rv-card">${tiles}<div class="rv-leg"><span><i style="background:#CFEBD8"></i>정상</span><span><i style="background:#FBE3B8"></i>관찰(환경 편차)</span><span><i style="background:#F6C3B7"></i>조치 필요</span><span style="color:#9CA3AF">칸 하나 = 점검한 위치</span></div></div>`}
-        ${photoKeys.length?`<div class="rv-card"><b style="font-size:14px">📷 현장 사진 기록 ${photoN}장</b><div class="rv-ph" style="margin-top:8px">${photoKeys.slice(0,24).map(p=>`<img data-pk="${escapeHtml(p)}" alt="">`).join('')}</div></div>`:''}
+        ${photoKeys.length?`<div class="rv-card"><b style="font-size:14px">현장 사진 기록 ${photoN}장</b><div class="rv-ph" style="margin-top:8px">${photoKeys.slice(0,24).map(p=>`<img data-pk="${escapeHtml(p)}" alt="">`).join('')}</div></div>`:''}
         <div class="rv-chips">${(current.categories||[]).filter(c=>(c.locations||[]).some(l=>!l.pending)).map(c=>`<span>${escapeHtml(c.name)}</span>`).join('')}</div>`); }
     // 3. 종합 결과
     { const pct=V.pass==null?'-':Math.round(V.pass*10)/10;
       sc('종합 결과',3,`<h2>${nBad?(nBad*3<=locs.length?`<em>${nBad}곳</em>만 조치하면 됩니다`:`<em>${nBad}곳</em>에 조치가 필요합니다`):`<span class="g">모든 위치가 정상</span>입니다`}</h2><p class="rv-lead">점검한 ${locs.length}곳을 세 가지로 나눴습니다.</p>
-        <div class="rv-tl"><div class="g"><b data-count="${nOk}">0</b><small>🟢 정상</small></div><div class="y"><b data-count="${nDev}">0</b><small>🟡 관찰 (환경 편차)</small></div><div class="r"><b data-count="${nBad}">0</b><small>🔴 조치 필요</small></div></div>
-        <div class="rv-card" style="margin-top:14px"><div class="rv-grade"><div class="gd" style="background:${V.grade==='S'?'#1F7A4D':V.grade==='A'?'#2E6B9F':'#9A5B05'}">${V.grade}</div><div><b style="font-size:20px">종합 설비 건강도 ${V.grade}등급</b><p class="rv-lead" style="margin:4px 0 0">점검 항목 ${V.cg+V.cb}건 중 ${V.cg}건 적합 (적합률 ${pct}%). S 95% 이상 · A 85~95% · B 85% 미만</p></div></div></div>`); }
+        <div class="rv-tl"><div class="g"><b data-count="${nOk}">0</b><small>정상</small></div><div class="y"><b data-count="${nDev}">0</b><small>관찰 (환경 편차)</small></div><div class="r"><b data-count="${nBad}">0</b><small>조치 필요</small></div></div>
+        <div class="rv-card" style="margin-top:14px"><div class="rv-grade"><div class="gd" style="background:${V.grade==='S'?'#1F7A4D':V.grade==='A'?'#2E6B9F':'#9A5B05'}">${V.grade}</div><div><b style="font-size:20px">종합 설비 건강도 ${V.grade}등급</b><p class="rv-lead" style="margin:4px 0 0">점검 항목 ${V.cg+V.cb}건 중 ${V.cg}건 적합 (적합률 ${pct}%). S 95% 이상 · A 85~95% · B 85% 미만</p></div></div></div>
+        <div class="rv-big rv-sumk"><div><small>점검 설비</small><b>${eqN}</b><span>종</span></div><div><small>점검 위치</small><b>${locs.length}</b><span>곳</span></div><div><small>항목 판정</small><b>${judgedItems}</b><span>건</span></div><div><small>측정값</small><b>${V.valN}</b><span>건</span></div><div><small>부적합</small><b style="color:#BF2A2F">${badList.length}</b><span>건</span></div></div>
+        ${(()=>{ if(!badList.length) return ''; const g=new Map(); badList.forEach(b=>{ const k=cmpNorm(b.loc.name); if(!g.has(k)) g.set(k,{n:b.loc.name,c:0,e:new Set()}); const G=g.get(k); G.c++; G.e.add(b.cat.name); });
+          const top=[...g.values()].sort((x,y)=>y.c-x.c).slice(0,3);
+          return `<div class="rv-card rv-first"><div class="rv-fh">먼저 조치할 곳 <span>부적합이 많은 순 · 자세한 내용은 다음 장</span></div><ol>${top.map(t=>`<li><b>${escapeHtml(t.n)}</b><span>${escapeHtml([...t.e].slice(0,3).join(' · '))}${t.e.size>3?` 외 ${t.e.size-3}`:''}</span><em>${t.c}건</em></li>`).join('')}</ol></div>`; })()}`); }
     // 3-2. v341: 건물 3D 수치 보고 — 실별 값 기둥 + 보고서 패널
     if(!rv3Plan){ const api=TWA;
       if(api && api.blds.length){
@@ -12708,9 +13023,9 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           const id=`${M.k}|${b}`; if(!first) first=id;
           blocks.push({id, k:M.k, b, html:`<div class="rv-3m" data-3m="${escapeHtml(id)}">
             <div class="rv-3v"><div class="rv-3c">${api.svgAll(b,M.k)}</div><div class="rv-3lg"><span><i style="background:${api.COL.ok}"></i>${isP?'완료':'기준 이내'}</span>${isP?`<span><i style="background:${api.COL.mid}"></i>진행 중</span>`:''}<span><i style="background:${api.COL.bad}"></i>${isP?'부적합 포함':'기준 밖'}</span>${!isP&&!S?`<span><i style="background:${api.COL.none}"></i>기준 없음</span>`:''}<span>기둥 높이 = 값 크기 · 오른쪽 카드 = 층 평균</span></div></div>
-            <div class="rv-3r"><div class="rv-card"><div class="rv-3k">📊 ${escapeHtml(M.n)}${u?` (${escapeHtml(u)})`:''}${api.blds.length>1?` · ${escapeHtml(b)}`:''}</div><h4 class="rv-3h">${head}</h4>
+            <div class="rv-3r"><div class="rv-card"><div class="rv-3k">${escapeHtml(M.n)}${u?` (${escapeHtml(u)})`:''}${api.blds.length>1?` · ${escapeHtml(b)}`:''}</div><h4 class="rv-3h">${head}</h4>
               <ul class="rv-3l">${lines.map(x=>`<li>${x}</li>`).join('')}</ul>${tbl}</div>
-              ${fr?`<div class="rv-card rv-3z"><div class="rv-3k">🔎 ${bad.length?'가장 주의할 층':'살펴볼 층'} — ${api.FL(focus)}</div><div class="rv-3c sm">${api.svgOne(b,focus,M.k)}</div></div>`:''}</div></div>`});
+              ${fr?`<div class="rv-card rv-3z"><div class="rv-3k">${bad.length?'가장 주의할 층':'살펴볼 층'} — ${api.FL(focus)}</div><div class="rv-3c sm">${api.svgOne(b,focus,M.k)}</div></div>`:''}</div></div>`});
         }));
         if(blocks.length){
           const tabs=mets.filter(M=>blocks.some(x=>x.k===M.k)), btab=blds.filter(b=>blocks.some(x=>x.b===b));
@@ -12724,8 +13039,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     { const g=new Map(); badList.forEach(b=>{ const k=cmpNorm(b.loc.name); if(!g.has(k)) g.set(k,{name:b.loc.name, list:[], photo:null}); const G=g.get(k); G.list.push(b); if(!G.photo&&(b.loc.photos||[]).length) G.photo=b.loc.photos[0]; });
       const gs=[...g.values()].sort((x,y)=>y.list.length-x.list.length);
       const cards=gs.slice(0,8).map((G,i)=>`<div class="rv-card rv-fix"><div class="pic" data-ppk="${escapeHtml(G.photo||'')}">📷<br>사진 없음</div><div><h4>${i+1}. ${escapeHtml(G.name)} <small style="color:#B4472E">· ${G.list.length}건</small></h4>
-        ${G.list.slice(0,5).map(b=>`<p>• <b>${escapeHtml(b.cat.name)}</b> — ${escapeHtml(b.it.name||'')}${b.it.value!=null&&b.it.value!==''?` <span class="why">${escapeHtml(String(b.it.value))}${escapeHtml(b.it.unit||'')}${b.it.std?` (기준: ${escapeHtml(b.it.std)})`:''}</span>`:''}${b.it.note?`<br>&nbsp;&nbsp;📝 ${escapeHtml(b.it.note)}`:''}</p>`).join('')}${G.list.length>5?`<p>외 ${G.list.length-5}건</p>`:''}
-        ${G.list.some(b=>b.it.note)?'':'<p style="color:#6B7280">📝 현장 확인 후 보수·교체를 검토하세요.</p>'}</div></div>`).join('');
+        ${G.list.slice(0,5).map(b=>`<p>• <b>${escapeHtml(b.cat.name)}</b> — ${escapeHtml(b.it.name||'')}${b.it.value!=null&&b.it.value!==''?` <span class="why">${escapeHtml(String(b.it.value))}${escapeHtml(b.it.unit||'')}${b.it.std?` (기준: ${escapeHtml(b.it.std)})`:''}</span>`:''}${b.it.note?`<br>&nbsp;&nbsp;메모 · ${escapeHtml(b.it.note)}`:''}</p>`).join('')}${G.list.length>5?`<p>외 ${G.list.length-5}건</p>`:''}
+        ${G.list.some(b=>b.it.note)?'':'<p style="color:#6B7280">현장 확인 후 보수·교체를 검토하세요.</p>'}</div></div>`).join('');
       sc('조치가 필요한 곳',4, badList.length ? `<h2>조치가 필요한 곳 <em>${gs.length}곳 · ${badList.length}건</em></h2><p class="rv-lead">점검자가 부적합으로 판정한 항목을 위치별로 묶었습니다. 사진과 함께 무엇이 문제인지 정리했습니다.</p><div class="rv-fixg">${cards}</div>${gs.length>8?`<p class="rv-lead">외 ${gs.length-8}곳은 결과서에 모두 실었습니다.</p>`:''}`
         : `<h2><span class="g">조치가 필요한 곳이 없습니다</span></h2><p class="rv-lead">점검한 모든 항목이 적합으로 판정되었습니다.</p>`); }
     // 5. 관찰
@@ -12772,11 +13087,17 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const pend=(current.categories||[]).reduce((s,c)=>s+(c.locations||[]).filter(l=>l.pending).length,0); if(pend) next.push(`미점검 위치 ${pend}곳 점검`);
       next.push('이번 측정값을 다음 점검의 비교 기준으로 사용');
       const col=(t,c,arr,empty)=>`<div style="border-top-color:${c}"><h4>${t}</h4>${arr.length?`<ul>${arr.slice(0,7).map(x=>`<li>${x}</li>`).join('')}</ul>`:`<p class="rv-lead" style="margin:0;font-size:14px">${empty}</p>`}</div>`;
-      sc('권고 · 다음 점검',S.length+1,`<h2>앞으로 이렇게 <em>관리</em>하겠습니다</h2><p class="rv-lead">우선순위대로 정리했습니다.</p><div class="rv-pl">${col('🔴 즉시','#C2412D',now,'즉시 조치할 항목이 없습니다.')}${col('🟡 1개월 내 확인','#D99A1E',month,'관찰 대상이 없습니다.')}${col('🟢 다음 점검 때','#1F7A4D',next,'')}</div>
-        <div class="rv-card" style="margin-top:14px;text-align:center"><b style="font-size:18px">점검 기간중 협조해 주셔서 감사합니다</b><p class="rv-lead" style="margin:6px 0 0">${site} · ${dt}</p></div>`); }
+      sc('권고 · 다음 점검',S.length+1,`<h2>앞으로 이렇게 <em>관리</em>하겠습니다</h2><p class="rv-lead">우선순위대로 정리했습니다.</p><div class="rv-pl">${col('즉시','#C2412D',now,'즉시 조치할 항목이 없습니다.')}${col('1개월 내 확인','#D99A1E',month,'관찰 대상이 없습니다.')}${col('다음 점검 때','#1F7A4D',next,'')}</div>
+        <div class="rv-thx"><b>점검 기간중 협조해 주셔서 감사합니다</b><p class="rv-lead" style="margin:6px 0 0">${site} · ${dt}</p></div>`); }
+    /* v356: 보고서 흐름으로 재편집 — 결론 → 조치 → 근거(측정) → 공간 → 범위 → 이력 → 계획 */
+    { const ORD=['결과 리뷰','종합 결과','조치가 필요한 곳','관찰이 필요한 곳','핵심 측정','측정 장면 2.5D','건물 한눈에','건물 3D 수치 보고','점검 범위','지난 점검과 비교','권고 · 다음 점검'];
+      const CH={'결과 리뷰':'표지','종합 결과':'요약','조치가 필요한 곳':'조치','관찰이 필요한 곳':'조치','핵심 측정':'측정 근거','측정 장면 2.5D':'측정 근거','건물 한눈에':'공간','건물 3D 수치 보고':'공간','점검 범위':'점검 범위','지난 점검과 비교':'이력','권고 · 다음 점검':'관리 계획'};
+      const tg=h=>(h.match(/data-tag="([^"]*)"/)||[])[1]||'', rk=t=>{ const i=ORD.indexOf(t); return i<0?99:i; };
+      const L=S.map((h,i)=>({h,i,t:tg(h)})).sort((a,b)=>rk(a.t)-rk(b.t)||a.i-b.i); S.length=0;
+      L.forEach((x,k)=>S.push(x.h.replace(/<div class="rv-tag"><b>\d+<\/b>/, `<div class="rv-tag"><b>${String(k+1).padStart(2,'0')}</b>${CH[x.t]?`<span class="rv-ch">${CH[x.t]}</span>`:''}`))); }
     S[0]=S[0].replace('__RVN__', S.length);
     const ov=document.createElement('div'); ov.id='rv';
-    ov.innerHTML=`<div class="rv-top"><div class="rv-dots">${S.map((_,i)=>`<i data-go="${i}"></i>`).join('')}</div><span class="rv-n" data-n></span><button class="rv-tb" data-pdf>🖨 PDF</button><button class="rv-tb" data-x>✕</button></div>
+    ov.innerHTML=`<div class="rv-top"><div class="rv-dots">${S.map((h,i)=>{ const t=(h.match(/data-tag="([^"]*)"/)||[])[1]||''; return `<i data-go="${i}" title="${t}"><span>${String(i+1).padStart(2,'0')} ${t}</span></i>`; }).join('')}</div><span class="rv-n" data-n></span><button class="rv-tb" data-pdf>🖨 PDF</button><button class="rv-tb" data-x>✕</button></div>
       <div class="rv-stage">${S.join('')}</div>
       <div class="rv-bot"><button class="rv-nav p" data-prev>◀ 이전</button><span class="rv-hint">← → 키 · 화면 넘기기</span><button class="rv-nav n" data-next>다음 ▶</button></div>`;
     document.body.appendChild(ov);
@@ -17293,7 +17614,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
             <div class="kp-h">${SV('<path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/>')}점검 진행률</div>
             <div class="kp-big" id="kp-prog"><em>${p.done}</em> / ${p.total} 완료 (${pct1}%)</div>
             <div class="kp-bar"><i id="kp-bar" style="width:${p.pct}%"></i></div>
-            <div class="kp-sub" id="kp-photo">📷 현장 사진 ${totalCatPhotos}장 촬영됨</div>
+            <div class="kp-sub" id="kp-photo">현장 사진 ${totalCatPhotos}장 촬영됨</div>
           </div>
           ${isMobView() ? '' : cmpSummary && cmpSummary.prevBad
             ? `<div class="kp bad"><div class="kp-h">${SV('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>')}전회 부적합</div>
@@ -17768,7 +18089,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       (catIcon(cat)?`<img class="di-ic" src="${catIcon(cat)}" alt="">`:"")+
       `<div class="di-title">${escapeHtml(cat.name)}<span class="di-sub">${cat.locations.length}개소${cat.locations.filter(l=>l.pending).length?` · ⏸${cat.locations.filter(l=>l.pending).length} 대기`:""}</span></div>`+
       `<span class="cat-badge ${progCls}">${cp.done}/${cp.total}</span>`+
-      `<button class="cat-move-hdr" title="다른 설비 목록(그룹)으로 이동" aria-label="설비 그룹 이동">📂 이동</button>`+
+      `<button class="cat-move-hdr" title="다른 설비 목록(그룹)으로 이동" aria-label="설비 그룹 이동">그룹 이동</button>`+
       `<button class="cat-del-hdr" title="이 설비 삭제" aria-label="이 설비 삭제">🗑</button>`;
     const hdMv = hd.querySelector(".cat-move-hdr");
     if(hdMv) hdMv.onclick = (e)=>{ e.stopPropagation(); openCatMoveSheet(cat); };
@@ -18277,7 +18598,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
             : (canDeactivate(loc)
                 ? `<button class="loc-deact-btn" data-deactid="${loc.id}" title="활성화 해지 — 다시 ⏸ 대기 상태로 되돌립니다">⏸ 해지</button>`
                 : '')
-              + `<button class="loc-good-btn ${locAllGood?'active':''}" data-locid="${loc.id}" title="이 위치의 모든 항목 적합 설정/해제">${locAllGood?'✅ 해제':'전체 적합'}</button>`);
+              + `<button class="loc-good-btn ${locAllGood?'active':''}" data-locid="${loc.id}" title="이 위치의 모든 항목 적합 설정/해제">${locAllGood?'적합 해제':'전체 적합'}</button>`);
         row.dataset.locid = loc.id;
         // 행 클릭 → 활성 위치 전환 (전체 양호 버튼 클릭은 제외)
         row.addEventListener("click", (ev)=>{
@@ -18962,7 +19283,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     let total = 0;
     current.categories.forEach(c=> c.locations.forEach(l=> total += (l.photos||[]).length));
     const el = document.getElementById("kp-photo");
-    if(el) el.textContent = `📷 현장 사진 ${total}장 촬영됨`;
+    if(el) el.textContent = `현장 사진 ${total}장 촬영됨`;
     // Update per-category header badge
     current.categories.forEach((cat)=>{
       const el = catElOf(cat);
@@ -21279,7 +21600,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         if(!loc) return;
         const its = loc.items||[];
         const g = its.length>0 && its.every(it=> it.result==="양호");
-        btn.textContent = g ? "✅ 해제" : "전체 적합";
+        btn.textContent = g ? "적합 해제" : "전체 적합";
         btn.classList.toggle("active", g);
       });
       // 점검 내용이 들어가면 '활성화 해지'는 더 이상 쓸 수 없으므로 즉시 감춘다
@@ -23927,7 +24248,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v355";
+  const APP_VERSION = "v356";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

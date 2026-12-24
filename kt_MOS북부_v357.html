@@ -2830,6 +2830,40 @@ html.ctl-open,html.ctl-open body{overflow:hidden!important}
   .m2row .m2-bar i{background:var(--accent);} .m2row.run .m2-dot{background:var(--accent);} .m2row.ok .m2-dot,.m2row.ok .m2-bar i{background:var(--good);}
   .cat-grid .cat-tile.m2row:active{background:#F3F3EF;}
 }
+
+/* v357: 홈 그림 — 굵은 면 색 그림 + 진한 바탕 (멀리서도 구분) */
+@media screen{
+  .g2-brand .kt-mark{height:28px;} .g2-brand .kt-mark path{fill:#E60012;} .g2-brand .kt-mark path[fill="#918F90"]{fill:#16191F;}
+  .g2-brand b{font-size:18px;} .g2-brand span{font-size:13.5px;color:#3A3F4A;}
+  .g2-head.g3{grid-template-columns:minmax(0,1fr) minmax(0,400px);align-items:end;gap:20px;margin:20px 0 18px;padding:0 24px 0 32px;background:#16305F;border-radius:14px;overflow:hidden;color:#fff;}
+  .g3-t{align-self:center;padding:28px 0;min-width:0;}
+  .g2-head.g3 h1{color:#fff;word-break:keep-all;} .g2-head.g3 p{color:#DCE6FA;font-size:14.5px;}
+  .g3-art{display:block;width:100%;height:auto;margin-top:16px;overflow:visible;} .g2-head.g3 p{word-break:keep-all;}
+  .g3 .g2-kpi{display:inline-flex;margin-top:22px;background:#fff;border:none;}
+  .g3 .g2-kpi span{padding:11px 20px;min-width:88px;} .g3 .g2-kpi small{font-size:13px;color:#3A3F4A;font-weight:700;} .g3 .g2-kpi strong{font-size:28px;}
+  .g2-bar .gh-vmcap{font-size:13.5px;color:#3A3F4A;} .gh.g2 .gh-vm button{height:38px;font-size:14.5px;color:#3A3F4A;} .gh.g2 .gh-fs small{color:#3A3F4A;}
+  .g2-lbl{font-size:14px;color:#3A3F4A;letter-spacing:0;} .g2-lbl b{font-size:18px;}
+  .g2-modes{gap:14px;border:none;background:none;border-radius:0;overflow:visible;}
+  .gh.g2 .gc,.gh.g2 .gc:nth-child(n){grid-template-columns:116px minmax(0,1fr) auto;column-gap:18px;min-height:116px;padding:0 20px 0 0;background:#fff;border:1.5px solid #C9C8C0;border-radius:12px;overflow:hidden;}
+  .gh.g2 .gc:hover{background:#fff;border-color:var(--gcs);box-shadow:0 0 0 1px var(--gcs);}
+  .gc-m{--gcs:#C81E1E;} .gc-p{--gcs:#1D4ED8;} .gc-r{--gcs:#B94A08;} .gc-u{--gcs:#0F6B4F;}
+  .gc .g2-ic{width:100%;height:100%;border:none;border-radius:0;background:var(--gcs);} .gc .g2-ic svg{width:84px;height:84px;}
+  .gh.g2 .gc .gc-t b{font-size:20px;white-space:normal;word-break:keep-all;} .gh.g2 .gc .gc-t small{font-size:14px;color:#3A3F4A;word-break:keep-all;}
+  .gh.g2 .gc .gc-n{font-size:32px;} .gh.g2 .gc .gc-n small{font-size:14px;color:#3A3F4A;}
+  .gh.g2 .gh-sec{font-size:18px;color:var(--ink);letter-spacing:0;}
+  .gh.g2 .gh-tool{border:1.5px solid #C9C8C0;padding:14px 18px 14px 14px;gap:16px;}
+  .gh.g2 .gh-tool-ic{width:60px;height:60px;border:none;border-radius:10px;background:#1B2B4B;} .gh.g2 .gh-tool-ic svg{width:44px;height:44px;}
+  .gh.g2 .gh-tool-t b{font-size:17px;} .gh.g2 .gh-tool-t small{font-size:13.5px;color:#3A3F4A;}
+  .gh.g2 .gh-open,.gh.g2 .gh-tool .hx-open{font-size:14px;white-space:nowrap;} .gh.g2 .gh-foot{color:#5A5F6B;font-size:12px;}
+  @media (max-width:640px){
+    .g2-brand span{display:none;}
+    .g2-head.g3{grid-template-columns:1fr;gap:0;padding:0 18px;margin:16px 0;} .g3-t{padding:22px 0 0;} .g3-art{max-width:236px;margin:14px auto 0;}
+    .g3 .g2-kpi{display:flex;margin-top:16px;} .g3 .g2-kpi span{padding:10px 14px;min-width:0;}
+    .g2-modes{gap:10px;} .gh.g2 .gc,.gh.g2 .gc:nth-child(n){grid-template-columns:92px minmax(0,1fr) auto;column-gap:14px;min-height:96px;padding:0 14px 0 0;}
+    .gc .g2-ic svg{width:70px;height:70px;} .gh.g2 .gc .gc-t b{font-size:18px;} .gh.g2 .gc .gc-t small{font-size:13px;} .gh.g2 .gc .gc-n{font-size:26px;}
+    .gh.g2 .gh-tool{gap:12px;padding:12px;} .gh.g2 .gh-tool-ic{width:52px;height:52px;} .gh.g2 .gh-tool-ic svg{width:38px;height:38px;}
+  }
+}
 </style>
 <script>
 /* 외부 라이브러리(defer로 받음)가 아직 없을 때 한글 안내 */
@@ -7941,7 +7975,8 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
 
     const ingN = allE.filter(e=>e.done>0 && !(e.total>0 && e.done>=e.total)).length;
     const VMCAP = {mobile:'단말기 화면에 최적화된 점검 뷰', tablet:'태블릿 화면에 맞춘 넓은 점검 뷰', pc:'PC 큰 화면에 맞춘 점검 뷰'};
-    const G2IC = {"m": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14.7 6.3a4 4 0 0 0-5.3 5.3L3.5 17.5a1.8 1.8 0 0 0 2.5 2.5l5.9-5.9a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.2-.4-.4-2.2z\"/></svg>", "p": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 17a8.5 8.5 0 1 1 17 0\"/><path d=\"M12 17l4.2-5.6\"/><circle cx=\"12\" cy=\"17\" r=\"1.3\"/><path d=\"M6.5 12.2l1 .8M12 8.5v1.2M17.5 12.2l-1 .8\"/></svg>", "r": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"6.5\" width=\"18\" height=\"13\" rx=\"1.5\"/><circle cx=\"12\" cy=\"13\" r=\"3.4\"/><path d=\"M8.5 6.5 10 4.5h4l1.5 2\"/></svg>", "u": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9.5 12 4l9 5.5\"/><path d=\"M5.5 10v8.5M10 10v8.5M14 10v8.5M18.5 10v8.5M3 20.5h18\"/></svg>"};
+    const G2IC = {"m": "<svg viewBox=\"0 0 96 96\" aria-hidden=\"true\"><rect x=\"14\" y=\"12\" width=\"46\" height=\"72\" rx=\"5\" fill=\"#fff\"/><rect x=\"20\" y=\"19\" width=\"34\" height=\"13\" rx=\"2.5\" fill=\"#7F1410\"/><circle cx=\"26\" cy=\"25.5\" r=\"2.4\" fill=\"#6EE7A0\"/><circle cx=\"33\" cy=\"25.5\" r=\"2.4\" fill=\"#FFD166\"/><rect x=\"39\" y=\"24\" width=\"11\" height=\"3\" rx=\"1.5\" fill=\"#fff\"/><rect x=\"20\" y=\"36\" width=\"34\" height=\"13\" rx=\"2.5\" fill=\"#7F1410\"/><circle cx=\"26\" cy=\"42.5\" r=\"2.4\" fill=\"#6EE7A0\"/><circle cx=\"33\" cy=\"42.5\" r=\"2.4\" fill=\"#FFD166\"/><rect x=\"39\" y=\"41\" width=\"11\" height=\"3\" rx=\"1.5\" fill=\"#fff\"/><rect x=\"20\" y=\"53\" width=\"34\" height=\"13\" rx=\"2.5\" fill=\"#7F1410\"/><circle cx=\"26\" cy=\"59.5\" r=\"2.4\" fill=\"#6EE7A0\"/><circle cx=\"33\" cy=\"59.5\" r=\"2.4\" fill=\"#FFD166\"/><rect x=\"39\" y=\"58\" width=\"11\" height=\"3\" rx=\"1.5\" fill=\"#fff\"/><g transform=\"translate(63 55) rotate(40)\"><path d=\"M-7 -6V26a7 7 0 0 0 14 0V-6A14 14 0 0 0 7 -31V-18L0 -14L-7 -18V-31A14 14 0 0 0 -7 -6Z\" fill=\"#FFD166\" stroke=\"#C81E1E\" stroke-width=\"4\" stroke-linejoin=\"round\" paint-order=\"stroke\"/><circle cx=\"0\" cy=\"25\" r=\"3\" fill=\"#C81E1E\"/></g></svg>", "p": "<svg viewBox=\"0 0 96 96\" aria-hidden=\"true\"><path d=\"M10 54a38 38 0 0 1 76 0z\" fill=\"#fff\"/><path d=\"M19 54a29 29 0 0 1 8.5-20.5\" fill=\"none\" stroke=\"#22A55B\" stroke-width=\"8\"/><path d=\"M27.5 33.5A29 29 0 0 1 60 27.6\" fill=\"none\" stroke=\"#FFC233\" stroke-width=\"8\"/><path d=\"M60 27.6A29 29 0 0 1 77 54\" fill=\"none\" stroke=\"#E5383B\" stroke-width=\"8\"/><path d=\"M45 52 62 33 51 56z\" fill=\"#12306E\"/><circle cx=\"48\" cy=\"54\" r=\"6\" fill=\"#12306E\"/><rect x=\"10\" y=\"62\" width=\"76\" height=\"24\" rx=\"5\" fill=\"#fff\"/><rect x=\"18\" y=\"74\" width=\"9\" height=\"7\" fill=\"#1D4ED8\"/><rect x=\"32\" y=\"70\" width=\"9\" height=\"11\" fill=\"#1D4ED8\"/><rect x=\"46\" y=\"67\" width=\"9\" height=\"14\" fill=\"#1D4ED8\"/><rect x=\"60\" y=\"72\" width=\"9\" height=\"9\" fill=\"#1D4ED8\"/><rect x=\"73\" y=\"66\" width=\"7\" height=\"15\" fill=\"#E5383B\"/></svg>", "r": "<svg viewBox=\"0 0 96 96\" aria-hidden=\"true\"><path d=\"M10 30a6 6 0 0 1 6-6h13l6-9h22l6 9h13a6 6 0 0 1 6 6v40a6 6 0 0 1-6 6H16a6 6 0 0 1-6-6z\" fill=\"#fff\"/><circle cx=\"43\" cy=\"48\" r=\"19\" fill=\"#7A3205\"/><circle cx=\"43\" cy=\"48\" r=\"12\" fill=\"#8FD3FF\"/><circle cx=\"38\" cy=\"43\" r=\"4\" fill=\"#fff\"/><path d=\"M70 46 91 84H49z\" fill=\"#FFD43B\" stroke=\"#B94A08\" stroke-width=\"4\" stroke-linejoin=\"round\"/><rect x=\"67.5\" y=\"58\" width=\"5\" height=\"13\" rx=\"2.5\" fill=\"#3B1A02\"/><circle cx=\"70\" cy=\"77\" r=\"3\" fill=\"#3B1A02\"/></svg>", "u": "<svg viewBox=\"0 0 96 96\" aria-hidden=\"true\"><rect x=\"46.5\" y=\"6\" width=\"3\" height=\"18\" fill=\"#fff\"/><path d=\"M49.5 7H66l-4 5 4 5H49.5z\" fill=\"#FFD166\"/><path d=\"M48 20 88 42H8z\" fill=\"#fff\"/><circle cx=\"48\" cy=\"34\" r=\"5\" fill=\"#0F6B4F\"/><rect x=\"12\" y=\"45\" width=\"72\" height=\"6\" fill=\"#D5F2E6\"/><rect x=\"16\" y=\"53\" width=\"9\" height=\"23\" fill=\"#fff\"/><rect x=\"31\" y=\"53\" width=\"9\" height=\"23\" fill=\"#fff\"/><rect x=\"56\" y=\"53\" width=\"9\" height=\"23\" fill=\"#fff\"/><rect x=\"71\" y=\"53\" width=\"9\" height=\"23\" fill=\"#fff\"/><rect x=\"42\" y=\"57\" width=\"12\" height=\"19\" fill=\"#FFD166\"/><rect x=\"8\" y=\"78\" width=\"80\" height=\"8\" rx=\"1.5\" fill=\"#fff\"/></svg>"};
+    const G3ART = "<svg class=\"g3-art\" viewBox=\"0 -14 400 264\" role=\"img\" aria-label=\"건물 층별 통신설비 그림\"><rect x=\"-600\" y=\"238\" width=\"1200\" height=\"12\" fill=\"#0C1830\"/><g fill=\"none\" stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\"><path d=\"M118 46V10M103 46l15-26 15 26\"/></g><circle cx=\"118\" cy=\"9\" r=\"6\" fill=\"#FF4B4B\"/><g fill=\"none\" stroke=\"#FFD166\" stroke-width=\"5\" stroke-linecap=\"round\"><path d=\"M100 18a20 20 0 0 1 0-18M136 18a20 20 0 0 0 0-18\"/></g><g transform=\"translate(222 40)\"><path d=\"M-20-24A26 26 0 0 0 14 8z\" fill=\"#fff\"/><path d=\"M-3-8 12-24\" stroke=\"#FFD166\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"13\" cy=\"-25\" r=\"4\" fill=\"#FFD166\"/><rect x=\"-6\" y=\"0\" width=\"6\" height=\"10\" fill=\"#C9D4EA\"/></g><rect x=\"60\" y=\"46\" width=\"224\" height=\"10\" fill=\"#fff\"/><rect x=\"68\" y=\"56\" width=\"208\" height=\"182\" fill=\"#EAF0FB\"/><path d=\"M68 114h208M68 174h208\" stroke=\"#fff\" stroke-width=\"7\"/><path d=\"M68 118h208M68 178h208\" stroke=\"#B7C5E2\" stroke-width=\"2\"/><path d=\"M172 56v182\" stroke=\"#E60012\" stroke-width=\"5\"/><path d=\"M172 88h22M172 146h-24M172 210h20\" stroke=\"#E60012\" stroke-width=\"5\"/><g fill=\"#E60012\"><circle cx=\"172\" cy=\"88\" r=\"6\"/><circle cx=\"172\" cy=\"146\" r=\"6\"/><circle cx=\"172\" cy=\"210\" r=\"6\"/></g><path d=\"M88 80h12l14-11v32l-14-11H88z\" fill=\"#1D4ED8\"/><path d=\"M121 78q6 7 0 14M128 73q10 12 0 24\" stroke=\"#1D4ED8\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><rect x=\"200\" y=\"68\" width=\"56\" height=\"34\" rx=\"3\" fill=\"#1B2B4B\"/><path d=\"m206 92 11-10 9 6 14-13 10 6\" stroke=\"#5BE49B\" stroke-width=\"3.5\" fill=\"none\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M228 102v9M216 111h24\" stroke=\"#1B2B4B\" stroke-width=\"4\"/><rect x=\"86\" y=\"140\" width=\"58\" height=\"18\" rx=\"4\" fill=\"#0F766E\"/><path d=\"M96 140v-14M134 140v-14\" stroke=\"#0F766E\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"98\" cy=\"149\" r=\"2.6\" fill=\"#fff\"/><circle cx=\"107\" cy=\"149\" r=\"2.6\" fill=\"#FFD166\"/><circle cx=\"116\" cy=\"149\" r=\"2.6\" fill=\"#fff\"/><rect x=\"204\" y=\"126\" width=\"46\" height=\"42\" rx=\"3\" fill=\"#F59E0B\"/><path d=\"m229 131-10 17h8l-3 14 12-19h-8z\" fill=\"#fff\"/><rect x=\"84\" y=\"184\" width=\"26\" height=\"50\" rx=\"2\" fill=\"#1B2B4B\"/><rect x=\"87\" y=\"188\" width=\"20\" height=\"6\" rx=\"1\" fill=\"#3E5688\"/><circle cx=\"91\" cy=\"191\" r=\"1.6\" fill=\"#5BE49B\"/><rect x=\"87\" y=\"197\" width=\"20\" height=\"6\" rx=\"1\" fill=\"#3E5688\"/><circle cx=\"91\" cy=\"200\" r=\"1.6\" fill=\"#FFD166\"/><rect x=\"87\" y=\"206\" width=\"20\" height=\"6\" rx=\"1\" fill=\"#3E5688\"/><circle cx=\"91\" cy=\"209\" r=\"1.6\" fill=\"#5BE49B\"/><rect x=\"87\" y=\"215\" width=\"20\" height=\"6\" rx=\"1\" fill=\"#3E5688\"/><circle cx=\"91\" cy=\"218\" r=\"1.6\" fill=\"#FFD166\"/><rect x=\"114\" y=\"184\" width=\"26\" height=\"50\" rx=\"2\" fill=\"#1B2B4B\"/><rect x=\"117\" y=\"188\" width=\"20\" height=\"6\" rx=\"1\" fill=\"#3E5688\"/><circle cx=\"121\" cy=\"191\" r=\"1.6\" fill=\"#5BE49B\"/><rect x=\"117\" y=\"197\" width=\"20\" height=\"6\" rx=\"1\" fill=\"#3E5688\"/><circle cx=\"121\" cy=\"200\" r=\"1.6\" fill=\"#FFD166\"/><rect x=\"117\" y=\"206\" width=\"20\" height=\"6\" rx=\"1\" fill=\"#3E5688\"/><circle cx=\"121\" cy=\"209\" r=\"1.6\" fill=\"#5BE49B\"/><rect x=\"117\" y=\"215\" width=\"20\" height=\"6\" rx=\"1\" fill=\"#3E5688\"/><circle cx=\"121\" cy=\"218\" r=\"1.6\" fill=\"#FFD166\"/><rect x=\"194\" y=\"184\" width=\"26\" height=\"50\" rx=\"2\" fill=\"#1B2B4B\"/><rect x=\"197\" y=\"188\" width=\"20\" height=\"6\" rx=\"1\" fill=\"#3E5688\"/><circle cx=\"201\" cy=\"191\" r=\"1.6\" fill=\"#5BE49B\"/><rect x=\"197\" y=\"197\" width=\"20\" height=\"6\" rx=\"1\" fill=\"#3E5688\"/><circle cx=\"201\" cy=\"200\" r=\"1.6\" fill=\"#FFD166\"/><rect x=\"197\" y=\"206\" width=\"20\" height=\"6\" rx=\"1\" fill=\"#3E5688\"/><circle cx=\"201\" cy=\"209\" r=\"1.6\" fill=\"#5BE49B\"/><rect x=\"197\" y=\"215\" width=\"20\" height=\"6\" rx=\"1\" fill=\"#3E5688\"/><circle cx=\"201\" cy=\"218\" r=\"1.6\" fill=\"#FFD166\"/><rect x=\"224\" y=\"184\" width=\"26\" height=\"50\" rx=\"2\" fill=\"#1B2B4B\"/><rect x=\"227\" y=\"188\" width=\"20\" height=\"6\" rx=\"1\" fill=\"#3E5688\"/><circle cx=\"231\" cy=\"191\" r=\"1.6\" fill=\"#5BE49B\"/><rect x=\"227\" y=\"197\" width=\"20\" height=\"6\" rx=\"1\" fill=\"#3E5688\"/><circle cx=\"231\" cy=\"200\" r=\"1.6\" fill=\"#FFD166\"/><rect x=\"227\" y=\"206\" width=\"20\" height=\"6\" rx=\"1\" fill=\"#3E5688\"/><circle cx=\"231\" cy=\"209\" r=\"1.6\" fill=\"#5BE49B\"/><rect x=\"227\" y=\"215\" width=\"20\" height=\"6\" rx=\"1\" fill=\"#3E5688\"/><circle cx=\"231\" cy=\"218\" r=\"1.6\" fill=\"#FFD166\"/><g transform=\"translate(276 70)\"><rect x=\"0\" y=\"4\" width=\"10\" height=\"5\" fill=\"#fff\"/><path d=\"M8-4h32l7 9v7H8z\" fill=\"#fff\"/><circle cx=\"43\" cy=\"8\" r=\"5\" fill=\"#FF4B4B\"/></g><g transform=\"translate(332 146)\"><rect x=\"-13\" y=\"50\" width=\"11\" height=\"42\" rx=\"3\" fill=\"#0A1428\"/><rect x=\"3\" y=\"50\" width=\"11\" height=\"42\" rx=\"3\" fill=\"#0A1428\"/><path d=\"M-20 24a14 14 0 0 1 14-14H8a14 14 0 0 1 14 14v32h-42z\" fill=\"#FF7A1A\"/><path d=\"M-20 38h42\" stroke=\"#FFE66D\" stroke-width=\"6\"/><circle cx=\"1\" cy=\"-3\" r=\"13\" fill=\"#F6C9A0\"/><path d=\"M-16-6a17 17 0 0 1 34 0z\" fill=\"#fff\"/><rect x=\"-20\" y=\"-8\" width=\"42\" height=\"5\" rx=\"2.5\" fill=\"#fff\"/><rect x=\"-46\" y=\"22\" width=\"26\" height=\"34\" rx=\"3\" fill=\"#fff\"/><rect x=\"-39\" y=\"18\" width=\"12\" height=\"7\" rx=\"2\" fill=\"#E60012\"/><path d=\"m-41 34 3 3 5-6M-41 46l3 3 5-6\" stroke=\"#22A55B\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M-14 28-24 40\" stroke=\"#FF7A1A\" stroke-width=\"9\" stroke-linecap=\"round\"/></g></svg>";
     const gcard = (o)=>`<button type="button" class="gc gc-${o.c}" ${o.k?`data-mode="${o.k}"`:''} ${o.id?`id="${o.id}"`:''} aria-label="${o.t} ${o.n}건">
         <span class="g2-ic">${G2IC[o.c]||''}</span>
         <span class="gc-t"><b>${o.t}</b><small>${o.s}</small></span>
@@ -7954,13 +7989,14 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
           <div class="g2-brand">${KT_MARK}<b>MOS 북부</b><span>정보통신설비 점검 시스템</span></div>
           <button class="gh-user" type="button" id="hx-user" title="점검자 이름 변경">${who ? `<span class="av">${escapeHtml((who.replace(/\(.*?\)/g,'').trim()||who).slice(-2))}</span>` : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>`}</button>
         </header>
-        <div class="g2-head">
-          <div><h1>정보통신설비 점검</h1><p>${g2day} · 점검 기록은 이 기기에 저장됩니다</p></div>
+        <div class="g2-head g3">
+          <div class="g3-t"><h1>정보통신설비 점검</h1><p>${g2day} · 점검 기록은 이 기기에 저장됩니다</p>
           <div class="g2-kpi" aria-label="점검 현황">
             <span><small>전체 점검</small><strong>${totN}</strong></span>
             <span><small>완료</small><strong class="ok">${doneN}</strong></span>
             <span><small>진행 중</small><strong class="run">${ingN}</strong></span>
-          </div>
+          </div></div>
+          ${G3ART}
         </div>
         <div class="g2-bar"><div class="gh-vm" id="vm-seg">
           <button type="button" data-vm="mobile" class="${vmNow==='mobile'?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/></svg><span>단말기</span></button>
@@ -7982,7 +8018,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         <h3 class="gh-sec">문서 도구</h3>
         <section id="hx-docs">
           <button type="button" class="gh-tool" id="hx-repgen">
-            <span class="gh-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3h7.5l4.5 4.5V21h-12z"/><path d="M14 3v4.5h4.5"/><path d="M9.5 12.5h6M9.5 16h6"/></svg></span>
+            <span class="gh-tool-ic"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M20 8h38l20 20v60H20z" fill="#fff"/><path d="M58 8v20h20z" fill="#A9C4F5"/><rect x="29" y="36" width="40" height="5" fill="#1B2B4B"/><rect x="29" y="47" width="40" height="5" fill="#8FA6CF"/><rect x="29" y="58" width="26" height="5" fill="#8FA6CF"/><circle cx="66" cy="72" r="14" fill="#22A55B"/><path d="m59 72 5 5 9-10" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <span class="gh-tool-t"><b>결과서 자동생성기</b><small>정보통신설비 유지관리 결과서(Word) 자동 생성 · SafeICT 연계 지원</small></span>
             <span class="gh-open">열기 <i>→</i></span>
           </button>
@@ -7991,13 +8027,13 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
         <h3 class="gh-sec">안내</h3>
         <section class="hx-acc" id="hx-equip">
           <button type="button" class="gh-tool sm" data-acc="eq">
-            <span class="gh-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg></span>
+            <span class="gh-tool-ic"><svg viewBox="0 0 96 96" aria-hidden="true"><rect x="12" y="12" width="33" height="33" rx="6" fill="#fff"/><rect x="51" y="12" width="33" height="33" rx="6" fill="#FFD166"/><rect x="12" y="51" width="33" height="33" rx="6" fill="#8FD3FF"/><rect x="51" y="51" width="33" height="33" rx="6" fill="#fff"/></svg></span>
             <span class="gh-tool-t"><b>정보통신설비 34종</b><small>아이콘을 누르면 3D 카드로 설명·점검 항목</small></span>
             <span class="hx-open">펼치기 ▾</span>
           </button>
           <div class="hx-accp" id="acc-eq" hidden><div class="hx-eq"><div class="eq-grid" id="eq-grid">${buildEquipCells()}</div></div></div>
           <button type="button" class="gh-tool sm" data-acc="gd">
-            <span class="gh-tool-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5c3-1.3 6-1.3 9 .8 3-2.1 6-2.1 9-.8V19c-3-1.3-6-1.3-9 .8-3-2.1-6-2.1-9-.8z"/><path d="M12 6.3v13.5"/></svg></span>
+            <span class="gh-tool-ic"><svg viewBox="0 0 96 96" aria-hidden="true"><path d="M48 24C36 14 22 14 8 18v56c14-4 28-4 40 6z" fill="#fff"/><path d="M48 24c12-10 26-10 40-6v56c-14-4-28-4-40 6z" fill="#FFD166"/><path d="M17 32c8-1 15 0 22 4M17 45c8-1 15 0 22 4" stroke="#1B2B4B" stroke-width="4" fill="none" stroke-linecap="round"/></svg></span>
             <span class="gh-tool-t"><b>사용법 안내</b><small>처음이라면 순서대로 · 점검 화면 사용법 따라하기</small></span>
             <span class="hx-open">펼치기 ▾</span>
           </button>
@@ -24248,7 +24284,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v356";
+  const APP_VERSION = "v357";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;

@@ -2880,6 +2880,102 @@ html.ctl-open,html.ctl-open body{overflow:hidden!important}
 @media screen and (max-width:360px){ .gh.g2{padding-left:9px;padding-right:9px;} .g4-t h1{font-size:18px;} .g4-t p{font-size:12px;} .hc b{font-size:16px;} .hc small{font-size:12.5px;} .g2-kpi span{padding:6px 7px;} .g2-kpi small{font-size:12px;} .g2-kpi strong{font-size:16px;} }
 @media (prefers-reduced-motion:reduce){ .hc,.hc *{transition:none!important;} }
 </style>
+<style id="ds-v363">
+  /* v363: 측정 대시보드 재구성 — 결론 → 먼저 볼 곳 → 항목별 분석 → 건물·층 비교 → 설비·영상 */
+  #mdash-modal .mdv{--mx-ok:#4A7DBF;--mx-near:#E0A100;--mx-out:#E2711D;--mx-bad:#C62828;--mx-none:#94A3B8;--mx-zone:#E3F3E8;--mx-ink:#14213D;--mx-sub:#5B6576;--mx-line:#E3E5E0;}
+  #mdash-modal .mdv-body{padding:14px 18px 60px;overflow-anchor:none;}
+  #mdash-modal .mx{max-width:1440px;margin:0 auto;font-variant-numeric:tabular-nums;color:var(--mx-ink);word-break:keep-all;}
+  #mdash-modal .mx *{box-sizing:border-box;}
+  #mdash-modal .mx button{font-family:inherit;color:inherit;}
+  #mdash-modal .mx-card{background:#fff;border:1px solid var(--mx-line);border-radius:12px;padding:18px 20px;min-width:0;}
+  #mdash-modal .mx-h{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin:28px 2px 10px;}
+  #mdash-modal .mx-h h3{font-size:18px;font-weight:800;letter-spacing:-.03em;margin:0;}
+  #mdash-modal .mx-h p{margin:0;font-size:12.5px;color:var(--mx-sub);}
+  #mdash-modal .mx-h .mx-seg{margin-left:auto;}
+  #mdash-modal .mx-seg{display:inline-flex;border:1px solid var(--mx-line);border-radius:8px;background:#fff;padding:2px;}
+  #mdash-modal .mx-seg button{border:0;background:none;border-radius:6px;padding:7px 12px;font-size:12.5px;font-weight:700;color:var(--mx-sub);cursor:pointer;}
+  #mdash-modal .mx-seg button.on{background:var(--mx-ink);color:#fff;}
+  /* 결론 */
+  #mdash-modal .mx-sum{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px 36px;align-items:center;}
+  #mdash-modal .mx-sum h2{font-size:clamp(20px,2.1vw,27px);line-height:1.35;letter-spacing:-.035em;margin:0 0 8px;font-weight:800;}
+  #mdash-modal .mx-sum h2 em{font-style:normal;color:var(--mx-bad);} #mdash-modal .mx-sum h2 .g{color:#1F7A4D;}
+  #mdash-modal .mx-sum p{margin:0;font-size:13.5px;line-height:1.65;color:var(--mx-sub);} #mdash-modal .mx-sum p b{color:var(--mx-ink);}
+  #mdash-modal .mx-link{border:0;background:none;padding:10px 0 0;font-size:13px;font-weight:700;color:#2456A6!important;cursor:pointer;}
+  #mdash-modal .mx-sb+.mx-sb{margin-top:16px;}
+  #mdash-modal .mx-sb>div:first-child{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--mx-sub);margin-bottom:6px;}
+  #mdash-modal .mx-sb>div:first-child b{font-size:20px;color:var(--mx-ink);font-weight:800;}
+  #mdash-modal .mx-stack{display:flex;gap:2px;height:14px;} #mdash-modal .mx-stack i{display:block;min-width:4px;border-radius:3px;}
+  #mdash-modal .mx-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:7px;font-size:12px;color:var(--mx-sub);} #mdash-modal .mx-key b{color:var(--mx-ink);margin-left:3px;}
+  #mdash-modal .mx-key i,#mdash-modal .mx-m{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c);flex:none;}
+  #mdash-modal .mx-m.bad{border-radius:1px;transform:rotate(45deg);} #mdash-modal .mx-m.out{border-radius:2px;} #mdash-modal .mx-m.near{background:#fff;box-shadow:inset 0 0 0 2.5px var(--c);}
+  #mdash-modal .c-ok{--c:var(--mx-ok)} #mdash-modal .c-near{--c:var(--mx-near)} #mdash-modal .c-out{--c:var(--mx-out)} #mdash-modal .c-bad{--c:var(--mx-bad)} #mdash-modal .c-none{--c:var(--mx-none)}
+  #mdash-modal .mx-nums{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--mx-line);padding-top:14px;}
+  #mdash-modal .mx-nums div{padding:0 18px;border-left:1px solid var(--mx-line);min-width:0;} #mdash-modal .mx-nums div:first-child{padding-left:0;border:0;}
+  #mdash-modal .mx-nums span,#mdash-modal .mx-nums small{display:block;font-size:12px;color:var(--mx-sub);} #mdash-modal .mx-nums b{font-size:21px;font-weight:800;letter-spacing:-.03em;} #mdash-modal .mx-nums b u{text-decoration:none;font-size:13px;margin-left:2px;font-weight:700;}
+  /* 먼저 볼 곳 */
+  #mdash-modal .mx-first{padding:4px 20px 12px;}
+  #mdash-modal .mx-r{display:grid;grid-template-columns:22px minmax(0,1.1fr) minmax(0,1fr) 110px 110px minmax(200px,1.7fr) 78px;gap:12px;align-items:center;width:100%;border:0;border-bottom:1px solid #EEEFEB;background:none;text-align:left;padding:10px 0;font-size:13.5px;cursor:pointer;}
+  #mdash-modal .mx-r:last-of-type{border-bottom:0;}
+  #mdash-modal button.mx-r:hover{background:#F7F8F5;}
+  #mdash-modal .mx-r.hd{cursor:default;font-size:11.5px;color:var(--mx-sub);padding:10px 0 6px;font-weight:600;}
+  #mdash-modal .mx-r .no{color:var(--mx-sub);font-weight:700;} #mdash-modal .mx-r .lo{font-weight:700;overflow-wrap:anywhere;} #mdash-modal .mx-r .it{color:var(--mx-sub);} #mdash-modal .mx-r .va{font-weight:800;font-size:15px;text-align:right;} #mdash-modal .mx-r .sd{color:var(--mx-sub);font-size:12.5px;}
+  #mdash-modal .mx-tag{display:inline-flex;align-items:center;font-size:12px;font-weight:700;white-space:nowrap;color:var(--mx-ink);}
+  #mdash-modal .mx-dev{position:relative;height:18px;} #mdash-modal .mx-dev::before{content:"";position:absolute;left:var(--z);top:0;bottom:0;border-left:1.5px solid var(--mx-ink);}
+  #mdash-modal .mx-dev i{position:absolute;top:4px;height:10px;background:var(--c);border-radius:0 3px 3px 0;} #mdash-modal .mx-dev i.l{border-radius:3px 0 0 3px;}
+  #mdash-modal .mx-dev span{position:absolute;top:1px;font-size:11.5px;font-weight:700;white-space:nowrap;}
+  #mdash-modal .mx-foot{font-size:12px;color:var(--mx-sub);line-height:1.6;margin:8px 0 0;}
+  /* 항목별 */
+  #mdash-modal .mx-md{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start;}
+  #mdash-modal .mx-list{background:#fff;border:1px solid var(--mx-line);border-radius:12px;overflow:auto;position:sticky;top:0;max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px);}
+  #mdash-modal .mx-li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:2px 6px;width:100%;border:0;border-bottom:1px solid #EEEFEB;background:none;padding:11px 14px;text-align:left;cursor:pointer;align-items:center;}
+  #mdash-modal .mx-li:hover{background:#F7F8F5;} #mdash-modal .mx-li.on{background:#EEF2F8;box-shadow:inset 3px 0 0 var(--mx-ink);}
+  #mdash-modal .mx-li .n{font-size:13.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #mdash-modal .mx-li .v{font-size:14.5px;font-weight:800;white-space:nowrap;} #mdash-modal .mx-li .v small{font-size:11px;color:var(--mx-sub);margin-left:1px;}
+  #mdash-modal .mx-li .b{grid-column:2/-1;} #mdash-modal .mx-li .s{grid-column:2/-1;font-size:11.5px;color:var(--mx-sub);}
+  #mdash-modal .mx-lg{padding:10px 14px 6px;font-size:11.5px;font-weight:700;color:var(--mx-sub);border-bottom:1px solid #EEEFEB;background:#FAFBF8;}
+  #mdash-modal .mx-tr{position:relative;height:12px;background:#EFF1EE;border-radius:3px;} #mdash-modal .mx-tr .z{position:absolute;top:0;bottom:0;background:#CDE8D5;} #mdash-modal .mx-tr .q{position:absolute;top:4px;height:4px;background:#5B6576;border-radius:2px;} #mdash-modal .mx-tr .m{position:absolute;top:1px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--c);border:2px solid #fff;}
+  #mdash-modal .mx-dt{display:grid;gap:14px;min-width:0;scroll-margin-top:10px;}
+  #mdash-modal .mx-th{display:flex;align-items:flex-start;gap:6px 14px;flex-wrap:wrap;} #mdash-modal .mx-th h4{font-size:15px;margin:0;font-weight:700;color:var(--mx-sub);} #mdash-modal .mx-th .sd{margin-left:auto;font-size:13px;color:var(--mx-sub);} #mdash-modal .mx-th .sd b{color:var(--mx-ink);}
+  #mdash-modal .mx-hl{font-size:clamp(17px,1.6vw,21px);font-weight:800;letter-spacing:-.03em;line-height:1.45;margin:6px 0 14px;}
+  #mdash-modal .mx-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));border:1px solid var(--mx-line);border-radius:8px;overflow:hidden;} #mdash-modal .mx-st div{padding:9px 12px;box-shadow:0 0 0 .5px var(--mx-line);} #mdash-modal .mx-st span{display:block;font-size:11.5px;color:var(--mx-sub);} #mdash-modal .mx-st b{font-size:17px;font-weight:800;letter-spacing:-.02em;} #mdash-modal .mx-st small{font-size:11px;color:var(--mx-sub);margin-left:1px;}
+  #mdash-modal .mx-rd{margin:14px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 28px;} #mdash-modal .mx-rd li{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;font-size:13.5px;line-height:1.6;border-top:1px solid #EEEFEB;padding-top:8px;} #mdash-modal .mx-rd li>span{font-weight:700;color:var(--mx-sub);font-size:12.5px;line-height:1.75;}
+  #mdash-modal .mx-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;} #mdash-modal .mx-2>.w{grid-column:1/-1;}
+  #mdash-modal .mx-ct{font-size:14.5px;font-weight:800;letter-spacing:-.02em;margin:0;} #mdash-modal .mx-cs{font-size:12px;color:var(--mx-sub);margin:2px 0 10px;line-height:1.5;}
+  #mdash-modal .mx-sv{max-height:520px;overflow:auto;} #mdash-modal .mx-sv svg,#mdash-modal [data-mxc] svg{display:block;font-family:inherit;}
+  #mdash-modal .mx-pt{cursor:pointer;outline:none;} #mdash-modal .mx-pt:hover .p,#mdash-modal .mx-pt:focus-visible .p{stroke:var(--mx-ink);stroke-width:2.5;}
+  #mdash-modal .mx-g{display:grid;grid-template-columns:minmax(64px,110px) minmax(0,1fr) 86px;gap:10px;align-items:center;font-size:13px;padding:7px 0;border-top:1px solid #EEEFEB;} #mdash-modal .mx-g .k{font-weight:700;overflow-wrap:anywhere;} #mdash-modal .mx-g .k small{display:block;font-weight:500;color:var(--mx-sub);font-size:11.5px;} #mdash-modal .mx-g .v{text-align:right;font-weight:800;} #mdash-modal .mx-g .v small{display:block;font-weight:600;font-size:11.5px;color:var(--mx-sub);}
+  #mdash-modal .mx-g .mx-tr{height:16px;} #mdash-modal .mx-g .mx-tr .q{top:6px;} #mdash-modal .mx-g .mx-tr .m{top:3px;}
+  #mdash-modal .mx-gl{font-size:12px;font-weight:700;color:var(--mx-sub);margin:10px 0 4px;}
+  #mdash-modal .mx-dv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:10px;align-items:center;width:100%;border:0;border-top:1px solid #EEEFEB;background:none;text-align:left;padding:6px 0;font-size:13px;cursor:pointer;} #mdash-modal .mx-dv:hover{background:#F7F8F5;} #mdash-modal .mx-dv .k{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}
+  /* 위치별 확인 */
+  #mdash-modal .mx-loc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start;} #mdash-modal .mx-loc.solo{grid-template-columns:minmax(0,1fr);}
+  #mdash-modal .mx-stage{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#0D1422;} #mdash-modal .mx-stage img,#mdash-modal .mx-stage svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  #mdash-modal .mx-sn{position:absolute;right:10px;bottom:10px;display:flex;gap:6px;align-items:center;color:#fff;font-size:12px;} #mdash-modal .mx-sn button{width:40px;height:40px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(13,20,34,.75);color:#fff!important;font-size:18px;cursor:pointer;}
+  #mdash-modal .mx-pick{margin-top:12px;} #mdash-modal .mx-pick h5{margin:0;font-size:16px;font-weight:800;} #mdash-modal .mx-pick p{margin:4px 0 0;font-size:13.5px;line-height:1.6;color:var(--mx-sub);} #mdash-modal .mx-pick p b{color:var(--mx-ink);}
+  #mdash-modal .mx-tb{border:1px solid var(--mx-line);border-radius:10px;overflow:auto;max-height:440px;} #mdash-modal .mx-tb table{width:100%;border-collapse:collapse;font-size:13px;} #mdash-modal .mx-tb th{position:sticky;top:0;background:#FAFBF8;font-size:11.5px;color:var(--mx-sub);font-weight:700;text-align:left;padding:8px 10px;border-bottom:1px solid var(--mx-line);white-space:nowrap;z-index:1;} #mdash-modal .mx-tb td{padding:8px 10px;border-bottom:1px solid #EEEFEB;overflow-wrap:anywhere;} #mdash-modal .mx-tb .r{text-align:right;white-space:nowrap;overflow-wrap:normal;} #mdash-modal .mx-tb tbody tr{cursor:pointer;} #mdash-modal .mx-tb tbody tr:hover td{background:#F7F8F5;} #mdash-modal .mx-tb tr.on td{background:#EEF2F8;} #mdash-modal .mx-tb tr:last-child td{border-bottom:0;}
+  #mdash-modal .mx-q{width:100%;border:1px solid var(--mx-line);border-radius:8px;padding:9px 12px;font-size:14px;font-family:inherit;margin-bottom:8px;background:#fff;color:var(--mx-ink);}
+  /* 건물·층 표 */
+  #mdash-modal .mx-mt{overflow:auto;max-height:560px;} #mdash-modal .mx-mt table{border-collapse:separate;border-spacing:2px;width:100%;font-size:12.5px;} #mdash-modal .mx-mt th{font-size:11.5px;font-weight:700;color:var(--mx-sub);padding:4px 6px;text-align:center;min-width:76px;vertical-align:bottom;position:sticky;top:0;background:#fff;z-index:1;} #mdash-modal .mx-mt th small{display:block;font-weight:500;} #mdash-modal .mx-mt th:first-child,#mdash-modal .mx-mt td:first-child{position:sticky;left:0;background:#fff;text-align:left;white-space:nowrap;font-weight:700;padding-right:12px;z-index:1;} #mdash-modal .mx-mt th:first-child{z-index:2;}
+  #mdash-modal .mx-mt button{display:block;width:100%;border:0;border-radius:4px;padding:8px 4px;font-size:13px;font-weight:700;cursor:pointer;background:#EDF2F8;text-align:center;} #mdash-modal .mx-mt button.c-near{background:#FBF0CC;} #mdash-modal .mx-mt button.c-out{background:#F9D9C0;} #mdash-modal .mx-mt button.c-bad{background:var(--mx-bad);color:#fff;} #mdash-modal .mx-mt button.c-none{background:#F1F2F0;} #mdash-modal .mx-mt button:hover{box-shadow:0 0 0 2px var(--mx-ink);} #mdash-modal .mx-mt button small{font-weight:600;font-size:11px;}
+  #mdash-modal .mx-eq{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 150px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #EEEFEB;font-size:13.5px;} #mdash-modal .mx-eq:first-child{border:0;} #mdash-modal .mx-eq .k{font-weight:700;} #mdash-modal .mx-eq .t{text-align:right;color:var(--mx-sub);font-size:12.5px;} #mdash-modal .mx-eq .t b{color:var(--mx-ink);font-size:14px;} #mdash-modal .mx-eq .t em{font-style:normal;font-weight:700;color:var(--mx-bad);}
+  #mdash-modal .mx-tip{position:fixed;z-index:500;pointer-events:none;background:var(--mx-ink);color:#fff;border-radius:7px;padding:8px 11px;font-size:12.5px;line-height:1.5;max-width:260px;opacity:0;transition:opacity .12s;} #mdash-modal .mx-tip.on{opacity:1;} #mdash-modal .mx-tip b{font-size:14px;}
+  #mdash-modal .mx :focus-visible{outline:2px solid #2456A6;outline-offset:1px;}
+  #mdash-modal .mdv-btn.mu::after{content:"";display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg) translateY(-3px);margin-left:7px;}
+  @media (max-width:1100px){ #mdash-modal .mx-md{grid-template-columns:240px minmax(0,1fr);} #mdash-modal .mx-loc{grid-template-columns:minmax(0,1fr);} }
+  @media (max-width:420px){ #mdash-modal .mx-tb th,#mdash-modal .mx-tb td{padding:8px 6px;} }
+  @media (max-width:860px){
+    #mdash-modal .mdv-body{padding:10px 10px 50px;} #mdash-modal .mx-card{padding:14px;} #mdash-modal .mx-first{padding:2px 14px 10px;}
+    #mdash-modal .mx-sum{grid-template-columns:minmax(0,1fr);} #mdash-modal .mx-2{grid-template-columns:minmax(0,1fr);}
+    #mdash-modal .mx-nums{grid-template-columns:1fr 1fr;gap:14px 0;} #mdash-modal .mx-nums div{padding:0 12px;} #mdash-modal .mx-nums div:nth-child(odd){padding-left:0;border:0;}
+    #mdash-modal .mx-md{grid-template-columns:minmax(0,1fr);}
+    #mdash-modal .mx-list{display:flex;position:static;max-height:none;overflow-x:auto;scroll-snap-type:x proximity;} #mdash-modal .mx-li{flex:0 0 186px;border-bottom:0;border-right:1px solid #EEEFEB;scroll-snap-align:start;align-content:start;} #mdash-modal .mx-li.on{box-shadow:inset 0 -3px 0 var(--mx-ink);} #mdash-modal .mx-lg{flex:0 0 auto;writing-mode:vertical-rl;padding:10px 6px;border:0;}
+    #mdash-modal .mx-r.hd{display:none;} #mdash-modal .mx-r{grid-template-columns:18px minmax(0,1fr) auto;gap:2px 8px;grid-template-areas:"no lo va" ". it tg" ". dv dv";} #mdash-modal .mx-r .no{grid-area:no;} #mdash-modal .mx-r .lo{grid-area:lo;} #mdash-modal .mx-r .it{grid-area:it;font-size:12.5px;} #mdash-modal .mx-r .va{grid-area:va;} #mdash-modal .mx-r .sd{display:none;} #mdash-modal .mx-r .mx-dev{grid-area:dv;margin-top:3px;} #mdash-modal .mx-r .mx-tag{grid-area:tg;justify-self:end;}
+    #mdash-modal .mx-eq{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;} #mdash-modal .mx-eq .mx-stack{grid-column:1/-1;grid-row:2;}
+    #mdash-modal .mx-st{grid-template-columns:repeat(3,1fr);} #mdash-modal .mx-st div{padding:8px 9px;} #mdash-modal .mx-st b{font-size:15.5px;}
+    #mdash-modal .mdn{order:9;width:100%;overflow-x:auto;flex-wrap:nowrap;} #mdash-modal .mdn button{white-space:nowrap;}
+    #mdash-modal .mdv-top{position:relative;padding:10px 10px 8px;gap:8px;} #mdash-modal .mdv-brand{padding-right:44px;flex:1 1 100%;} #mdash-modal .mdv-x{position:absolute;right:10px;top:10px;} #mdash-modal .mdv-acts{gap:5px;width:100%;} #mdash-modal .mdv-btn{flex:1 1 auto;padding:9px 5px;font-size:12px;} #mdash-modal .mdv-sel{padding:8px 4px;font-size:12px;max-width:96px;} #mdash-modal .mdv-btn.mu::after{margin-left:4px;} #mdash-modal .mx-h{margin-top:22px;}
+    #mdash-modal .mx-dv{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);} #mdash-modal .mx-g{grid-template-columns:72px minmax(0,1fr) 76px;}
+  }
+</style>
 <script>
 /* 외부 라이브러리(defer로 받음)가 아직 없을 때 한글 안내 */
 window.__lib = function(n){ if(typeof window[n] === "undefined") throw new Error((n==="Tesseract"?"글자 인식(OCR)":n==="ExcelJS"?"엑셀 처리":"워드 처리")+" 도구를 아직 받는 중이거나 인터넷 연결이 없습니다. 잠시 후 다시 시도해 주세요."); return window[n]; };
@@ -12246,12 +12342,6 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     const H=y+6;
     return {ch:{no:'07', name:'층별 타일 지도', en:'Tile map', tone:'g', tag:'건물 단면', note: rg&&!rg.ac? '건물 단면처럼 위층을 위에 놓았습니다. 칸 하나가 측정 위치이고 숫자가 값, 색이 상태입니다(초록 여유 · 노랑 기준 근접 · 빨강 참고범위 밖).' : '건물 단면처럼 위층을 위에 놓았습니다. 칸 하나가 측정 위치이고, 기준이 없어 값이 클수록 진한 파랑으로 칠했습니다.'},
       svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="mdk-svg">${g}</svg>`, H}; }
-  function mdExtraCards(a, list){ const out=[];
-    const add=r=>{ if(r) out.push(`<div class="mdd-card"><div class="mdk-h"><b>${r.ch.no}</b>${escapeHtml(r.ch.name)}<span>${escapeHtml(r.ch.en)}</span><em>${escapeHtml(r.ch.tag)}</em></div>${r.svg}${mdChartNote(r.ch)}</div>`); };
-    add(mdTileSVG(a,list)); add(mdDistSVG(a,list)); add(mdHistSVG(a)); add(mdEcdfSVG(a));
-    { const rp=[]; list.forEach(r=>{ if(r.spk!=='z'||!(r.value>0)) return; const lab=(r.circ||'회로')+' · '+mdShortLoc(r,8); if(r.zd) rp.push({lab, ref:r.zd, z:r.value, k:'d'}); if(r.zp) rp.push({lab, ref:r.zp, z:r.value, k:'p'}); });
-      if(rp.length) add({ch:{no:'08', name:'잔차 플롯', en:'Residual plot', tone:'r', tag:'설계·지난 Z 대비', note:SB_RESID_NOTE}, svg:sbResidSVG(rp,{W:460})}); }
-    return out.join(''); }
   /* ============================================================
      🎬 v339: 결과 리뷰 모드 — 고객과 함께 보는 8장면 발표 화면
        1 표지·한 줄 결론 → 2 점검 범위(커버리지) → 3 종합 결과 → 4 조치 필요 → 5 관찰 필요
@@ -13499,70 +13589,11 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       current.videoQuality=(current.videoQuality||[]).filter(x=>x.id!==b.dataset.del); scheduleSave(); showMeasureDashboard(mdRowsFromInspection(current)); setTimeout(vqOpenPanel,50); });
   }
   function vqViewImage(u){ if(!u) return; const v=document.createElement('div'); v.className='vq-viewer'; v.innerHTML=`<img src="${u}"><button>✕ 닫기</button>`; v.onclick=()=>v.remove(); document.getElementById('mdash-modal').appendChild(v); }
-  /* ── 📈 한눈에 보기 (첫 화면): 도넛 · 게이지 · 스파크라인 표 · 막대 · 꺾은선 ── */
-  function mdDonutSVG(segs, center, sub, size){
-    const tot=segs.reduce((s,x)=>s+x.v,0), C=2*Math.PI*42; let off=0; size=size||150;
-    const arcs = tot ? segs.filter(x=>x.v>0).map((x,i)=>{ const len=C*x.v/tot; const a=`<circle cx="60" cy="60" r="42" fill="none" stroke="${x.c}" stroke-width="15" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 60 60)" class="mdo-seg" style="--c:${C.toFixed(1)};animation-delay:${(i*0.15).toFixed(2)}s"/>`; off+=len; return a; }).join('') : '';
-    return `<svg viewBox="0 0 120 120" width="${size}" height="${size}" class="mdo-donut"><circle cx="60" cy="60" r="42" fill="none" stroke="#EEF2F6" stroke-width="15"/>${arcs}<text x="60" y="58" text-anchor="middle" font-size="20" font-weight="900" fill="#0F172A">${center}</text><text x="60" y="75" text-anchor="middle" font-size="9" fill="#64748B">${sub}</text></svg>`;
-  }
-  function mdSparkL(pts, rg){
-    if(!pts.length) return '';
-    const W=150,H=34; const vs=pts.map(p=>p.v); let lo=Math.min(...vs), hi=Math.max(...vs);
-    if(rg&&!rg.ac){ if(rg.min!=null&&rg.min>lo-(hi-lo||1)) lo=Math.min(lo,rg.min); if(rg.max!=null&&rg.max<hi+(hi-lo||1)) hi=Math.max(hi,rg.max); }
-    if(hi===lo){ hi+=1; lo-=1; } const pd=(hi-lo)*0.1; lo-=pd; hi+=pd;
-    const X=i=>pts.length===1?W/2:2+(W-4)*i/(pts.length-1), Y=v=>H-2-(v-lo)/(hi-lo)*(H-4);
-    let band=''; if(rg&&!rg.ac){ const a=rg.min!=null?Math.max(rg.min,lo):lo, b=rg.max!=null?Math.min(rg.max,hi):hi; if(b>a) band=`<rect x="0" y="${Y(b).toFixed(1)}" width="${W}" height="${(Y(a)-Y(b)).toFixed(1)}" fill="#DCFCE7"/>`; }
-    const d=pts.map((p,i)=>`${i?'L':'M'}${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join(' ');
-    return `<svg viewBox="0 0 ${W} ${H}" class="mdo-spark" preserveAspectRatio="none">${band}<path d="${d}" pathLength="1" class="mdo-sline"/>${pts.map((p,i)=>p.over?`<circle cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="2.6" fill="#F5A524"/>`:'').join('')}<circle cx="${X(pts.length-1).toFixed(1)}" cy="${Y(pts[pts.length-1].v).toFixed(1)}" r="2.4" fill="#2563EB"/></svg>`;
-  }
-  function mdBullet(st, rg){
-    if(!st) return '';
-    const ext=[st.min,st.max]; if(rg&&!rg.ac){ if(rg.min!=null) ext.push(rg.min); if(rg.max!=null) ext.push(rg.max); }
-    let lo=Math.min(...ext), hi=Math.max(...ext); if(hi===lo){ hi+=1; lo-=1; } const pd=(hi-lo)*0.12; lo-=pd; hi+=pd; const X=v=>((v-lo)/(hi-lo)*100).toFixed(1);
-    const band = rg&&!rg.ac ? `<i class="mdo-bb" style="left:${X(rg.min!=null?rg.min:lo)}%;right:${(100-X(rg.max!=null?rg.max:hi)).toFixed(1)}%"></i>` : '';
-    return `<div class="mdo-bul">${band}<i class="mdo-br" style="left:${X(st.min)}%;width:${Math.max(X(st.max)-X(st.min),0.8)}%"></i><i class="mdo-bm" style="left:${X(st.avg)}%"></i></div>`;
-  }
-  function mdBarsSVG(list){
-    const W=Math.max(360, list.length*42+50), H=210, L=34, B=150, T=16; const bw=Math.min(26,(W-L-10)/list.length*0.6), gap=(W-L-10)/list.length;
-    let g=''; [0,25,50,75,100].forEach(v=>{ const y=B-(B-T)*v/100; g+=`<line x1="${L}" x2="${W-6}" y1="${y}" y2="${y}" class="mdl-grid"/><text x="${L-5}" y="${y+3}" class="mdl-yl">${v}</text>`; });
-    const bars=list.map((x,i)=>{ const cx=L+gap*i+gap/2, h=(B-T)*x.value/100; const nm=x.label.length>7?x.label.slice(0,6)+'…':x.label;
-      return `<g class="mdo-bar" data-open="${escapeHtml(x.key)}" style="animation-delay:${(i*0.04).toFixed(2)}s"><rect x="${cx-bw/2}" y="${B-h}" width="${bw}" height="${Math.max(h,1.5)}" rx="4" fill="${x.color}"/><text x="${cx}" y="${B-h-4}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">${x.value}</text><title>${escapeHtml(x.label)} ${x.value}%</title></g><text x="${cx}" y="${B+10}" transform="rotate(35 ${cx} ${B+10})" font-size="9.5" fill="#64748B">${escapeHtml(nm)}</text>`; }).join('');
-    return `<div class="mdo-hscroll"><svg viewBox="0 0 ${W} ${H}" style="width:${W}px;max-width:none;" class="mdl-svg">${g}${bars}</svg></div>`;
-  }
-  function mdOverviewHTML(names, items, A, ctx){
-    const {judgedN,outN,okPct,prog,cg,cb,cn,rowsN,judgedCats,rows}=ctx;
-    const noStd=rows.length-judgedN;
-    let h=`<div class="mdo-grid">`;
-    // ① 도넛 2개
-    h+=`<div class="mdo-p s4"><div class="mdo-t">사내 참고범위 <span>측정값 ${rowsN}건</span></div><div class="mdo-dn">${mdDonutSVG([{v:judgedN-outN,c:'#22B573'},{v:outN,c:'#F5A524'},{v:noStd,c:'#CBD5E1'}], okPct==null?'-':okPct+'%','참고범위 이내')}
-      <div class="mdo-lg"><span><i style="background:#22B573"></i>범위 이내 <b>${judgedN-outN}</b></span><span><i style="background:#F5A524"></i>범위 밖(환경 편차) <b>${outN}</b></span><span><i style="background:#CBD5E1"></i>참고기준 없음 <b>${noStd}</b></span></div></div></div>`;
-    h+=`<div class="mdo-p s4"><div class="mdo-t">점검 결과 <span>판정 ${cg+cb}항목</span></div><div class="mdo-dn">${mdDonutSVG([{v:cg,c:'#3B82F6'},{v:cb,c:'#F04438'}], (cg+cb)?Math.round(cg/(cg+cb)*100)+'%':'-','적합율')}
-      <div class="mdo-lg"><span><i style="background:#3B82F6"></i>적합 <b>${cg}</b></span><span><i style="background:#F04438"></i>부적합 <b>${cb}</b></span></div></div></div>`;
-    // ② 대표 게이지 (상한형 최대 2개)
-    const gNames=names.filter(n=>A[n].kind==='gauge').slice(0,2);
-    h+=`<div class="mdo-p s4"><div class="mdo-t">주요 게이지 <span>최고값 기준</span></div><div class="mdo-gs">${gNames.length?gNames.map(n=>{ const a=A[n]; return `<div class="mdo-g" data-open="${escapeHtml(n)}">${mdGaugeSVG(a.rep,a.rg,a.unit)}<div class="mdo-gl"><b class="${a.out.length?'bad':''}">${mdFmt(a.rep)}${escapeHtml(a.unit)}</b> ${escapeHtml(mdShort(n))}</div></div>`; }).join(''):'<div class="mdo-none">상한 기준 항목 없음</div>'}</div></div>`;
-    // ③ 항목별 스파크라인 표 (모든 측정값 한눈에)
-    // v252: 2.5D 측정 장면은 「🧊 2.5D 장면」 보기로 분리
-    h+=`<div class="mdo-sh s12" id="md-sec-items">측정 항목 <span>줄을 누르면 위치별 그래프·분석 결과</span></div>`;
-    h+=`<div class="mdo-p s12"><div class="mdo-t">측정 항목 한눈에 보기 <span>${names.length}개 항목 · 줄을 누르면 상세 분석</span></div><div class="mdo-tw"><table class="mdo-tbl"><thead><tr><th></th><th>측정 항목</th><th>위치별 추이</th><th class="r">평균</th><th class="r">최소~최대</th><th>기준 대비 분포</th><th>사내 참고기준</th><th class="c">상태</th></tr></thead><tbody>${names.map((n,i)=>{ const a=A[n]; const pts=mdSeries(items[n]); const st=a.st;
-      return `<tr data-open="${escapeHtml(n)}" style="animation-delay:${(i*0.03).toFixed(2)}s"><td><i class="mdo-dot ${a.bad.length?'bad':a.out.length?'dev':a.rg?'ok':'none'}"></i></td><td class="nm" title="${escapeHtml(n)}">${escapeHtml(mdShort(n))}<small>${a.vals.length}곳 · 최소~최대 ${mdFmt(st&&st.min)}~${mdFmt(st&&st.max)}${a.rg?' · 기준 '+escapeHtml(mdRangeText(a.rg,a.unit)):''}</small></td><td class="sp">${mdSparkL(pts,a.rg)}</td><td class="r big">${mdFmt(st&&st.avg)}<small>${escapeHtml(a.unit)}</small></td><td class="r">${mdFmt(st&&st.min)}~${mdFmt(st&&st.max)}</td><td class="bl">${mdBullet(st,a.rg)}</td><td class="std">${a.rg?escapeHtml(mdRangeText(a.rg,a.unit)):'-'}</td><td class="c">${a.bad.length?`<span class="mdo-st bad">부적합 ${a.bad.length}</span>`:a.out.length?`<span class="mdo-st dev" title="사내 참고범위 밖 — 환경 편차">범위 밖 ${a.out.length}</span>`:a.rg?'<span class="mdo-st ok">범위 이내</span>':'<span class="mdo-st none">-</span>'}</td></tr>`; }).join('')}</tbody></table></div>
-      <div class="mdo-lg" style="margin-top:6px"><span><i style="background:#DCFCE7"></i>사내 참고범위</span><span><i style="background:#334155;height:4px"></i>최소~최대</span><span><i style="background:#2563EB;border-radius:50%"></i>평균</span><span><i style="background:#F04438;border-radius:50%"></i>이탈 위치</span></div></div>`;
-    // ④ 항목별 기준 충족률 (막대)
-    h+=`<div class="mdo-sh s12" id="md-sec-charts">그래프</div>`;
-    const bl=names.filter(n=>A[n].judged.length).map(n=>{ const a=A[n]; const p=Math.round((a.judged.length-a.out.length)/a.judged.length*100); return {key:n,label:mdShort(n),value:p,color:p===100?'#22B573':p>=80?'#F5A524':'#F04438'}; });
-    if(bl.length) h+=`<div class="mdo-p s6"><div class="mdo-t">항목별 기준 충족률 (%) <span>막대를 누르면 상세</span></div>${mdBarsSVG(bl)}</div>`;
-    // ⑤ 층별 꺾은선 (위치가 가장 많은 항목)
-    const fName=names.slice().sort((x,y)=>new Set(items[y].map(r=>r.floor)).size-new Set(items[x].map(r=>r.floor)).size || (/접지저항/.test(y)?1:0)-(/접지저항/.test(x)?1:0))[0];
-    if(fName){ const a=A[fName]; const fl=[...new Set(a.vals.map(r=>r.floor==null?-9999:r.floor))].sort((p,q)=>p-q);
-      const pts=fl.map(f=>{ const m=a.vals.filter(r=>(r.floor==null?-9999:r.floor)===f); const v=m.reduce((s,r)=>s+r.value,0)/m.length; return {v, label:f===-9999?'-':mdFloorLabel(f), over:mdIsOver({value:v},a.rg), r:{loc:(f===-9999?'-':mdFloorLabel(f))+' 평균',raw:mdFmt(v)}}; });
-      h+=`<div class="mdo-p s6" data-open="${escapeHtml(fName)}" style="cursor:pointer"><div class="mdo-t">층별 평균 추이 — ${escapeHtml(mdShort(fName))} <span>${escapeHtml(a.unit)}</span></div>${mdLineSVG(pts,a.rg,a.unit,{W:460,H:210})}</div>`; }
-    // ⑥ 범위형 게이지 (온도·습도 등)
-    const rNames=names.filter(n=>A[n].kind==='range'&&A[n].vals.length).slice(0,4);
-    if(rNames.length) h+=`<div class="mdo-p s12"><div class="mdo-t">범위 기준 항목 <span>초록 = 사내 참고범위 · 점 = 위치별 값 · 파란 원 = 평균</span></div><div class="mdo-rs">${rNames.map(n=>{ const a=A[n]; return `<div class="mdo-r" data-open="${escapeHtml(n)}"><div class="mdo-rn">${escapeHtml(mdShort(n))}<b class="${a.out.length?'bad':''}">${mdFmt(a.st.avg)}${escapeHtml(a.unit)}</b></div>${mdRangeHTML(mdSeries(items[n]),a.rg,a.unit,a.st.avg)}</div>`; }).join('')}</div></div>`;
-    // ⑥-2 영상 품질 검수 (설치 위치별 해상도·프레임률·색상 분포·9구역 밝기)
+  /* 영상 품질 검수 (설치 위치별 해상도·프레임률·색상 분포·9구역 밝기) */
+  function mdVideoHTML(){ let h='';
     const vqList = (mdData && mdData.source==='현재 점검' && current) ? (current.videoQuality||[]) : [];
     if(vqList.length){
-      h+=`<div class="mdo-sh s12" id="md-sec-video">영상 품질</div>`;
+      h+=`<div class="mx-h" id="md-sec-video"><h3>영상 품질</h3><p>${vqList.length}개 설치 위치의 검수 결과입니다. 추가와 삭제는 위의 자료 메뉴에서 합니다.</p></div>`;
       const pal={흰색:'#F8FAFC',검정:'#111827',빨강:'#EF4444',초록:'#22C55E',파랑:'#3B82F6',기타:'#A78BFA'};
       const find=(rec,nm)=>rec.rows.find(r=>r.name===nm);
       const strip=(rec,src)=>{ const es=Object.keys(pal).map(k=>{ const r=find(rec,src+' '+k+' 픽셀 비율'); return r&&vqNum(r.raw)!=null?{k,v:vqNum(r.raw)}:null; }).filter(Boolean); if(!es.length) return '';
@@ -13570,16 +13601,11 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
       const heat=rec=>{ const z=[1,2,3,4,5,6,7,8,9].map(n=>{ const r=find(rec,'사진 구역 '+n+' 밝기'); return r?vqNum(r.raw):null; }); if(z.some(v=>v==null)) return '';
         const mx=Math.max(...z), un=mx?Math.min(...z)/mx*100:0; return `<div class="vqp-l">사진 밝기 9구역 (0–255) · 균일도 <b style="color:${un>=60?'#86EFAC':'#FCA5A5'}">${mdFmt(un,1)}%</b> <small style="color:#94A3B8;font-weight:600">(기준 60% 이상, 완화)</small></div><div class="vqp-heat">${z.map(v=>{ const c=Math.round(v); return `<span style="background:rgb(${c},${c},${c});color:${c>140?'#0F172A':'#fff'}">${mdFmt(v,1)}</span>`; }).join('')}</div>`; };
       const kpi=(rec,nm,lab,unit)=>{ const r0=find(rec,nm); if(!r0||r0.raw==='—') return ''; const soft=!r0.std||vqIsExample(r0); const r=Object.assign({},r0,{std:soft? vqSoftStd(nm) : r0.std}); r.verdict = soft? vqVerdict(r) : (r0.verdict||vqVerdict(r)); const bad=r.verdict==='미달', ok=r.verdict==='충족'; return `<div class="vqp-k ${bad?'bad':ok?'ok':''}"><span>${lab}</span><b>${escapeHtml((()=>{ const n=vqNum(r.raw); return n==null?String(r.raw):Math.abs(n)>=10000?n.toLocaleString('ko-KR'):String(+n.toFixed(2)); })())}${unit}</b>${r.std?`<small>기준 ${escapeHtml(r.std.replace(/^(\d{5,})/,m=>(+m).toLocaleString('ko-KR')))}${soft?' (완화)':''}${bad?' · 미달':ok?' · 충족':''}</small>`:''}</div>`; };
-      h+=`<div class="mdo-p s12"><div class="mdo-t">🎥 영상 품질 검수 <span>${vqList.length}개 설치 위치 · 🎥 영상 품질 버튼으로 추가·삭제</span></div><div class="vqp-note">기준: 성적서에 현장 기준을 따로 넣었으면 그 값, 기준이 없거나 프로그램 예시값 그대로면 <b>휴대폰 측정을 고려한 완화 참고 기준</b> — 총 픽셀 921,600 이상(HD) · 프레임률 20fps 이상 · 영상 밝기 40~230 · 대비 15 이상 · 선명도 20 이상 · 흰색 균일도 70% 이상 · 사진 밝기 30~235 · 9구역 균일도 60% 이상 · 단색 일치율 70% 이상 · 격자 변동계수 15% 이하 · 이상색 후보 3개 이하</div><div class="vqp-grid">${vqList.map(rec=>{ const res=find(rec,'영상 해상도');
+      h+=`<div class="mx-card"><div class="vqp-note">기준: 성적서에 현장 기준을 따로 넣었으면 그 값, 기준이 없거나 프로그램 예시값 그대로면 <b>휴대폰 측정을 고려한 완화 참고 기준</b> — 총 픽셀 921,600 이상(HD) · 프레임률 20fps 이상 · 영상 밝기 40~230 · 대비 15 이상 · 선명도 20 이상 · 흰색 균일도 70% 이상 · 사진 밝기 30~235 · 9구역 균일도 60% 이상 · 단색 일치율 70% 이상 · 격자 변동계수 15% 이하 · 이상색 후보 3개 이하</div><div class="vqp-grid">${vqList.map(rec=>{ const res=find(rec,'영상 해상도');
         return `<div class="vqp"><div class="vqp-h"><b>${escapeHtml(rec.site)}<small>${escapeHtml(rec.equip||'영상 품질 검수')}</small></b><span>${escapeHtml(rec.date||'')}</span></div>
           <div class="vqp-ks">${res&&res.raw!=='—'?`<div class="vqp-k"><span>영상 해상도</span><b>${escapeHtml(res.raw)}</b></div>`:''}${kpi(rec,'프레임당 총 픽셀 수','총 픽셀','')}${kpi(rec,'브라우저 표시 프레임률','프레임률',' fps')}${kpi(rec,'실측 프레임률','프레임률',' fps')}${kpi(rec,'화면 정지 후보','정지 후보','건')}${kpi(rec,'영상 평균 밝기','영상 밝기','')}${kpi(rec,'흰색 패턴 상대 균일도','흰색 균일도','%')}${kpi(rec,'사진 평균 밝기','사진 밝기','')}</div>
           ${strip(rec,'영상')}${strip(rec,'사진')}${heat(rec)}${(rec.images||[]).length?`<div class="vqp-l">첨부 이미지 ${rec.images.length}장</div><div class="vq-thumbs">${rec.images.map(k=>`<div class="vq-th"><img data-imgkey="${k}" alt="첨부 이미지"></div>`).join('')}</div>`:''}</div>`; }).join('')}</div></div>`;
     }
-    // ⑦ 설비별 적합율 (가로 누적 막대)
-    if(judgedCats.length) h+=`<div class="mdo-sh s12" id="md-sec-equip">설비</div>`;
-    if(judgedCats.length) h+=`<div class="mdo-p s12"><div class="mdo-t">설비별 점검 결과 <span>판정된 ${judgedCats.length}종</span></div><div class="mdo-cs">${judgedCats.map((r,i)=>{ const t=r.good+r.bad||1; const p=Math.round(r.good/(r.good+r.bad)*100);
-      return `<div class="mdo-cr"><div class="mdo-cn" title="${escapeHtml(r.label)}">${escapeHtml(r.label)}</div><div class="mdo-ct" style="--d:${(i*0.04).toFixed(2)}s"><i style="width:${(r.good/t*100).toFixed(1)}%;background:#3B82F6"></i><i style="width:${(r.bad/t*100).toFixed(1)}%;background:#F04438"></i></div><div class="mdo-cp" style="color:${p>=90?'#16A34A':p>=70?'#D97706':'#DC2626'}">${p}%</div></div>`; }).join('')}</div></div>`;
-    h+=`</div>`;
     return h;
   }
   /* ════════════════════════════════════════════════════════════════
@@ -13968,7 +13994,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     if(!window.JSZip){ alert('워드 생성 라이브러리를 불러오지 못했습니다. 인터넷 연결 후 새로고침해 주세요.'); return; }
     const btn=document.getElementById('md-word'); const bt=btn?btn.textContent:''; if(btn){ btn.disabled=true; btn.textContent='생성 중…'; }
     try{
-    const D=mdData; const { body, media } = await mdWordBody(D, mdBld, {style: style||(mdView==='items'?'cards':'table'), onProgress:m=>{ if(btn) btn.textContent=m.replace(/만드는 중… /,''); }});
+    const D=mdData; const { body, media } = await mdWordBody(D, mdBld, {style: style||'table', onProgress:m=>{ if(btn) btn.textContent=m.replace(/만드는 중… /,''); }});
     const site=(current&&current.siteName)||D.title||'', dt=(current&&current.date)||D.date||todayStr();
     // ── 패키지 ──
     const isPf = current && current.inspType==='성능';
@@ -13987,7 +14013,6 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     finally{ if(btn){ btn.disabled=false; btn.textContent=bt; } }
   }
   /* ── 🗂 항목별 보기: 측정 항목마다 게이지·범위·추이 카드 (화면) ── */
-  let mdView = (()=>{ try{ return localStorage.getItem('md-view3')||'all'; }catch(e){ return 'all'; } })();
   /* ── v242: 2.5D 측정 장면 (항목별 디오라마 + 위치별 값) ──
      점검일에 측정한 값을 설비 디오라마 위에 색·링으로 표시. 색은 대시보드 판정과 같다:
      초록 = 사내 참고범위 이내 · 주황 = 참고범위 밖(환경 편차) · 빨강 = 점검자 부적합 판정 · 하늘 = 숫자 기준 없음 */
@@ -14433,24 +14458,6 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     box.querySelectorAll('[data-m25g]').forEach(b=>b.onclick=()=>{ md25Gf=b.dataset.m25g; box.querySelectorAll('[data-m25g]').forEach(x=>x.classList.toggle('on',x===b)); relist(); });
     box.querySelectorAll('[data-m25b]').forEach(b=>b.onclick=()=>{ md25Bf=b.dataset.m25b; box.querySelectorAll('[data-m25b]').forEach(x=>x.classList.toggle('on',x===b)); relist(); });
   }
-  function mdItemGridHTML(names, items, A){
-    let h=`<div class="mdv-grid">`;
-    names.forEach((n,ci)=>{
-      const a=A[n], pts=mdSeries(items[n]); const st=a.st; const icon=a.bad.length?'<i class="mdv-ic red">!</i>':!a.rg?'<i class="mdv-ic none">–</i>':a.out.length?'<i class="mdv-ic bad">~</i>':'<i class="mdv-ic ok">✓</i>';
-      let chart='';
-      const ch=mdPickChart(a,n);
-      if(a.kind==='gauge' && pts.length) chart=mdGaugeSVG(a.rep, a.rg, a.unit)+`<div class="mdv-gv ${a.out.length?'bad':''}">${mdFmt(a.rep)}${escapeHtml(a.unit)} <span>${a.repLab}</span></div>`+(pts.length>=2?`<div class="mdv-mini">${mdChartHead(ch)}${mdRowsSVG(a,pts,ch,{W:360,max:5})}${mdChartNote(ch)}</div>`:'');
-      else if(a.kind==='range' && pts.length) chart=mdRangeHTML(pts, a.rg, a.unit, st.avg)+(pts.length>=2?`<div class="mdv-mini">${mdChartHead(ch)}${mdRowsSVG(a,pts,ch,{W:360,max:5})}${mdChartNote(ch)}</div>`:'');
-      else if(pts.length) chart=mdChartHead(ch)+mdRowsSVG(a,pts,ch,{W:360,max:8})+mdAllHTML(a,pts)+mdChartNote(ch);
-      h+=`<button class="mdv-card ${a.bad.length?'bad':a.out.length?'dev':''}" data-open="${escapeHtml(n)}" style="animation-delay:${(ci*0.04).toFixed(2)}s">
-        <div class="mdv-ch">${icon}<span class="mdv-ct" title="${escapeHtml(n)}">${escapeHtml(mdShort(n))}</span><span class="mdv-cv"><b data-count="${a.rep==null?'':a.rep}" data-dec="${a.rep!=null&&Math.abs(a.rep)<10?2:1}">${mdFmt(a.rep)}</b><small>${escapeHtml(a.unit)}</small></span></div>
-        <div class="mdv-cs"><span>${a.repLab} · ${a.vals.length}곳</span><span>${a.rg?'참고기준 '+escapeHtml(mdRangeText(a.rg,a.unit)):'참고기준 없음'}</span></div>
-        <div class="mdv-chart">${chart}</div>
-        <div class="mdv-cf">${a.bad.length?`<span class="bad">부적합 ${a.bad.length}곳</span>`:a.out.length?`<span class="dev">참고범위 밖 ${a.out.length}곳 (환경 편차)</span>`:a.rg?`<span class="ok">범위 이내 ${a.judged.length}/${a.judged.length}</span>`:'<span>참고기준 없음</span>'}<span>자세히 ›</span></div>
-      </button>`;
-    });
-    return h+`</div>`;
-  }
   /* ── 워드용: 항목 카드 한 장을 독립 SVG로 (애니메이션 없이 최종 모습) → PNG ── */
   const MD_SVG_CSS = `text{font-family:'Malgun Gothic','맑은 고딕','Noto Sans KR','Apple SD Gothic Neo',sans-serif;}
     .mdl-grid{stroke:#EEF2F6;stroke-width:1}.mdl-yl{font-size:9.5px;fill:#94A3B8;text-anchor:end}.mdl-xl{font-size:9.5px;fill:#64748B;text-anchor:middle}
@@ -14504,25 +14511,7 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
   }
   function mdSvgToCanvas(svg, w, h, scale){ scale=scale||2;
     return new Promise(res=>{ const im=new Image(); im.onload=()=>{ const c=document.createElement('canvas'); c.width=w*scale; c.height=h*scale; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); res(c); }; im.onerror=()=>res(null); im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); }); }
-  /* ── 01~04 번호 요약 카드 (마우스/손가락 따라 기울어짐) ── */
-  function mdKpiCardsHTML(ctx){
-    const {names,rowsN,judgedN,outN,okPct,cg,cb,outItems,locN,catN}=ctx;
-    const k=(no,cls,lab,val,unit,sub)=>`<div class="md3-k ${cls}" data-tilt><div class="md3-kno">${no}</div><div class="md3-kl">${lab}</div><div class="md3-kv"><span data-count="${val}">0</span><small>${unit}</small></div><div class="md3-ks">${sub}</div><i class="md3-shine"></i></div>`;
-    return `<div class="md3-ks4">
-      ${k('01','c1','측정 종류',names.length,'가지',`접지저항·온습도 등 · 측정값 ${rowsN}건`)}
-      ${k('02',okPct===100?'c2':'c2w','참고범위 이내',okPct==null?0:okPct,'%',`${judgedN-outN} / ${judgedN}건 · 사내 참고기준`)}
-      ${k('03',cb?'c3':'c3ok','부적합 판정',cb,'건',`참고범위 밖 ${outN}건은 환경 편차(부적합 아님)`)}
-      ${k('04','c4','점검 설비',catN,'종',`점검 위치 ${locN}곳 · 판정 ${cg+cb}항목`)}
-    </div>`;
-  }
-  function mdInitTilt(root){
-    root.querySelectorAll('[data-tilt]').forEach(el=>{
-      el.addEventListener('pointermove',e=>{ const r=el.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
-        el.style.transform=`perspective(700px) rotateY(${x*14}deg) rotateX(${-y*12}deg) translateY(-3px)`; el.style.setProperty('--sx',(x+.5)*100+'%'); el.style.setProperty('--sy',(y+.5)*100+'%'); });
-      el.addEventListener('pointerleave',()=>{ el.style.transform=''; });
-    });
-  }
-  let mdData = null, mdBld = '전체', mdDetail = null;
+  let mdData = null, mdBld = '전체';
   /* ── v243 도면 측정 지도: 층별 도면 위 측정점·장비·장애물 → 색 지도 / 3D 장면 / 층 쌓기 / 겹쳐 보기 / 한 장 요약 ── */
   const FloorMap = (()=>{
     const MET={
@@ -15162,8 +15151,193 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     return {open, summary, forWord};
   })();
 
+  /* ════════════════════════════════════════════════════════════════
+     📊 v363: 측정 대시보드 화면 — 같은 값을 여러 보기로 되풀이하던 것을 한 흐름으로 합침
+        ① 결론 → ② 먼저 볼 곳 → ③ 항목별 분석(수치·분포·비교·위치) → ④ 건물·층 비교 → ⑤ 설비·영상
+        상태: bad 부적합(점검자 판정) · out 참고범위 밖(환경 편차) · near 기준 근접 · ok 여유 · none 기준 없음
+  ════════════════════════════════════════════════════════════════ */
+  let mxSel=null, mxRow=null, mxBy='', mxResize=null;
+  const MX_LAB={bad:'부적합',out:'범위 밖',near:'기준 근접',ok:'여유',none:'기준 없음'}, MX_ORD={bad:0,out:1,near:2,ok:3,none:4};
+  const mxBO=b=>{ const k=[...new Set((mdData?mdData.rows:[]).map(r=>r.bld))].indexOf(b); return k<0?999:k; };   // 건물은 점검에 나온 순서대로
+  const mxE=s=>escapeHtml(String(s==null?'':s));
+  const mxVal=r=>`${mxE(r.raw!=null&&r.raw!==''?r.raw:mdFmt(r.value))}${/[가-힣)]$/.test(String(r.raw||''))?'':mxE(r.unit||'')}`;
+  const mxLocT=r=>r.bld&&r.bld!=='(건물 미지정)'&&!String(r.loc||'').includes(r.bld)?`${r.bld} ${r.loc||''}`:String(r.loc||'-');
+  /* 기준까지 남은 거리 d(음수=벗어남)와 비율 p. 비율: 한쪽 기준=기준값 대비, 범위 기준=범위 폭의 절반 대비, dB 단위=15dB 대비(3dB≈20%) */
+  function mxGap(r, rg){ const v=r.value; if(!mdApplies(v,rg)) return null; let d, base;
+    if(rg.min!=null&&rg.max!=null){ d=Math.min(v-rg.min,rg.max-v); base=(rg.max-rg.min)/2; }
+    else if(rg.max!=null){ d=rg.max-v; base=Math.abs(rg.max); } else { d=v-rg.min; base=Math.abs(rg.min); }
+    if((rg.min==null||rg.max==null) && /^dB/i.test(r.unit||'')) base=15;
+    return {d:+d.toFixed(6), p:d/(base||1)}; }
+  function mxState(r, rg){ if(r.result==='불량') return 'bad'; const g=mxGap(r,rg); if(!g) return 'none'; return g.d<0?'out':g.p<=0.2?'near':'ok'; }
+  const mxTag=s=>`<span class="mx-tag c-${s}"><i class="mx-m ${s}"></i>${MX_LAB[s]}</span>`;
+  const mxGapT=(g,u)=>!g?'-':g.d<0?`${mdFmt(-g.d)}${mxE(u)} 벗어남`:`${mdFmt(g.d)}${mxE(u)} 여유`;
+  /* 기준선에서 뻗는 막대. z=기준선 위치(%) — 벗어난 곳이 없으면 왼쪽 끝에서 시작. 글자 자리 82px은 항상 남긴다 */
+  function mxDev(g, u, s, max, z){ z=z==null?50:z; const p=Math.min(1,Math.abs(g.p)/(max||1)), neg=g.d<0, side=neg?'right':'left', o=neg?100-z:z, w=`max(2px,(${100-o}% - 82px)*${p.toFixed(3)})`;
+    return `<div class="mx-dev c-${s}" style="--z:${z}%"><i class="${neg?'l':''}" style="${side}:${o}%;width:calc(${w})"></i><span style="${side}:calc(${o}% + ${w} + 6px)">${neg?'−':'+'}${mdFmt(Math.abs(g.d))}${mxE(u)}</span></div>`; }
+  function mxTrack(vs, rg, s, dom){ const D=dom||mdDomain(vs,rg), X=v=>Math.max(0,Math.min(100,(v-D.lo)/((D.hi-D.lo)||1)*100)), lo=X(Math.min(...vs)), hi=X(Math.max(...vs)), av=X(vs.reduce((a,b)=>a+b,0)/vs.length);
+    const z=rg&&!rg.ac?(()=>{ const a=rg.min!=null?X(rg.min):0,b=rg.max!=null?X(rg.max):100; return `<i class="z" style="left:${a.toFixed(1)}%;width:${(b-a).toFixed(1)}%"></i>`; })():'';
+    return `<div class="mx-tr c-${s}">${z}<i class="q" style="left:${lo.toFixed(1)}%;width:${Math.max(hi-lo,1).toFixed(1)}%"></i><i class="m" style="left:${av.toFixed(1)}%"></i></div>`; }
+  /* 넓은 화면에서 앱이 화면을 확대하므로 화면 좌표 ↔ 배치 단위를 맞춘다 */
+  const mxZoom=el=>{ const w=el.getBoundingClientRect().width; return w&&el.offsetWidth?w/el.offsetWidth:1; };
+  /* 항목 한 개의 화면용 요약 */
+  function mxInfo(n, a){ const V=a.vals.map(r=>({r,s:mxState(r,a.rg),g:mxGap(r,a.rg)})), c={bad:0,out:0,near:0,ok:0,none:0}; V.forEach(x=>c[x.s]++);
+    if(a.bad.length>c.bad) c.bad=a.bad.length;
+    const s=['bad','out','near','ok','none'].find(k=>c[k])||'none';
+    V.sort((x,y)=>MX_ORD[x.s]-MX_ORD[y.s] || (x.g&&y.g?x.g.p-y.g.p:0));
+    return {n,a,V,c,s,rg:a.rg&&a.rg.ac?(a.judged.length===a.vals.length?{...a.rg,ac:false}:null):a.rg,vq:!!(a.vals[0]&&a.vals[0].vq)}; }
+  function mxStack(L){ return `<div class="mx-stack">${L.filter(x=>x[2]).map(x=>`<i style="flex:${x[2]} 1 0;background:${x[1]}" data-tip="${mxE(x[0])} <b>${x[2]}</b>"></i>`).join('')}</div>`; }
+
+  /* ① 결론 */
+  function mxSummary(I, x){ const all=I.filter(i=>!i.vq).flatMap(i=>i.V.map(v=>({...v,i}))), c={bad:0,out:0,near:0,ok:0,none:0}; all.forEach(v=>c[v.s]++);
+    const {D,cg,cb,rowsN,judgedN,outN,okPct,filt}=x, G0=all.filter(v=>v.g).sort((p,q)=>p.g.p-q.g.p), tb=G0.find(v=>v.s==='bad'&&v.g.d<0), tight=tb||G0[0];
+    const bad=filt?c.bad:cb;
+    let hd, tx=[];
+    if(bad) hd=filt?`${mxE(mdBld)}에서 <em>부적합 측정값 ${bad}건</em>이 확인되었습니다`:`<em>부적합 ${bad}건</em>, 먼저 조치가 필요합니다`;
+    else if(filt) hd=c.out?`${mxE(mdBld)}의 측정값에는 부적합이 없고, <span class="g">참고범위 밖 ${c.out}건</span>이 있습니다`:`${mxE(mdBld)}의 측정값에는 <span class="g">부적합과 범위 밖 값이 없습니다</span>`;
+    else if(c.out) hd=`부적합은 없고, <span class="g">참고범위 밖 ${c.out}건</span>만 살펴보면 됩니다`;
+    else if(c.near) hd=`모두 적합하며, 기준에 가까운 <span class="g">${c.near}건</span>은 다음 점검 때 다시 봅니다`;
+    else hd=judgedN?`<span class="g">부적합 없이</span> 측정값이 모두 기준 안에 있습니다`:`<span class="g">부적합 판정이 없습니다</span>`;
+    if(!filt&&cb) tx.push(c.bad?`부적합 중 측정값이 있는 것은 <b>${c.bad}건</b>입니다.`:'부적합은 모두 측정값이 없는 점검 항목에서 나왔습니다.');
+    if(filt&&cb) tx.push('측정값이 없는 점검 항목의 부적합은 건물별로 나누지 않으므로, 전체 건물에서 확인하세요.');
+    if(bad&&c.out) tx.push(`이와 별도로 참고범위 밖 ${c.out}건은 공간·환경 차이에 따른 편차로, 부적합이 아닙니다.`); else if(c.out) tx.push('공간·환경 차이에 따른 편차로, 부적합이 아닙니다.');
+    if(tight) tx.push(`${tb?'부적합 가운데 기준을 가장 크게 벗어난 곳은':tight.g.d<0?'기준에서 가장 멀리 벗어난 곳은':'기준에 가장 가까운 곳은'} <b>${mxE(mxLocT(tight.r))}</b>의 ${mxE(mdShort(tight.i.n))} <b>${mxVal(tight.r)}</b>입니다(${mxGapT(tight.g,tight.i.a.unit)}).`);
+    const L=[['여유','var(--mx-ok)',c.ok,'ok'],['기준 근접','var(--mx-near)',c.near,'near'],['범위 밖','var(--mx-out)',c.out,'out'],['부적합','var(--mx-bad)',c.bad,'bad'],['기준 없음','#CBD2DB',c.none,'none']];
+    const fit=cg+cb?Math.round(cg/(cg+cb)*100):null, nI=I.filter(i=>!i.vq).length;
+    return `<section class="mx-card mx-sum" id="md-sec-summary"><div><h2>${hd}</h2><p>${tx.join(' ')}</p>${cb&&current&&D.source==='현재 점검'?`<button class="mx-link" id="md-badall">부적합 ${cb}건 전체 목록 보기 ›</button>`:''}</div>
+      <div><div class="mx-sb"><div><span>측정값 ${all.length}건이 기준과 얼마나 떨어져 있나</span></div>${mxStack(L)}<div class="mx-key">${L.filter(l=>l[2]).map(l=>`<span class="c-${l[3]}"><i class="mx-m ${l[3]}"></i>${l[0]}<b>${l[2]}</b></span>`).join('')}</div></div>
+      ${cg+cb?`<div class="mx-sb"><div><span>점검 판정 ${cg+cb}항목${filt?' (전체 건물)':''}</span></div>${mxStack([['적합','var(--mx-ok)',cg],['부적합','var(--mx-bad)',cb]])}<div class="mx-key"><span class="c-ok"><i class="mx-m ok"></i>적합<b>${cg}</b></span><span class="c-bad"><i class="mx-m bad"></i>부적합<b>${cb}</b></span></div></div>`:''}</div>
+      <div class="mx-nums"><div><span>참고범위 이내</span><b>${okPct==null?'-':okPct}<u>${okPct==null?'':'%'}</u></b><small>${judgedN-outN} / ${judgedN}건</small></div><div><span>점검 적합율</span><b>${fit==null?'-':fit}<u>${fit==null?'':'%'}</u></b><small>${cg} / ${cg+cb}항목</small></div><div><span>측정 종류</span><b>${nI}<u>가지</u></b><small>측정값 ${rowsN}건</small></div><div><span>점검 설비</span><b>${x.catN}<u>종</u></b><small>위치 ${x.locN}곳</small></div></div></section>`; }
+
+  /* ② 먼저 볼 곳 — 모든 항목을 통틀어 기준에 가까운(벗어난) 순 */
+  function mxFirst(I){ const L=I.filter(i=>!i.vq).flatMap(i=>i.V.filter(v=>v.s==='bad'||(v.g&&v.s!=='ok')).map(v=>({...v,i}))).sort((p,q)=>MX_ORD[p.s]-MX_ORD[q.s]||((p.g?p.g.p:0)-(q.g?q.g.p:0)));
+    if(!L.length) return ''; const show=L.slice(0,8), mx=Math.max(.2,...show.map(v=>v.g?Math.min(1,Math.abs(v.g.p)):0));
+    return `<div class="mx-h" id="md-sec-first"><h3>먼저 볼 곳</h3><p>부적합, 참고범위 밖, 기준 근접 순서입니다. 누르면 그 위치의 분석으로 이동합니다.</p></div>
+      <section class="mx-card mx-first"><div class="mx-r hd"><span></span><span>위치</span><span>측정 항목</span><span style="text-align:right">측정값</span><span>참고기준</span><span style="text-align:center">기준과의 차이</span><span>상태</span></div>
+      ${show.map((v,k)=>`<button class="mx-r" data-mxn="${mxE(v.i.n)}" data-mxr="${v.i.a.vals.indexOf(v.r)}"><span class="no">${k+1}</span><span class="lo">${mxE(mxLocT(v.r))}</span><span class="it">${mxE(mdShort(v.i.n))}</span><span class="va">${mxVal(v.r)}</span><span class="sd">${v.i.a.rg?mxE(mdRangeText(v.i.a.rg,v.i.a.unit)):'-'}</span>${v.g?mxDev(v.g,v.i.a.unit,v.s,mx):'<span></span>'}${mxTag(v.s)}</button>`).join('')}
+      <p class="mx-foot">가운데 선이 기준입니다. 왼쪽은 기준을 벗어난 양, 오른쪽은 남은 여유입니다.${L.length>show.length?` 해당 위치 ${L.length}곳 중 ${show.length}곳을 표시했고, 나머지는 아래 항목별 분석에 있습니다.`:''}</p></section>`; }
+
+  /* ③ 항목 목록 */
+  function mxListHTML(I){ const row=i=>{ const a=i.a, sub=i.s==='none'?`${a.vals.length}곳 · 기준 없음`:[['bad','부적합'],['out','범위 밖'],['near','근접']].filter(k=>i.c[k[0]]).map(k=>`${k[1]} ${i.c[k[0]]}`).join(' · ')||'모두 여유';
+      return `<button class="mx-li c-${i.s} ${i.n===mxSel?'on':''}" data-mxi="${mxE(i.n)}" aria-pressed="${i.n===mxSel}"><i class="mx-m ${i.s}"></i><span class="n" title="${mxE(mdShort(i.n))}">${mxE(mdShort(i.n))}</span><span class="v">${mdFmt(a.st&&a.st.avg)}<small>${mxE(a.unit)}</small></span><span class="b">${a.vals.length?mxTrack(a.vals.map(r=>r.value),i.rg,i.s):''}</span><span class="s">${i.s==='none'?'':a.vals.length+'곳 · '}${sub}</span></button>`; };
+    const m=I.filter(i=>!i.vq), v=I.filter(i=>i.vq); return m.map(row).join('')+(v.length?`<div class="mx-lg">영상 품질</div>${v.map(row).join('')}`:''); }
+
+  /* 항목 해석 — 모두 이 점검의 측정값에서 계산 */
+  function mxRead(i){ const a=i.a, rg=a.rg, u=mxE(a.unit), st=a.st, V=i.V, L=[], loc=r=>`<b>${mxE(mxLocT(r))}</b>`; if(!st) return {hd:'숫자로 읽을 수 있는 측정값이 없습니다', L};
+    const w=V.find(v=>v.g), nOut=i.c.out; let hd;
+    if(i.c.bad){ const b=V.find(v=>v.s==='bad'); hd=b&&b.g&&b.g.d<0?`${mxE(mxLocT(b.r))}의 측정값 ${mxVal(b.r)}, 기준을 ${mdFmt(-b.g.d)}${u} 벗어났습니다`:`점검자가 부적합으로 판정한 곳이 ${i.c.bad}곳 있습니다`; }
+    else if(st.n===1&&w) hd=w.g.d<0?`측정값 ${mxVal(w.r)}, 참고범위를 ${mdFmt(-w.g.d)}${u} 벗어났지만 점검 판정은 적합입니다`:`측정값 ${mxVal(w.r)}, 기준까지 ${mdFmt(w.g.d)}${u} 여유가 있습니다`;
+    else if(nOut) hd=`${a.judged.length}곳 중 ${nOut}곳이 참고범위를 벗어났지만, 점검 판정은 적합입니다`;
+    else if(i.c.near) hd=`모두 기준 안에 있으나, ${i.c.near}곳은 기준까지 여유가 적습니다`;
+    else if(rg&&a.judged.length) hd=`${a.judged.length}곳 모두 기준 안에 있고, 가장 빠듯한 곳도 ${mdFmt(w?w.g.d:0)}${u} 여유가 있습니다`;
+    else hd=`숫자로 된 참고기준이 없어 값의 분포만 비교합니다`;
+    const vs=a.vals.map(r=>r.value), n=vs.length;
+    if(i.c.bad) L.push(['조치',`부적합 ${i.c.bad}곳: ${V.filter(v=>v.s==='bad').slice(0,4).map(v=>`${loc(v.r)} ${mxVal(v.r)}`).join(', ')}${i.c.bad>4?` 외 ${i.c.bad-4}곳`:''}. 조치 후 같은 위치를 다시 측정해 확인하세요.`]);
+    if(nOut) L.push(['범위 밖',`${V.filter(v=>v.s==='out').slice(0,4).map(v=>`${loc(v.r)} ${mxVal(v.r)}`).join(', ')}${nOut>4?` 외 ${nOut-4}곳`:''}. 공간·환경 차이에 따른 편차로 보며 부적합은 아닙니다.`]);
+    if(n>=4){ const q1=mdQuant(vs,.25), q3=mdQuant(vs,.75), iq=q3-q1; L.push(['중심',`가운데 절반이 <b>${mdFmt(q1)}~${mdFmt(q3)}${u}</b>에 모여 있고, 중앙값은 ${mdFmt(st.med)}${u}입니다.${st.sd>0&&Math.abs(st.avg-st.med)>st.sd*.3?` 평균(${mdFmt(st.avg)}${u})이 중앙값보다 ${st.avg>st.med?'높아 일부 큰 값':'낮아 일부 작은 값'}의 영향을 받고 있습니다.`:''}`]);
+      if(n>=8&&iq>0){ const o=a.vals.filter(r=>r.value<q1-1.5*iq||r.value>q3+1.5*iq); L.push(['튀는 값',o.length?`${o.slice(0,3).map(r=>`${loc(r)} ${mxVal(r)}`).join(', ')}${o.length>3?` 외 ${o.length-3}곳`:''}. 다른 위치와 동떨어진 값이므로 측정 조건도 함께 확인하세요.`:'다른 위치와 동떨어진 값은 없습니다.']); } }
+    const ex=V.filter(v=>(v.s==='bad'||v.s==='out')&&v.g&&v.g.d<0); if(ex.length&&n-ex.length>=3){ const rest=V.filter(v=>!ex.includes(v)).map(v=>v.r.value), av=rest.reduce((p,q)=>p+q,0)/rest.length; L.push(['영향',`기준을 벗어난 ${ex.length}곳을 빼면 평균은 ${mdFmt(st.avg)}${u}에서 <b>${mdFmt(av)}${u}</b>로 바뀝니다.`]); }
+    const F=a.vals.filter(r=>r.floor!=null&&r.floor!==999); if(F.length>=6&&new Set(F.map(r=>r.floor)).size>=3){ const m=F.length, mx=F.reduce((s,r)=>s+r.floor,0)/m, my=F.reduce((s,r)=>s+r.value,0)/m, sxy=F.reduce((s,r)=>s+(r.floor-mx)*(r.value-my),0), sxx=F.reduce((s,r)=>s+(r.floor-mx)**2,0), syy=F.reduce((s,r)=>s+(r.value-my)**2,0), c=sxx&&syy?sxy/Math.sqrt(sxx*syy):0;
+      L.push(['층 영향',Math.abs(c)>=.5?`위층일수록 값이 <b>${c>0?'커지는':'작아지는'}</b> 경향이 있습니다(한 층에 약 ${mdFmt(Math.abs(sxy/sxx))}${u}, 상관계수 ${c.toFixed(2)}).`:`층에 따라 일정하게 커지거나 작아지지 않습니다(상관계수 ${c.toFixed(2)}).`]); }
+    if(rg&&rg.ac&&n>a.judged.length) L.push(['제외',`${n-a.judged.length}건은 DC 전원 값으로 보고 AC 기준 비교에서 뺐습니다.`]);
+    if(i.vq) L.push(['기준',a.vals.some(r=>r.soft)?'성적서에 기준이 없어 휴대폰 측정을 고려한 완화 참고 기준으로 비교했습니다. 계약·시방서 기준이 있으면 그 값을 우선하세요.':'영상 품질 검수 성적서의 기준으로 비교했습니다.']);
+    return {hd,L}; }
+
+  /* 차트: 실제 칸 너비에 맞춰 그린다(글자 크기 고정) */
+  function mxPt(x, y, s, sel){ const c=`var(--mx-${s})`, R=sel?`<circle cx="${x}" cy="${y}" r="11" fill="none" stroke="var(--mx-ink)" stroke-width="1.8"/>`:'';
+    return R+(s==='bad'?`<rect class="p" x="${x-5}" y="${y-5}" width="10" height="10" transform="rotate(45 ${x} ${y})" fill="${c}" stroke="#fff" stroke-width="1.5"/>`:s==='out'?`<rect class="p" x="${x-5}" y="${y-5}" width="10" height="10" rx="1.5" fill="${c}" stroke="#fff" stroke-width="1.5"/>`:s==='near'?`<circle class="p" cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="${c}" stroke-width="2.6"/>`:`<circle class="p" cx="${x}" cy="${y}" r="5" fill="${c}" stroke="#fff" stroke-width="1.5"/>`); }
+  function mxAxis(D, X, T, B, rg, u){ let g=''; if(rg&&!rg.ac){ const a=rg.min!=null?X(rg.min):X(D.lo), b=rg.max!=null?X(rg.max):X(D.hi); g+=`<rect x="${a}" y="${T}" width="${Math.max(b-a,0)}" height="${B-T}" fill="var(--mx-zone)"/>`; }
+    for(let v=D.lo; v<=D.hi+1e-9; v+=D.step) g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${B}" stroke="#E9EBE6"/><text x="${X(v)}" y="${B+17}" font-size="11.5" fill="#5B6576" text-anchor="middle">${mdTick(v)}</text>`;
+    if(rg&&!rg.ac) [[rg.min,'하한'],[rg.max,'상한']].forEach(([v,t])=>{ if(v==null) return; const x=X(v), e=x>X(D.hi)-34; g+=`<line x1="${x}" x2="${x}" y1="${T-3}" y2="${B}" stroke="#14213D" stroke-width="1.6"/><text x="${x}" y="${T-8}" font-size="11.5" font-weight="700" fill="#14213D" text-anchor="${e?'end':'middle'}">${t} ${mdTick(v)}${mxE(u)}</text>`; });
+    return g; }
+  const mxTip=(r,g,u,s)=>mxE(`<b>${mxVal(r)}</b><br>${mxE(mxLocT(r))}<br>${MX_LAB[s]}${g?' · '+mxGapT(g,u):''}`);
+  function mxFloorSVG(i, W){ const a=i.a, rg=i.rg, u=a.unit, mb=new Set(a.vals.map(r=>r.bld)).size>1, G=new Map();
+    i.V.forEach(v=>{ const k=v.r.bld+'|'+v.r.floor; if(!G.has(k)) G.set(k,{b:v.r.bld,f:v.r.floor,V:[]}); G.get(k).V.push(v); });
+    const R=[...G.values()].sort((x,y)=>mxBO(x.b)-mxBO(y.b)||((y.f==null?-1e9:y.f)-(x.f==null?-1e9:x.f)));
+    const D=mdDomain(a.vals.map(r=>r.value),rg), L=52, RT=W-58, T=26, RH=30; let y=T, body='', last=null; const X=v=>+(L+(Math.min(Math.max(v,D.lo),D.hi)-D.lo)/((D.hi-D.lo)||1)*(RT-L)).toFixed(1);
+    R.forEach(q=>{ if(mb&&q.b!==last){ y+=4; body+=`<text x="0" y="${y+15}" font-size="12.5" font-weight="800" fill="#14213D">${mxE(q.b)}</text>`; y+=22; last=q.b; }
+      const cy=y+RH/2, av=q.V.reduce((s,v)=>s+v.r.value,0)/q.V.length, used=[];
+      body+=`<line x1="${L}" x2="${RT}" y1="${cy}" y2="${cy}" stroke="#D5D9D2"/><text x="${L-10}" y="${cy+4}" font-size="12.5" fill="#14213D" text-anchor="end">${mxE(q.f==null?'미상':mdFloorLabel(q.f))}</text><text x="${W-2}" y="${cy+4}" font-size="12.5" font-weight="800" fill="#14213D" text-anchor="end">${mdFmt(av)}</text>${q.V.length>1?`<line x1="${X(av)}" x2="${X(av)}" y1="${cy-9}" y2="${cy+9}" stroke="#14213D" stroke-width="2"/>`:''}`;
+      q.V.slice().reverse().forEach(v=>{ const x=X(v.r.value); let o=0; for(const t of [0,-8,8]) if(!used.some(p=>p.o===t&&Math.abs(p.x-x)<9)){ o=t; break; } used.push({x,o});
+        body+=`<g class="mx-pt" tabindex="0" role="button" data-mxp="${a.vals.indexOf(v.r)}" data-tip="${mxTip(v.r,v.g,u,v.s)}" aria-label="${mxE(mxLocT(v.r))} ${mxVal(v.r)}"><circle cx="${x}" cy="${cy+o}" r="12" fill="transparent"/>${mxPt(x,cy+o,v.s,v.r===mxRow)}</g>`; }); y+=RH; });
+    return `<svg width="${W}" height="${y+26}" role="img" aria-label="층별 측정값">${mxAxis(D,X,T,y,rg,u)}<text x="${W-2}" y="${T-8}" font-size="11.5" fill="#5B6576" text-anchor="end">평균</text>${body}</svg>`; }
+  function mxHistSVG(i, W){ const a=i.a, rg=i.rg, u=a.unit, vs=a.vals.map(r=>r.value), rb=mdRobust(vs,rg), cap=rb[rb.length-1], nb=mdNice(Math.min(...rb),Math.max(...rb),Math.min(12,Math.max(6,Math.round(Math.sqrt(vs.length))+3)));
+    const B=[]; for(let x=nb.lo;x<nb.hi-1e-9;x+=nb.step) B.push({a:x,b:x+nb.step,n:0}); vs.forEach(v=>{ B[Math.max(0,Math.min(B.length-1,Math.floor((Math.min(v,cap)-nb.lo)/nb.step+1e-9)))].n++; });
+    const D=mdDomain(vs,rg,.02); D.lo=Math.min(D.lo,nb.lo); D.hi=Math.max(D.hi,nb.hi); const L=8, RT=W-8, T=26, H=190, Bm=H-24, mx=Math.max(...B.map(b=>b.n)), X=v=>+(L+(v-D.lo)/(D.hi-D.lo)*(RT-L)).toFixed(1); let g=mxAxis(D,X,T,Bm,rg,u);
+    B.forEach(b=>{ if(!b.n) return; const h=(Bm-T-20)*b.n/mx, x=X(b.a)+1, w=Math.max(X(b.b)-X(b.a)-2,2), o=rg&&!rg.ac&&((rg.max!=null&&b.a>=rg.max)||(rg.min!=null&&b.b<=rg.min)), r=Math.min(4,w/2,h);
+      g+=`<g data-tip="${mxE(`${mdTick(b.a)}~${mdTick(b.b)}${mxE(u)}<br><b>${b.n}곳</b>`)}"><rect x="${x}" y="${T}" width="${w}" height="${Bm-T}" fill="transparent"/><path d="M${x},${Bm}v${-(h-r)}q0,${-r} ${r},${-r}h${w-2*r}q${r},0 ${r},${r}v${h-r}z" fill="${o?'var(--mx-out)':'var(--mx-ok)'}"/><text x="${x+w/2}" y="${Bm-h-5}" font-size="11.5" font-weight="700" fill="#14213D" text-anchor="middle">${b.n}</text></g>`; });
+    const m=X(Math.min(Math.max(a.st.med,D.lo),D.hi)); g+=`<path d="M${m-5},${Bm+1}l5,-7l5,7z" fill="#14213D"/>`;
+    return `<svg width="${W}" height="${H}" role="img" aria-label="측정값 분포">${g}</svg>`; }
+  function mxGroups(i){ const a=i.a, D=mdDomain(a.vals.map(r=>r.value),i.rg), out=[]; const add=(t,f)=>{ const m=new Map(); i.V.forEach(v=>{ const k=f(v.r); if(k) (m.get(k)||m.set(k,[]).get(k)).push(v); }); if(m.size<2) return;
+        out.push(`<div class="mx-gl">${t}</div>`+[...m].map(([k,V])=>({k,V,av:V.reduce((s,v)=>s+v.r.value,0)/V.length})).sort((x,y)=>y.av-x.av).slice(0,8).map(g=>{ const s=['bad','out','near','ok','none'].find(q=>g.V.some(v=>v.s===q)), df=g.av-a.st.avg; return `<div class="mx-g"><span class="k">${mxE(g.k)}<small>${g.V.length}곳</small></span>${mxTrack(g.V.map(v=>v.r.value),i.rg,s,D)}<span class="v">${mdFmt(g.av)}${mxE(a.unit)}<small>전체보다 ${df>=0?'+':'−'}${mdFmt(Math.abs(df))}</small></span></div>`; }).join('')); };
+    add('건물',r=>r.bld); add('공간 유형',r=>{ const t=extractRoomType(r.loc); return t&&t!==r.loc?t:''; }); add('설비',r=>r.catName); return out.join(''); }
+  function mxDetail(i){ const a=i.a, st=a.st, u=mxE(a.unit), rd=mxRead(i), rg=a.rg, nm=mxE(mdShort(i.n)); if(!st) return `<div class="mx-card"><h4>${nm}</h4><p>${rd.hd}</p></div>`;
+    const w=i.V.filter(v=>v.g).sort((p,q)=>p.g.p-q.g.p)[0], ratio=st.avg>0&&st.min>=0&&!/dB|℃|°C/i.test(a.unit)&&st.n>1;
+    const S=[['평균',mdFmt(st.avg),u],['중앙값',mdFmt(st.med),u],['최소',mdFmt(st.min),u],['최대',mdFmt(st.max),u],['표준편차',st.n>1?mdFmt(st.sd):'-',st.n>1?u:''],...(ratio?[['변동계수',mdFmt(st.sd/st.avg*100),'%']]:[]),...(a.judged.length?[['기준 이내',mdFmt((a.judged.length-a.out.length)/a.judged.length*100),'%']]:[]),...(w?[[w.g.d<0?'최대 이탈':'최소 여유',mdFmt(Math.abs(w.g.d)),u]]:[])];
+    const rank=w?i.V.filter(v=>v.g).sort((p,q)=>p.g.p-q.g.p).slice(0,8):i.V.slice().sort((p,q)=>Math.abs(q.r.value-st.med)-Math.abs(p.r.value-st.med)).slice(0,8).map(v=>({...v,g:{d:v.r.value-st.med,p:v.r.value-st.med}}));
+    const rm=w?Math.max(.2,...rank.map(v=>Math.min(1,Math.abs(v.g.p)))):Math.max(1e-9,...rank.map(v=>Math.abs(v.g.p)));
+    const rz=rank.some(v=>v.g.d<0)?50:1;
+    const grp=mxGroups(i), sc=md25SceneOf(i.n,a), hist=st.n>=5&&st.max>st.min, rp=[];
+    a.vals.forEach(r=>{ if(r.spk!=='z'||!(r.value>0)) return; const lab=(r.circ||'회로')+' · '+mdShortLoc(r,8); if(r.zd) rp.push({lab,ref:r.zd,z:r.value,k:'d'}); if(r.zp) rp.push({lab,ref:r.zp,z:r.value,k:'p'}); });
+    return `<section class="mx-card"><div class="mx-th"><h4>${nm}</h4>${mxTag(i.s)}<span class="sd">참고기준 <b>${rg?mxE(mdRangeText(rg,a.unit)):'없음'}</b> · ${st.n}곳 측정</span></div><div class="mx-hl">${rd.hd}</div>
+        <div class="mx-st">${S.map(s=>`<div><span>${s[0]}</span><b>${s[1]}</b><small>${s[2]}</small></div>`).join('')}</div>
+        ${rd.L.length?`<ul class="mx-rd">${rd.L.map(l=>`<li><span>${l[0]}</span><div>${l[1]}</div></li>`).join('')}</ul>`:''}</section>
+      ${st.n>1?`<div class="mx-2">
+        <section class="mx-card w"><h5 class="mx-ct">층별 측정값</h5><p class="mx-cs">점 하나가 측정 위치 한 곳입니다. ${i.rg?'연두색 구간이 참고기준 이내이고, ':''}짧은 세로선은 그 층의 평균입니다. 점을 누르면 아래 위치별 확인에 표시됩니다.</p><div class="mx-sv"><div data-mxc="floor"></div></div></section>
+        <section class="mx-card ${hist?'':'w'}"><h5 class="mx-ct">${w?'기준까지 남은 여유':'중앙값과의 차이'}</h5><p class="mx-cs">${w?`${rz===50?'가운데':'왼쪽'} 선이 기준입니다. 여유가 적은 곳부터 놓았습니다.`:'가운데 선이 중앙값입니다. 차이가 큰 곳부터 놓았습니다.'}</p>${rank.map(v=>`<button class="mx-dv" data-mxp="${a.vals.indexOf(v.r)}" data-tip="${w?mxTip(v.r,v.g,a.unit,v.s):mxE(`<b>${mxVal(v.r)}</b><br>${mxE(mxLocT(v.r))}`)}"><span class="k">${mxE(mxLocT(v.r))}</span>${mxDev(v.g,a.unit,v.s,rm,rz)}</button>`).join('')}</section>
+        ${hist?`<section class="mx-card"><h5 class="mx-ct">값이 몰린 구간</h5><p class="mx-cs">막대 위 숫자는 그 구간에 든 위치 수, 삼각형은 중앙값입니다.</p><div data-mxc="hist"></div></section>`:''}
+        ${grp?`<section class="mx-card w"><h5 class="mx-ct">어디에서 차이가 나나</h5><p class="mx-cs">가로 막대는 최소~최대, 점은 평균입니다.${i.rg?' 연두색 구간이 참고기준 이내입니다.':''}</p>${grp}</section>`:''}
+        ${rp.length?`<section class="mx-card w"><h5 class="mx-ct">설계·지난 점검 대비 임피던스</h5><p class="mx-cs">${mxE(SB_RESID_NOTE)}</p>${sbResidSVG(rp,{W:760})}</section>`:''}</div>`:''}
+      <section class="mx-card" id="mx-loc"><h5 class="mx-ct">위치별 확인</h5><p class="mx-cs">표에서 위치를 누르면 그 값의 위치와 순위를 볼 수 있습니다.</p><div class="mx-loc ${sc?'':'solo'}"><div id="mx-pk"></div><div>${st.n>8?'<input class="mx-q" type="search" placeholder="건물·층·위치 검색" aria-label="위치 검색">':''}<div class="mx-tb"><table><thead><tr><th>위치</th><th class="r">측정값</th>${rg?'<th class="r">기준과의 차이</th>':''}<th>상태</th></tr></thead><tbody>${i.V.map(v=>`<tr data-mxp="${a.vals.indexOf(v.r)}"><td>${mxE(mxLocT(v.r))}</td><td class="r"><b>${mxVal(v.r)}</b></td>${rg?`<td class="r">${mxGapT(v.g,a.unit)}</td>`:''}<td>${mxTag(v.s)}</td></tr>`).join('')}</tbody></table></div></div></div></section>`; }
+  function mxPick(i){ const a=i.a, r=mxRow, v=i.V.find(x=>x.r===r); if(!v) return ''; const u=mxE(a.unit), sc=md25SceneOf(i.n,a), G={bad:'#F87171',out:'#FB923C',near:'#FBBF24',ok:'#7FB2F0',none:'#CBD5E1'}[v.s], k=a.vals.indexOf(r);
+    const J=i.V.filter(x=>x.g).sort((p,q)=>p.g.p-q.g.p), rk=J.indexOf(v), sm=a.vals.filter(x=>x.bld===r.bld), av=sm.reduce((s,x)=>s+x.value,0)/sm.length;
+    const T=[`측정값 <b>${mxVal(r)}</b>${v.g?`, 기준(${mxE(mdRangeText(a.rg,a.unit))})과 비교해 <b>${mxGapT(v.g,a.unit)}</b>입니다.`:'이며 비교할 숫자 기준은 없습니다.'}`]; if(rk>=0&&J.length>1) T.push(`${J.length}곳 중 ${rk+1}번째로 ${v.g.d<0?'많이 벗어난':'기준에 가까운'} 곳입니다.`); if(sm.length>1) T.push(`${r.bld&&r.bld!=='(건물 미지정)'?mxE(r.bld):'전체'} 평균 ${mdFmt(av)}${u}보다 ${mdFmt(Math.abs(r.value-av))}${u} ${r.value>=av?'높습니다':'낮습니다'}.`);
+    let s=''; if(sc){ const [tx,ty]=sc.tag; s=`<div class="mx-stage"><img src="${MD25_IMG[sc.id]}" alt="${mxE(sc.t)} 측정 장면"><svg viewBox="0 0 960 540" preserveAspectRatio="xMidYMid slice"><defs><filter id="m25S" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="m25B" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter></defs>${md25Overlay(sc.id,{main:G,glow:G})}<g transform="translate(${tx},${ty-92})"><rect x="-110" y="-60" width="220" height="60" rx="10" fill="rgba(13,20,34,.92)" stroke="${G}" stroke-width="3"/><text y="-18" text-anchor="middle" font-size="33" font-weight="800" fill="#fff">${mxVal(r)}</text><line y2="78" stroke="${G}" stroke-width="2" stroke-dasharray="4 4"/></g></svg>${a.vals.length>1?`<div class="mx-sn"><span>${k+1} / ${a.vals.length}</span><button data-mxs="-1" aria-label="이전 위치">‹</button><button data-mxs="1" aria-label="다음 위치">›</button></div>`:''}</div>`; }
+    return `${s}<div class="mx-pick"><h5>${mxE(mxLocT(r))} &nbsp;${mxTag(v.s)}</h5><p>${T.join(' ')}${r.catName?` 점검 설비는 ${mxE(r.catName)}입니다.`:''}</p></div>`; }
+
+  /* ④ 건물·층 × 항목 */
+  function mxMatrix(I){ const M=I.filter(i=>!i.vq&&i.a.vals.length); if(!M.length) return ''; const all=M.flatMap(i=>i.a.vals), B=[...new Set(all.map(r=>r.bld))], fk=r=>r.bld+'|'+r.floor, nF=new Set(all.map(fk)).size; if(nF<2) return '';
+    const canB=B.length>1; if(!mxBy||(!canB&&mxBy==='b')) mxBy=canB&&nF>16?'b':'f'; const key=mxBy==='b'?r=>r.bld:fk, R=new Map(); all.forEach(r=>{ const k=key(r); if(!R.has(k)) R.set(k,{b:r.bld,f:r.floor}); });
+    const rows=[...R].sort((x,y)=>mxBO(x[1].b)-mxBO(y[1].b)||((y[1].f==null?-1e9:y[1].f)-(x[1].f==null?-1e9:x[1].f))), cnt={};
+    const body=rows.map(([k,q])=>{ const lab=mxBy==='b'?q.b:`${canB?q.b+' ':''}${q.f==null?'층 미상':mdFloorLabel(q.f)}`; return `<tr><td>${mxE(lab)}</td>${M.map(i=>{ const V=i.V.filter(v=>key(v.r)===k); if(!V.length) return '<td></td>'; const s=V[0].s, w=V[0], e=V.filter(v=>v.s==='bad'||v.s==='out').length; if(e) cnt[lab]=(cnt[lab]||0)+e; const av=V.reduce((t,v)=>t+v.r.value,0)/V.length;
+        return `<td><button class="c-${s}" data-mxn="${mxE(i.n)}" data-mxr="${i.a.vals.indexOf(w.r)}" data-tip="${mxE(`${mxE(lab)} ${mxE(mdShort(i.n))}<br><b>평균 ${mdFmt(av)}${mxE(i.a.unit)}</b> (${V.length}곳)${w.g?`<br>가장 빠듯한 값 ${mxVal(w.r)}`:''}<br>${MX_LAB[s]}`)}">${mdFmt(av)}${e?`<small> · ${e}곳</small>`:''}</button></td>`; }).join('')}</tr>`; }).join('');
+    const top=Object.entries(cnt).sort((x,y)=>y[1]-x[1]);
+    return `<div class="mx-h" id="md-sec-place"><h3>건물·층 비교</h3><p>${top.length?`부적합이나 범위 밖 측정값은 ${top.slice(0,3).map(t=>`${mxE(t[0])} ${t[1]}곳`).join(', ')}${top.length>3?' 등':''}에 있습니다.`:'기준을 벗어난 건물이나 층이 없습니다.'}</p>${canB?`<div class="mx-seg"><button data-mxby="b" class="${mxBy==='b'?'on':''}">건물별</button><button data-mxby="f" class="${mxBy==='f'?'on':''}">층별</button></div>`:''}</div>
+      <section class="mx-card"><div class="mx-mt"><table><thead><tr><th>${mxBy==='b'?'건물':'층'}</th>${M.map(i=>`<th>${mxE(mdShort(i.n).replace(/\s*측정$/,'').replace(/^설치 환경 — /,''))}<small>${mxE(i.a.unit)}</small></th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
+      <p class="mx-foot">숫자는 평균, 칸 색은 그 안에서 가장 빠듯한 값의 상태입니다. 기준을 벗어난 위치가 있으면 옆에 곳 수를 적었습니다.</p><div class="mx-key">${['ok','near','out','bad','none'].map(s=>`<span class="c-${s}"><i class="mx-m ${s}"></i>${MX_LAB[s]}</span>`).join('')}</div></section>`; }
+
+  /* ⑤ 설비별 판정 */
+  function mxEquip(L, filt){ if(!L.length) return ''; const S=L.slice().sort((a,b)=>b.bad-a.bad||(b.good+b.bad)-(a.good+a.bad)), mx=Math.max(...S.map(r=>r.good+r.bad)), nb=S.filter(r=>r.bad).length;
+    return `<div class="mx-h" id="md-sec-equip"><h3>설비별 점검 판정</h3><p>${nb?`${S.length}종 중 ${nb}종에 부적합이 있습니다.`:`${S.length}종 모두 적합입니다.`} 막대 길이는 판정한 항목 수입니다.${filt?' 전체 건물 기준입니다.':''}</p></div><section class="mx-card">${S.map(r=>`<div class="mx-eq"><span class="k">${mxE(r.label)}</span><div style="width:${((r.good+r.bad)/mx*100).toFixed(1)}%" class="mx-stack"><i style="flex:${r.good} 1 0;background:var(--mx-ok);${r.good?'':'display:none'}" data-tip="적합 <b>${r.good}</b>"></i>${r.bad?`<i style="flex:${r.bad} 1 0;background:var(--mx-bad)" data-tip="부적합 <b>${r.bad}</b>"></i>`:''}</div><span class="t"><b>${Math.round(r.good/(r.good+r.bad)*100)}%</b> 적합${r.bad?` · <em>부적합 ${r.bad}</em>`:''}</span></div>`).join('')}</section>`; }
+
+  function mxBind(ov, I){ const root=ov.querySelector('.mx'); if(!root) return; const body=ov.querySelector('.mdv-body'), get=()=>I.find(i=>i.n===mxSel), dt=root.querySelector('#mx-dt');
+    const tip=document.createElement('div'); tip.className='mx-tip'; ov.querySelector('.mdv').appendChild(tip);
+    const showTip=(t,x,y)=>{ tip.innerHTML=t; tip.classList.add('on'); const r=tip.getBoundingClientRect(), z=mxZoom(tip); tip.style.left=Math.max(6,Math.min(innerWidth-r.width-6,x+12))/z+'px'; tip.style.top=(y-r.height-12<6?y+16:y-r.height-12)/z+'px'; };
+    root.addEventListener('pointermove',e=>{ const t=e.target.closest&&e.target.closest('[data-tip]'); if(t) showTip(t.dataset.tip,e.clientX,e.clientY); else tip.classList.remove('on'); }); root.addEventListener('pointerleave',()=>tip.classList.remove('on'));
+    root.addEventListener('focusin',e=>{ const t=e.target.closest('[data-tip]'); if(t&&t.matches(':focus-visible')){ const r=t.getBoundingClientRect(); showTip(t.dataset.tip,r.left+r.width/2,r.top); } }); root.addEventListener('focusout',()=>tip.classList.remove('on')); body.addEventListener('scroll',()=>tip.classList.remove('on'),{passive:true});
+    const charts=()=>{ const i=get(); if(!i||!i.a.st) return; root.querySelectorAll('[data-mxc]').forEach(c=>{ const w=Math.floor(c.clientWidth); if(w>80) c.innerHTML=(c.dataset.mxc==='floor'?mxFloorSVG:mxHistSVG)(i,w); }); };
+    const pick=(k,go)=>{ const i=get(); if(!i||!i.a.vals[k]) return; mxRow=i.a.vals[k]; const p=root.querySelector('#mx-pk'); if(p) p.innerHTML=mxPick(i); charts(); root.querySelectorAll('#mx-loc tr[data-mxp]').forEach(t=>t.classList.toggle('on',+t.dataset.mxp===k)); if(go) root.querySelector('#mx-loc').scrollIntoView({behavior:'smooth',block:'nearest'}); };
+    const sel=(n,k,go)=>{ const i=I.find(x=>x.n===n); if(!i) return; mxSel=n; dt.innerHTML=mxDetail(i); root.querySelectorAll('[data-mxi]').forEach(b=>{ const on=b.dataset.mxi===n; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); if(on&&b.parentElement.scrollWidth>b.parentElement.clientWidth) b.parentElement.scrollLeft=b.offsetLeft-b.parentElement.offsetLeft-12; });
+      pick(k!=null&&k>=0?k:i.a.vals.indexOf((i.V[0]||{}).r)); if(go) root.querySelector('#md-sec-items').scrollIntoView({behavior:'smooth',block:'start'}); };
+    root.addEventListener('click',e=>{ const q=s=>e.target.closest(s); let b;
+      if(b=q('[data-mxi]')) sel(b.dataset.mxi); else if(b=q('[data-mxn]')) sel(b.dataset.mxn,+b.dataset.mxr,true); else if(b=q('[data-mxp]')) pick(+b.dataset.mxp,!b.closest('#mx-loc'));
+      else if(b=q('[data-mxs]')){ const n=get().a.vals.length; pick((get().a.vals.indexOf(mxRow)+ +b.dataset.mxs+n)%n); }
+      else if(b=q('[data-mxby]')){ mxBy=b.dataset.mxby; root.querySelector('#mx-mt').innerHTML=mxMatrix(I); } });
+    root.addEventListener('keydown',e=>{ const p=e.target.closest('.mx-pt'); if(p&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); pick(+p.dataset.mxp,true); } });
+    root.addEventListener('input',e=>{ if(!e.target.matches('.mx-q')) return; const s=e.target.value.replace(/\s/g,''); root.querySelectorAll('#mx-loc tbody tr').forEach(t=>t.style.display=t.textContent.replace(/\s/g,'').includes(s)?'':'none'); });
+    if(!I.some(i=>i.n===mxSel)) mxSel=(I[0]||{}).n; if(mxSel) sel(mxSel);
+    if(mxResize) window.removeEventListener('resize',mxResize); let tm; mxResize=()=>{ clearTimeout(tm); tm=setTimeout(()=>{ if(root.isConnected) charts(); else { window.removeEventListener('resize',mxResize); mxResize=null; } },150); }; window.addEventListener('resize',mxResize);
+    ov._mxGo=n=>sel(n,null,true); }
+  /* 다른 화면(결과 리뷰 등)에서 항목 상세로 이동 */
+  function mdOpenDetail(name){ const ov=document.getElementById('mdash-modal'); if(ov&&ov._mxGo) ov._mxGo(name); }
+  /* 상단 단추 묶음 메뉴 */
+  function mxMenu(ov, btn, L){ const old=ov.querySelector('.md-wmenu'); if(old){ const same=old._b===btn; old.remove(); if(same) return; }
+    const m=document.createElement('div'); m.className='md-wmenu'; m._b=btn; const r=btn.getBoundingClientRect(), rr=ov.querySelector('.mdv').getBoundingClientRect(), z=mxZoom(ov.querySelector('.mdv'));
+    m.style.cssText=`position:absolute;z-index:400;top:${(r.bottom-rr.top)/z+6}px;right:${Math.max(8,Math.min((rr.right-r.right)/z,rr.width/z-260))}px;`;
+    L.forEach(([t,d,f,id])=>{ const b=document.createElement('button'); if(id) b.id=id; b.innerHTML=`<b>${t}</b><span>${d}</span>`; b.onclick=()=>{ m.remove(); f(); }; m.appendChild(b); });
+    ov.querySelector('.mdv').appendChild(m); setTimeout(()=>document.addEventListener('click',function h(e){ if(!m.contains(e.target)&&!btn.contains(e.target)) m.remove(); if(!m.isConnected) document.removeEventListener('click',h); }),0); }
+
   function showMeasureDashboard(data){
-    if(data) { mdData=data; mdBld='전체'; mdDetail=null; }
+    if(data) { mdData=data; mdBld='전체'; mxRow=null; mxBy=''; }
     if(!mdData) mdData = current ? mdRowsFromInspection(current) : { rows:[], catStat:[], title:'', date:'', source:'' };
     let ov=document.getElementById('mdash-modal');
     if(!ov){ ov=document.createElement('div'); ov.id='mdash-modal'; ov.className='overlay top-layer'; ov.style.cssText='align-items:stretch;justify-content:center;padding:0;'; document.body.appendChild(ov); }
@@ -15171,138 +15345,54 @@ html.rg-open,html.rg-open body{overflow:hidden!important;}
     mdSplitACDC(D.rows);
     D.rows.forEach(r=>{ if(r._rg===undefined) r._rg=mdRange(r.itemName,r.std,r.fk); });
     const bldAll=[...new Set(D.rows.map(r=>r.bld))]; if(mdBld!=='전체' && !bldAll.includes(mdBld)) mdBld='전체';
-    const rows = mdBld==='전체' ? D.rows : D.rows.filter(r=>r.bld===mdBld);
-    const items={}; rows.forEach(r=>{ (items[r.itemName]=items[r.itemName]||[]).push(r); });
-    const A={}; Object.keys(items).forEach(n=>A[n]=mdAnalyze(items[n]));
-    const names=Object.keys(items).sort((a,b)=>(A[b].out.length?1:0)-(A[a].out.length?1:0) || (/접지저항/.test(b)?1:0)-(/접지저항/.test(a)?1:0) || items[b].length-items[a].length);
-    const judgedN=names.reduce((s,n)=>s+A[n].judged.length,0), outN=names.reduce((s,n)=>s+A[n].out.length,0);
-    const okPct=judgedN?Math.round((judgedN-outN)/judgedN*100):null;
-    let cg=0,cb=0,cn=0; D.catStat.forEach(c=>{ cg+=c.good; cb+=c.bad; cn+=c.na; }); const tot=cg+cb+cn; const prog=tot?Math.round((cg+cb)/tot*100):null;
-    const outItems=names.filter(n=>A[n].out.length);
-    let h='';
-    // 경고 띠
-    const badItems=names.filter(n=>A[n].bad.length);
-    h+= cb
-      ? `<button class="mdv-alert bad" ${badItems[0]?`data-open="${escapeHtml(badItems[0])}"`:'id="md-badall"'}><b class="t">⚠️ 부적합 판정 ${cb}건${badItems.length?' · '+badItems.slice(0,3).map(n=>escapeHtml(mdShort(n))).join(' · '):''}</b><span>상세 ›</span></button>`
-      : `<div class="mdv-alert ok"><b class="t">✅ 부적합 판정 없음 · ${cg}항목 모두 적합</b></div>`;
-    if(outItems.length) h+=`<button class="mdv-alert dev" data-open="${escapeHtml(outItems[0])}" title="공간·환경 차이에 따른 편차로, 부적합이 아닙니다"><b class="t">ℹ️ 참고범위 밖 ${outN}건 (환경 편차·부적합 아님) · ${outItems.slice(0,3).map(n=>`${escapeHtml(mdShort(n))} ${A[n].out.length}`).join(' · ')}${outItems.length>3?` 외 ${outItems.length-3}개`:''}</b><span>상세 ›</span></button>`;
-    const alertH=h;
-    const m25Str = names.length ? md25HTML(names,A) : '';   // v252: 2.5D 장면이 있는 항목이 있을 때만 보기 버튼
-    if(mdView==='scene' && !m25Str) mdView='all';
-    const judgedCats=D.catStat.filter(r=>r.good+r.bad>0);
-    const hasVq = !!(current && D.source==='현재 점검' && (current.videoQuality||[]).length);
-    const secs=[['summary','요약'],['items','측정 항목'],['charts','그래프'],...(hasVq?[['video','영상 품질']]:[]),...(judgedCats.length?[['equip','설비']]:[])];
-    const navH = `<nav class="mdn">${secs.map(([k,l],i)=>`<button data-sec="${k}" class="${i?'':'on'}">${l}</button>`).join('')}</nav>`;
-    h = `<div id="md-sec-summary"></div><div class="mdv-alerts">${alertH}</div>`
-      + mdKpiCardsHTML({names,rowsN:rows.length,judgedN,outN,okPct,cg,cb,outItems,locN:(D.locN!=null?D.locN:new Set(rows.map(r=>r.loc)).size),catN:(D.eqN!=null?D.eqN:D.catStat.length)});
-    if(!names.length){
-      h+=`<div class="mdv-empty" style="margin-top:12px">측정값이 입력된 항목이 없습니다.<br>접지저항·전압·온습도·수신감도 등 <b>측정값 칸</b>에 숫자를 넣으면 이 화면에 그래프로 나타납니다.<br>지난 점검은 <b>📂 엑셀 불러오기</b>, 영상 품질 검수 결과는 <b>🎥 영상 품질</b>로 불러옵니다.</div>`;
-    } else {
-      h+=mdOverviewHTML(names, items, A, {judgedN,outN,okPct,prog,cg,cb,cn,rowsN:rows.length,judgedCats,rows});
-    }
-    if(mdView==='items' && names.length){ h = `<div class="mdv-alerts">${alertH}</div>` + mdKpiCardsHTML({names,rowsN:rows.length,judgedN,outN,okPct,cg,cb,outItems,locN:(D.locN!=null?D.locN:new Set(rows.map(r=>r.loc)).size),catN:(D.eqN!=null?D.eqN:D.catStat.length)}) + mdItemGridHTML(names, items, A); }
-    if(mdView==='scene' && names.length && m25Str){
-      const scN=names.filter(n=>md25SceneOf(n,A[n]) && A[n].vals.length).length;
-      h = `<div class="mdv-alerts">${alertH}</div>`
-        + `<div class="m25-intro">🧊 <b>2.5D 측정 장면</b> · 측정 항목 ${scN}개를 설비 장면 위에 표시합니다. 위 탭에서 항목을, 아래 목록 카드나 ‹ › 버튼으로 위치를 고르세요. 색: <i style="background:#34D399"></i>범위 이내 <i style="background:#FBBF24"></i>참고범위 밖 <i style="background:#F87171"></i>부적합 <i style="background:#38BDF8"></i>기준 없음</div>`
-        + `<div class="m25p solo big">${m25Str}</div>`; }
+    const filt=mdBld!=='전체', rows = filt ? D.rows.filter(r=>r.bld===mdBld) : D.rows;
+    const items={}; rows.forEach(r=>{ if(r.vq && /(픽셀 비율|프레임 수|측정 구간)$/.test(r.itemName)) return; (items[r.itemName]=items[r.itemName]||[]).push(r); });
+    const I=Object.keys(items).map(n=>mxInfo(n,mdAnalyze(items[n]))).sort((x,y)=>MX_ORD[x.s]-MX_ORD[y.s] || (/접지저항/.test(y.n)?1:0)-(/접지저항/.test(x.n)?1:0) || y.a.vals.length-x.a.vals.length);
+    const N=I.filter(i=>!i.vq), judgedN=N.reduce((s,i)=>s+i.a.judged.length,0), outN=N.reduce((s,i)=>s+i.a.out.length,0), okPct=judgedN?Math.round((judgedN-outN)/judgedN*100):null;
+    let cg=0,cb=0; D.catStat.forEach(c=>{ cg+=c.good; cb+=c.bad; });
+    const judgedCats=D.catStat.filter(r=>r.good+r.bad>0), vqH=mdVideoHTML();
+    const locN=!filt&&D.locN!=null?D.locN:new Set(rows.map(r=>r.loc)).size, catN=!filt&&D.eqN!=null?D.eqN:filt?new Set(rows.map(r=>r.catName)).size:D.catStat.length;
+    let h='', secs=[];
+    if(!I.length) h=`<div class="mdv-empty" style="margin-top:12px">측정값이 입력된 항목이 없습니다.<br>접지저항·전압·온습도·수신감도 등 <b>측정값 칸</b>에 숫자를 넣으면 이 화면에 분석 결과가 나타납니다.<br>지난 점검 엑셀과 영상 품질 검수 결과는 위의 <b>자료</b>에서 불러옵니다.</div>${mxEquip(judgedCats,filt)}`;
+    else { const fst=mxFirst(I), mat=mxMatrix(I), eq=mxEquip(judgedCats,filt);
+      secs=[['summary','결론'],...(fst?[['first','먼저 볼 곳']]:[]),['items','항목별 분석'],...(mat?[['place','건물·층']]:[]),...(eq?[['equip','설비 판정']]:[]),...(vqH?[['video','영상 품질']]:[])];
+      h=mxSummary(I,{D,cg,cb,rowsN:N.reduce((s,i)=>s+i.a.vals.length,0),judgedN,outN,okPct,locN,catN,filt})+fst
+        +`<div class="mx-h" id="md-sec-items"><h3>항목별 분석</h3><p>항목을 고르면 수치, 분포, 층·건물 차이, 위치별 값을 한곳에서 봅니다.</p></div><div class="mx-md"><nav class="mx-list" aria-label="측정 항목">${mxListHTML(I)}</nav><div class="mx-dt" id="mx-dt"></div></div>`
+        +`<div id="mx-mt">${mat}</div>`+eq+vqH; }
     ov.innerHTML = `<div class="mdv">
       <div class="mdv-top">
-        <div class="mdv-brand"><div class="mdv-title">정보통신설비 측정 대시보드</div><div class="mdv-sub">${escapeHtml(D.title||'')}${D.date?' · '+escapeHtml(D.date):''}${D.type?' · '+escapeHtml(D.type):''} — <b>${escapeHtml(D.source||'')}</b></div></div>
-        ${mdView==='all'&&names.length?navH:''}
+        <div class="mdv-brand"><div class="mdv-title">정보통신설비 측정 대시보드</div><div class="mdv-sub">${mxE(D.title||'')}${D.date?' · '+mxE(D.date):''}${D.type?' · '+mxE(D.type.replace(/^\S+\s/,'')):''}${D.source&&D.source!=='현재 점검'?` · <b>${mxE(D.source)}</b>`:''}</div></div>
+        ${secs.length?`<nav class="mdn">${secs.map(([k,l],i)=>`<button data-sec="${k}" class="${i?'':'on'}">${l}</button>`).join('')}</nav>`:''}
         <div class="mdv-acts">
-          ${bldAll.length>1?`<select class="mdv-sel" id="md-bld">${['전체',...bldAll].map(b=>`<option ${b===mdBld?'selected':''}>${escapeHtml(b)}</option>`).join('')}</select>`:''}
-          ${names.length?`<div class="mdv-seg">${[['all','📊 통합'],['items','🗂 항목별'],...(m25Str?[['scene','🧊 2.5D 장면']]:[])].map(([k,l])=>`<button data-view="${k}" class="${mdView===k?'on':''}">${l}</button>`).join('')}</div>`:''}
-          ${current?`<button class="mdv-btn ${D.source==='현재 점검'?'on':''}" id="md-cur">📋 현재 점검</button>`:''}
-          ${current?`<button class="mdv-btn fm" id="md-fm" title="층별 도면 위 측정 지도">🗺️ 도면 지도${((current.floorMap||{}).floors||[]).length?' '+current.floorMap.floors.length+'층':''}</button>`:''}
-          ${current?`<button class="mdv-btn vq" id="md-vq">🎥 영상 품질${(current.videoQuality||[]).length?' '+(current.videoQuality||[]).length:''}</button>`:''}
-          ${current?`<button class="mdv-btn rv" id="md-review" title="고객과 함께 보는 결과 리뷰 화면">🎬 결과 리뷰</button>`:''}
-          ${names.length?`<button class="mdv-btn ev" id="md-eval" title="측정값으로 종합평가 보고서(인쇄·PDF·엑셀·PPT) 만들기">📑 종합평가</button>`:''}
-          <button class="mdv-btn" id="md-xlsx" title="지난 점검 엑셀 불러오기">📂 불러오기</button>
-          ${current?`<button class="mdv-btn" id="md-export" title="엑셀로 저장">📈 엑셀</button>`:''}
-          <button class="mdv-btn word" id="md-word" title="워드로 저장">📄 워드</button>
+          ${bldAll.length>1?`<select class="mdv-sel" id="md-bld" aria-label="건물 선택">${['전체',...bldAll].map(b=>`<option value="${mxE(b)}" ${b===mdBld?'selected':''}>${b==='전체'?'전체 건물':mxE(b)}</option>`).join('')}</select>`:''}
+          ${current&&D.source!=='현재 점검'?`<button class="mdv-btn" id="md-cur">현재 점검으로</button>`:''}
+          ${current?`<button class="mdv-btn rv" id="md-review" title="고객과 함께 보는 결과 리뷰 화면">결과 리뷰</button>`:''}
+          ${I.length?`<button class="mdv-btn" id="md-eval" title="측정값으로 종합평가 보고서 만들기">종합평가</button>`:''}
+          <button class="mdv-btn mu" id="md-src">자료</button>
+          <button class="mdv-btn mu" id="md-word">내보내기</button>
           <button class="mdv-x" id="md-close" aria-label="닫기">✕</button>
         </div>
         <input type="file" id="md-file" accept=".xlsx" style="display:none">
       </div>
-      <div class="mdv-body">${h}</div>
+      <div class="mdv-body"><div class="mx">${h}</div></div>
       <div class="mdv-dwrap" id="md-dwrap"></div></div>`;
-    mdCountUp(ov.querySelector('.mdv-body'));
-    requestAnimationFrame(()=>requestAnimationFrame(()=>ov.querySelector('.mdv')&&ov.querySelector('.mdv').classList.add('go')));
+    ov._mxGo=null; mxBind(ov, I);
     ov.querySelector('#md-close').onclick=()=>ov.remove();
-    mdInitTilt(ov);
-    md25Bind(ov, names, A);
-    ov.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ mdView=b.dataset.view; try{ localStorage.setItem('md-view3',mdView); }catch(e){} showMeasureDashboard(); const bd=document.querySelector('#mdash-modal .mdv-body'); if(bd) bd.scrollTop=0; });
-    { const body=ov.querySelector('.mdv-body'); const btns=[...ov.querySelectorAll('.mdn [data-sec]')]; const yOf=t=>{ let y=0,e=t; while(e && e!==body && e.offsetParent){ y+=e.offsetTop; e=e.offsetParent; if(e===body.offsetParent) break; } return y-body.offsetTop-body.clientTop; };
+    { const body=ov.querySelector('.mdv-body'); const btns=[...ov.querySelectorAll('.mdn [data-sec]')]; const yOf=t=>(t.getBoundingClientRect().top-body.getBoundingClientRect().top)/mxZoom(body)+body.scrollTop;
       btns.forEach(b=>b.onclick=()=>{ const t=ov.querySelector('#md-sec-'+b.dataset.sec); if(t) body.scrollTo({top:Math.max(0,yOf(t)-10),behavior:'smooth'}); });
-      body.addEventListener('scroll',()=>{ let cur=btns[0]; btns.forEach(b=>{ const t=ov.querySelector('#md-sec-'+b.dataset.sec); if(t && yOf(t)-30<=body.scrollTop) cur=b; }); if(body.scrollTop+body.clientHeight>=body.scrollHeight-4) cur=btns[btns.length-1]; btns.forEach(b=>b.classList.toggle('on',b===cur)); },{passive:true}); }
-    ov.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>mdOpenDetail(b.dataset.open, items[b.dataset.open], A[b.dataset.open]));
-    const bs=ov.querySelector('#md-bld'); if(bs) bs.onchange=()=>{ mdBld=bs.value; showMeasureDashboard(); };
-    const vqb=ov.querySelector('#md-vq'); if(vqb) vqb.onclick=vqOpenPanel;
-    const fmb=ov.querySelector('#md-fm'); if(fmb) fmb.onclick=()=>FloorMap.open();
+      if(btns.length) body.addEventListener('scroll',()=>{ let cur=btns[0]; btns.forEach(b=>{ const t=ov.querySelector('#md-sec-'+b.dataset.sec); if(t && yOf(t)-40<=body.scrollTop) cur=b; }); if(body.scrollTop+body.clientHeight>=body.scrollHeight-4) cur=btns[btns.length-1]; btns.forEach(b=>b.classList.toggle('on',b===cur)); },{passive:true}); }
+    const bs=ov.querySelector('#md-bld'); if(bs) bs.onchange=()=>{ mdBld=bs.value; mxRow=null; showMeasureDashboard(); };
     const bal=ov.querySelector('#md-badall'); if(bal) bal.onclick=()=>{ if(!current||typeof showAllDefectsModal!=='function') return; ov.remove(); showAllDefectsModal(); };
     ov.querySelectorAll('.mdv-body img[data-imgkey]').forEach(async im=>{ try{ const u=await sGet(im.dataset.imgkey,false); if(u){ im.src=u; im.onclick=()=>vqViewImage(u); } }catch(e){} });
     const curBtn=ov.querySelector('#md-cur'); if(curBtn) curBtn.onclick=()=>{ showMeasureDashboard(mdRowsFromInspection(current)); };
-    const expBtn=ov.querySelector('#md-export'); if(expBtn) expBtn.onclick=()=>exportDashboardExcel();
     const rvBtn=ov.querySelector('#md-review'); if(rvBtn) rvBtn.onclick=()=>rvOpen();
     const evBtn=ov.querySelector('#md-eval'); if(evBtn) evBtn.onclick=()=>{ if(current) evalFinalOpen(D); else evalOpenReport(D); };
-    const wdBtn=ov.querySelector('#md-word'); if(wdBtn) wdBtn.onclick=(ev)=>{ ev.stopPropagation(); let m=ov.querySelector('.md-wmenu'); if(m){ m.remove(); return; }
-      m=document.createElement('div'); m.className='md-wmenu'; const r=wdBtn.getBoundingClientRect(), rr=ov.querySelector('.mdv').getBoundingClientRect();
-      m.style.cssText=`position:absolute;z-index:400;top:${r.bottom-rr.top+6}px;right:${Math.max(8,rr.right-r.right)}px;`;
-      m.innerHTML=[['viz','📈 데이터 시각화','결과서 맨 마지막장용 · 차트·그래프 보고서 페이지'],['table','📊 통합','표·그래프 분석'],['cards','🗂 항목별','항목마다 그래프 카드']].map(([k,t,d])=>`<button data-ws="${k}"><b>${t}</b><span>${d}</span></button>`).join('');
-      ov.querySelector('.mdv').appendChild(m); m.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{ m.remove(); exportDashboardWord(b.dataset.ws); });
-      setTimeout(()=>document.addEventListener('click',function h(e){ if(!m.contains(e.target)){ m.remove(); document.removeEventListener('click',h); } }),0); };
-    const fi=ov.querySelector('#md-file'); ov.querySelector('#md-xlsx').onclick=()=>fi.click();
+    const fi=ov.querySelector('#md-file'), src=ov.querySelector('#md-src'), wd=ov.querySelector('#md-word'), fmN=current?((current.floorMap||{}).floors||[]).length:0, vqN=current?(current.videoQuality||[]).length:0;
+    src.onclick=()=>mxMenu(ov,src,[...(current?[['도면 지도',fmN?`층별 도면 ${fmN}장 위에서 측정값 보기`:'층별 도면 위에 측정값 표시',()=>FloorMap.open(),'md-fm'],['영상 품질',vqN?`등록한 결과 ${vqN}건 보기·추가`:'영상 품질 검수 결과 등록',vqOpenPanel,'md-vq']]:[]),['엑셀 불러오기','지난 점검 대시보드 엑셀 열기',()=>fi.click(),'md-xlsx']]);
+    wd.onclick=()=>mxMenu(ov,wd,[...(current?[['엑셀','측정값과 차트를 엑셀로 저장',()=>{ showToast('엑셀을 만드는 중…'); exportDashboardExcel(); }]]:[]),['워드 · 데이터 시각화','결과서 맨 마지막장용 차트·그래프 보고서',()=>exportDashboardWord('viz')],['워드 · 통합','표와 그래프 분석',()=>exportDashboardWord('table')],['워드 · 항목별','항목마다 그래프 카드',()=>exportDashboardWord('cards')]]);
     fi.onchange=async ev=>{ const f=ev.target.files[0]; if(!f) return;
       try{ const d=await mdRowsFromExcel(f); showMeasureDashboard(d); showToast(`엑셀에서 측정값 ${d.rows.length}건을 불러왔습니다.`); }
       catch(e){ alert('엑셀을 읽지 못했습니다: '+e.message); } };
-  }
-  /* 항목 상세 분석 패널 */
-  function mdOpenDetail(name, list, a){
-    const wrap=document.getElementById('md-dwrap'); if(!wrap||!list) return;
-    const pts=mdSeries(list), rg=a.rg, u=a.unit, st=a.st;
-    // 분석 문장
-    const notes=[];
-    if(a.bad.length) notes.push(['bad',`점검자가 <b>부적합</b>으로 판정한 위치 ${a.bad.length}곳: ${a.bad.slice(0,5).map(r=>escapeHtml(r.loc)).join(', ')}${a.bad.length>5?' 외':''}`]);
-    { const ty={}; a.vals.forEach(r=>{ const t=extractRoomType(r.loc); if(t&&t!==r.loc) (ty[t]=ty[t]||[]).push(r.value); }); const ks=Object.keys(ty).filter(k=>ty[k].length);
-      if(ks.length>=2) notes.push(['i','공간 유형별 평균: '+ks.map(k=>`${escapeHtml(k)} ${mdFmt(ty[k].reduce((x,y)=>x+y,0)/ty[k].length)}${escapeHtml(u)} (${ty[k].length}곳)`).join(' · ')+' — 공간마다 환경이 달라 값 차이가 날 수 있습니다.']); }
-    if(!rg) notes.push(['i','참고기준을 숫자로 읽을 수 없는 항목입니다(예: 정격값·설계값 기준). 값의 분포만 표시합니다.']);
-    else if(a.out.length) notes.push(['dev',`${a.judged.length}곳 중 <b>${a.out.length}곳</b>이 사내 참고기준(${escapeHtml(mdRangeText(rg,u))}) 밖입니다. ${a.bad.length?'':'점검 판정은 적합이며, 공간·환경 차이에 따른 편차로 봅니다(부적합 아님).'}`]);
-    else notes.push(['ok',`${a.judged.length}곳 모두 사내 참고기준(${escapeHtml(mdRangeText(rg,u))}) 이내입니다.${a.margin!=null?` 기준까지 가장 가까운 곳의 여유는 <b>${mdFmt(Math.abs(a.margin))}${escapeHtml(u)}</b>입니다.`:''}`]);
-    if(list[0]&&list[0].vq){ notes.push(['i', list.some(r=>r.soft) ? '영상 품질 검수 값입니다. 성적서에 기준이 없어 <b>휴대폰 측정을 고려한 완화 참고 기준</b>('+escapeHtml(list.find(r=>r.soft).std)+')으로 판정했습니다. 계약·시방서 기준이 있으면 그 값을 우선하세요.' : '영상 품질 검수 프로그램의 성적서 기준으로 판정했습니다.']); }
-    if(rg&&rg.ac){ const dc=a.vals.length-a.judged.length; if(dc) notes.push(['i',`${dc}건은 DC 전원 값으로 보고 AC 기준(${escapeHtml(rg.label)}) 판정에서 뺐습니다.`]); }
-    if(a.worst) notes.push([a.out.length?'bad':'i',`${a.out.length?'기준을 가장 많이 벗어난 곳':'기준에 가장 가까운 곳'}: <b>${escapeHtml(a.worst.loc)}</b> ${escapeHtml(String(a.worst.raw))}${escapeHtml(u)}${a.worst.catName?` (${escapeHtml(a.worst.catName)})`:''}`]);
-    if(st && st.n>=2){ const hiR=a.vals.reduce((x,y)=>y.value>x.value?y:x), loR=a.vals.reduce((x,y)=>y.value<x.value?y:x);
-      notes.push(['i',`최고 ${escapeHtml(hiR.loc)} ${mdFmt(hiR.value)}${escapeHtml(u)} · 최저 ${escapeHtml(loR.loc)} ${mdFmt(loR.value)}${escapeHtml(u)} · 편차(표준편차) ${mdFmt(st.sd)}`]); }
-    const fl=a.vals.filter(r=>r.floor!=null&&r.floor!==999);
-    if(new Set(fl.map(r=>r.floor)).size>=3){ const n=fl.length, mx=fl.reduce((s,r)=>s+r.floor,0)/n, my=fl.reduce((s,r)=>s+r.value,0)/n;
-      const sl=fl.reduce((s,r)=>s+(r.floor-mx)*(r.value-my),0)/(fl.reduce((s,r)=>s+(r.floor-mx)*(r.floor-mx),0)||1);
-      if(st && Math.abs(sl)*5 > (st.sd||0)*0.8 && Math.abs(sl)>1e-6) notes.push(['i',`층이 올라갈수록 값이 <b>${sl>0?'커지는':'작아지는'}</b> 경향이 있습니다(층당 약 ${mdFmt(Math.abs(sl))}${escapeHtml(u)}).`]);
-      else notes.push(['i','층에 따른 뚜렷한 증감은 보이지 않습니다.']); }
-    const blds=[...new Set(a.vals.map(r=>r.bld))]; if(blds.length>1) notes.push(['i','건물별 평균: '+blds.map(b=>{ const m=a.vals.filter(r=>r.bld===b); return `${escapeHtml(b)} ${mdFmt(m.reduce((s,r)=>s+r.value,0)/m.length)}${escapeHtml(u)}`; }).join(' · ')]);
-    // 위치 표: 기준에 가까운 순
-    const sorted=a.vals.slice().sort((x,y)=>{ const lv={bad:0,near:1,mid:2,ok:3,none:4}; return lv[mdLevel(x.value,rg)]-lv[mdLevel(y.value,rg)] || (rg&&rg.max!=null? y.value-x.value : x.value-y.value); });
-    const diff = a.margin==null? null : a.margin;
-    wrap.innerHTML=`<div class="mdd-bg"></div><div class="mdd">
-      <div class="mdd-h"><div><div class="mdd-t">${escapeHtml(mdShort(name))} 상세</div><div class="mdd-s">${escapeHtml(mdBld==='전체'?'전체 위치':mdBld)} · ${a.vals.length}곳 측정</div></div><button class="mdv-x light" id="mdd-x">✕</button></div>
-      <div class="mdd-body">
-        <div class="mdd-box3">
-          <div class="b1"><span>${a.repLab}</span><b>${mdFmt(a.rep)}<small>${escapeHtml(u)}</small></b></div>
-          <div class="b2"><span>사내 참고기준</span><b style="font-size:${rg&&mdRangeText(rg,u).length>9?'15px':''}">${rg?escapeHtml(mdRangeText(rg,u)):'-'}</b></div>
-          <div class="b3 ${a.bad.length?'bad':a.out.length?'dev':''}"><span>${a.bad.length?'부적합':a.out.length?'참고범위 밖':'최소 여유'}</span><b>${a.bad.length?a.bad.length+'곳':a.out.length?a.out.length+'곳':diff==null?'-':mdFmt(Math.abs(diff))+'<small>'+escapeHtml(u)+'</small>'}</b></div>
-        </div>
-        ${a.kind==='gauge'&&pts.length?`<div class="mdd-card">${mdGaugeSVG(a.rep,rg,u)}</div>`:''}
-        ${a.kind==='range'&&pts.length?`<div class="mdd-card">${mdRangeHTML(pts,rg,u,st.avg)}</div>`:''}
-        ${pts.length?(()=>{ const ch=mdPickChart(a,name); return `<div class="mdd-card">${mdChartHead(ch)}${mdRowsSVG(a,pts,ch,{W:460,max:20,big:true})}${mdChartNote(ch)}</div>`; })():''}
-        ${pts.length?mdExtraCards(a,list):''}
-        <div class="mdd-card"><div class="mdd-ct">분석 결과</div>${notes.map(([k,t])=>`<div class="mdd-note ${k}"><i>${k==='ok'?'✓':k==='bad'?'!':'i'}</i><span>${t}</span></div>`).join('')}</div>
-        <div class="mdd-stats">${[['평균',mdFmt(st&&st.avg)],['중앙값',mdFmt(st&&st.med)],['최소',mdFmt(st&&st.min)],['최대',mdFmt(st&&st.max)],['표준편차',mdFmt(st&&st.sd)],['측정',(st?st.n:0)+'곳']].map(([x,y])=>`<div><span>${x}</span><b>${y}</b></div>`).join('')}</div>
-        <div class="mdd-card" style="padding:0;"><div class="mdd-ct" style="padding:12px 12px 0;">위치별 값 (기준에 가까운 순)</div><table class="mdd-tbl"><thead><tr><th>위치</th><th>설비</th><th>값</th><th>상태</th></tr></thead><tbody>${sorted.map(r=>{ const lv=mdLevel(r.value,rg); return `<tr class="lv-${lv}"><td>${escapeHtml(r.loc)}</td><td>${escapeHtml(r.catName||'')}</td><td><b>${escapeHtml(String(r.raw))}</b>${escapeHtml(u)}</td><td><span class="mdd-st ${lv}">${{bad:'이탈',near:'근접',mid:'보통',ok:'여유',none:'-'}[lv]}</span></td></tr>`; }).join('')}</tbody></table></div>
-      </div>
-      <div class="mdd-f"><button class="mdd-close" id="mdd-close">닫기</button></div></div>`;
-    wrap.classList.add('show');
-    const close=()=>{ wrap.classList.remove('show'); setTimeout(()=>{ if(!wrap.classList.contains('show')) wrap.innerHTML=''; },260); };
-    wrap.querySelector('#mdd-x').onclick=close; wrap.querySelector('#mdd-close').onclick=close; wrap.querySelector('.mdd-bg').onclick=close;
   }
 
 
@@ -24311,7 +24401,7 @@ ${m.notes || "-"}`;
      · 점검 데이터는 지우지 않으며 잠금 화면에서도 점검별 백업 가능
      · 휴대폰 날짜를 되돌려도 이 기기에서 본 가장 늦은 날짜 기준
   ============================================================ */
-  const APP_VERSION = "v362";
+  const APP_VERSION = "v363";
   const APP_VER_NUM = 239;
   const APP_APPROVAL_PUB = "IoCbutVC+w700VRJj95KV22dL7z2ML2gIYDP8KF/9e4=";
   const APP_WARN_DAYS = 7;
